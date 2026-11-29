@@ -46,10 +46,13 @@ describe('Freie Meisterschaft trotz unerfüllter Voraussetzung (GRW S. 92)', () 
     expect(grossmeisterAb()).toBe(15);
   });
 
-  it('Alchemie Schwelle 4: Meisterwerk nur als freie Meisterschaft wählbar', () => {
+  it('Alchemie Schwelle 4: mit Großmeister schon gewählt ist Meisterwerk nur als freie Meisterschaft wählbar', () => {
     const onAdd = vi.fn();
+    // Großmeister ist selbst eine Meisterschaft der Schwelle 4 ohne Voraussetzung; erst wenn sie gewählt ist,
+    // bleibt auf Schwelle 4 nur Meisterwerk (Voraussetzung Meister) übrig
+    const gm = [{ name: 'Großmeister (S4)' }] as never[];
     render(<MasteryModal skillName="Alchemie" skillVal={15} currentFreeTiers={[1, 2, 3]} onClose={() => {}} onAdd={onAdd}
-      existingMasteries={[]} allCharacterMasteries={[]} skills={{ Alchemie: 15 }} />);
+      existingMasteries={gm} allCharacterMasteries={gm} skills={{ Alchemie: 15 }} />);
     const option = screen.getAllByRole('option').find(o => o.textContent?.includes('Meisterwerk (S4)')) as HTMLOptionElement;
     expect(option).toBeTruthy();
     expect(option.disabled).toBe(false);

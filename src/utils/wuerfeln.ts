@@ -4,7 +4,7 @@
  * - Standardwurf: 2W10 addieren; Patzer bei Augensumme ≤ 3, Triumph ab 19 (Grenzen aus dem Paket: regelwerk/proben.ts).
  * - Sicherheitswurf: 2W10, nur der höhere zählt; kein Patzer, kein Triumph.
  * - Risikowurf: 4W10; die niedrigsten 2 zusammen ≤ 3 = Patzer, sonst zählen die höchsten 2 (Triumph ab 19).
- * - Großmeister (ab 15 Fertigkeitspunkten): ein zusätzlicher W10. Er zählt nicht für den Patzer und ist nur ohne Patzer
+ * - Großmeister (Meisterschaft der Schwelle 4): ein zusätzlicher W10. Er zählt nicht für den Patzer und ist nur ohne Patzer
  *   nutzbar; Standard: 3 Würfel, die höchsten 2; Risiko: 5 Würfel, die höchsten 2; Sicherheit: 3 Würfel, der höchste.
  */
 export type WurfArt = 'standard' | 'safe' | 'risk';

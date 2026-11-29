@@ -276,7 +276,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
               {/* Status or preview badges */}
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-bold tabular-nums px-2 py-0.5 rounded-knopf bg-erhoeht text-schrift border border-rahmen">
-                  +{calculatedLPDefault} LP · +{calculatedFODefault} FO
+                  {ohneHeilung.length > 0 ? 'keine LP' : `+${calculatedLPDefault} LP`} · +{calculatedFODefault} FO
                 </span>
               </div>
             </div>
@@ -604,6 +604,11 @@ export const RestSection: React.FC<RestSectionProps> = ({
                       <p className="text-[11px] text-leise">
                         Heilt echten Schaden (Verzehrt ■ / Schrägstrich).
                       </p>
+                      {ohneHeilung.length > 0 && (
+                        <p className="text-[11px] text-schrift font-bold" data-testid="ruhephase-ohne-heilung">
+                          Keine natürliche Heilung ({ohneHeilung.join(', ')}): Diese Ruhephase heilt keine Lebenspunkte.
+                        </p>
+                      )}
                     </div>
 
                     {/* FO Input */}

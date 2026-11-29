@@ -63,6 +63,11 @@ describe('Magieschule', () => {
     const s = zauberAnpassungen(K, liste, 'Schutzmagie', false).map(a => `${a.quelle}:${a.art}`);
     expect(s).toEqual(['Eiliger Schutz:dauer']);
   });
+  it('Sparsamer Zauberer gilt laut Paket immer und ist vorausgewählt, Auge des Zauberers nicht (GRW S. 201)', () => {
+    const a = zauberAnpassungen(K, liste, 'Feuermagie', false);
+    expect(a.find(x => x.quelle === 'Sparsamer Zauberer')?.immer).toBe(true);
+    expect(a.find(x => x.quelle === 'Auge des Zauberers')?.immer).toBeUndefined();
+  });
   it('Wirkung mit zauber_typus nur für Zauber dieses Typus (erfundenes Beispiel)', () => {
     const cw = { ...liste.find(x => x.quelle === SPARSAM)!, quelle: 'test:meisterschaft:x', quelleName: 'Testmeisterschaft', quelleTyp: 'staerke' as const };
     const w = { ...cw, wirkung: { ...cw.wirkung, art: 'kosten_erhoeht', wert: '3V3', bezug: 'zauberkosten', zauber_typus: 'Animierung' } };
@@ -95,6 +100,10 @@ describe('Zauber-Dialog', () => {
       </CharacterContext.Provider>,
     );
     expect(screen.getByTestId('zauber-anpassungen')).toBeTruthy();
+    // Sparsamer Zauberer gilt immer: vorausgewählt, abwählbar
+    expect(screen.getByText('3V1')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Sparsamer Zauberer/ }));
+    expect(screen.queryByText('3V1')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Sparsamer Zauberer/ }));
     expect(screen.getByText('3V1')).toBeTruthy();
     // Auge des Zauberers: Zauberdauer und Kosten gemeinsam

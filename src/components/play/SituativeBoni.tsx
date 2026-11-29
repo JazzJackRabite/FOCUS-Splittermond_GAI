@@ -1,5 +1,5 @@
 import { Auswahl, Wahlknopf } from '../../fundament';
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { CharacterContext } from '../../context/CharacterContext';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
@@ -133,7 +133,10 @@ export function useZauberAnpassungen(schule: string, kanalisiert: boolean, aus =
     const k = aktiverKatalog();
     return k && liste ? zauberAnpassungen(k, liste, schule, kanalisiert, zauberName ? zauberTypen(k, zauberName) : undefined) : [];
   }, [liste, schule, kanalisiert, zauberName]);
-  const [gewaehlt, setGewaehlt] = useState<Set<string>>(new Set());
+  // was laut Paket immer gilt (z. B. Sparsamer Zauberer), ist vorausgewählt
+  const immerIds = useMemo(() => anpassungen.filter(a => a.immer && a.art !== 'hinweis').map(a => a.id).join('|'), [anpassungen]);
+  const [gewaehlt, setGewaehlt] = useState<Set<string>>(() => new Set(immerIds ? immerIds.split('|') : []));
+  useEffect(() => { setGewaehlt(new Set(immerIds ? immerIds.split('|') : [])); }, [immerIds]);
   const umschalten = (id: string) => setGewaehlt(g => { const n = new Set(g); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const { kosten, dauer, labels } = useMemo(() => {
     const aktiv = anpassungen.filter(a => gewaehlt.has(a.id) && a.art !== 'hinweis');

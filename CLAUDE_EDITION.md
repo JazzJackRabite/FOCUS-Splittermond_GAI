@@ -1426,6 +1426,18 @@ Behoben:
   bzw. „Bonus“.
 - Wirkungsliste: Behinderung/Tick-Zuschlag nennen jetzt, ob sie für Rüstung oder Schild gelten (Starker Schildarm, GRW S. 137).
 
+## Stand 67 (29.11.2026): Großmeister als Meisterschaft, Sparsamer Zauberer vorausgewählt, Hinweis bei Sterbend
+
+- Großmeister ist eine Meisterschaft der Schwelle 4, die man wählt bzw. kauft (Entscheidung des Projekteigners; GRW S. 92
+  „erhält … folgende Meisterschaft“ ist missverständlich formuliert, S. 201 „steht … zur Verfügung“). Bisher würfelte
+  der Editor den zusätzlichen W10 automatisch ab 15 Punkten. Jetzt nur, wenn der Charakter die Meisterschaft Großmeister
+  in der Fertigkeit hat (`hatGrossmeister`). Im Meisterschaftsdialog ist sie für jede Fertigkeit ab 15 Punkten wählbar:
+  bei Magieschulen aus den allgemeinen Magiemeisterschaften (S. 201), sonst aus der Regel „Großmeister“ des Pakets (S. 92).
+- Sparsamer Zauberer („immer 1 Punkt weniger“, GRW S. 201): Wirkung im Paket jetzt `gilt: immer` (wirkungen_erfassung.json);
+  der Zauberdialog wählt Anpassungen mit `gilt: immer` vor, abwählbar.
+- Ruhephase bei einem Zustand ohne natürliche Heilung (Sterbend): Karte zeigt „keine LP“, der Dialog sagt, dass keine
+  Lebenspunkte heilen.
+
 ## Google AI Studio
 
 Unverändert eine Vite-/React-App mit `metadata.json` im Wurzelordner; Import über „Import from GitHub“, Hosting über Cloud Run.

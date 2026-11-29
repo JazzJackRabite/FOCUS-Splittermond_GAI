@@ -14,7 +14,7 @@ import {
   type PrerequisiteCheckResult,
 } from '../../utils/prerequisiteValidator';
 import type { Mastery } from '../../types';
-import { allgemeineKampfgruppenFuer, grwAllgemeineKampfmeisterschaftenFuer, grwAllgemeineMagiemeisterschaften, grwFertigkeitsKategorien,
+import { allgemeineKampfgruppenFuer, grwAllgemeineKampfmeisterschaftenFuer, grwGrossmeister, grwAllgemeineMagiemeisterschaften, grwFertigkeitsKategorien,
   schwerpunktAuswahl, schwerpunktHoechstensJeHeldengrad, schwerpunktRegel } from '../../regelwerk/grwListen';
 
 interface MasteryModalProps {
@@ -118,6 +118,11 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
     if (grwFertigkeitsKategorien().MAGIC.includes(skillName)) {
       // General magic masteries (+ aus geladenen Regelpaketen)
       opts = [...opts, ...grwAllgemeineMagiemeisterschaften(), ...getResolvedMasteries('Allgemeine Magiemeisterschaften')];
+    }
+    // Großmeister (Schwelle 4) ist für jede Fertigkeit wählbar; bei Magieschulen kommt sie aus den allgemeinen Magiemeisterschaften
+    if (!grwFertigkeitsKategorien().MAGIC.includes(skillName)) {
+      const gm = grwGrossmeister();
+      if (gm) opts = [...opts, gm];
     }
     // Deduplicate by name
     const uniqueMap = new Map<string, DbMasteryEntry>();

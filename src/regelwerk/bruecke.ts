@@ -233,6 +233,14 @@ export function abgeleiteteFuerCharakter(state: Pick<CharacterState, 'race' | 's
   };
 }
 
+/**
+ * Hat der Charakter in dieser Fertigkeit die Meisterschaft Großmeister (Schwelle 4, GRW S. 92 bzw. S. 201)?
+ * Großmeister ist eine Meisterschaft, die gewählt bzw. gekauft wird – nicht automatisch ab 15 Punkten.
+ */
+export function hatGrossmeister(masteries: Record<string, { name: string }[]> | undefined, skill: string): boolean {
+  return (masteries?.[skill] ?? []).some((m) => m.name.replace(/\s*\(S\d\)$/, '').trim() === 'Großmeister');
+}
+
 /** Großmeister ab so vielen Fertigkeitspunkten (grw:regel:fertigkeiten-regeln:meisterschaften-erhalten, GRW S. 92); ohne Katalog 15 */
 export function grossmeisterAb(): number {
   const g = aktiv?.get('grw:regel:fertigkeiten-regeln:meisterschaften-erhalten')?.daten.strukturiert?.grossmeister;

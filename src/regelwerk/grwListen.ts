@@ -165,6 +165,20 @@ export function grwAllgemeineKampfmeisterschaftenFuer(skill: string, k: Katalog 
   const gruppen = new Set(allgemeineKampfgruppenFuer(skill, k));
   return grwAllgemeineKampfmeisterschaften(k).filter((m) => gruppen.has(m.skill ?? ''));
 }
+/**
+ * Großmeister als wählbare Meisterschaft der Schwelle 4 für profane Fertigkeiten (Regel „Großmeister“ im Paket,
+ * GRW S. 92). Für Magieschulen steht sie bei den allgemeinen Magiemeisterschaften (GRW S. 201).
+ */
+export function grwGrossmeister(k: Katalog | null = aktiverKatalog()): MasteryEntry | null {
+  const r = k?.get('grw:regel:meisterschaften-regeln:grossmeister');
+  if (!k || !r) return null;
+  const s = Number(r.daten.strukturiert?.schwelle ?? 4);
+  const seiteRegel = (r.quelle.buch_seiten ?? [])[0] ?? (k.get(SCHWELLEN_ID)?.quelle.buch_seiten ?? [])[0];
+  const ab = k.get(SCHWELLEN_ID)?.daten.strukturiert?.schwellen?.find((x: { schwelle: number }) => x.schwelle === s)?.fertigkeitspunkte;
+  return { name: `${r.name} (S${s})`, baseName: r.name, page: seiteRegel, source: k.pakete[k.manifest.basis_paket]?.kuerzel ?? 'GRW',
+    desc: String(r.daten.strukturiert?.regeltext ?? r.daten.beschreibung ?? ''), tier: s, minSkillValue: ab, skill: '', manoever: false,
+    prerequisiteText: null, prerequisite: null, prerequisiteStatus: null, id: r.id } as MasteryEntry;
+}
 export const grwAllgemeineMagiemeisterschaften = (k: Katalog | null = aktiverKatalog()): MasteryEntry[] => listen(k)?.allgemeinMagie ?? [];
 export const grwStaerken = (k: Katalog | null = aktiverKatalog()): StrengthData[] => listen(k)?.staerken ?? [];
 export const grwSchwaechen = (k: Katalog | null = aktiverKatalog()): Schwaeche[] =>

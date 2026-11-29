@@ -109,7 +109,7 @@ interface CastSpellModalProps {
   spell: Spell;
   schoolSkillTotal: number;
   schoolSkillName: string;
-  /** Großmeister in der Magieschule (ab 15 Punkten): zusätzlicher W10 */
+  /** Meisterschaft Großmeister in der Magieschule: zusätzlicher W10 */
   grossmeister?: boolean;
   availableFocus: number;
   maxFO: number;
@@ -413,7 +413,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
       let fumble = false;
       let crit = false;
 
-      // Würfel nach GRW S. 16–19 (gemeinsame Würfellogik), mit Großmeister ab 15 Punkten in der Magieschule
+      // Würfel nach GRW S. 16–19 (gemeinsame Würfellogik), mit der Meisterschaft Großmeister in der Magieschule
       const w = wuerfeln(type, grossmeister);
       d10s = w.dice;
       sum = w.result;

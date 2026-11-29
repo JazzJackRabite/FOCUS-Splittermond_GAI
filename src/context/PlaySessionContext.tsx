@@ -15,7 +15,7 @@ import type {
 import { useCharacter } from './CharacterContext';
 import { aktiverKatalog } from '../regelwerk/bruecke';
 import { lpWirkung, wirksameZustaende } from '../regelwerk/zauberwerte';
-import { grossmeisterAb } from '../regelwerk/bruecke';
+import { hatGrossmeister } from '../regelwerk/bruecke';
 import { generateId } from '../utils/id';
 
 import { isSkillAffectedByBehinderung } from '../utils/conditionModifiers';
@@ -60,7 +60,7 @@ export interface RollModalConfig {
   onFailure?: () => void;
   probeOutcomeLabels?: { success: string; failure: string };
   behinderung?: number;
-  /** Großmeister in dieser Fertigkeit (ab 15 Fertigkeitspunkten, GRW S. 92) */
+  /** Meisterschaft Großmeister in dieser Fertigkeit (Schwelle 4, GRW S. 92) */
   grossmeister?: boolean;
 }
 
@@ -363,7 +363,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     if (total === null) return;
     const isAffected = isSkillAffectedByBehinderung(skill);
     const beh = isAffected ? (totalHandicap ?? 0) : 0;
-    setRollConfig({ skillName: skill, baseValue: total, onSuccess, successLabel, behinderung: beh, grossmeister: getSkillValue(skill) >= grossmeisterAb() });
+    setRollConfig({ skillName: skill, baseValue: total, onSuccess, successLabel, behinderung: beh, grossmeister: hatGrossmeister(state.masteries, skill) });
   };
 
   const openRollForCombat = (skill: string) => {
@@ -372,7 +372,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     const total = attrs
       ? val + (currentAttributes[attrs[0]] ?? 0) + (currentAttributes[attrs[1]] ?? 0)
       : val;
-    setRollConfig({ skillName: skill, baseValue: total, grossmeister: val >= grossmeisterAb() });
+    setRollConfig({ skillName: skill, baseValue: total, grossmeister: hatGrossmeister(state.masteries, skill) });
   };
 
   const openRollForWeapon = (
@@ -406,7 +406,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       skillTotal: totalVal,
       customBonus,
       targetVTD: targetVTD ?? 15,
-      grossmeister: getSkillValue(skill) >= grossmeisterAb(),
+      grossmeister: hatGrossmeister(state.masteries, skill),
     });
   };
 
@@ -884,7 +884,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
           spell={castSpellTarget}
           schoolSkillTotal={getSkillTotal(castSpellTarget.probeFertigkeit ?? castSpellTarget.school) ?? 0}
           schoolSkillName={castSpellTarget.probeFertigkeit ?? castSpellTarget.school}
-          grossmeister={getSkillValue(castSpellTarget.probeFertigkeit ?? castSpellTarget.school) >= grossmeisterAb()}
+          grossmeister={hatGrossmeister(state.masteries, castSpellTarget.probeFertigkeit ?? castSpellTarget.school)}
           availableFocus={focusAvailable}
           maxFO={maxFO}
           focusState={focus}

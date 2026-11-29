@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Katalog } from '../regelwerk/katalog';
 import { basisAusDateien } from '../regelwerk/__tests__/hilfen';
-import { setzeAktivenKatalog } from '../regelwerk/bruecke';
+import { hatGrossmeister, setzeAktivenKatalog } from '../regelwerk/bruecke';
 import { allgemeineKampfgruppenFuer, grwAllgemeineKampfmeisterschaftenFuer } from '../regelwerk/grwListen';
 import { MasteryModal } from '../components/modals/MasteryModal';
 
@@ -40,5 +40,17 @@ describe('Meisterschaftsdialog', () => {
     render(<MasteryModal skillName="Schusswaffen" skillVal={12} currentFreeTiers={[]} onClose={() => {}} onAdd={() => {}}
       existingMasteries={[]} allCharacterMasteries={[]} skills={{ Schusswaffen: 12 }} heldengrad={3} />);
     expect(screen.getAllByRole('option').some((o) => /Klingentanz/.test(o.textContent ?? ''))).toBe(false);
+  });
+
+  it('Großmeister ist eine Meisterschaft der Schwelle 4, für jede Fertigkeit wählbar und nicht automatisch', () => {
+    expect(hatGrossmeister({ Hiebwaffen: [{ name: 'Abdrängen (S1)' }] }, 'Hiebwaffen')).toBe(false);
+    expect(hatGrossmeister({ Hiebwaffen: [{ name: 'Großmeister (S4)' }] }, 'Hiebwaffen')).toBe(true);
+    expect(hatGrossmeister({ Hiebwaffen: [{ name: 'Großmeister (S4)' }] }, 'Zähigkeit')).toBe(false);
+    for (const [skill, n] of [['Hiebwaffen', 1], ['Zähigkeit', 1], ['Felsmagie', 1]] as const) {
+      const { unmount } = render(<MasteryModal skillName={skill} skillVal={15} currentFreeTiers={[]} onClose={() => {}} onAdd={() => {}}
+        existingMasteries={[]} allCharacterMasteries={[]} skills={{ [skill]: 15 }} heldengrad={4} />);
+      expect(screen.getAllByRole('option').filter((o) => /^(✓ )?Großmeister \(S4\)/.test(o.textContent ?? '')).length).toBe(n);
+      unmount();
+    }
   });
 });

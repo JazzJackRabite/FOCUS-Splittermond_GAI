@@ -63,7 +63,7 @@ export interface AttackTargetConfig {
   skillTotal: number;
   customBonus?: number;
   targetVTD?: number;
-  /** Großmeister in der Waffenfertigkeit (ab 15 Punkten): zusätzlicher W10 */
+  /** Meisterschaft Großmeister in der Waffenfertigkeit: zusätzlicher W10 */
   grossmeister?: boolean;
 }
 
@@ -383,7 +383,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
       let fumble = false;
       let crit = false;
 
-      // Würfel nach GRW S. 16–19 (gemeinsame Würfellogik), mit Großmeister ab 15 Fertigkeitspunkten
+      // Würfel nach GRW S. 16–19 (gemeinsame Würfellogik), mit der Meisterschaft Großmeister
       const w = wuerfeln(typeToUse, !!target.grossmeister);
       rolledDice = w.dice;
       sum = w.result;

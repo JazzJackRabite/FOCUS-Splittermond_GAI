@@ -16514,11 +16514,12 @@
      {
       "art": "kosten_gesenkt",
       "wert": 1,
-      "bezug": "zauberkosten",
       "traeger": "selbst",
       "bedingung": "für Zauber der jeweiligen Schule immer",
       "beleg": "Der Zauberer erschöpft oder kanalisiert für Zauber der jeweiligen Schule immer 1 Punkt weniger als angegeben.",
-      "gilt": "bedingt",
+      "quelle_wirkung": "erfassung",
+      "bezug": "zauberkosten",
+      "gilt": "immer",
       "gruppe": "B"
      }
     ],

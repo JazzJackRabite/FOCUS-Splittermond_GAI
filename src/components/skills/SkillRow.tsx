@@ -4,7 +4,7 @@ import { Knopf } from '../../fundament';
 import { SourceBadge } from '../ui/SourceBadge';
 
 import { getMasteryDescription } from '../../utils/gameResourceManager';
-import { grossmeisterAb } from '../../regelwerk/bruecke';
+import { hatGrossmeister } from '../../regelwerk/bruecke';
 import type { Mastery, Spell, AppMode } from '../../types';
 import { grwAllgemeineKampfmeisterschaften, grwAttribute, grwFertigkeitsKategorien, grwMeisterschaften } from '../../regelwerk/grwListen';
 
@@ -212,9 +212,9 @@ export const SkillRow: React.FC<SkillRowProps> = ({
               })()}
             </span>
           </div>
-          {val >= grossmeisterAb() && (
+          {hatGrossmeister({ [name]: masteries }, name) && (
             <div className="text-xs rounded-knopf border border-gold bg-erhoeht text-gold px-2 py-1" data-testid="grossmeister">
-              <strong>Großmeister</strong>: bei jeder Probe in {name} ein zusätzlicher W10 (zählt nicht für Patzer, GRW S. 92). Wird beim Würfeln automatisch berücksichtigt.
+              <strong>Großmeister</strong>: bei jeder Probe in {name} ein zusätzlicher W10 (zählt nicht für Patzer, GRW S. 92). Wird beim Würfeln berücksichtigt.
             </div>
           )}
           {(val >= 6 || (creationMode && creationBudget > 0 && val >= 1)) && (

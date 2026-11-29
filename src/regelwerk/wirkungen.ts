@@ -318,6 +318,8 @@ export interface ZauberAnpassung {
   kosten?: KostenDelta;
   /** Änderung der Zauberdauer */
   dauer?: { wert: number; einheit: 'ticks' | 'minuten' };
+  /** gilt laut Paket immer (daten.wirkungen_strukturiert[].gilt = „immer“): vorausgewählt, abwählbar */
+  immer?: boolean;
 }
 
 const B_HINWEIS = new Set(['schwierigkeit', 'wirkungsdauer', 'reichweite', 'erfolgsgrade', 'zauberschaden', 'zauberkosten', 'zauberdauer']);
@@ -337,7 +339,7 @@ export function zauberAnpassungen(k: Katalog, liste: CharakterWirkung[], schule:
     // nur für Zauber eines Typus (Feld zauber_typus); Typen unbekannt → anbieten, die Lage entscheidet der Spieler
     if (w.zauber_typus && zauberTypen && !zauberTypen.includes(w.zauber_typus)) return;
     // Kosten und Zauberdauer derselben Meisterschaft gehören zusammen (z. B. Auge des Zauberers: +5 Ticks und (K)4V2) → gleiche id
-    const basis = { id: cw.quelle, quelle: cw.quelleName, bedingung: w.bedingung, beleg: w.beleg };
+    const basis = { id: cw.quelle, quelle: cw.quelleName, bedingung: w.bedingung, beleg: w.beleg, ...(w.gilt === 'immer' ? { immer: true } : {}) };
     if (w.bezug === 'zauberkosten') {
       const d = kostenDelta(w.art, w.wert, zauberKanalisiert);
       const text = `Kosten ${w.art === 'kosten_gesenkt' ? '−' : '+'}${w.wert}`;

@@ -76,7 +76,7 @@ export interface RollModalProps {
   successLabel?: string;
   /** Pre-fills the Schwierigkeit (difficulty) field */
   initialSchwierigkeit?: number;
-  /** Großmeister (ab 15 Fertigkeitspunkten): zusätzlicher W10 bei jeder Probe */
+  /** Meisterschaft Großmeister (Schwelle 4): zusätzlicher W10 bei jeder Probe */
   grossmeister?: boolean;
   /** Called when the roll fails against the Schwierigkeit (total < schwierigkeit) */
   onFailure?: () => void;

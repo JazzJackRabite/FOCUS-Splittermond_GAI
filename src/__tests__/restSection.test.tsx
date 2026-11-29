@@ -75,6 +75,13 @@ describe('RestSection Component (Streamlined Regeneration & Pausen)', () => {
     expect(onRuhephase).toHaveBeenCalledWith(6, 4, false); // ohne Begleiter kein „Begleiter rasten mit“
   });
 
+  it('Sterbend (keine natürliche Heilung): Karte und Ruhephase-Dialog sagen, dass keine Lebenspunkte heilen', () => {
+    render(<RestSection {...defaultProps} ohneHeilung={['Sterbend']} />);
+    expect(screen.getByText('keine LP · +6 FO')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: /Ruhephase durchführen/i }));
+    expect(screen.getByTestId('ruhephase-ohne-heilung').textContent).toMatch(/Sterbend.*keine Lebenspunkte/);
+  });
+
   it('has no separate "Optionen anpassen" buttons; the dialog holds the options and can be cancelled', () => {
     const onVerschnaufpause = vi.fn();
     render(<RestSection {...defaultProps} onVerschnaufpause={onVerschnaufpause} />);
