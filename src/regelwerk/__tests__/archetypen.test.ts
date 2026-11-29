@@ -122,4 +122,11 @@ describe('Archetypen im GRW-Paket', () => {
     const ab = Object.fromEntries(archetypen(K).map((a) => [a.name, a.abweichungen.length]));
     expect(ab).toEqual({ Arrou: 0, 'Cederion von Falkenberg': 0, 'Eshi bid-Herar': 0, 'Keira Alvios': 0, 'Selesha Maradoh': 1, 'Telkin Feuerfaust': 0, 'Tiai Schimmersee': 2 });
   });
+  it('Abweichungen der Bögen selbst werden genannt (Arrou: SR von Leder, leicht, GRW S. 188/329; Telkin: WGS Wurfhammer; Eshi: Schwerpunkt)', () => {
+    const h = Object.fromEntries(archetypen(K).map((a) => [a.name, a.bogenHinweise]));
+    expect(h.Arrou).toEqual(['Leder, leicht: SR im Bogen 0, in der Rüstungstabelle (S. 188) 1']);
+    expect(h['Telkin Feuerfaust'][0]).toMatch(/^Wurfhammer: WGS im Bogen ohne den Tick-Zuschlag/);
+    expect(h['Eshi bid-Herar']).toEqual(['Relikt Alchemistenkoffer: Der Bogen nennt keinen Schwerpunkt.']);
+    expect(h['Keira Alvios']).toEqual([]);
+  });
 });

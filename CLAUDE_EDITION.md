@@ -1438,6 +1438,21 @@ Behoben:
 - Ruhephase bei einem Zustand ohne natürliche Heilung (Sterbend): Karte zeigt „keine LP“, der Dialog sagt, dass keine
   Lebenspunkte heilen.
 
+## Stand 68 (29.11.2026): Kreatur-Begleiter wächst mit der Ressource, Abweichungen der Bögen auf den Archetypenkarten
+
+Online geprüft (Stand 67): Großmeister ab 15 Punkten für jede Fertigkeit wählbar; ohne die Meisterschaft 2 Würfel, mit ihr
+Standard 3 (beste 2), Sicherheit 3 (bester), Risiko 5 (beste 2); Sparsamer Zauberer vorausgewählt; „keine LP“ bei Sterbend.
+Weiter geprüft: Abrichtungen (Voraussetzung Dompteur aus dem Bestienmeister), Ressourcen mit EP (7 EP je Stufe),
+Relikt-Punkte, Gefolgsmann-Assistent, Kauf mit Geld (Ablehnung bei zu wenig Geld), Schwächen, Verschnaufpause.
+- Ressource Kreatur mit EP gesteigert: der Begleiter auf dieser Stufe zieht mit (bisher blieb er auf der alten Stufe,
+  Potenzial und Kreatur-Wert stimmten nicht mehr). Im Assistenten ist eine nicht mehr vorhandene Stufe gekennzeichnet.
+- Archetypenkarten nennen, wo der Bogen selbst von den Regeln abweicht (Paketfeld `bogen_werte.hinweise`): Arrou
+  Leder, leicht SR 0 statt 1 (GRW S. 329 gegen S. 188), Telkin WGS des Wurfhammers ohne Tick-Zuschlag, Eshi Relikt ohne
+  Schwerpunkt. archetypen.py prüft die SR von Rüstungen im Bogen.
+- Test: Protokoll, Rückgängig und offene Probe werden beim Charakterwechsel geleert.
+- Die gespeicherte Lebenspunkte-Leiste ist absichtlich länger als LP × 5: die Kästchen danach zählen für den Tod
+  (`lpKaestchen`, Sterberegeln des Pakets). Kein Fehler.
+
 ## Google AI Studio
 
 Unverändert eine Vite-/React-App mit `metadata.json` im Wurzelordner; Import über „Import from GitHub“, Hosting über Cloud Run.

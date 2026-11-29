@@ -313,6 +313,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
                         {preset.abweichungen.map((t, i) => (
                           <div key={i} className="italic">{t}</div>
                         ))}
+                        {preset.bogenHinweise.length > 0 && (
+                          <div data-testid="bogen-hinweise">
+                            <strong>Abweichung des Bogens:</strong> {preset.bogenHinweise.join('; ')}. Der Editor rechnet nach den Regeln.
+                          </div>
+                        )}
                       </div>
                     </div>
                     <Knopf

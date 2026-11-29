@@ -70725,7 +70725,16 @@
        "wgs": 10
       }
      },
-     "waffenlos": 10
+     "waffenlos": 10,
+     "ruestungen": {
+      "grw:ruestung:leder-leicht": {
+       "sr": 0,
+       "hinweis": "SR im Bogen 0, in der Rüstungstabelle (S. 188) 1"
+      }
+     },
+     "hinweise": [
+      "Leder, leicht: SR im Bogen 0, in der Rüstungstabelle (S. 188) 1"
+     ]
     },
     "im_bogen": {
      "Natürlicher Rüstungsschutz": "Natürl. Rüstungsschutz",
@@ -71640,7 +71649,10 @@
        "wgs": 10
       }
      },
-     "waffenlos": 3
+     "waffenlos": 3,
+     "hinweise": [
+      "Relikt Alchemistenkoffer: Der Bogen nennt keinen Schwerpunkt."
+     ]
     },
     "im_bogen": {
      "Hoher Geistiger Widerstand": "Hoher Geist. Widerstand"
@@ -73211,7 +73223,10 @@
        "wgs": 12
       }
      },
-     "waffenlos": 4
+     "waffenlos": 4,
+     "hinweise": [
+      "Wurfhammer: WGS im Bogen ohne den Tick-Zuschlag der Kettenrüstung (bei den Nahkampfwaffen eingerechnet)"
+     ]
     },
     "im_bogen": {
      "Hitzeresistenz": "Hitzeresitenz",

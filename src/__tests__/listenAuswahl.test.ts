@@ -174,6 +174,15 @@ describe('Ressource steigern mit EP', () => {
     expect(r.xpStufen).toBe(1);
     expect(result.current.state.advancementLog?.[0].xpDelta).toBe(-7);
   });
+  it('Kreatur 2 → 3: der Begleiter auf Kreatur 2 wächst mit, ein anderer Begleiter bleibt', () => {
+    const { result } = renderHook(() => useCharacterState());
+    act(() => { result.current.dispatch({ type: 'LOAD_STATE', payload: { ...result.current.state, mode: 'xp',
+      resourcesList: [{ name: 'Kreatur', level: 2, source: 'creation', pointCost: 1 }, { name: 'Kreatur', level: 1, source: 'creation', pointCost: 1 }],
+      begleiter: [{ id: 'a', art: 'tier', name: 'Falke', kreatur: 1 }, { id: 'b', art: 'tier', name: 'Wolf', kreatur: 2 }] } } as never); });
+    act(() => { result.current.dispatch({ type: 'RESOURCE_STEIGERN', payload: { index: 0, stufen: 1 } }); });
+    expect(result.current.state.resourcesList.map((r) => r.level)).toEqual([3, 1]);
+    expect(result.current.state.begleiter?.map((b) => b.kreatur)).toEqual([1, 3]);
+  });
 });
 
 describe('Relikte je Ressource', () => {

@@ -590,7 +590,17 @@ export function baseCharacterReducer(
         const cost = stufen * (alt.pointCost ?? 1) * calculateItemCost('strength', 1);
         newLog = [createLogEntry('resource', `Ressource gesteigert: ${alt.name}`, `Stufe ${alt.level} → ${liste[index].level}`, -cost), ...newLog];
       }
-      return { ...state, resourcesList: liste, advancementLog: newLog };
+      // Ressource Kreatur: der Begleiter, der diese Stufe nutzt, wächst mit (sonst bliebe er auf der alten Stufe stehen)
+      let begleiter = state.begleiter;
+      const altStufe = Number(alt.level) || 0;
+      if (alt.name === 'Kreatur' && begleiter?.length) {
+        // gleiche Stufe mehrfach: der n-te Eintrag dieser Stufe gehört zum n-ten Begleiter dieser Stufe
+        const nr = state.resourcesList.slice(0, index).filter((r) => r.name === 'Kreatur' && (Number(r.level) || 0) === altStufe).length;
+        const kandidaten = begleiter.map((b, i) => ({ b, i })).filter((x) => x.b.kreatur === altStufe);
+        const ziel = kandidaten[nr];
+        if (ziel) begleiter = begleiter.map((b, i) => (i === ziel.i ? { ...b, kreatur: Number(liste[index].level) } : b));
+      }
+      return { ...state, resourcesList: liste, advancementLog: newLog, ...(begleiter !== state.begleiter ? { begleiter } : {}) };
     }
 
     case 'REMOVE_RESOURCE': {

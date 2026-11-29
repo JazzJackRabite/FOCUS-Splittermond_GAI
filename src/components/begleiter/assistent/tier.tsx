@@ -67,7 +67,7 @@ const Grundangaben: React.FC<SchrittProps> = ({ k, b, aendern, besitzer }) => (
       <Eingabe beschriftung="Rufname" value={b.rufname ?? ''} onChange={ev => aendern({ rufname: ev.target.value || undefined })} placeholder={b.name} />
       <Auswahl beschriftung="Ressource Kreatur" value={b.kreatur ?? 0} onChange={ev => aendern({ kreatur: Number(ev.target.value) || undefined })}>
         <option value={0}>keine (gekauft, gezähmt …)</option>
-        {[...new Set([...besitzer.kreatur, b.kreatur ?? 0])].filter(x => x > 0).sort((x, y) => x - y).map(x => <option key={x} value={x}>Kreatur {x}</option>)}
+        {[...new Set([...besitzer.kreatur, b.kreatur ?? 0])].filter(x => x > 0).sort((x, y) => x - y).map(x => <option key={x} value={x}>Kreatur {x}{besitzer.kreatur.includes(x) ? '' : ' (Ressource nicht mehr vorhanden)'}</option>)}
       </Auswahl>
       {tierQualitaeten(k).length > 0 && (
         <Auswahl beschriftung="Qualität" value={b.qualitaet ?? tierQualitaeten(k)[0].potenzial} onChange={ev => aendern({ qualitaet: Number(ev.target.value) > tierQualitaeten(k)[0].potenzial ? Number(ev.target.value) : undefined })}>

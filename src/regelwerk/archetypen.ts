@@ -37,6 +37,8 @@ export interface ArchetypInfo {
   attribute: Record<string, number>; seiten: number[];
   /** Begründungen, wo der Bogen von einem Modul abweicht und deshalb frei gebaut wurde (aus dem Paket) */
   abweichungen: string[];
+  /** Wo der Bogen selbst von den Regeln abweicht (daten.bogen_werte.hinweise); der Editor rechnet nach den Regeln */
+  bogenHinweise: string[];
 }
 
 const name = (k: Katalog, id: string | undefined) => (id ? k.get(id)?.name ?? '' : '');
@@ -48,6 +50,7 @@ function info(k: Katalog, e: Eintrag): ArchetypInfo {
     mondzeichen: name(k, d.mondzeichen), kulturkunde: d.kulturkunde, ausbildung: d.ausbildung_name,
     attribute: attrEditor(d.attribute), seiten: e.quelle.buch_seiten ?? [],
     abweichungen: [d.kultur_frei, d.abstammung_frei].filter((x): x is string => typeof x === 'string' && !!x),
+    bogenHinweise: Array.isArray(d.bogen_werte?.hinweise) ? d.bogen_werte.hinweise.filter((x: unknown): x is string => typeof x === 'string') : [],
   };
 }
 
