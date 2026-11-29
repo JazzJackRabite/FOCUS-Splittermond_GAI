@@ -15,6 +15,8 @@ export interface HealModalProps {
   stufen?: { name: string; wundabzug: number }[];
   /** Für Begleiter: ohne Zustände des Helden; Name für die Überschrift */
   begleiter?: string;
+  /** Heiltränke im Gepäck (ID des Alchemikums → Anzahl); ein benutzter Trank wird abgezogen */
+  vorrat?: Record<string, number>;
   onApplyHeal: (result: {
     consumedHealed: number;
     exhaustedHealed: number;
@@ -25,6 +27,8 @@ export interface HealModalProps {
     conditionsToReduceLevel: Array<{ id: string; newLevel: number }>;
     note?: string;
     healMethod?: string;
+    /** benutzter Heiltrank (ID des Alchemikums) */
+    trankId?: string;
   }) => void;
 }
 
@@ -43,6 +47,7 @@ type HealPriorityType = 'consumed_first' | 'exhausted_first' | 'only_consumed' |
 export const HealModal: React.FC<HealModalProps> = ({
   stufen: stufenProp,
   begleiter,
+  vorrat,
   onClose,
   maxLP,
   currentHealthSlots,
@@ -192,6 +197,7 @@ export const HealModal: React.FC<HealModalProps> = ({
       conditionsToReduceLevel: [],
       note: healNote.trim() || undefined,
       healMethod: methodNameMap[method],
+      ...(method === 'heiltrank' && trank ? { trankId: trank } : {}),
     });
 
     onClose();
@@ -275,7 +281,7 @@ export const HealModal: React.FC<HealModalProps> = ({
                   <Wahlknopf key={t.id} mittig gewaehlt={trank === t.id} ton="erholung" className="text-xs"
                     title={`${t.quelle}${t.seite ? ` S. ${t.seite}` : ''}`}
                     onClick={() => { setTrank(t.id); setHealAmount(t.lp); setPriority('only_consumed'); if (!healNote.trim()) setHealNote(t.name); }}>
-                    {t.name} ({t.lp} LP)
+                    {t.name} ({t.lp} LP){vorrat ? ` · im Gepäck: ${vorrat[t.id] ?? 0}` : ''}
                   </Wahlknopf>
                 ))}
               </div>

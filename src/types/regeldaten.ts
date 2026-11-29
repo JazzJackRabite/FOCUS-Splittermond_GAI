@@ -106,6 +106,8 @@ export interface WeaponItem {
     attributes: string;
     /** Attribute, die mit der Kampffertigkeit den Angriffswert ergeben (Paketfeld daten.attribute; GRW S. 185) */
     kampfAttribute?: string[];
+    /** Mindestattribute (Paketfeld daten.mindestattribute, Kürzel wie STÄ); Fehlbetrag senkt den Angriff und erhöht die WGS (GRW S. 186) */
+    mindestattribute?: Record<string, number>;
     source: string;
     page: number;
     desc: string;
@@ -138,6 +140,8 @@ export interface ShieldItem {
     vtdBonus: number;
     handicap: number;
     tickModifier: number;
+    /** Mindestattribute (Paketfeld daten.mindestattribute); Fehlbetrag erhöht Behinderung und Tick-Zuschlag (GRW S. 165) */
+    mindestattribute?: Record<string, number>;
     price: string;
     load: number | string;
     hardness?: number;

@@ -293,9 +293,11 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
 
   // Calculate final focus costs after applying EG savings and enhancements
   const finalCosts = useMemo(() => {
-    const f = calculateFinalSpellCosts(baseCost, allocations, permissibleMods.specificEnhancements);
+    const f0 = calculateFinalSpellCosts(baseCost, allocations, permissibleMods.specificEnhancements);
+    // Auslösezeit aus Meisterschaften (z. B. Schnelle Reaktion), nicht unter das Minimum aus dem Paket
+    const f = zauberWirk.ausloesung ? { ...f0, effectiveCastTicks: Math.max(egR.ausloesezeit.minimum ?? 1, f0.effectiveCastTicks + zauberWirk.ausloesung) } : f0;
     return zauberWirk.labels.length ? { ...f, modificationsSummary: [...zauberWirk.labels, ...f.modificationsSummary] } : f;
-  }, [baseCost, allocations, permissibleMods.specificEnhancements, zauberWirk.labels]);
+  }, [baseCost, allocations, permissibleMods.specificEnhancements, zauberWirk.labels, zauberWirk.ausloesung, egR]);
 
   const currentHealingInfo = useMemo(() => {
     return calculateSpellHealing(spell.name, allocations, permissibleMods.specificEnhancements);
@@ -667,7 +669,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                 <Zap className="w-3.5 h-3.5 text-gold" /> Auslösezeit
               </span>
               <p className="font-bold text-schrift mt-0.5 text-sm sm:text-base">
-                {allocations.reduceCastTime > 0 ? (
+                {finalCosts.effectiveCastTicks !== egR.grundAusloesezeit ? (
                   <span>
                     {finalCosts.effectiveCastTicks} Ticks <span className="line-through text-xs text-leise font-normal">{egR.grundAusloesezeit} Ticks</span>
                   </span>

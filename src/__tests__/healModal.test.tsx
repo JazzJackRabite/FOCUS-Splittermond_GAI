@@ -133,4 +133,17 @@ describe('HealModal (GRW S. 119–120, 173–174)', () => {
     fireEvent.click(within(traenke).getByRole('button', { name: /\(8 LP\)/ }));
     expect((screen.getByRole('spinbutton') as HTMLInputElement).value).toBe('8');
   });
+
+  it('Heiltrank aus dem Gepäck: Vorrat wird angezeigt, der benutzte Trank geht mit (trankId)', () => {
+    const onApplyHeal = vi.fn();
+    render(<HealModal onClose={() => {}} maxLP={8} currentHealthSlots={sampleSlots} activeConditions={[]} onApplyHeal={onApplyHeal}
+      vorrat={{ 'grw:alchemikum:heiltrank-leicht': 2 }} />);
+    fireEvent.click(screen.getByRole('button', { name: /Heiltrank \/ Elixier/ }));
+    const traenke = screen.getByTestId('heiltraenke');
+    expect(within(traenke).getByRole('button', { name: /\(4 LP\) · im Gepäck: 2/ })).toBeTruthy();
+    expect(within(traenke).getByRole('button', { name: /\(8 LP\) · im Gepäck: 0/ })).toBeTruthy();
+    fireEvent.click(within(traenke).getByRole('button', { name: /\(4 LP\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /LP heilen/i }));
+    expect(onApplyHeal).toHaveBeenCalledWith(expect.objectContaining({ trankId: 'grw:alchemikum:heiltrank-leicht' }));
+  });
 });

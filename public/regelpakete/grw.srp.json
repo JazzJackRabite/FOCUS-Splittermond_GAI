@@ -18244,8 +18244,9 @@
       "traeger": "selbst",
       "bedingung": "für das Wirken von Bannzaubern des Typus Zauber brechen sind",
       "beleg": "Seine erschöpften Fokuspunkten für das Wirken von Bannzaubern des Typus Zauber brechen sind um 2 Punkte verringert (Minimum 1).",
-      "gilt": "bedingt",
-      "gruppe": "B"
+      "gilt": "immer",
+      "gruppe": "B",
+      "zauber_typus": "Zauber brechen"
      }
     ],
     "wirkung_erkannt": true
@@ -18408,9 +18409,9 @@
       "bedingung": null,
       "beleg": "Die Auslösezeit für Bannzauber des Zauberers sinkt um 2 Ticks.",
       "quelle_wirkung": "erfassung",
-      "bezug": "zauberdauer",
+      "bezug": "ausloesezeit",
       "einheit": "ticks",
-      "gilt": "bedingt",
+      "gilt": "immer",
       "gruppe": "B"
      }
     ],
@@ -18764,8 +18765,9 @@
       "traeger": "selbst",
       "bedingung": null,
       "beleg": "Vom Zauberer gewirkte Bewegungszauber des Typus Bewegung stärken kosten 2 Punkte kanalisierten Fokus weniger.",
-      "gilt": "bedingt",
-      "gruppe": "B"
+      "gilt": "immer",
+      "gruppe": "B",
+      "zauber_typus": "Bewegung stärken"
      }
     ],
     "wirkung_erkannt": true

@@ -1453,6 +1453,19 @@ Relikt-Punkte, Gefolgsmann-Assistent, Kauf mit Geld (Ablehnung bei zu wenig Geld
 - Die gespeicherte Lebenspunkte-Leiste ist absichtlich länger als LP × 5: die Kästchen danach zählen für den Tod
   (`lpKaestchen`, Sterberegeln des Pakets). Kein Fehler.
 
+## Stand 69 (29.11.2026): Mindestattribute, Heiltränke aus dem Gepäck, Auslösezeit aus Meisterschaften
+
+- Mindestattribute (GRW S. 186: Waffen; S. 165: Rüstungen und Schilde) galten bisher nicht. Jetzt: der Fehlbetrag einer
+  Waffe wird vom Angriff abgezogen und auf die WGS aufgeschlagen (Waffenkarte, Angriffsdialog); bei Rüstung und Schild
+  kommt er auf Behinderung und Tick-Zuschlag. Werte aus dem Paket (`mindestattribute`, `mindest_staerke`).
+- Heilen mit Heiltrank zeigt den Vorrat im Gepäck und zieht den benutzten Trank ab.
+- Paket: Schnelle Reaktion senkt die Auslösezeit (neuer Bezug `ausloesezeit`, nicht die Zauberdauer); Bannende Hand und
+  Effektive Bewegung gelten immer für ihren Zaubertypus (`zauber_typus`). Der Zauberdialog wählt sie vor, Typus-Wirkungen
+  nur, wenn der Zauber den Typus hat.
+- Meisterschaftsdialog: eine offene Voraussetzung (z. B. bevorzugte Magieschulen der Gottheit, die der Editor nicht
+  erfasst) erscheint als „Prüft die Spielleitung“, nicht mehr als „✓ Erfüllt“.
+- FUNDAMENT: Großmeister als gewählte Meisterschaft (Grundsatz 8), `bogen_werte.hinweise`, Bezug `ausloesezeit`.
+
 ## Google AI Studio
 
 Unverändert eine Vite-/React-App mit `metadata.json` im Wurzelordner; Import über „Import from GitHub“, Hosting über Cloud Run.

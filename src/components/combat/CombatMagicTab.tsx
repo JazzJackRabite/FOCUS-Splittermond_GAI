@@ -20,7 +20,7 @@ import { PlaySharedVitals } from '../play/PlaySharedVitals';
 import { SourceBadge } from '../ui/SourceBadge';
 
 import type { WeaponItem, ArmorItem, ShieldItem } from '../../types/regeldaten';
-import { alleAusruestung, waffenAttribute, waffenlosImPaket } from '../../regelwerk/ausruestung';
+import { alleAusruestung, mindestattributeVon, mindestFehlbetrag, waffenAttribute, waffenlosImPaket } from '../../regelwerk/ausruestung';
 import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
 import { bausteineAktiv, reliktZauber } from '../../regelwerk/relikte';
 import { getMasteryDetails } from '../../utils/gameResourceManager';
@@ -410,7 +410,9 @@ export const CombatMagicTab: React.FC = () => {
               {weapons.map((w) => {
                 const skillName = w.weaponSkill || 'Klingenwaffen';
                 // Angriffswert: Fertigkeitspunkte + Attribute der Waffe (GRW S. 185)
-                const skillVal = getAttackValue(skillName, waffenAttribute(w, katalog));
+                // Mindestattribute nicht erreicht: Fehlbetrag vom Angriff ab, auf die WGS auf (GRW S. 186)
+                const mindestFehl = mindestFehlbetrag(mindestattributeVon({ ...w, type: 'weapon' }, katalog), calc.currentAttributes as unknown as Record<string, number>);
+                const skillVal = getAttackValue(skillName, waffenAttribute(w, katalog)) - mindestFehl;
                 const itemSrc = getItemSource(w);
                 const enchantments = getWeaponEnchantments(w, channeledSpells);
                 const effectiveAT = skillVal + enchantments.atBonus;
@@ -532,7 +534,13 @@ export const CombatMagicTab: React.FC = () => {
                       <div className="bg-flaeche rounded-knopf border border-rahmen p-2 text-center">
                         <span className="text-[11px] uppercase font-bold text-leise block leading-tight">WGS</span>
                         <span className="text-base font-bold tabular-nums text-schrift mt-0.5 block">
-                          {w.wgs || 7} <span className="text-xs text-leise font-normal">Ticks</span>
+                          {(Number(w.wgs) || 7) + mindestFehl} <span className="text-xs text-leise font-normal">Ticks</span>
+                          {mindestFehl > 0 && (
+                            <span className="block text-[11px] text-schaden font-normal" data-testid="mindestattribute-fehl"
+                              title="Mindestattribute nicht erreicht: Fehlbetrag vom Angriff abgezogen und auf die WGS aufgeschlagen (GRW S. 186)">
+                              Mindestattribute: −{mindestFehl} AT, +{mindestFehl} WGS
+                            </span>
+                          )}
                         </span>
                       </div>
                       {w.range && (

@@ -94,7 +94,8 @@ export function alsAusruestung(e: Eintrag, quelle: string): AusruestungsItem | n
       ['Mindestattribute', d.mindestattribute_text], ['Last', last], ['Härte', d.haerte], ['Preis', preis(d)], ['Verfügbarkeit', d.verfuegbarkeit], ['Merkmale', merkmale]]);
     const kampfAttribute = (Array.isArray(d.attribute) ? d.attribute : []).map((a: unknown) => (String(a) === 'STÄ' ? 'STA' : String(a)));
     return { id: e.id, name: e.name, type: 'weapon', category: txt(d.modus) || 'Nahkampf', skill, damage: txt(d.schaden), wgs: d.wgs ?? '',
-      range: txt(d.reichweite), price: preis(d), load: last, attributes: merkmale, kampfAttribute, source: quelle, page, desc: beschreibung(zeile, d), ...haerte(d) };
+      range: txt(d.reichweite), price: preis(d), load: last, attributes: merkmale, kampfAttribute, source: quelle, page, desc: beschreibung(zeile, d), ...haerte(d),
+      ...(d.mindestattribute && typeof d.mindestattribute === 'object' ? { mindestattribute: d.mindestattribute as Record<string, number> } : {}) };
   }
   if (t.art === 'armor' || t.art === 'shield') {
     const zeile = werteZeile([['VTD+', d.vtd_bonus], ['SR', d.sr], ['Behinderung', d.behinderung], ['Tick-Zuschlag', d.tick_zuschlag],
@@ -103,7 +104,8 @@ export function alsAusruestung(e: Eintrag, quelle: string): AusruestungsItem | n
       price: preis(d), load: last, attributes: merkmale, source: quelle, page, desc: beschreibung(zeile, d), ...haerte(d) };
     return t.art === 'armor'
       ? { ...gemeinsam, type: 'armor', category: 'Rüstung', sr: zahl(d.sr), minStrength: zahl(d.mindest_staerke) }
-      : { ...gemeinsam, type: 'shield', category: 'Schild' };
+      : { ...gemeinsam, type: 'shield', category: 'Schild',
+          ...(d.mindestattribute && typeof d.mindestattribute === 'object' ? { mindestattribute: d.mindestattribute as Record<string, number> } : {}) };
   }
   const gruppe = txt(d.gruppe) || txt(d.kategorie) || txt(d.art);
   const category = e.typ === 'gegenstand' ? (gruppe || t.bezeichnung) : t.bezeichnung;
@@ -228,6 +230,27 @@ export function waffeImPaket(w: { id?: string; name: string; weaponSkill?: strin
   const waffen = alleAusruestung(k).filter((i): i is WeaponItem => i.type === 'weapon');
   return waffen.find(i => i.id === w.id) ?? waffen.find(i => i.name === w.name && (!w.weaponSkill || i.skill === w.weaponSkill))
     ?? waffen.find(i => i.name === w.name) ?? null;
+}
+
+/**
+ * Fehlbetrag an Mindestattributen (Summe der fehlenden Punkte). Waffen: vom Angriff abgezogen und auf die WGS
+ * aufgeschlagen (GRW S. 186); Rüstungen und Schilde: auf Behinderung und Tick-Zuschlag (GRW S. 165).
+ * Attribute im Editor-Kürzel (STA für STÄ).
+ */
+export function mindestFehlbetrag(mindest: Record<string, number> | undefined, attribute: Record<string, number>): number {
+  if (!mindest) return 0;
+  return Object.entries(mindest).reduce((n, [a, v]) => n + Math.max(0, (Number(v) || 0) - (Number(attribute[a === 'STÄ' ? 'STA' : a]) || 0)), 0);
+}
+
+/** Mindestattribute eines Inventargegenstands aus dem Paket (Rüstung: Mindest-STÄ) */
+export function mindestattributeVon(it: { id?: string; name: string; type?: string; weaponSkill?: string; minStrength?: number }, k: Katalog | null = aktiverKatalog()): Record<string, number> | undefined {
+  if (it.type === 'weapon') return waffeImPaket(it, k)?.mindestattribute;
+  if (it.type === 'armor') return it.minStrength ? { 'STÄ': it.minStrength } : undefined;
+  if (it.type === 'shield') {
+    const s = alleAusruestung(k).find((i): i is ShieldItem => i.type === 'shield' && (i.id === it.id || i.name === it.name));
+    return s?.mindestattribute;
+  }
+  return undefined;
 }
 
 /** Attribute für den Angriffswert einer Waffe (Fertigkeitspunkte + diese beiden Attribute, GRW S. 185); leer, wenn unbekannt */

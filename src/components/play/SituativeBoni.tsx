@@ -138,15 +138,16 @@ export function useZauberAnpassungen(schule: string, kanalisiert: boolean, aus =
   const [gewaehlt, setGewaehlt] = useState<Set<string>>(() => new Set(immerIds ? immerIds.split('|') : []));
   useEffect(() => { setGewaehlt(new Set(immerIds ? immerIds.split('|') : [])); }, [immerIds]);
   const umschalten = (id: string) => setGewaehlt(g => { const n = new Set(g); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const { kosten, dauer, labels } = useMemo(() => {
+  const { kosten, dauer, ausloesung, labels } = useMemo(() => {
     const aktiv = anpassungen.filter(a => gewaehlt.has(a.id) && a.art !== 'hinweis');
     return {
       kosten: aktiv.flatMap(a => (a.kosten ? [a.kosten] : [])) as KostenDelta[],
       dauer: aktiv.flatMap(a => (a.dauer ? [a.dauer] : [])),
+      ausloesung: aktiv.reduce((s, a) => s + (a.ausloesung ?? 0), 0),
       labels: aktiv.map(a => `${a.quelle}: ${a.text}`),
     };
   }, [anpassungen, gewaehlt]);
-  return { anpassungen, gewaehlt, umschalten, kosten, dauer, labels };
+  return { anpassungen, gewaehlt, umschalten, kosten, dauer, ausloesung, labels };
 }
 
 export const ZauberAnpassungen: React.FC<{

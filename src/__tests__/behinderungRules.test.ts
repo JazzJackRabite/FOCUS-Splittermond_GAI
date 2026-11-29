@@ -226,7 +226,7 @@ describe('Splittermond Behinderung (Handicap) Rules (GRW S. 187)', () => {
       const state: CharacterState = {
         ...DEFAULT_STATE,
         race: 'Mensch',
-        attrBase: { AUS: 2, BEW: 3, INT: 2, KON: 3, MYS: 2, STA: 3, VER: 2, WIL: 2 },
+        attrBase: { AUS: 2, BEW: 3, INT: 2, KON: 3, MYS: 2, STA: 4, VER: 2, WIL: 2 }, // Turmschild: Mindest-STÄ 4 (GRW S. 188)
         inventory: [shield],
         masteries: {
           Zähigkeit: [
@@ -250,6 +250,9 @@ describe('Splittermond Behinderung (Handicap) Rules (GRW S. 187)', () => {
       expect(calc.totalHandicap).toBe(1);
       // GSW: halbe Behinderung 0,5 kaufmännisch gerundet = 1 (GRW S. 11) => 8 - 1 = 7
       expect(calc.derived.GSW).toBe(7);
+      // mit Stärke 3 fehlt 1 Punkt zur Mindest-STÄ: +1 Behinderung (GRW S. 165)
+      const schwach = calculateCharacter({ ...state, attrBase: { ...state.attrBase, STA: 3 } });
+      expect(schwach.shieldHandicap).toBe(2);
     });
 
     it('adds overweight to total Behinderung when inventory exceeds load capacity (KON + STA)', () => {

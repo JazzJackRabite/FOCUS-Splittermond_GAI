@@ -310,19 +310,22 @@ export interface ZauberAnpassung {
   /** Eintrags-ID der Quelle: alle Anpassungen einer Meisterschaft werden gemeinsam gewählt */
   id: string;
   quelle: string;
-  /** kosten/dauer: anklickbar und verrechnet; hinweis: nur anzeigen */
-  art: 'kosten' | 'dauer' | 'hinweis';
+  /** kosten/dauer/ausloesung: anklickbar und verrechnet; hinweis: nur anzeigen */
+  art: 'kosten' | 'dauer' | 'ausloesung' | 'hinweis';
   text: string;
   bedingung?: string | null;
   beleg: string;
   kosten?: KostenDelta;
   /** Änderung der Zauberdauer */
   dauer?: { wert: number; einheit: 'ticks' | 'minuten' };
-  /** gilt laut Paket immer (daten.wirkungen_strukturiert[].gilt = „immer“): vorausgewählt, abwählbar */
+  /** Änderung der Auslösezeit in Ticks (bezug „ausloesezeit“) */
+  ausloesung?: number;
+  /** gilt laut Paket immer (daten.wirkungen_strukturiert[].gilt = „immer“): vorausgewählt, abwählbar;
+   *  bei Wirkungen für einen Zaubertypus nur, wenn der Zauber diesen Typus hat */
   immer?: boolean;
 }
 
-const B_HINWEIS = new Set(['schwierigkeit', 'wirkungsdauer', 'reichweite', 'erfolgsgrade', 'zauberschaden', 'zauberkosten', 'zauberdauer']);
+const B_HINWEIS = new Set(['schwierigkeit', 'wirkungsdauer', 'reichweite', 'erfolgsgrade', 'zauberschaden', 'zauberkosten', 'zauberdauer', 'ausloesezeit']);
 
 /**
  * Wirkungen auf Zaubermechanik (Kosten, Zauberdauer, Schwierigkeit, Reichweite …) für einen Zauber dieser Schule.
@@ -339,7 +342,8 @@ export function zauberAnpassungen(k: Katalog, liste: CharakterWirkung[], schule:
     // nur für Zauber eines Typus (Feld zauber_typus); Typen unbekannt → anbieten, die Lage entscheidet der Spieler
     if (w.zauber_typus && zauberTypen && !zauberTypen.includes(w.zauber_typus)) return;
     // Kosten und Zauberdauer derselben Meisterschaft gehören zusammen (z. B. Auge des Zauberers: +5 Ticks und (K)4V2) → gleiche id
-    const basis = { id: cw.quelle, quelle: cw.quelleName, bedingung: w.bedingung, beleg: w.beleg, ...(w.gilt === 'immer' ? { immer: true } : {}) };
+    const immer = w.gilt === 'immer' && (!w.zauber_typus || !!zauberTypen?.includes(w.zauber_typus));
+    const basis = { id: cw.quelle, quelle: cw.quelleName, bedingung: w.bedingung, beleg: w.beleg, ...(immer ? { immer: true } : {}) };
     if (w.bezug === 'zauberkosten') {
       const d = kostenDelta(w.art, w.wert, zauberKanalisiert);
       const text = `Kosten ${w.art === 'kosten_gesenkt' ? '−' : '+'}${w.wert}`;
@@ -350,6 +354,11 @@ export function zauberAnpassungen(k: Katalog, liste: CharakterWirkung[], schule:
       && (w.art === 'wert_erhoeht' || w.art === 'wert_gesenkt')) {
       const wert = w.art === 'wert_gesenkt' ? -w.wert : w.wert;
       out.push({ ...basis, art: 'dauer', text: `Zauberdauer ${wert > 0 ? '+' : '−'}${Math.abs(wert)} ${w.einheit === 'ticks' ? 'Ticks' : 'Minuten'}`, dauer: { wert, einheit: w.einheit } });
+      return;
+    }
+    if (w.bezug === 'ausloesezeit' && typeof w.wert === 'number' && (w.art === 'wert_erhoeht' || w.art === 'wert_gesenkt')) {
+      const wert = w.art === 'wert_gesenkt' ? -w.wert : w.wert;
+      out.push({ ...basis, art: 'ausloesung', text: `Auslösezeit ${wert > 0 ? '+' : '−'}${Math.abs(wert)} ${Math.abs(wert) === 1 ? 'Tick' : 'Ticks'}`, ausloesung: wert });
       return;
     }
     out.push({ ...basis, art: 'hinweis', text: wirkungKurz(w) });

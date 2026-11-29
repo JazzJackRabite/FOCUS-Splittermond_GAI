@@ -31,3 +31,29 @@ describe('Angriffswert aus Fertigkeit und Waffenattributen', () => {
     expect(c.getAttackValue('Handgemenge', [])).toBe(c.getSkillValue('Handgemenge') + c.getSkillBonus('Handgemenge'));
   });
 });
+
+describe('Mindestattribute (GRW S. 165, 186)', () => {
+  it('Fehlbetrag: Summe der fehlenden Punkte, STÄ wie STA', async () => {
+    const { mindestFehlbetrag } = await import('../regelwerk/ausruestung');
+    expect(mindestFehlbetrag({ 'KON': 2, 'STÄ': 3 }, { KON: 2, STA: 1 })).toBe(2);
+    expect(mindestFehlbetrag({ 'BEW': 3 }, { BEW: 4 })).toBe(0);
+    expect(mindestFehlbetrag(undefined, { BEW: 1 })).toBe(0);
+  });
+
+  it('Streitaxt aus dem Paket hat Mindestattribute KON 2, STÄ 3', () => {
+    expect(waffeImPaket({ name: 'Streitaxt' })!.mindestattribute).toEqual({ 'KON': 2, 'STÄ': 3 });
+  });
+
+  it('Rüstung mit zu wenig Stärke: Fehlbetrag auf Behinderung und Tick-Zuschlag', async () => {
+    const { alleAusruestung } = await import('../regelwerk/ausruestung');
+    const kette = alleAusruestung().find((i) => i.type === 'armor' && i.name === 'Kette, leicht')!;
+    const mit = (sta: number) => calculateCharacter({ ...DEFAULT_STATE,
+      attrBase: { ...(DEFAULT_STATE as CharacterState).attrBase, STA: sta },
+      inventory: [{ ...(kette as object), id: 'k', quantity: 1, equipped: true } as never] } as CharacterState);
+    const genug = mit(3); const zuWenig = mit(1);
+    const fehl = Math.max(0, 2 - zuWenig.currentAttributes.STA) - Math.max(0, 2 - genug.currentAttributes.STA);
+    expect(fehl).toBeGreaterThan(0);
+    expect(zuWenig.armorHandicap - genug.armorHandicap).toBe(fehl);
+    expect(zuWenig.gearTickModifier - genug.gearTickModifier).toBe(fehl);
+  });
+});

@@ -16,6 +16,7 @@ import { abgeleiteteFuerCharakter, wirkungenFuerCharakter, type CharakterWirkung
 import { reliktWiderstandFuerCharakter } from '../regelwerk/relikte';
 import { grwAlleFertigkeiten, grwAttribute, grwFertigkeitsKategorien, grwFertigkeitsattribute, grwGesundheitsstufen, grwRassen, staerkenBudget, erschaffungsGrenzen } from '../regelwerk/grwListen';
 import { ausruestungsMinderung, traglast, wundabzugMinderung } from '../regelwerk/spielwirkungen';
+import { mindestattributeVon, mindestFehlbetrag } from '../regelwerk/ausruestung';
 
 export interface CharacterCalculationResult {
   getAttrValue: (key: string) => number;
@@ -183,18 +184,20 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
   // Meisterschaften, die Behinderung und Tick-Zuschlag von Rüstung bzw. Schild senken (Wirkungen mit gilt_fuer aus dem Paket, GRW S. 137)
   const minderung = ausruestungsMinderung(state);
 
+  // Mindestattribute von Rüstung und Schild nicht erreicht: Fehlbetrag auf Behinderung und Tick-Zuschlag (GRW S. 165)
+  const fehl = (it: (typeof equippedItems)[number]) => mindestFehlbetrag(mindestattributeVon(it), currentAttributes as unknown as Record<string, number>);
   const armorHandicapRaw = equippedItems
     .filter((it) => it.type === 'armor' || (it.handicap !== undefined && it.type !== 'shield'))
-    .reduce((sum, it) => sum + (Number(it.handicap) || 0), 0);
+    .reduce((sum, it) => sum + (Number(it.handicap) || 0) + fehl(it), 0);
   const armorHandicap = Math.max(0, armorHandicapRaw - minderung.ruestung.behinderung);
 
   const shieldHandicapRaw = equippedItems
     .filter((it) => it.type === 'shield')
-    .reduce((sum, it) => sum + (Number(it.handicap) || 0), 0);
+    .reduce((sum, it) => sum + (Number(it.handicap) || 0) + fehl(it), 0);
   const shieldHandicap = Math.max(0, shieldHandicapRaw - minderung.schild.behinderung);
 
   // Tick-Zuschlag von Rüstung und Schild, gesenkt durch Rüstungsträger II bzw. Starker Schildarm II (nie unter 0)
-  const tickVon = (schild: boolean) => equippedItems.filter((it) => (it.type === 'shield') === schild).reduce((sum, it) => sum + (Number(it.tickModifier) || 0), 0);
+  const tickVon = (schild: boolean) => equippedItems.filter((it) => (it.type === 'shield') === schild && (it.type === 'shield' || it.type === 'armor' || it.tickModifier !== undefined)).reduce((sum, it) => sum + (Number(it.tickModifier) || 0) + fehl(it), 0);
   const gearTickModifier = Math.max(0, tickVon(false) - minderung.ruestung.tick_zuschlag) + Math.max(0, tickVon(true) - minderung.schild.tick_zuschlag);
 
   const overweightHandicap = state.ignoreEncumbrance || !tl ? 0 : Math.max(0, totalLoad - loadCapacity) * tl.behinderungJeLastpunkt;

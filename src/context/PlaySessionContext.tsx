@@ -1,4 +1,4 @@
-import { waffeImPaket, waffenlosImPaket } from '../regelwerk/ausruestung';
+import { mindestFehlbetrag, waffeImPaket, waffenlosImPaket } from '../regelwerk/ausruestung';
 import { fokusDurchZustaende, zustandswerte } from '../regelwerk/zustandswerte';
 import { alleZustaende, nachPause, ohneNatuerlicheHeilung } from '../regelwerk/zustaende';
 import React, { createContext, useContext, useState, useMemo, useEffect, useRef, ReactNode } from 'react';
@@ -386,7 +386,9 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     const foundWeapon = characterWeapons.find((w) => w.name === weaponName);
     // Angriffswert: Punkte der Kampffertigkeit + die Attribute der Waffe aus dem Paket (GRW S. 185)
     const waffe = skill === 'Handgemenge' && weaponName === 'Waffenlos' ? waffenlosImPaket() : waffeImPaket(foundWeapon ?? { id: weaponData?.id, name: weaponName, weaponSkill: skill });
-    const totalVal = getAttackValue(skill, waffe?.kampfAttribute ?? []);
+    // Mindestattribute der Waffe nicht erreicht: Fehlbetrag vom Angriff ab, auf die WGS auf (GRW S. 186)
+    const mindestFehl = mindestFehlbetrag(waffe?.mindestattribute, currentAttributes as unknown as Record<string, number>);
+    const totalVal = getAttackValue(skill, waffe?.kampfAttribute ?? []) - mindestFehl;
 
     const payload: AttackWeaponData = {
       name: weaponName,
@@ -399,6 +401,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       equipped: foundWeapon?.equipped ?? true,
       ...weaponData,
     };
+    if (mindestFehl > 0) payload.wgs = (Number(payload.wgs) || 0) + mindestFehl;
 
     setAttackTarget({
       weapon: payload,

@@ -1,4 +1,4 @@
-import { standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
+import { heiltraenke, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
 import { fokusDurchZustaende, mitZustaenden, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
 import { alleZustaende, zustandHatStufe, zustandQuelle } from '../../regelwerk/zustaende';
 import { Rauten, Knopf, Wahlknopf, Leistenknopf, Feldknopf } from '../../fundament';
@@ -1386,8 +1386,19 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           maxLP={maxLP}
           currentHealthSlots={healthSlots}
           activeConditions={conditions}
-          onApplyHeal={({ consumedHealed, exhaustedHealed, channeledHealed, kanalisiertFreigegeben = 0, conditionsToRemove, note, healMethod }) => {
+          vorrat={Object.fromEntries(heiltraenke().map((t) => [t.id, (state.inventory ?? []).filter((i) => i.name === t.name).reduce((n, i) => n + (i.quantity ?? 1), 0)]))}
+          onApplyHeal={({ consumedHealed, exhaustedHealed, channeledHealed, kanalisiertFreigegeben = 0, conditionsToRemove, note, healMethod, trankId }) => {
             const totalHealed = consumedHealed + exhaustedHealed + channeledHealed;
+            // benutzter Heiltrank: einen aus dem Gepäck abziehen
+            const trank = trankId ? heiltraenke().find((t) => t.id === trankId) : undefined;
+            const imGepaeck = trank ? (state.inventory ?? []).find((i) => i.name === trank.name && (i.quantity ?? 1) > 0) : undefined;
+            if (imGepaeck) {
+              const rest = (imGepaeck.quantity ?? 1) - 1;
+              dispatch(rest > 0
+                ? { type: 'UPDATE_INVENTORY_ITEM', payload: { id: imGepaeck.id, updates: { quantity: rest } } }
+                : { type: 'REMOVE_INVENTORY_ITEM', payload: { id: imGepaeck.id } });
+              toast.success(`${trank!.name} benutzt (noch ${rest} im Gepäck)`);
+            }
             if (kanalisiertFreigegeben > 0) {
               session.logAndDispatch(
                 { type: 'PLAY_KANALISIERT_FREIGEBEN', payload: { amount: kanalisiertFreigegeben } },

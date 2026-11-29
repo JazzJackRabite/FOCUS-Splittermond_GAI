@@ -537,10 +537,12 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
                   <span className="text-leise shrink-0 font-medium">Voraussetzungen:</span>
                   <span
                     className={`font-semibold text-right flex items-center gap-1 ${
-                      currentValidation?.prerequisitesMet ? 'text-unverletzt' : 'text-gold'
+                      currentValidation?.prerequisitesMet && !currentValidation.prerequisiteReason ? 'text-unverletzt' : 'text-gold'
                     }`}
+                    data-testid="voraussetzung-status"
                   >
-                    <span>{currentValidation?.prerequisitesMet ? '✓ Erfüllt:' : 'Fehlend:'}</span>
+                    {/* offen (z. B. Gottheit nicht erfasst): nicht als erfüllt anzeigen – die Spielleitung entscheidet */}
+                    <span>{currentValidation?.prerequisitesMet ? (currentValidation.prerequisiteReason ? 'Prüft die Spielleitung:' : '✓ Erfüllt:') : 'Fehlend:'}</span>
                     <span>{selectedEntry.prerequisiteText}</span>
                   </span>
                 </div>

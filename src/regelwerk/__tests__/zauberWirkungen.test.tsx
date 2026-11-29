@@ -68,6 +68,18 @@ describe('Magieschule', () => {
     expect(a.find(x => x.quelle === 'Sparsamer Zauberer')?.immer).toBe(true);
     expect(a.find(x => x.quelle === 'Auge des Zauberers')?.immer).toBeUndefined();
   });
+  it('Schnelle Reaktion senkt die Auslösezeit von Bannzaubern, Effektive Bewegung gilt immer für den Typus Bewegung stärken (GRW S. 202, 204)', () => {
+    const REAKTION = 'grw:meisterschaft:bannmagie:schnelle-reaktion';
+    const BEWEGUNG = 'grw:meisterschaft:bewegungsmagie:effektive-bewegung';
+    const l = wirkungenDesCharakters(K, [REAKTION, BEWEGUNG], {});
+    const bann = zauberAnpassungen(K, l, 'Bannmagie', false);
+    expect(bann).toEqual([expect.objectContaining({ quelle: 'Schnelle Reaktion', art: 'ausloesung', ausloesung: -2, immer: true })]);
+    const mitTypus = zauberAnpassungen(K, l, 'Bewegungsmagie', true, ['Bewegung stärken']);
+    expect(mitTypus).toEqual([expect.objectContaining({ quelle: 'Effektive Bewegung', art: 'kosten', immer: true })]);
+    // Typus unbekannt: angeboten, aber nicht vorausgewählt; anderer Typus: nicht angeboten
+    expect(zauberAnpassungen(K, l, 'Bewegungsmagie', true)[0].immer).toBeUndefined();
+    expect(zauberAnpassungen(K, l, 'Bewegungsmagie', true, ['Bewegung'])).toEqual([]);
+  });
   it('Wirkung mit zauber_typus nur für Zauber dieses Typus (erfundenes Beispiel)', () => {
     const cw = { ...liste.find(x => x.quelle === SPARSAM)!, quelle: 'test:meisterschaft:x', quelleName: 'Testmeisterschaft', quelleTyp: 'staerke' as const };
     const w = { ...cw, wirkung: { ...cw.wirkung, art: 'kosten_erhoeht', wert: '3V3', bezug: 'zauberkosten', zauber_typus: 'Animierung' } };
@@ -90,6 +102,21 @@ describe('Zauber-Dialog', () => {
   const liste = wirkungenDesCharakters(K, [SPARSAM, AUGE], { [SPARSAM]: ['Feuermagie'], [AUGE]: ['Feuermagie'] });
   const spell = { name: 'Testzauber', school: 'Feuermagie', grade: 1, cost: '4V1', castTime: '9 Ticks', range: '5 m', duration: 'sofort', description: '' } as never;
   const leer = () => {};
+
+  it('Schnelle Reaktion: Auslösezeit eines Bannzaubers 3 → 1 Tick, vorausgewählt', () => {
+    const l = wirkungenDesCharakters(K, ['grw:meisterschaft:bannmagie:schnelle-reaktion'], {});
+    const bann = { ...(spell as object), name: 'Bann-Testzauber', school: 'Bannmagie' } as never;
+    render(
+      <CharacterContext.Provider value={{ state: DEFAULT_STATE, dispatch: leer, calc: { wirkungen: { liste: l, fertigkeitsBoni: {} } } as never }}>
+        <CastSpellModal spell={bann} schoolSkillTotal={10} schoolSkillName="Bannmagie" availableFocus={20} maxFO={20}
+          focusState={{ exhausted: 0, channeled: 0, consumed: 0 } as never} splitterpunkte={3}
+          onClose={leer} onCastSuccess={leer} onCastFailure={leer} onSpendSplitterpunkt={leer} />
+      </CharacterContext.Provider>,
+    );
+    expect(screen.getByText(/^1 Ticks/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Schnelle Reaktion/ }));
+    expect(screen.queryByText(/^1 Ticks/)).toBeNull();
+  });
 
   it('Sparsamer Zauberer senkt die Grundkosten, Auge des Zauberers verlängert die Zauberdauer', () => {
     render(
