@@ -1180,7 +1180,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                   Formel: <strong className="text-schaden">{weapon.damage || '1W6'}</strong>
                   {selectedManeuver.extraDamageFormula && ` + ${selectedManeuver.extraDamageFormula}`}
                   {extraSpellDmg > 0 && ` + ${extraSpellDmg} Zauber`}
-                  {!streiftreffer && egDamageSpent > 0 && ` + ${egDamageSpent * wuchtJeEg} EG`}
+                  {!streiftreffer && egDamageSpent > 0 && ` + ${egDamageSpent * wuchtJeEg} Wucht`}
                 </span>
               </div>
 
@@ -1209,7 +1209,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     : `Schaden würfeln (${weapon.damage || '1W6'}${
                         selectedManeuver.extraDamageFormula ? ` + ${selectedManeuver.extraDamageFormula}` : ''
                       }${extraSpellDmg > 0 ? ` + ${extraSpellDmg} Zauber` : ''}${
-                        !streiftreffer && egDamageSpent > 0 ? ` + ${egDamageSpent * wuchtJeEg} EG` : ''
+                        !streiftreffer && egDamageSpent > 0 ? ` + ${egDamageSpent * wuchtJeEg} Wucht` : ''
                       })`}
                 </span>
               </Knopf>
@@ -1236,7 +1236,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                       )}
                       {egDamageSpent > 0 && (
                         <span className="text-xs text-unverletzt tabular-nums">
-                          + {egDamageSpent * wuchtJeEg} EG
+                          + {egDamageSpent * wuchtJeEg} Wucht
                         </span>
                       )}
                     </div>
@@ -1317,7 +1317,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     <span>
                       Schaden würfeln ({weapon.damage || '1W6'}
                       {selectedManeuver.extraDamageFormula ? ` + ${selectedManeuver.extraDamageFormula}` : ''}
-                      {!streiftreffer && egDamageSpent > 0 ? ` + ${egDamageSpent * wuchtJeEg} EG` : ''})
+                      {!streiftreffer && egDamageSpent > 0 ? ` + ${egDamageSpent * wuchtJeEg} Wucht` : ''})
                     </span>
                   </Knopf>
                 </div>

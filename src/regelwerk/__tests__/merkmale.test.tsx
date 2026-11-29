@@ -119,7 +119,7 @@ describe('Schadenswurf mit Merkmalen', () => {
   it('ohne Merkmale unverändert', () => {
     const r = executeAttackDamageRoll({ baseFormula: '2W6+1', egBonusDamage: 2, zufall: wuerfel(6, 1, 6) });
     expect(r.grossDamage).toBe(10);
-    expect(r.breakdownText).toBe('[1, 6] + 1 + 2 EG = 10 Brutto → 10 Netto');
+    expect(r.breakdownText).toBe('[1, 6] + 1 + 2 Bonus = 10 Brutto → 10 Netto');
   });
 });
 

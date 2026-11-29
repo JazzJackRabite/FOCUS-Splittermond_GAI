@@ -14,7 +14,7 @@ import {
   type PrerequisiteCheckResult,
 } from '../../utils/prerequisiteValidator';
 import type { Mastery } from '../../types';
-import { grwAllgemeineKampfmeisterschaften, grwAllgemeineMagiemeisterschaften, grwFertigkeitsKategorien,
+import { allgemeineKampfgruppenFuer, grwAllgemeineKampfmeisterschaftenFuer, grwAllgemeineMagiemeisterschaften, grwFertigkeitsKategorien,
   schwerpunktAuswahl, schwerpunktHoechstensJeHeldengrad, schwerpunktRegel } from '../../regelwerk/grwListen';
 
 interface MasteryModalProps {
@@ -38,6 +38,8 @@ interface MasteryModalProps {
   skills?: Record<string, number>;
   resources?: Array<{ name: string; level?: number; [k: string]: any }>;
   spells?: Array<{ name: string; school?: string; [k: string]: any }>;
+  /** Stärken des Charakters (Voraussetzungen wie „Stärke Priester“) */
+  strengths?: Array<{ name: string; level?: number; [k: string]: any }>;
   culture?: string;
   race?: string;
   creationMode?: boolean;
@@ -57,6 +59,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
   skills,
   resources,
   spells,
+  strengths,
   culture,
   race,
   creationMode = false,
@@ -85,13 +88,14 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
       skills: skills || { [skillName]: skillVal },
       resources: resources || [],
       spells: spells || [],
+      strengths: strengths || [],
       culture,
       race,
       mode: creationMode ? ('creation' as const) : ('xp' as const),
       creationBudget,
       isCreationBonus,
     };
-  }, [allCharacterMasteries, existingMasteries, skills, skillName, skillVal, resources, spells, culture, race, creationMode, creationBudget, isCreationBonus]);
+  }, [allCharacterMasteries, existingMasteries, skills, skillName, skillVal, resources, spells, strengths, culture, race, creationMode, creationBudget, isCreationBonus]);
 
   const { katalog } = useRegelwerk();
   // Schwerpunkte der Fertigkeit (Paket: Einträge vom Typ „schwerpunkt“); Name der Meisterschaft „Schwerpunkt: X (S1)“
@@ -107,7 +111,9 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
     let opts: DbMasteryEntry[] = getResolvedMasteries(skillName);
     if (grwFertigkeitsKategorien().COMBAT.includes(skillName)) {
       // General combat masteries (+ allgemeine Kampf-/Nahkampfmeisterschaften aus geladenen Regelpaketen)
-      opts = [...opts, ...grwAllgemeineKampfmeisterschaften(), ...getResolvedMasteries('Allgemeine Nahkampfmeisterschaften'), ...getResolvedMasteries('Allgemeine Kampfmeisterschaften')];
+      // nur die Gruppen, die für diese Fertigkeit gelten: Nahkampf-Gruppe nicht für Schuss- und Wurfwaffen (GRW S. 95)
+      const gruppen = allgemeineKampfgruppenFuer(skillName);
+      opts = [...opts, ...grwAllgemeineKampfmeisterschaftenFuer(skillName), ...gruppen.flatMap((g) => getResolvedMasteries(g))];
     }
     if (grwFertigkeitsKategorien().MAGIC.includes(skillName)) {
       // General magic masteries (+ aus geladenen Regelpaketen)

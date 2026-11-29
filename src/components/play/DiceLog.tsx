@@ -333,7 +333,7 @@ export const DiceLog: React.FC<DiceLogProps> = ({
                         Gewürfelt: <span className="font-bold">[{r.d10s.join(', ')}]</span>
                         {r.baseVal > 0 && <span> + {r.baseVal} (Basis)</span>}
                         {r.modifier !== 0 && <span> {r.modifier > 0 ? `+ ${r.modifier}` : `- ${Math.abs(r.modifier)}`}</span>}
-                        {r.target !== undefined && <span> vs. KW {r.target}</span>}
+                        {r.target !== undefined && <span> gegen {r.target}</span>}
                       </div>
                     </div>
                   </div>

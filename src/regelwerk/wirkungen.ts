@@ -136,6 +136,8 @@ function bezugText(w: Wirkung): string {
   if (b === 'zustandsabzug' && w.zustand_ref?.text) return `Abzüge durch ${w.zustand_ref.text}`;
   if (b.startsWith('attributproben:')) return `Proben mit ${b.slice(15)}`;
   if (b.startsWith('attribut:')) return b.slice(9);
+  // Behinderung/Tick-Zuschlag nur von Rüstung bzw. Schild (gilt_fuer aus dem Paket)
+  if ((b === 'behinderung' || b === 'tick_zuschlag') && w.gilt_fuer) return `${BEZUG_TEXT[b]} (${w.gilt_fuer === 'schild' ? 'Schild' : 'Rüstung'})`;
   return BEZUG_TEXT[b] ?? b;
 }
 

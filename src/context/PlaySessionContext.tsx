@@ -1,7 +1,8 @@
 import { waffeImPaket, waffenlosImPaket } from '../regelwerk/ausruestung';
 import { fokusDurchZustaende, zustandswerte } from '../regelwerk/zustandswerte';
 import { alleZustaende, nachPause, ohneNatuerlicheHeilung } from '../regelwerk/zustaende';
-import React, { createContext, useContext, useState, useMemo, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useMemo, useEffect, useRef, ReactNode } from 'react';
+import { getActiveProfileId } from '../hooks/useLocalStorage';
 import { toast } from 'react-hot-toast';
 import type {
   Begleiter,
@@ -179,6 +180,21 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
   // State
   const [protocolHistory, setProtocolHistory] = useState<LogEntry[]>([]);
   const [playHistory, setPlayHistory] = useState<{ playState: PlayState; protocolHistory: LogEntry[]; begleiter?: Begleiter['zustand'][] }[]>([]);
+  // Protokoll und Rückgängig gehören zum geladenen Charakter: beim Wechsel leeren,
+  // sonst schriebe „Rückgängig“ den Spielstand des vorigen Charakters in den neuen.
+  const profilId = getActiveProfileId();
+  const vorigesProfil = useRef(profilId);
+  useEffect(() => {
+    if (vorigesProfil.current === profilId) return;
+    vorigesProfil.current = profilId;
+    setPlayHistory([]);
+    setProtocolHistory([]);
+    // offene Proben-, Zauber- und Angriffsdialoge gehören ebenfalls zum vorigen Charakter
+    setRollConfig(null);
+    setCastSpellTarget(null);
+    setAttackTarget(null);
+    setRestResultModal(null);
+  }, [profilId]);
   const [rollConfig, setRollConfig] = useState<RollModalConfig | null>(null);
   const [castSpellTarget, setCastSpellTarget] = useState<Spell | null>(null);
   const [attackTarget, setAttackTarget] = useState<AttackTargetConfig | null>(null);

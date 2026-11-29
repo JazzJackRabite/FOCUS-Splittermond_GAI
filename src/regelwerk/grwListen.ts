@@ -149,6 +149,22 @@ export function grwMeisterschaften(k: Katalog | null = aktiverKatalog()): Record
   return MEISTER_CACHE.get(l)!;
 }
 export const grwAllgemeineKampfmeisterschaften = (k: Katalog | null = aktiverKatalog()): MasteryEntry[] => listen(k)?.allgemeinKampf ?? [];
+/** Namen der allgemeinen Kampf-Meisterschaftsgruppen, die für eine Kampffertigkeit gelten (daten.gilt_fuer_refs der Gruppe) */
+export function allgemeineKampfgruppenFuer(skill: string, k: Katalog | null = aktiverKatalog()): string[] {
+  if (!k) return [...ALLG_KAMPF];
+  const out: string[] = [];
+  for (const e of Object.values(k.eintraege)) {
+    if (e.typ !== 'meisterschaftsgruppe' || !ALLG_KAMPF.has(e.name)) continue;
+    const refs: { text?: string }[] = e.daten.gilt_fuer_refs ?? [];
+    if (refs.some((r) => (ANZEIGE[r.text ?? ''] ?? r.text) === skill)) out.push(e.name);
+  }
+  return out;
+}
+/** Allgemeine Kampfmeisterschaften des GRW, die für diese Kampffertigkeit gelten (Nahkampf-Gruppe nur für Nahkampffertigkeiten) */
+export function grwAllgemeineKampfmeisterschaftenFuer(skill: string, k: Katalog | null = aktiverKatalog()): MasteryEntry[] {
+  const gruppen = new Set(allgemeineKampfgruppenFuer(skill, k));
+  return grwAllgemeineKampfmeisterschaften(k).filter((m) => gruppen.has(m.skill ?? ''));
+}
 export const grwAllgemeineMagiemeisterschaften = (k: Katalog | null = aktiverKatalog()): MasteryEntry[] => listen(k)?.allgemeinMagie ?? [];
 export const grwStaerken = (k: Katalog | null = aktiverKatalog()): StrengthData[] => listen(k)?.staerken ?? [];
 export const grwSchwaechen = (k: Katalog | null = aktiverKatalog()): Schwaeche[] =>

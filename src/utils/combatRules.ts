@@ -575,7 +575,7 @@ export function executeAttackDamageRoll(input: DamageRollInput): DamageRollResul
   // Construct readable breakdown
   const dicePart = `[${baseDice.join(', ')}]${verworfen.length ? ` (verworfen ${verworfen.join(', ')})` : ''}${kritischBonus ? ` + ${kritischBonus} Höchstwurf` : ''}${merkmalSchadenFest ? ` ${merkmalSchadenFest > 0 ? '+' : '−'} ${Math.abs(merkmalSchadenFest)} Merkmal` : ''}`;
   const bonusPart = parsed.bonus !== 0 ? (parsed.bonus > 0 ? ` + ${parsed.bonus}` : ` - ${Math.abs(parsed.bonus)}`) : '';
-  const egPart = input.egBonusDamage > 0 ? ` + ${input.egBonusDamage} EG` : '';
+  const egPart = input.egBonusDamage > 0 ? ` + ${input.egBonusDamage} Bonus` : '';
   const manPart = (maneuverDice.length > 0 ? ` + Manöver [${maneuverDice.join(', ')}]${maneuverBonus ? ` + ${maneuverBonus}` : ''}` : '') + (fest ? ` + ${fest} Manöver` : '');
   const multPart = (multiplier === 0.5 ? ' halbiert' : multiplier === 0 ? ' kein Schaden' : multiplier !== 1 ? ` × ${multiplier}` : '') + (abzug ? ` − ${abzug} Streiftreffer` : '');
   const armorPart = rawArmor > 0

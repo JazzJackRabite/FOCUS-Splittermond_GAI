@@ -1407,6 +1407,25 @@ Schwächen, Priester); Schwächen ohne Kostenzeile.
   eigene Worte bzw. den Verweis aufs Paketfeld ersetzt (FUNDAMENT 1.3): besitzer.ts (Ressource Golem), golem.ts (zwei
   Kommentare). Die übrigen Treffer stammen aus dem GRW (S. 74, 187).
 
+## Stand 66 (29.11.2026): Fehler aus dem Praxistest mit sieben Archetypen auf 2000 EP
+
+Alle sieben Archetypen aus dem GRW auf 2000 EP gesteigert, jeder in eine andere Richtung (Priester/Fels, Fernkampf/Tiere,
+Klinge/Schild/Anführen, Alchemie/Heilung, Heimlichkeit/Schatten, Feuer/Kampfmagie, Kettenwaffen/Wasser/Schutz). Richtig waren:
+Steigerungskosten und Höchstwerte je Heldengrad (GRW S. 87–88), Heldengrade bei 100/300/600 EP, freie Meisterschaften und
+Zauber je erreichter Schwelle (GRW S. 92, 200) einschließlich niedrigerer Schwellen, Großmeister-Würfel (GRW S. 92),
+Fokuskosten mit Erfolgsgraden (GRW S. 221–222), Wundabzüge mit Schmerzwiderstand, Sterbend verhindert Heilung, Ruhephase.
+Behoben:
+- Meisterschaftsdialog: Voraussetzungen wie „Stärke Priester“ sahen die Stärken des Charakters nicht (sie wurden dem
+  Dialog nicht übergeben); Missionar (GRW S. 110) war damit auch für Priester gesperrt.
+- Allgemeine Nahkampfmeisterschaften (GRW S. 95: „bei jeder Nahkampffertigkeit“) wurden auch bei Schuss- und Wurfwaffen
+  angeboten; jetzt nach `gilt_fuer_refs` der Meisterschaftsgruppe.
+- Protokoll, „Rückgängig“ und offene Proben-/Zauber-/Angriffsdialoge blieben beim Wechsel des Charakters stehen;
+  „Rückgängig“ hätte den Spielstand des vorigen Charakters in den neuen geschrieben. Beim Wechsel wird jetzt geleert.
+- Würfelprotokoll: „vs. KW 27“ bei jeder Probe mit Schwierigkeit, jetzt „gegen 27“.
+- Schadensaufstellung: der Wuchtangriff-Bonus hieß „+ 6 EG“, obwohl es 6 Schadenspunkte aus 3 EG sind; jetzt „Wucht“
+  bzw. „Bonus“.
+- Wirkungsliste: Behinderung/Tick-Zuschlag nennen jetzt, ob sie für Rüstung oder Schild gelten (Starker Schildarm, GRW S. 137).
+
 ## Google AI Studio
 
 Unverändert eine Vite-/React-App mit `metadata.json` im Wurzelordner; Import über „Import from GitHub“, Hosting über Cloud Run.
