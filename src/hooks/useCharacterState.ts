@@ -971,7 +971,9 @@ export function baseCharacterReducer(
         if (slots[i].type === 'consumed') consumedIndices.push(i);
       }
       // Heal the last lpHealAmount (or konAmount*2) consumed slots (from the right / back)
-      const healAmount = lpHealAmount !== undefined ? lpHealAmount : Math.max(1, konAmount * 2);
+      // Segen der Mondkraft: in dieser Ruhephase mehrfach regenerieren (Anzahl aus dem Paket, beim Einsatz gesetzt)
+      const regenerationen = Math.max(1, state.playState.segenRegenerationen ?? 1);
+      const healAmount = (lpHealAmount !== undefined ? lpHealAmount : Math.max(1, konAmount * 2)) * regenerationen;
       const toHeal = heilungGesperrt ? 0 : Math.min(healAmount, consumedIndices.length);
       for (let j = consumedIndices.length - 1; j >= consumedIndices.length - toHeal; j--) {
         slots[consumedIndices[j]] = { type: 'empty' };
@@ -993,6 +995,8 @@ export function baseCharacterReducer(
           conditions: newConditions,
           dyingLevel: heilungGesperrt ? state.playState.dyingLevel : 0,
           ruhephasenTag: (state.playState.ruhephasenTag ?? 0) + 1,
+          zauberGesperrtBis: state.playState.zauberGesperrtBis === 'Ruhephase' ? undefined : state.playState.zauberGesperrtBis,
+          segenRegenerationen: undefined,
         },
       };
     }
@@ -1157,6 +1161,10 @@ export function baseCharacterReducer(
           conditions: [...currentConditions, action.payload],
         },
       };
+    }
+
+    case 'PLAY_FELDER': {
+      return { ...state, playState: { ...state.playState, ...action.payload } };
     }
 
     case 'PLAY_REMOVE_CONDITION': {

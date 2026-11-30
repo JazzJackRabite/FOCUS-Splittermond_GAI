@@ -1,4 +1,4 @@
-import { heiltraenke, splitterWiderstand, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
+import { heiltraenke, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
 import { fokusDurchZustaende, mitZustaenden, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
 import { alleZustaende, zustandHatStufe, zustandQuelle } from '../../regelwerk/zustaende';
 import { Rauten, Knopf, Wahlknopf, Leistenknopf, Feldknopf } from '../../fundament';
@@ -17,6 +17,7 @@ import {
 import { useCharacter } from '../../context/CharacterContext';
 import { usePlaySession } from '../../context/PlaySessionContext';
 import { AktiveAbwehr } from './AktiveAbwehr';
+import { Splittergaben } from './Splittergaben';
 import { grwGesundheitsstufen } from '../../regelwerk/grwListen';
 import { zustandTooltip } from '../../utils/conditionModifiers';
 import { toast } from 'react-hot-toast';
@@ -164,7 +165,6 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
   } = calc;
 
   const { healthSlots, focus, splitterPoints, channeledSpells, dyingLevel } = playState;
-  const spWiderstand = splitterWiderstand();
   const [abwehrOffen, setAbwehrOffen] = useState(false);
   const conditions = playState.conditions ?? [];
   const tempHP = playState.tempHP ?? 0;
@@ -203,17 +203,25 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
   // Zauberboni auf abgeleitete Werte sind auf den Höchstbonus aus Zauberei begrenzt (GRW S. 18–19)
   const hoechstbonusZauber = zauberHoechstbonus(calc);
   const activeSpellMods = useMemo(() => getActiveSpellModifiers(channeledSpells, hoechstbonusZauber), [channeledSpells, hoechstbonusZauber]);
-  const effectiveWoundPenalty = Math.min(0, currentWoundPenalty + activeSpellMods.woundPenaltyReduction);
+  // Blutiges Antlitz, geheime Gabe: ein Gefährte trägt die eigenen Wundabzüge bzw. man trägt die eines Gefährten (GRW S. 83)
+  const effectiveWoundPenalty = (playState.wundabzugGetragen ? 0 : Math.min(0, currentWoundPenalty + activeSpellMods.woundPenaltyReduction))
+    + Math.min(0, playState.wundabzugUebernommen ?? 0);
   const woundPenaltyDisplay = effectiveWoundPenalty;
 
   // Zustände wirken auf die abgeleiteten Werte (Zahlen aus den Paketeinträgen, regelwerk/zustandswerte.ts)
   const zw = useMemo(() => zustandswerte(conditions), [conditions]);
   const effectiveGSW = mitZustaenden('GSW', derived.GSW + activeSpellMods.gswBonus, zw);
   const effectiveINI = mitZustaenden('INI', derived.INI, zw);
-  const effectiveVTD = mitZustaenden('VTD', derived.VTD + activeSpellMods.vtdBonus, zw);
+  // Splittergabe Widerstand gegen eine Probe (GRW S. 81), solange sie gilt
+  const spW = (w: 'VTD' | 'KW' | 'GW') => (playState.widerstandBonus?.wert === w ? playState.widerstandBonus.punkte : 0);
+  const effectiveVTD = mitZustaenden('VTD', derived.VTD + activeSpellMods.vtdBonus, zw) + spW('VTD');
   const effectiveSR = mitZustaenden('SR', (derived.SR || 0) + activeSpellMods.srBonus, zw);
-  const effectiveGW = mitZustaenden('GW', (derived.GW || 0) + activeSpellMods.gwBonus, zw);
-  const effectiveKW = mitZustaenden('KW', (derived.KW || 0) + activeSpellMods.kwBonus, zw);
+  const effectiveGW = mitZustaenden('GW', (derived.GW || 0) + activeSpellMods.gwBonus, zw) + spW('GW');
+  const effectiveKW = mitZustaenden('KW', (derived.KW || 0) + activeSpellMods.kwBonus, zw) + spW('KW');
+  const spMarke = (w: 'VTD' | 'KW' | 'GW') => spW(w) > 0 && (
+    <span className="text-[11px] text-schrift font-bold ml-1 px-1 rounded-knopf border border-gold" data-testid={`widerstand-sp-${w}`}
+      title="Splittergabe Widerstand gegen eine Probe (GRW S. 81)">+{spW(w)} SP</span>
+  );
 
   const formatConditionLabel = (c: StatusCondition) => {
     let lbl = c.key;
@@ -1106,6 +1114,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 <span className="text-[11px] uppercase tracking-widest text-leise block mb-1">VTD</span>
                 <span className="font-titel text-2xl font-bold text-schrift tabular-nums">
                   {effectiveVTD}
+                  {spMarke('VTD')}
                   {zw.plus.VTD !== 0 && <span className="text-[11px] text-schaden font-bold ml-1">({zw.plus.VTD > 0 ? '+' : ''}{zw.plus.VTD})</span>}
                   {zw.hinweise.length > 0 && <span className="text-[11px] text-erschoepft font-bold ml-1">(liegend)</span>}
                   {zw.plus.VTD === 0 && zw.hinweise.length === 0 && (
@@ -1144,7 +1153,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
               <div className="bg-erhoeht rounded-knopf px-2 py-3 border border-rahmen" title={[activeSpellMods.gwBonus > 0 ? `Geistiger Widerstand (+${activeSpellMods.gwBonus} Zauber)` : 'Geistiger Widerstand', zustandsErklaerung('GW', zw)].filter(Boolean).join('\n')}>
                 <span className="text-[11px] uppercase tracking-widest text-leise block mb-1">GW</span>
                 <span className="font-titel text-2xl font-bold text-schrift tabular-nums">
-                  {effectiveGW}
+                  {effectiveGW}{spMarke('GW')}
                   {zw.plus.GW !== 0 && <span className="text-[11px] text-schaden font-bold ml-1">({zw.plus.GW})</span>}
                   {activeSpellMods.gwBonus > 0 && (
                     <span className="text-[11px] text-schrift font-bold ml-0.5 bg-magie-grund px-1 py-0.2 rounded-knopf border border-magie">
@@ -1156,7 +1165,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
               <div className="bg-erhoeht rounded-knopf px-2 py-3 border border-rahmen" title={[activeSpellMods.kwBonus > 0 ? `Körperlicher Widerstand (+${activeSpellMods.kwBonus} Zauber)` : 'Körperlicher Widerstand', zustandsErklaerung('KW', zw)].filter(Boolean).join('\n')}>
                 <span className="text-[11px] uppercase tracking-widest text-leise block mb-1">KW</span>
                 <span className="font-titel text-2xl font-bold text-schrift tabular-nums">
-                  {effectiveKW}
+                  {effectiveKW}{spMarke('KW')}
                   {zw.plus.KW !== 0 && <span className="text-[11px] text-schaden font-bold ml-1">({zw.plus.KW})</span>}
                   {activeSpellMods.kwBonus > 0 && (
                     <span className="text-[11px] text-schrift font-bold ml-0.5 bg-magie-grund px-1 py-0.2 rounded-knopf border border-magie">
@@ -1194,25 +1203,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
 
           {/* Splittergabe Widerstand und neue Spielsitzung (GRW S. 81) */}
           <div className="flex flex-col gap-2 pt-2 border-t border-rahmen mt-3">
-            {spWiderstand && (
-              <Knopf data-testid="sp-widerstand" disabled={splitterPoints <= 0} title={`${spWiderstand.text} (${spWiderstand.quelle})`}
-                className="text-xs"
-                onClick={() => {
-                  const newSP = Math.max(0, splitterPoints - 1);
-                  session.logAndDispatch(
-                    { type: 'PLAY_SET_SPLITTER', payload: newSP },
-                    {
-                      category: 'splitter',
-                      title: `Widerstand +${spWiderstand.punkte} (Splittergabe)`,
-                      description: `Ein Widerstandswert (VTD, GW oder KW) +${spWiderstand.punkte} gegen eine Probe · ${newSP} SP übrig (${spWiderstand.quelle})`,
-                      badge: { text: '-1 SP', variant: 'gold' },
-                    }
-                  );
-                  toast.success(`Widerstand +${spWiderstand.punkte} für eine Probe`);
-                }}>
-                <Shield size={14} /> Widerstand +{spWiderstand.punkte} (1 SP)
-              </Knopf>
-            )}
+            <Splittergaben />
             <Knopf data-testid="sp-neue-sitzung" disabled={splitterPoints === maxSplitter} className="text-xs"
               title="Zu Beginn jeder Spielsitzung wird der Stand der Splitterpunkte auf den Normalwert gesetzt; überzählige Punkte verfallen (GRW S. 81)"
               onClick={() => {
@@ -1307,19 +1298,36 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           activeTempHP={activeTempHP}
           currentHealthSlots={healthSlots}
           aktiveZustaende={conditions}
-          onApplyDamage={({ kind, amount, spendSplitter, selectedConditions, note }) => {
-            if (spendSplitter && splitterPoints > 0) {
-              const newSP = splitterPoints - 1;
+          fokusFrei={focusAvailable}
+          onApplyDamage={({ kind, amount: gesamt, spendSplitter, resonanz: mitResonanz, aufFokus = 0, zuBetaeubung = 0, mondKosten = 0, mondText, selectedConditions, note }) => {
+            const sp = (spendSplitter ? 1 : 0) + mondKosten;
+            if (sp > 0 && splitterPoints >= sp) {
+              const newSP = splitterPoints - sp;
+              const teile = [spendSplitter ? `Schadensminderung${mitResonanz ? ' mit Resonanz' : ''}` : '', mondKosten ? mondText : ''].filter(Boolean).join(', ');
               session.logAndDispatch(
                 { type: 'PLAY_SET_SPLITTER', payload: newSP },
                 {
                   category: 'splitter',
-                  title: '1 Splitterpunkt eingesetzt (Schaden um 5 reduziert)',
-                  description: `Splitterpunkte auf ${newSP} SP gesetzt (GRW S. 81)`,
-                  badge: { text: '-1 SP', variant: 'warning' },
+                  title: `${sp} Splitterpunkt${sp > 1 ? 'e' : ''} eingesetzt (${teile})`,
+                  description: `Splitterpunkte auf ${newSP} SP gesetzt (GRW S. 81–83)`,
+                  badge: { text: `-${sp} SP`, variant: 'warning' },
                 }
               );
             }
+            // Geist der Gedanken: Teil des Schadens auf den Fokus (gleiche Art), verstärkt echter Schaden zu Betäubung
+            if (aufFokus > 0) {
+              session.logAndDispatch(
+                { type: 'PLAY_SPEND_FOCUS', payload: { kind, amount: aufFokus } },
+                { category: 'focus', title: `${aufFokus} Schaden auf den Fokus umgeleitet`, description: `${mondText} (GRW S. 83)`, badge: { text: `-${aufFokus} FO`, variant: 'warning' } }
+              );
+            }
+            if (zuBetaeubung > 0) {
+              session.logAndDispatch(
+                { type: 'PLAY_TAKE_DAMAGE', payload: { kind: 'exhausted', amount: zuBetaeubung, maxLP } },
+                { category: 'damage', title: `${zuBetaeubung} Betäubungsschaden statt echtem Schaden`, description: `${mondText} (GRW S. 83)`, badge: { text: `-${zuBetaeubung} LP`, variant: 'warning' } }
+              );
+            }
+            const amount = Math.max(0, gesamt - aufFokus - zuBetaeubung);
 
             if (amount > 0) {
               const kindLabel =

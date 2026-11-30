@@ -20,6 +20,7 @@ import { PlaySharedVitals } from '../play/PlaySharedVitals';
 import { SourceBadge } from '../ui/SourceBadge';
 
 import type { WeaponItem, ArmorItem, ShieldItem } from '../../types/regeldaten';
+import { beschaedigungsMalus } from '../../regelwerk/patzer';
 import { alleAusruestung, mindestattributeVon, mindestFehlbetrag, waffenAttribute, waffenlosImPaket } from '../../regelwerk/ausruestung';
 import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
 import { bausteineAktiv, reliktZauber } from '../../regelwerk/relikte';
@@ -412,7 +413,9 @@ export const CombatMagicTab: React.FC = () => {
                 // Angriffswert: Fertigkeitspunkte + Attribute der Waffe (GRW S. 185)
                 // Mindestattribute nicht erreicht: Fehlbetrag vom Angriff ab, auf die WGS auf (GRW S. 186)
                 const mindestFehl = mindestFehlbetrag(mindestattributeVon({ ...w, type: 'weapon' }, katalog), calc.currentAttributes as unknown as Record<string, number>);
-                const skillVal = getAttackValue(skillName, waffenAttribute(w, katalog)) - mindestFehl;
+                // Beschädigung nach der Patzertabelle (GRW S. 172): angeschlagen gibt einen Malus, demoliert ist unbrauchbar
+                const schadenMalus = beschaedigungsMalus(w.beschaedigung, katalog);
+                const skillVal = getAttackValue(skillName, waffenAttribute(w, katalog)) - mindestFehl - (schadenMalus ?? 0);
                 const itemSrc = getItemSource(w);
                 const enchantments = getWeaponEnchantments(w, channeledSpells);
                 const effectiveAT = skillVal + enchantments.atBonus;
@@ -432,6 +435,18 @@ export const CombatMagicTab: React.FC = () => {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                           <span className="font-bold text-base text-schrift truncate">{w.name}</span>
+                          {w.beschaedigung && (
+                            <span className="text-[11px] bg-schaden-grund text-schrift font-bold px-1.5 py-0.5 rounded-knopf border border-schaden" data-testid="waffe-beschaedigt"
+                              title="Beschädigt durch die Patzertabelle (GRW S. 172, 180)">
+                              {w.beschaedigung === 'demoliert' ? 'Demoliert: unbrauchbar' : `Angeschlagen: −${schadenMalus}`}
+                            </span>
+                          )}
+                          {w.beschaedigung && (
+                            <Knopf className="text-[11px]" eng data-testid="waffe-reparieren"
+                              onClick={() => dispatch({ type: 'UPDATE_INVENTORY_ITEM', payload: { id: w.id, updates: { beschaedigung: undefined } } })}>
+                              Repariert
+                            </Knopf>
+                          )}
                           <span className="text-xs bg-erhoeht text-schrift font-semibold px-2 py-0.5 rounded-knopf border border-rahmen">
                             {skillName} (FW {getSkillValue(skillName)})
                           </span>

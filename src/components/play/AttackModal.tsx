@@ -130,6 +130,7 @@ export interface AttackModalProps {
 type RollType = 'standard' | 'safe' | 'risk';
 import { gezaehlteWuerfel, wuerfeln } from '../../utils/wuerfeln';
 import { Mondgabe } from './Mondgabe';
+import { useProbenbonus } from './useProbenbonus';
 import { PatzerWurf, type PatzerErgebnis } from './PatzerWurf';
 import { istVerheerend, kampfPatzertabelle } from '../../regelwerk/patzer';
 import { SituativeBoni, useSituativeBoni } from './SituativeBoni';
@@ -339,7 +340,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const [rollType, setRollType] = useState<RollType>('standard');
   const [isRolling, setIsRolling] = useState<boolean>(false);
   const [extraSPBonus, setExtraSPBonus] = useState<number>(0);
-  // GRW: jede Splittergabe einmal je Probe – Probenbonus +3 und Mondzeichen-Gabe je Wurf einmal
+  // GRW: jede Splittergabe einmal je Probe – Probenbonus und Mondzeichen-Gabe je Wurf einmal
+  const probenbonus = useProbenbonus(angreifer !== 'begleiter');
   const [spBonusGenutzt, setSpBonusGenutzt] = useState(false);
   const [mondGenutzt, setMondGenutzt] = useState(false);
   const [manualInputOpen, setManualInputOpen] = useState<boolean>(false);
@@ -611,11 +613,12 @@ export const AttackModal: React.FC<AttackModalProps> = ({
           aktionen={splitterpunkte > 0 && (
             <>
               <Knopf art="sekundaer" disabled={spBonusGenutzt}
-                onClick={() => { onSpendSplitterpunkt(); setSpBonusGenutzt(true); setExtraSPBonus((prev) => prev + 3); }}
-                title={spBonusGenutzt ? 'Der Probenbonus ist je Probe nur einmal möglich (GRW: jede Splittergabe einmal)' : 'Splitterpunkt einsetzen: +3 auf den Wurf'}>
+                onClick={() => { onSpendSplitterpunkt(); setSpBonusGenutzt(true); setExtraSPBonus((prev) => prev + probenbonus.punkte); }}
+                title={spBonusGenutzt ? 'Der Probenbonus ist je Probe nur einmal möglich (GRW: jede Splittergabe einmal)' : `Splitterpunkt einsetzen: +${probenbonus.punkte} auf den Wurf`}>
                 <Sparkles size={13} aria-hidden="true" />
-                <span>+3 (SP: {splitterpunkte})</span>
+                <span>+{probenbonus.punkte} (SP: {splitterpunkte})</span>
               </Knopf>
+              {!spBonusGenutzt && probenbonus.schalter}
               {hasRolled && angreifer !== 'begleiter' && (
                 <Mondgabe art={gewuerfelteArt} wundabzug={woundPenalty} splitterpunkte={splitterpunkte} genutzt={mondGenutzt}
                   ergebnis={{ dice: rollDice, result: diceSum, isFumble, isCrit, grossmeisterWuerfel: target.grossmeister ? rollDice[rollDice.length - 1] : undefined }}

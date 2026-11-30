@@ -1,13 +1,14 @@
 /**
- * Wurf auf eine Patzertabelle (GRW S. 172 Kampf, S. 199–200 Zauberer) nach einem verheerenden Misserfolg.
- * Zeigt die gewürfelte Zeile; angewandt werden die Folgen von Hand (Schadensdialog, Zustände).
+ * Wurf auf eine Patzertabelle (GRW S. 172 Kampf, S. 199–200 Zauberer und Priester) nach einem verheerenden Misserfolg.
+ * Würfelt die Zeile und den Verlust an Lebenspunkten; bei einer Wahl („einen der Zustände“) wählt der Spieler.
+ * Die Folgen wendet der Spielmodus beim Abschließen des Dialogs an.
  */
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
-import { Knopf } from '../../fundament';
-import { patzerZeile, wurf2W10, type PatzerZeile, type Patzertabelle } from '../../regelwerk/patzer';
+import { Knopf, Wahlknopf } from '../../fundament';
+import { patzerFolgenText, patzerZeile, wuerfelAusdruck, wurf2W10, type PatzerErgebnis, type Patzertabelle } from '../../regelwerk/patzer';
 
-export interface PatzerErgebnis { wurf: number; summe: number; zeile: PatzerZeile }
+export type { PatzerErgebnis };
 
 export interface PatzerWurfProps {
   tabelle: Patzertabelle;
@@ -27,13 +28,35 @@ export const PatzerWurf: React.FC<PatzerWurfProps> = ({ tabelle, titel, summe = 
       <div className="mt-1" data-testid="patzer-ergebnis">
         <strong>{ergebnis.summe} – {ergebnis.zeile.name}:</strong> {ergebnis.zeile.wirkung}
         {ergebnis.summe !== ergebnis.wurf && <span className="text-leise"> (Wurf {ergebnis.wurf}, {formel})</span>}
+        {ergebnis.zeile.folgen?.zustand_wahl && (
+          <div className="flex flex-wrap gap-1.5 mt-1.5" role="radiogroup" aria-label="Zustand wählen">
+            {ergebnis.zeile.folgen.zustand_wahl.map((z) => {
+              const name = `${z.name}${z.stufe ? ` ${z.stufe}` : ''}`;
+              const gewaehlt = ergebnis.wahl?.name === z.name;
+              return (
+                <Wahlknopf key={name} gewaehlt={gewaehlt} ton="gefahr" className="text-xs" data-testid={`patzer-wahl-${z.name}`}
+                  onClick={() => onErgebnis({ ...ergebnis, wahl: z })}>{name}</Wahlknopf>
+              );
+            })}
+          </div>
+        )}
+        <div className="mt-1.5 font-semibold" data-testid="patzer-folgen">
+          {ergebnis.ohneFolgen ? 'Folgen werden nicht angewandt.' : `Beim Abschließen angewandt: ${patzerFolgenText(ergebnis) || '–'}`}
+        </div>
+        <Wahlknopf gewaehlt={!!ergebnis.ohneFolgen} className="mt-1 text-xs" data-testid="patzer-ohne-folgen"
+          onClick={() => onErgebnis({ ...ergebnis, ohneFolgen: !ergebnis.ohneFolgen })}>
+          Eigene Auswirkung mit der Spielleitung (Folgen nicht anwenden)
+        </Wahlknopf>
+        {ergebnis.zeile.folgen?.ticks ? <div className="text-[11px] text-leise">Die Ticks auf dem Zeitstrahl hältst du selbst nach.</div> : null}
       </div>
     ) : (
       <Knopf className="mt-1.5 text-xs" data-testid="patzer-wuerfeln" onClick={() => {
         const w = wurf2W10();
         const s = summe(w);
         const z = patzerZeile(tabelle, s);
-        if (z) onErgebnis({ wurf: w, summe: s, zeile: z });
+        if (!z) return;
+        const lp = z.folgen?.lp_verlust ? wuerfelAusdruck(z.folgen.lp_verlust) : undefined;
+        onErgebnis({ wurf: w, summe: s, zeile: z, lp, wahl: z.folgen?.zustand_wahl?.[0] });
       }}>
         Auf die Patzertabelle würfeln ({formel})
       </Knopf>

@@ -55384,7 +55384,17 @@
     "geheime_gabe": {
      "text": "Der Splitterträger übernimmt für maximal eine Stunde die bis zu diesem Zeitpunkt erlittenen Wundabzüge eines Gefährten, sodass dieser ohne Abzüge agieren kann.",
      "kosten_splitterpunkte": "je 1 für alle Beteiligten",
-     "ab_heldengrad": 4
+     "ab_heldengrad": 4,
+     "strukturiert": {
+      "art": "wundabzuege_uebernehmen",
+      "nutzt": "gefaehrte",
+      "dauer": "höchstens eine Stunde",
+      "kosten_je_beteiligtem": 1,
+      "beleg": {
+       "id": "grw:mondzeichen:blutiges-antlitz-des-mondes",
+       "text": "Der Splitterträger übernimmt für maximal eine Stunde die bis zu diesem Zeitpunkt erlittenen Wundabzüge eines Gefährten, sodass dieser ohne Abzüge agieren kann."
+      }
+     }
     },
     "gabe_strukturiert": {
      "art": "wundabzug_als_bonus",
@@ -55421,12 +55431,29 @@
     "verstaerkt": {
      "text": "Für 2 Splitterpunkte gibt es einen Bonus in Höhe von 4 Punkten auf die Initiative in einer Überraschungssituation.",
      "kosten_splitterpunkte": 2,
-     "ab_heldengrad": 2
+     "ab_heldengrad": 2,
+     "strukturiert": {
+      "art": "ueberraschung_aufheben",
+      "initiative_bonus": 4,
+      "beleg": {
+       "id": "grw:mondzeichen:das-zweite-gesicht",
+       "text": "Für 2 Splitterpunkte gibt es einen Bonus in Höhe von 4 Punkten auf die Initiative in einer Überraschungssituation."
+      }
+     }
     },
     "geheime_gabe": {
      "text": "Der Splitterträger und ein Gefährte tauschen ihre Initiative-Ergebnisse.",
      "kosten_splitterpunkte": "je 1 für alle Beteiligten",
-     "ab_heldengrad": 4
+     "ab_heldengrad": 4,
+     "strukturiert": {
+      "art": "initiative_tauschen",
+      "nutzt": "beide",
+      "kosten_je_beteiligtem": 1,
+      "beleg": {
+       "id": "grw:mondzeichen:das-zweite-gesicht",
+       "text": "Der Splitterträger und ein Gefährte tauschen ihre Initiative-Ergebnisse."
+      }
+     }
     },
     "gabe_strukturiert": {
      "art": "ueberraschung_aufheben",
@@ -55463,12 +55490,30 @@
     "verstaerkt": {
      "text": "Für 2 Splitterpunkte beträgt die Zeitverkürzung 6 Ticks, das Minimum beträgt weiterhin 2 Ticks.",
      "kosten_splitterpunkte": 2,
-     "ab_heldengrad": 2
+     "ab_heldengrad": 2,
+     "strukturiert": {
+      "art": "kampfhandlung_kuerzer",
+      "ticks": 6,
+      "mindestens_ticks": 2,
+      "beleg": {
+       "id": "grw:mondzeichen:der-blitz",
+       "text": "Für 2 Splitterpunkte beträgt die Zeitverkürzung 6 Ticks, das Minimum beträgt weiterhin 2 Ticks."
+      }
+     }
     },
     "geheime_gabe": {
      "text": "Ein Gefährte, der mit anderen Kampfteilnehmern auf dem gleichen Tick-Feld steht, wird an vorderste Stelle gerückt, darf also als erster in dieser Gruppe handeln.",
      "kosten_splitterpunkte": "je 1 für alle Beteiligten",
-     "ab_heldengrad": 4
+     "ab_heldengrad": 4,
+     "strukturiert": {
+      "art": "gefaehrte_zuerst",
+      "nutzt": "gefaehrte",
+      "kosten_je_beteiligtem": 1,
+      "beleg": {
+       "id": "grw:mondzeichen:der-blitz",
+       "text": "Ein Gefährte, der mit anderen Kampfteilnehmern auf dem gleichen Tick-Feld steht, wird an vorderste Stelle gerückt, darf also als erster in dieser Gruppe handeln."
+      }
+     }
     },
     "gabe_strukturiert": {
      "art": "kampfhandlung_kuerzer",
@@ -55520,7 +55565,16 @@
     "geheime_gabe": {
      "text": "Ein Gefährte darf nachträglich einen Sicherheitswurf als Standardwurf werten, also beide Ergebnisse addieren.",
      "kosten_splitterpunkte": "je 1 für alle Beteiligten",
-     "ab_heldengrad": 4
+     "ab_heldengrad": 4,
+     "strukturiert": {
+      "art": "sicherheit_als_standard",
+      "nutzt": "gefaehrte",
+      "kosten_je_beteiligtem": 1,
+      "beleg": {
+       "id": "grw:mondzeichen:der-fels",
+       "text": "Ein Gefährte darf nachträglich einen Sicherheitswurf als Standardwurf werten, also beide Ergebnisse addieren."
+      }
+     }
     },
     "gabe_strukturiert": {
      "art": "sicherheit_beide_addieren",
@@ -55571,7 +55625,17 @@
     "geheime_gabe": {
      "text": "Ein Gefährte darf den zweitniedrigsten Würfel einer Risiko-Probe neu werfen, sofern kein Patzer vorliegt.",
      "kosten_splitterpunkte": "je 1 für alle Beteiligten",
-     "ab_heldengrad": 4
+     "ab_heldengrad": 4,
+     "strukturiert": {
+      "art": "risiko_zweitniedrigster_neu",
+      "nutzt": "gefaehrte",
+      "nicht_bei_patzer": true,
+      "kosten_je_beteiligtem": 1,
+      "beleg": {
+       "id": "grw:mondzeichen:der-spieler",
+       "text": "Ein Gefährte darf den zweitniedrigsten Würfel einer Risiko-Probe neu werfen, sofern kein Patzer vorliegt."
+      }
+     }
     },
     "gabe_strukturiert": {
      "art": "risiko_zweitniedrigster_neu",
@@ -55609,12 +55673,28 @@
     "verstaerkt": {
      "text": "Für 2 Splitterpunkte überträgt sich der komplette Fertigkeitswert.",
      "kosten_splitterpunkte": 2,
-     "ab_heldengrad": 2
+     "ab_heldengrad": 2,
+     "strukturiert": {
+      "art": "fertigkeitswert_verleihen",
+      "beleg": {
+       "id": "grw:mondzeichen:freundschaft-der-trabanten",
+       "text": "Für 2 Splitterpunkte überträgt sich der komplette Fertigkeitswert."
+      }
+     }
     },
     "geheime_gabe": {
      "text": "Der gewählte Gefährte verleiht seine Fertigkeitspunkte für eine Probe an den Splitterträger.",
      "kosten_splitterpunkte": "je 1 für alle Beteiligten",
-     "ab_heldengrad": 4
+     "ab_heldengrad": 4,
+     "strukturiert": {
+      "art": "fertigkeitspunkte_verleihen",
+      "nutzt": "selbst",
+      "kosten_je_beteiligtem": 1,
+      "beleg": {
+       "id": "grw:mondzeichen:freundschaft-der-trabanten",
+       "text": "Der gewählte Gefährte verleiht seine Fertigkeitspunkte für eine Probe an den Splitterträger."
+      }
+     }
     },
     "gabe_strukturiert": {
      "art": "fertigkeitspunkte_verleihen",
@@ -55651,12 +55731,29 @@
     "verstaerkt": {
      "text": "Für 2 Splitterpunkte werden bis zu 3 Punkte Verzehrung aus einer gerade auftretenden Quelle zu Erschöpfung vermindert.",
      "kosten_splitterpunkte": 2,
-     "ab_heldengrad": 2
+     "ab_heldengrad": 2,
+     "strukturiert": {
+      "art": "verzehrung_zu_erschoepfung",
+      "hoechstens": 3,
+      "beleg": {
+       "id": "grw:mondzeichen:geist-der-gedanken",
+       "text": "Für 2 Splitterpunkte werden bis zu 3 Punkte Verzehrung aus einer gerade auftretenden Quelle zu Erschöpfung vermindert."
+      }
+     }
     },
     "geheime_gabe": {
      "text": "Ein Gefährte kann die Kosten eines gerade gewirkten Zaubers ganz oder teilweise auf den Splitterträger umlenken.",
      "kosten_splitterpunkte": "je 1 für alle Beteiligten",
-     "ab_heldengrad": 4
+     "ab_heldengrad": 4,
+     "strukturiert": {
+      "art": "zauberkosten_umlenken",
+      "nutzt": "gefaehrte",
+      "kosten_je_beteiligtem": 1,
+      "beleg": {
+       "id": "grw:mondzeichen:geist-der-gedanken",
+       "text": "Ein Gefährte kann die Kosten eines gerade gewirkten Zaubers ganz oder teilweise auf den Splitterträger umlenken."
+      }
+     }
     },
     "gabe_strukturiert": {
      "art": "schaden_fokus_umleiten",
@@ -55693,12 +55790,31 @@
     "verstaerkt": {
      "text": "Für 2 Splitterpunkte werden zwei nicht genutzte Würfel beiseite gelegt. Eingesetzt werden dürfen sie aber nur einzeln.",
      "kosten_splitterpunkte": 2,
-     "ab_heldengrad": 2
+     "ab_heldengrad": 2,
+     "strukturiert": {
+      "art": "risiko_wuerfel_beiseite",
+      "hoechstens_bereit": 2,
+      "nicht_patzerwuerfel": true,
+      "einzeln_einsetzen": true,
+      "beleg": {
+       "id": "grw:mondzeichen:gunst-des-reichen-mannes",
+       "text": "Für 2 Splitterpunkte werden zwei nicht genutzte Würfel beiseite gelegt. Eingesetzt werden dürfen sie aber nur einzeln."
+      }
+     }
     },
     "geheime_gabe": {
      "text": "Ein Gefährte des Splitterträgers nutzt ein beiseite gelegtes Würfelergebnis für eine konkrete Probe.",
      "kosten_splitterpunkte": "je 1 für alle Beteiligten",
-     "ab_heldengrad": 4
+     "ab_heldengrad": 4,
+     "strukturiert": {
+      "art": "beiseite_wuerfel_nutzen",
+      "nutzt": "gefaehrte",
+      "kosten_je_beteiligtem": 1,
+      "beleg": {
+       "id": "grw:mondzeichen:gunst-des-reichen-mannes",
+       "text": "Ein Gefährte des Splitterträgers nutzt ein beiseite gelegtes Würfelergebnis für eine konkrete Probe."
+      }
+     }
     },
     "gabe_strukturiert": {
      "art": "risiko_wuerfel_beiseite",
@@ -55736,12 +55852,30 @@
     "verstaerkt": {
      "text": "Für 2 Splitterpunkte bekommt die Probenwiederholung einen Malus in Höhe von 3 Punkten.",
      "kosten_splitterpunkte": 2,
-     "ab_heldengrad": 2
+     "ab_heldengrad": 2,
+     "strukturiert": {
+      "art": "gegnerprobe_wiederholen",
+      "malus": 3,
+      "beleg": {
+       "id": "grw:mondzeichen:omen-des-schwarzen-mondes",
+       "text": "Für 2 Splitterpunkte bekommt die Probenwiederholung einen Malus in Höhe von 3 Punkten."
+      }
+     }
     },
     "geheime_gabe": {
      "text": "Ein Gefährte darf einen einzelnen Würfel neu werfen, sofern kein Patzer vorliegt.",
      "kosten_splitterpunkte": "je 1 für alle Beteiligten",
-     "ab_heldengrad": 4
+     "ab_heldengrad": 4,
+     "strukturiert": {
+      "art": "einen_wuerfel_neu",
+      "nutzt": "gefaehrte",
+      "nicht_bei_patzer": true,
+      "kosten_je_beteiligtem": 1,
+      "beleg": {
+       "id": "grw:mondzeichen:omen-des-schwarzen-mondes",
+       "text": "Ein Gefährte darf einen einzelnen Würfel neu werfen, sofern kein Patzer vorliegt."
+      }
+     }
     },
     "gabe_strukturiert": {
      "art": "gegnerprobe_wiederholen",
@@ -55778,12 +55912,30 @@
     "verstaerkt": {
      "text": "Für 2 Splitterpunkte sinkt die Dauer einer Ruhephase auf ein Drittel oder es kann in einer Ruhephase dreimal regeneriert werden. Alternativ kann die Dauer einer Verschnaufpause gedrittelt werden.",
      "kosten_splitterpunkte": 2,
-     "ab_heldengrad": 2
+     "ab_heldengrad": 2,
+     "strukturiert": {
+      "art": "dauer_dritteln",
+      "ruhephase_regenerationen": 3,
+      "teiler": 3,
+      "beleg": {
+       "id": "grw:mondzeichen:segen-der-mondkraft",
+       "text": "Für 2 Splitterpunkte sinkt die Dauer einer Ruhephase auf ein Drittel oder es kann in einer Ruhephase dreimal regeneriert werden. Alternativ kann die Dauer einer Verschnaufpause gedrittelt werden."
+      }
+     }
     },
     "geheime_gabe": {
      "text": "Ein Gefährte kann sich die Zeit leichter Tätigkeit (Wandern, Reiten) als Ruhephase anrechnen lassen.",
      "kosten_splitterpunkte": "je 1 für alle Beteiligten",
-     "ab_heldengrad": 4
+     "ab_heldengrad": 4,
+     "strukturiert": {
+      "art": "reise_als_ruhephase",
+      "nutzt": "gefaehrte",
+      "kosten_je_beteiligtem": 1,
+      "beleg": {
+       "id": "grw:mondzeichen:segen-der-mondkraft",
+       "text": "Ein Gefährte kann sich die Zeit leichter Tätigkeit (Wandern, Reiten) als Ruhephase anrechnen lassen."
+      }
+     }
     },
     "gabe_strukturiert": {
      "art": "dauer_halbieren",
@@ -55793,6 +55945,8 @@
       "ruhebedarf",
       "verschnaufpause"
      ],
+     "ruhephase_regenerationen": 2,
+     "teiler": 2,
      "kosten_splitterpunkte": 1,
      "beleg": {
       "id": "grw:mondzeichen:segen-der-mondkraft",
@@ -80915,43 +81069,83 @@
        "von": 2,
        "bis": 3,
        "name": "Benommen",
-       "wirkung": "Der Kämpfer stürzt und schlägt unglücklich mit dem Kopf auf. Er wird sofort auf dem Zeitstrahl 10 Ticks nach vorne gesetzt, gilt als liegend und erhält für 30 weitere Ticks den Zustand Benommen 2."
+       "wirkung": "Der Kämpfer stürzt und schlägt unglücklich mit dem Kopf auf. Er wird sofort auf dem Zeitstrahl 10 Ticks nach vorne gesetzt, gilt als liegend und erhält für 30 weitere Ticks den Zustand Benommen 2.",
+       "folgen": {
+        "ticks": 10,
+        "liegend": true,
+        "zustaende": [
+         {
+          "name": "Benommen",
+          "stufe": 2,
+          "dauer_ticks": 30
+         }
+        ]
+       }
       },
       {
        "von": 4,
        "bis": 6,
        "name": "Beschädigte Waffe",
-       "wirkung": "Die Waffe des Kämpfers wird beschädigt. War sie bisher unbeschädigt, gilt sie ab sofort als angeschlagen (siehe S. 180). Dadurch erleidet jede Handlung mit ihr einen Malus in Höhe von 3 Punkten, bis sie repariert wird. War die Waffe bereits angeschlagen, gilt sie als demoliert und kann nicht mehr verwendet werden."
+       "wirkung": "Die Waffe des Kämpfers wird beschädigt. War sie bisher unbeschädigt, gilt sie ab sofort als angeschlagen (siehe S. 180). Dadurch erleidet jede Handlung mit ihr einen Malus in Höhe von 3 Punkten, bis sie repariert wird. War die Waffe bereits angeschlagen, gilt sie als demoliert und kann nicht mehr verwendet werden.",
+       "folgen": {
+        "waffe_beschaedigt": {
+         "malus": 3,
+         "stufen": [
+          "angeschlagen",
+          "demoliert"
+         ]
+        }
+       }
       },
       {
        "von": 7,
        "bis": 9,
        "name": "Desorientiertheit",
-       "wirkung": "Der Kämpfer ist kurz desorientiert. Er wird sofort auf dem Zeitstrahl 3 Ticks nach vorne gesetzt."
+       "wirkung": "Der Kämpfer ist kurz desorientiert. Er wird sofort auf dem Zeitstrahl 3 Ticks nach vorne gesetzt.",
+       "folgen": {
+        "ticks": 3
+       }
       },
       {
        "von": 10,
        "bis": 12,
        "name": "Straucheln",
-       "wirkung": "Der Kämpfer gerät aus dem Gleichgewicht. Er wird sofort auf dem Zeitstrahl 6 Ticks nach vorne gesetzt."
+       "wirkung": "Der Kämpfer gerät aus dem Gleichgewicht. Er wird sofort auf dem Zeitstrahl 6 Ticks nach vorne gesetzt.",
+       "folgen": {
+        "ticks": 6
+       }
       },
       {
        "von": 13,
        "bis": 15,
        "name": "Sturz",
-       "wirkung": "Der Kämpfer gerät aus dem Gleichgewicht und stürzt. Er gilt als liegend."
+       "wirkung": "Der Kämpfer gerät aus dem Gleichgewicht und stürzt. Er gilt als liegend.",
+       "folgen": {
+        "liegend": true
+       }
       },
       {
        "von": 16,
        "bis": 18,
        "name": "Gelegenheitsangriff",
-       "wirkung": "Nahkampf: Der Kämpfer verliert durch Unachtsamkeit 3 Ticks. Ein im Nahkampf befindlicher Gegner des Kämpfers hat sofort die Möglichkeit zu einem Gelegenheitsangriff nach den üblichen Regeln. Fernkampf: Der Kämpfer verliert durch Unachtsamkeit 3 Ticks. Ein Gegner des Kämpfers, der nicht weiter als seine Geschwindigkeit in Metern entfernt ist, kann sofort und ohne Tickaufwand zum Kämpfer aufschließen."
+       "wirkung": "Nahkampf: Der Kämpfer verliert durch Unachtsamkeit 3 Ticks. Ein im Nahkampf befindlicher Gegner des Kämpfers hat sofort die Möglichkeit zu einem Gelegenheitsangriff nach den üblichen Regeln. Fernkampf: Der Kämpfer verliert durch Unachtsamkeit 3 Ticks. Ein Gegner des Kämpfers, der nicht weiter als seine Geschwindigkeit in Metern entfernt ist, kann sofort und ohne Tickaufwand zum Kämpfer aufschließen.",
+       "folgen": {
+        "ticks": 3
+       }
       },
       {
        "von": 19,
        "bis": 20,
        "name": "Schwere Verwundung",
-       "wirkung": "Nahkampf: Der Kämpfer fügt sich mit seiner eigenen Waffe eine schwere Verwundung zu, wodurch er den Zustand Blutend 2 erhält. Fernkampf: Eine eklatante Fehlbedienung entlädt die Wucht des Angriffs auf den Angreifer selbst und verletzt ihn. Er erhält auf diese Weise den Zustand Blutend 2."
+       "wirkung": "Nahkampf: Der Kämpfer fügt sich mit seiner eigenen Waffe eine schwere Verwundung zu, wodurch er den Zustand Blutend 2 erhält. Fernkampf: Eine eklatante Fehlbedienung entlädt die Wucht des Angriffs auf den Angreifer selbst und verletzt ihn. Er erhält auf diese Weise den Zustand Blutend 2.",
+       "folgen": {
+        "zustaende": [
+         {
+          "name": "Blutend",
+          "stufe": 2
+         }
+        ]
+       }
       }
      ],
      "belege": [
@@ -82939,49 +83133,147 @@
        "von": 3,
        "bis": 20,
        "stufe": "unangenehm",
-       "wirkung": "Der Zauberer spürt leichtes Unbehagen, das oft mit Nasenbluten oder Ähnlichem einhergeht. Er verliert 1W6 Lebenspunkte und erleidet den Zustand Erschöpft 1."
+       "wirkung": "Der Zauberer spürt leichtes Unbehagen, das oft mit Nasenbluten oder Ähnlichem einhergeht. Er verliert 1W6 Lebenspunkte und erleidet den Zustand Erschöpft 1.",
+       "folgen": {
+        "lp_verlust": "1W6",
+        "zustaende": [
+         {
+          "name": "Erschöpft",
+          "stufe": 1
+         }
+        ]
+       }
       },
       {
        "von": 21,
        "bis": 35,
        "stufe": "störend",
-       "wirkung": "Der Zauberer kriegt rasende Kopfschmerzen und erleidet leichte Blessuren. Er verliert 2W6 Lebenspunkte und erleidet den Zustand Erschöpft 2."
+       "wirkung": "Der Zauberer kriegt rasende Kopfschmerzen und erleidet leichte Blessuren. Er verliert 2W6 Lebenspunkte und erleidet den Zustand Erschöpft 2.",
+       "folgen": {
+        "lp_verlust": "2W6",
+        "zustaende": [
+         {
+          "name": "Erschöpft",
+          "stufe": 2
+         }
+        ]
+       }
       },
       {
        "von": 36,
        "bis": 70,
        "stufe": "beunruhigend",
-       "wirkung": "Der Zauberer spürt nicht nur körperliches Unbehagen und erhält erste offene Wunden, sondern büßt auch an Konzentration ein. Er verliert 2W10 Lebenspunkte und erleidet die Zustände Erschöpft 2 und Benommen 1."
+       "wirkung": "Der Zauberer spürt nicht nur körperliches Unbehagen und erhält erste offene Wunden, sondern büßt auch an Konzentration ein. Er verliert 2W10 Lebenspunkte und erleidet die Zustände Erschöpft 2 und Benommen 1.",
+       "folgen": {
+        "lp_verlust": "2W10",
+        "zustaende": [
+         {
+          "name": "Erschöpft",
+          "stufe": 2
+         },
+         {
+          "name": "Benommen",
+          "stufe": 1
+         }
+        ]
+       }
       },
       {
        "von": 71,
        "bis": 100,
        "stufe": "bedrohlich",
-       "wirkung": "Der Zauberer kriegt starke Krämpfe und blutet aus Nase und Ohren. Ein unerklärliches Frösteln erfasst ihn. Er verliert 3W10 Lebenspunkte und erhält die Zustände Angsterfüllt und Benommen 1."
+       "wirkung": "Der Zauberer kriegt starke Krämpfe und blutet aus Nase und Ohren. Ein unerklärliches Frösteln erfasst ihn. Er verliert 3W10 Lebenspunkte und erhält die Zustände Angsterfüllt und Benommen 1.",
+       "folgen": {
+        "lp_verlust": "3W10",
+        "zustaende": [
+         {
+          "name": "Angsterfüllt"
+         },
+         {
+          "name": "Benommen",
+          "stufe": 1
+         }
+        ]
+       }
       },
       {
        "von": 101,
        "bis": 130,
        "stufe": "schädlich",
-       "wirkung": "Der Zauberer spürt starke Schmerzen und kann sich kaum noch konzentrieren. Er verliert 4W10 Lebenspunkte und erhält die Zustände Angsterfüllt und Verwundet 2."
+       "wirkung": "Der Zauberer spürt starke Schmerzen und kann sich kaum noch konzentrieren. Er verliert 4W10 Lebenspunkte und erhält die Zustände Angsterfüllt und Verwundet 2.",
+       "folgen": {
+        "lp_verlust": "4W10",
+        "zustaende": [
+         {
+          "name": "Angsterfüllt"
+         },
+         {
+          "name": "Verwundet",
+          "stufe": 2
+         }
+        ]
+       }
       },
       {
        "von": 131,
        "bis": 175,
        "stufe": "verderblich",
-       "wirkung": "Der Zauberer siecht dahin und blutet am ganzen Körper. Er verliert 5W10 Lebenspunkte und erhält die Zustände Sterbend 1 und Verwundet 2."
+       "wirkung": "Der Zauberer siecht dahin und blutet am ganzen Körper. Er verliert 5W10 Lebenspunkte und erhält die Zustände Sterbend 1 und Verwundet 2.",
+       "folgen": {
+        "lp_verlust": "5W10",
+        "zustaende": [
+         {
+          "name": "Sterbend",
+          "stufe": 1
+         },
+         {
+          "name": "Verwundet",
+          "stufe": 2
+         }
+        ]
+       }
       },
       {
        "von": 176,
        "bis": 250,
        "stufe": "tödlich",
-       "wirkung": "Der Zauberer erleidet stärkste Schmerzen und blutet aus Augen, Nase, Ohren und Mund. Er verliert 7W10 Lebenspunkte und erhält die Zustände Sterbend 2 und Blutend 2."
+       "wirkung": "Der Zauberer erleidet stärkste Schmerzen und blutet aus Augen, Nase, Ohren und Mund. Er verliert 7W10 Lebenspunkte und erhält die Zustände Sterbend 2 und Blutend 2.",
+       "folgen": {
+        "lp_verlust": "7W10",
+        "zustaende": [
+         {
+          "name": "Sterbend",
+          "stufe": 2
+         },
+         {
+          "name": "Blutend",
+          "stufe": 2
+         }
+        ]
+       }
       },
       {
        "von": 251,
        "bis": null,
        "stufe": "einäschernd",
-       "wirkung": "Der Zauberer erleidet schrecklichste körperliche Schmerzen beim Verlust von 10W10 Lebenspunkten. Sollte er dies überleben, erhält er darüber hinaus einen der Zustände Sterbend 3, Brennend 5 oder Blutend 3."
+       "wirkung": "Der Zauberer erleidet schrecklichste körperliche Schmerzen beim Verlust von 10W10 Lebenspunkten. Sollte er dies überleben, erhält er darüber hinaus einen der Zustände Sterbend 3, Brennend 5 oder Blutend 3.",
+       "folgen": {
+        "lp_verlust": "10W10",
+        "zustand_wahl": [
+         {
+          "name": "Sterbend",
+          "stufe": 3
+         },
+         {
+          "name": "Brennend",
+          "stufe": 5
+         },
+         {
+          "name": "Blutend",
+          "stufe": 3
+         }
+        ]
+       }
       }
      ],
      "priester_tabelle": "zweite Tabelle im Abschnitt",
@@ -82993,8 +83285,138 @@
       {
        "id": "grw:regel:magie-regeln:verheerende-zauberauswirkungen",
        "text": "Kosten von K7 zählen also ebenfalls als 7 wie Kosten von 7V2."
+      },
+      {
+       "id": "grw:regel:magie-regeln:verheerende-zauberauswirkungen",
+       "text": "Wer den Vorteil Priester besitzt und entsprechend die Magie direkt von seinem Gott erhält, beachtet stattdessen die Angaben am Ende dieses Abschnitts."
       }
-     ]
+     ],
+     "priester": [
+      {
+       "von": 3,
+       "bis": 20,
+       "stufe": "unangenehm",
+       "wirkung": "Der Priester spürt eine tiefe seelische Erschöpfung. Er erhält den Zustand Erschöpft 2.",
+       "folgen": {
+        "zustaende": [
+         {
+          "name": "Erschöpft",
+          "stufe": 2
+         }
+        ]
+       }
+      },
+      {
+       "von": 21,
+       "bis": 35,
+       "stufe": "störend",
+       "wirkung": "Der Priester spürt die Verbindung zu seinem Gott leicht schwächer werden, was sein Selbstvertrauen und seine Konzentration angreift. Er erhält die Zustände Erschöpft 2 und Glaubenskrise 1.",
+       "folgen": {
+        "zustaende": [
+         {
+          "name": "Erschöpft",
+          "stufe": 2
+         },
+         {
+          "name": "Glaubenskrise",
+          "stufe": 1
+         }
+        ]
+       }
+      },
+      {
+       "von": 36,
+       "bis": 70,
+       "stufe": "beunruhigend",
+       "wirkung": "Der Priester hat merkliche Schwierigkeiten, die Verbindung zu seinem Gott aufrecht zu erhalten, was seine ganze Konzentration erfordert. Er erhält die Zustände Erschöpft 2, Benommen 1 und Glaubenskrise 2.",
+       "folgen": {
+        "zustaende": [
+         {
+          "name": "Erschöpft",
+          "stufe": 2
+         },
+         {
+          "name": "Benommen",
+          "stufe": 1
+         },
+         {
+          "name": "Glaubenskrise",
+          "stufe": 2
+         }
+        ]
+       }
+      },
+      {
+       "von": 71,
+       "bis": 100,
+       "stufe": "bedrohlich",
+       "wirkung": "Die Ferne zum Gott ist so stark geworden, dass der Priester nicht nur unkonzentriert ist, sondern darüber hinaus von Selbstzweifeln geplagt wird. Er erhält die Zustände Erschöpft 2, Benommen 2 und Glaubenskrise 3.",
+       "folgen": {
+        "zustaende": [
+         {
+          "name": "Erschöpft",
+          "stufe": 2
+         },
+         {
+          "name": "Benommen",
+          "stufe": 2
+         },
+         {
+          "name": "Glaubenskrise",
+          "stufe": 3
+         }
+        ]
+       }
+      },
+      {
+       "von": 101,
+       "bis": 130,
+       "stufe": "schädlich",
+       "wirkung": "Die Verbindung des Priesters zu seinem Gott wird stark beschädigt, wodurch er sich seinem Gott ferner fühlt. Er erhält die Zustände Angsterfüllt, Erschöpft 3, Benommen 2 und Glaubenskrise 3.",
+       "folgen": {
+        "zustaende": [
+         {
+          "name": "Angsterfüllt"
+         },
+         {
+          "name": "Erschöpft",
+          "stufe": 3
+         },
+         {
+          "name": "Benommen",
+          "stufe": 2
+         },
+         {
+          "name": "Glaubenskrise",
+          "stufe": 3
+         }
+        ]
+       }
+      },
+      {
+       "von": 131,
+       "bis": null,
+       "stufe": "verderblich",
+       "wirkung": "Die Verbindung des Priesters zu seinem Gott reißt für kurze Zeit komplett ab. Er kann bis zur nächsten Ruhephase keine Zauber wirken, da er keine Magie von seinem Patron erhält. Dies ist für den Priester eine zutiefst verstörende und unbehagliche Erfahrung. Er erhält die Zustände Angsterfüllt, Erschöpft 4 und Benommen 3.",
+       "folgen": {
+        "keine_zauber_bis": "Ruhephase",
+        "zustaende": [
+         {
+          "name": "Angsterfüllt"
+         },
+         {
+          "name": "Erschöpft",
+          "stufe": 4
+         },
+         {
+          "name": "Benommen",
+          "stufe": 3
+         }
+        ]
+       }
+      }
+     ],
+     "priester_staerke": "grw:staerke:priester"
     }
    },
    "hinweise": [
@@ -84202,7 +84624,37 @@
     "text": "Splitterträger können sich gegenseitig unterstützen, wenn sie mindestens den Heldengrad Veteran (Grad 3) erreicht haben. Da der Einsatz der Splitterpunkte auch unbewusst geschehen kann, stellt die Resonanz eine außerweltliche Spielressource dar. Es existiert nicht zwingend eine mit dem Mechanismus korrespondierende Handlung in der Spielwelt. Ist sich der Splitterträger seiner Kräfte bewusst, kann dies aber der Fall sein. Es gibt zwei Möglichkeiten für einen Splitterträger, einem anderen zur Seite zu stehen: 1. Der Unterstützer kann einem Splitterträger, der selbst keinen Splitterpunkt mehr besitzt, zwei eigene Splitterpunkte pro nötigem Punkt zum Einsatz einer beliebigen Splittergabe überlassen. 2. Der Unterstützer kann durch Ausgabe eines Splitterpunkts die Splittergabe, die in diesem Moment ein anderer Splitterträger einsetzt, verstärken. Der Bonus für diese Gabe steigt für einen Fertigkeits- oder Widerstandsbonus von 3 auf 5, für die Schadensreduktion von 5 auf 8. Der zweite Fall kann nur für die allgemeinen Splittergaben eingesetzt werden, nicht für die Mondzeichen. Außerdem ist der Bonus nicht kumulativ, es kann immer nur ein Splitterträger einem anderen helfen. Beide Splitterträger müssen in der Spielszene anwesend sein, auch wenn sie räumlich getrennt sein können.",
     "tabellen": [],
     "kaesten": [],
-    "regelbereich": "splitter_regeln"
+    "regelbereich": "splitter_regeln",
+    "strukturiert": {
+     "ab_heldengrad": 3,
+     "ueberlassen_je_punkt": 2,
+     "verstaerkung_kosten": 1,
+     "verstaerkung": {
+      "probenbonus": 5,
+      "widerstand": 5,
+      "schadensminderung": 8
+     },
+     "nur_allgemeine_gaben": true,
+     "nicht_kumulativ": true,
+     "belege": [
+      {
+       "id": "grw:regel:splitter-regeln:gegenseitige-beeinflussung",
+       "text": "Splitterträger können sich gegenseitig unterstützen, wenn sie mindestens den Heldengrad Veteran (Grad 3) erreicht haben."
+      },
+      {
+       "id": "grw:regel:splitter-regeln:gegenseitige-beeinflussung",
+       "text": "Der Unterstützer kann einem Splitterträger, der selbst keinen Splitterpunkt mehr besitzt, zwei eigene Splitterpunkte pro nötigem Punkt zum Einsatz einer beliebigen Splittergabe überlassen."
+      },
+      {
+       "id": "grw:regel:splitter-regeln:gegenseitige-beeinflussung",
+       "text": "Der Bonus für diese Gabe steigt für einen Fertigkeits- oder Widerstandsbonus von 3 auf 5, für die Schadensreduktion von 5 auf 8."
+      },
+      {
+       "id": "grw:regel:splitter-regeln:gegenseitige-beeinflussung",
+       "text": "Der zweite Fall kann nur für die allgemeinen Splittergaben eingesetzt werden, nicht für die Mondzeichen."
+      }
+     ]
+    }
    }
   },
   {

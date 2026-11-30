@@ -87,8 +87,7 @@ describe('Splittergaben und Mondzeichen (GRW S. 81)', () => {
     const g = mondgabe('Der Fels')!;
     expect(g.verstaerkt).toMatchObject({ kosten: 2, abHeldengrad: 2, art: 'sicherheit_drei_addieren', hoechsterHoechstens: 5 });
     expect(g.geheim?.abHeldengrad).toBe(4);
-    expect(mondgabe('Der Blitz')!.verstaerkt).toMatchObject({ kosten: 2, abHeldengrad: 2 });
-    expect(mondgabe('Der Blitz')!.verstaerkt?.art).toBeUndefined();
+    expect(mondgabe('Der Blitz')!.verstaerkt).toMatchObject({ kosten: 2, abHeldengrad: 2, art: 'kampfhandlung_kuerzer', ticks: 6, mindestensTicks: 2 });
   });
   it('Der Fels verstärkt: dritter Würfel addiert (höchster Würfel höchstens 5)', () => {
     expect(gabeSicherheitDrei('safe', w([4, 3], 4), 5, () => 0.55)?.result).toBe(13);

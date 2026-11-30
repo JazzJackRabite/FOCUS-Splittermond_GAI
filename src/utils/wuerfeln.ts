@@ -34,9 +34,11 @@ export function risikoWertung(wuerfel: number[], g: number | undefined, grenzen:
 }
 
 /** Grenzen für Patzer (Summe der niedrigsten zwei höchstens …) und Triumph (Summe der höchsten zwei mindestens …) aus dem Paket */
-export function wuerfeln(art: WurfArt, grossmeister = false, rnd: () => number = Math.random, grenzen: { patzer: number; triumph: number; wuerfel?: { standard: number; safe: number; risk: number } } = wurfgrenzen()): WurfErgebnis {
+export function wuerfeln(art: WurfArt, grossmeister = false, rnd: () => number = Math.random, grenzen: { patzer: number; triumph: number; wuerfel?: { standard: number; safe: number; risk: number } } = wurfgrenzen(),
+  /** vorab feststehende Würfel (Gunst des reichen Mannes: beiseitegelegtes Ergebnis); es wird entsprechend weniger geworfen */
+  vorgegeben: number[] = []): WurfErgebnis {
   const anzahl = grenzen.wuerfel ?? wurfgrenzen().wuerfel;
-  const werfe = (n: number) => Array.from({ length: n }, () => w10(rnd));
+  const werfe = (n: number) => [...vorgegeben.slice(0, n), ...Array.from({ length: Math.max(0, n - vorgegeben.length) }, () => w10(rnd))];
   if (art === 'safe') {
     const d = werfe(anzahl.safe);
     const g = grossmeister ? w10(rnd) : undefined;
@@ -113,5 +115,36 @@ export function gabeRisikoNiedrigsterNeu(art: WurfArt, w: WurfErgebnis, rnd: () 
   if (art !== 'risk' || w.isFumble) return null;
   const d = ohneGrossmeister(w).sort((a, b) => a - b);
   d[0] = w10(rnd);
+  return risikoWertung(d, w.grossmeisterWuerfel, grenzen);
+}
+
+/** Geheime Gabe Der Fels (vom Gefährten): Sicherheitswurf nachträglich als Standardwurf werten (beide Würfel addiert) */
+export function gabeSicherheitAlsStandard(art: WurfArt, w: WurfErgebnis, grenzen: { patzer: number; triumph: number } = wurfgrenzen()): WurfErgebnis | null {
+  if (art !== 'safe') return null;
+  const d = ohneGrossmeister(w).slice(0, 2);
+  const summe = d[0] + d[1];
+  if (summe <= grenzen.patzer) return { ...w, result: summe, isFumble: true, isCrit: false };
+  return { ...w, result: summe, isFumble: false, isCrit: summe >= grenzen.triumph };
+}
+
+/** Geheime Gabe Omen (vom Gefährten): einen Würfel neu werfen (den niedrigsten gezählten), nicht bei Patzer */
+export function gabeEinenWuerfelNeu(art: WurfArt, w: WurfErgebnis, rnd: () => number = Math.random, grenzen: { patzer: number; triumph: number } = wurfgrenzen()): WurfErgebnis | null {
+  if (w.isFumble) return null;
+  const d = ohneGrossmeister(w);
+  const g = w.grossmeisterWuerfel;
+  const gezaehlt = gezaehlteWuerfel(w.dice, art, false, g !== undefined).filter((i) => i < d.length);
+  if (!gezaehlt.length) return null;
+  const i = gezaehlt.reduce((a, b) => (d[b] < d[a] ? b : a));
+  d[i] = w10(rnd);
+  const alle = g !== undefined ? [...d, g] : d;
+  if (art === 'risk') return risikoWertung(d, g, grenzen);
+  if (art === 'safe') return { ...w, dice: alle, result: Math.max(...alle) };
+  const best = besteZwei(alle);
+  return { ...w, dice: alle, result: best, isCrit: best >= grenzen.triumph };
+}
+
+/** Gunst des reichen Mannes: ein Würfel einer Risiko-Probe wird beiseitegelegt; die Probe gilt ohne ihn */
+export function risikoOhneWuerfel(w: WurfErgebnis, index: number, grenzen: { patzer: number; triumph: number } = wurfgrenzen()): WurfErgebnis {
+  const d = ohneGrossmeister(w).filter((_, i) => i !== index);
   return risikoWertung(d, w.grossmeisterWuerfel, grenzen);
 }

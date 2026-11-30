@@ -1490,6 +1490,31 @@ Aus der Prüfliste „Regelabdeckung GRW“ (121 Regeln) die ersten Lücken im S
   `verstaerkt.strukturiert`.
 - Kanalisierte Zauber enden bei Bewusstlos oder Schlafend; ihr Fokus wird erschöpft (GRW S. 195–196).
 
+## Stand 71 (30.11.2026): Patzerfolgen, alle Mondgaben, Resonanz, Widerstand als Wert
+
+- Patzertabellen (GRW S. 172, 199–200): Die Folgen jeder Zeile stehen als Felder im Paket (`folgen`, von der Datenseite
+  aus dem Wortlaut gelesen). Der Dialog würfelt den LP-Verlust mit, bei „einen der Zustände“ wählt der Spieler. Beim
+  Abschließen wendet der Spielmodus an: Lebenspunkte, Zustände, Kampfposition Liegend, Beschädigung der Waffe
+  (angeschlagen mit Malus, dann demoliert und unbrauchbar; „Repariert“ in der Waffenkarte), Zaubersperre bis zur
+  Ruhephase. Ticks stehen im Protokoll. Weil die Einträge laut GRW Beispiele sind, gibt es „Folgen nicht anwenden“.
+  Mit der Stärke Priester gilt die Priester-Tabelle (ohne Schaden, Glaubenskrise, Sperre bei „verderblich“).
+- Mondgaben (S. 81–83): Alle zehn verstärkten und geheimen Gaben haben Art und Werte im Paket.
+  - Im Würfeldialog: eigene Würfelgaben, Gunst des reichen Mannes (Würfel beiseitelegen, später als Vorgabe nutzen),
+    geliehene Fertigkeitspunkte bzw. -wert (Freundschaft der Trabanten), mit Resonanz die geheimen Gaben eines
+    Gefährten (Fels: Sicherheitswurf als Standardwurf, Spieler, Omen, Gunst-Würfel).
+  - Im Schadensdialog: Geist der Gedanken (Schaden auf den Fokus, verstärkt bis 3 echte Punkte als Betäubung).
+  - Im Zauberdialog: Geist der Gedanken (Kosten auf die LP, verstärkt verzehrt als erschöpft; geheim eines Gefährten:
+    er trägt die Kosten).
+  - In der Splitterpunkte-Karte: die übrigen Gaben mit ihrer Wirkung im Protokoll (Initiative, Ticks, Verleihen,
+    Probenwiederholung); Segen der Mondkraft gilt für die nächste Ruhephase (2× bzw. 3× regenerieren); Blutiges
+    Antlitz geheim verschiebt Wundabzüge zwischen Gefährten.
+- Resonanz (S. 82, ab Heldengrad 3): Splitterpunkte überlassen (2 je Punkt) oder einen bekommen, Splittergabe eines
+  Gefährten verstärken; selbst verstärkt bekommen: Probenbonus +5, Widerstand +5, Schadensminderung 8. Neues Modul
+  `regelwerk/resonanz.ts`.
+- Splittergabe Widerstand: wählt VTD, KW oder GW; der Wert steigt sichtbar bis „Probe vorbei“ und fließt in die
+  Aktive Abwehr ein. Probenbonus und Schadensminderung kommen jetzt ebenfalls als Zahl aus dem Paket.
+- Auslegung: Gaben eines Gefährten setzen voraus, dass auch der eigene Charakter Heldengrad 3 hat (Resonanz).
+
 ## Google AI Studio
 
 Unverändert eine Vite-/React-App mit `metadata.json` im Wurzelordner; Import über „Import from GitHub“, Hosting über Cloud Run.

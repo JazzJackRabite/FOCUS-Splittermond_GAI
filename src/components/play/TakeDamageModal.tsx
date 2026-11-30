@@ -1,7 +1,10 @@
 import { wundstufenVerschiebung } from '../../regelwerk/zustaende';
 import { splitterSchadensminderung, standardGesundheitsstufen, sterberegeln, zustaendeFuerSchaden } from '../../regelwerk/schadenUndHeilung';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf, useEscape } from '../../fundament';
-import React, { useId, useMemo, useState } from 'react';
+import React, { useContext, useId, useMemo, useState } from 'react';
+import { CharacterContext } from '../../context/CharacterContext';
+import { mondgabe } from '../../regelwerk/grwListen';
+import { resonanzFuer } from '../../regelwerk/resonanz';
 import { Flame, Shield, Sparkles, X, Plus, Minus, AlertTriangle, Heart, Check } from 'lucide-react';
 import type { HealthSlot } from '../../types';
 
@@ -19,10 +22,20 @@ export interface TakeDamageModalProps {
   stufen?: { name: string; wundabzug: number }[];
   /** Für Begleiter: ohne Splitterpunkte, temporäre LP und Zustände des Helden; Name für die Überschrift */
   begleiter?: string;
+  /** freie Fokuspunkte (Geist der Gedanken: Schaden auf den Fokus umleiten) */
+  fokusFrei?: number;
   onApplyDamage: (result: {
     kind: 'consumed' | 'exhausted' | 'channeled';
     amount: number;
     spendSplitter: boolean;
+    /** Splittergabe mit Resonanz verstärkt (Wert aus dem Paket) */
+    resonanz?: boolean;
+    /** Geist der Gedanken: so viele Punkte gehen auf den Fokus (gleiche Art); Kosten in Splitterpunkten */
+    aufFokus?: number;
+    /** Geist der Gedanken verstärkt: so viele Punkte echten Schadens werden zu Betäubung */
+    zuBetaeubung?: number;
+    mondKosten?: number;
+    mondText?: string;
     selectedConditions: Array<{ key: string; level?: number }>;
     note?: string;
   }) => void;
@@ -39,9 +52,21 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
   currentHealthSlots,
   aktiveZustaende = [],
   onApplyDamage,
+  fokusFrei = 0,
 }) => {
   const stufen = useMemo(() => stufenProp ?? standardGesundheitsstufen(), [stufenProp]);
-  const splitter = useMemo(() => splitterSchadensminderung(), []);
+  const splitterBasis = useMemo(() => splitterSchadensminderung(), []);
+  const charCtx = useContext(CharacterContext);
+  const hg = charCtx?.calc?.heldengrad?.nr ?? 1;
+  const res = begleiter ? null : resonanzFuer(hg);
+  const [mitResonanz, setMitResonanz] = useState(false);
+  const splitter = splitterBasis && mitResonanz && res ? { ...splitterBasis, punkte: res.verstaerkung.schadensminderung } : splitterBasis;
+  // Geist der Gedanken (Mondzeichen): Schaden auf den Fokus umleiten; verstärkt bis zu n Punkte Verzehrung zu Erschöpfung
+  const gabe = begleiter ? null : mondgabe(charCtx?.state?.moonSign);
+  const geist = gabe?.art === 'schaden_fokus_umleiten' ? gabe : null;
+  const geistV = geist?.verstaerkt?.art === 'verzehrung_zu_erschoepfung' && hg >= geist.verstaerkt.abHeldengrad ? geist.verstaerkt : null;
+  const [geistWahl, setGeistWahl] = useState<'' | 'fokus' | 'verstaerkt'>('');
+  const [aufFokusStr, setAufFokusStr] = useState('');
   const zustaende = useMemo(() => zustaendeFuerSchaden(), []);
   // Raw incoming damage
   const [rawDamage, setRawDamage] = useState<number>(5);
@@ -77,6 +102,10 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
     }
     return Math.max(0, dmg);
   }, [damageAfterSR, useSplitter, currentSplitterPoints, splitter]);
+  const mondKosten = geistWahl === 'fokus' ? (geist?.kosten ?? 0) : geistWahl === 'verstaerkt' ? (geistV?.kosten ?? 0) : 0;
+  const spGesamt = (useSplitter && splitter ? 1 : 0) + mondKosten;
+  const aufFokus = geistWahl === 'fokus' ? Math.max(0, Math.min(finalDamage, fokusFrei, aufFokusStr === '' ? finalDamage : Number(aufFokusStr) || 0)) : 0;
+  const zuBetaeubung = geistWahl === 'verstaerkt' && damageKind === 'consumed' ? Math.min(finalDamage, geistV?.hoechstens ?? 0) : 0;
 
   // Temp HP absorption estimation
   const absorbedByTemp = useMemo(() => {
@@ -170,6 +199,10 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
       kind: damageKind,
       amount: finalDamage,
       spendSplitter: !begleiter && !!splitter && useSplitter && currentSplitterPoints > 0,
+      ...(mitResonanz && useSplitter ? { resonanz: true } : {}),
+      ...(mondKosten && spGesamt <= currentSplitterPoints && geist
+        ? { aufFokus, zuBetaeubung, mondKosten, mondText: `Mondzeichen ${geist.name}${geistWahl === 'verstaerkt' ? ' verstärkt' : ''}` }
+        : {}),
       selectedConditions: begleiter ? [] : selectedConds,
       note: damageNote.trim() || undefined,
     });
@@ -349,6 +382,12 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
               </span>
             </div>
 
+            {res && (
+              <Wahlknopf gewaehlt={mitResonanz} className="text-xs" data-testid="schaden-resonanz" onClick={() => setMitResonanz((x) => !x)}
+                title={`Ein Gefährte verstärkt die Schadensminderung mit einem eigenen Splitterpunkt (Resonanz, ${res.quelle})`}>
+                Resonanz: −{res.verstaerkung.schadensminderung} statt −{splitterBasis?.punkte}
+              </Wahlknopf>
+            )}
             {useSplitter && currentSplitterPoints > 0 && (
               <div className="text-[11px] text-schrift bg-flaeche px-2.5 py-1.5 rounded-knopf border border-rahmen flex items-center justify-between">
                 <span>{splitter.quelle}: {splitter.text} (1 SP)</span>
@@ -358,6 +397,33 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
               </div>
             )}
           </div>}
+
+          {/* Geist der Gedanken (Mondzeichen) */}
+          {geist && (
+            <div className="bg-seite border border-rahmen rounded-knopf p-3 space-y-2 text-xs" data-testid="geist-der-gedanken">
+              <div className="font-bold text-schrift">Mondzeichen {geist.name}</div>
+              <div className="flex flex-wrap gap-1.5">
+                <Wahlknopf gewaehlt={geistWahl === 'fokus'} className="text-xs" title={geist.text} disabled={fokusFrei <= 0}
+                  onClick={() => setGeistWahl(geistWahl === 'fokus' ? '' : 'fokus')} data-testid="geist-fokus">
+                  Auf den Fokus umleiten ({geist.kosten} SP, frei {fokusFrei})
+                </Wahlknopf>
+                {geistV && (
+                  <Wahlknopf gewaehlt={geistWahl === 'verstaerkt'} className="text-xs" title={geistV.text} disabled={damageKind !== 'consumed'}
+                    onClick={() => setGeistWahl(geistWahl === 'verstaerkt' ? '' : 'verstaerkt')} data-testid="geist-verstaerkt">
+                    Verstärkt: bis {geistV.hoechstens} echte Punkte zu Betäubung ({geistV.kosten} SP)
+                  </Wahlknopf>
+                )}
+              </div>
+              {geistWahl === 'fokus' && (
+                <label className="flex items-center gap-1.5">Punkte auf den Fokus:
+                  <input type="number" min={0} max={Math.min(finalDamage, fokusFrei)} value={aufFokusStr} placeholder={String(Math.min(finalDamage, fokusFrei))}
+                    onChange={(e) => setAufFokusStr(e.target.value)} className="w-16 px-2 py-1 rounded-knopf border border-rahmen bg-erhoeht text-schrift" />
+                  <span className="text-leise">(gleiche Art wie der Schaden)</span>
+                </label>
+              )}
+              {spGesamt > currentSplitterPoints && <div className="text-schrift">Nicht genug Splitterpunkte.</div>}
+            </div>
+          )}
 
           {/* 5. Temporäre Lebenspunkte */}
           {activeTempHP > 0 && (

@@ -1,4 +1,6 @@
 import { mindestFehlbetrag, waffeImPaket, waffenlosImPaket } from '../regelwerk/ausruestung';
+import { beschaedigungsMalus, patzerFolgenText, patzerZustaende, priesterPatzertabelle, type PatzerErgebnis } from '../regelwerk/patzer';
+import { KAMPFPOSITION_LIEGEND } from '../regelwerk/zustaende';
 import { aktiveAbwehrRegel, ausweichsprungRegel, defensivEg, type AbwehrAnzeige, type AbwehrOption } from '../regelwerk/abwehr';
 import { fokusDurchZustaende, zustandswerte } from '../regelwerk/zustandswerte';
 import { alleZustaende, nachPause, ohneNatuerlicheHeilung } from '../regelwerk/zustaende';
@@ -66,6 +68,8 @@ export interface RollModalConfig {
   grossmeister?: boolean;
   /** Aktive Abwehr oder Ausweichsprung (GRW S. 163–164): Ergebnis als erhöhter Widerstand bzw. Schadensminderung */
   abwehr?: AbwehrAnzeige;
+  /** Fertigkeit der Probe, wenn sie vom angezeigten Namen abweicht (z. B. „Aktive Abwehr: …“) */
+  fertigkeit?: string;
 }
 
 export type { AbwehrAnzeige };
@@ -433,6 +437,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     const beh = isSkillAffectedByBehinderung(o.fertigkeit) ? (totalHandicap ?? 0) : 0;
     setRollConfig({
       skillName: sprung ? o.label : `Aktive Abwehr: ${o.label}`,
+      fertigkeit: o.fertigkeit,
       baseValue: o.wert,
       initialSchwierigkeit: sprung ? sp.schwierigkeit : r.schwierigkeit,
       behinderung: beh,
@@ -457,9 +462,16 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     const waffe = skill === 'Handgemenge' && weaponName === 'Waffenlos' ? waffenlosImPaket() : waffeImPaket(foundWeapon ?? { id: weaponData?.id, name: weaponName, weaponSkill: skill });
     // Mindestattribute der Waffe nicht erreicht: Fehlbetrag vom Angriff ab, auf die WGS auf (GRW S. 186)
     const mindestFehl = mindestFehlbetrag(waffe?.mindestattribute, currentAttributes as unknown as Record<string, number>);
-    const totalVal = getAttackValue(skill, waffe?.kampfAttribute ?? []) - mindestFehl;
+    // Beschädigte Waffe (Patzertabelle, GRW S. 172): angeschlagen gibt einen Malus, demoliert ist unbrauchbar
+    const schadenMalus = beschaedigungsMalus(foundWeapon?.beschaedigung);
+    if (schadenMalus === null) {
+      toast.error(`${weaponName} ist demoliert und kann nicht mehr verwendet werden.`);
+      return;
+    }
+    const totalVal = getAttackValue(skill, waffe?.kampfAttribute ?? []) - mindestFehl - schadenMalus;
 
     const payload: AttackWeaponData = {
+      id: foundWeapon?.id,
       name: weaponName,
       weaponSkill: skill,
       damage: foundWeapon?.damage || weaponData?.damage || '1W6',
@@ -517,6 +529,43 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     setAttackTarget(null);
   };
 
+  /**
+   * Folgen eines Wurfs auf eine Patzertabelle anwenden (GRW S. 172, 199–200): Lebenspunkte, Zustände, Kampfposition
+   * Liegend, Beschädigung der Waffe (angeschlagen → demoliert), Zaubersperre bis zur Ruhephase. Ticks nur im Protokoll.
+   */
+  // Stärke für die Patzertabelle der Priester (Name aus dem Paket)
+  const priesterTabelle = priesterPatzertabelle();
+  const hatPriesterStaerke = !!priesterTabelle && (state.strengthsList || []).some((st) => st.name === priesterTabelle.staerke);
+
+  const patzerAnwenden = (e: PatzerErgebnis, waffeId?: string) => {
+    if (e.ohneFolgen) return;
+    const f = e.zeile.folgen ?? {};
+    const acts: CharacterAction[] = [];
+    if (e.lp) acts.push({ type: 'PLAY_TAKE_DAMAGE', payload: { kind: 'consumed', amount: e.lp, maxLP } });
+    for (const z of patzerZustaende(e, KAMPFPOSITION_LIEGEND)) {
+      acts.push({ type: 'PLAY_ADD_CONDITION', payload: { id: generateId(), key: z.name, level: z.stufe, note: z.dauer_ticks ? `Patzertabelle, ${z.dauer_ticks} Ticks` : 'Patzertabelle' } });
+    }
+    let waffeText = '';
+    const item = waffeId ? (state.inventory || []).find((i) => i.id === waffeId) : undefined;
+    if (f.waffe_beschaedigt && item) {
+      const neu = item.beschaedigung ? 'demoliert' : 'angeschlagen';
+      acts.push({ type: 'UPDATE_INVENTORY_ITEM', payload: { id: item.id, updates: { beschaedigung: neu } } });
+      waffeText = ` · ${item.name} ist jetzt ${neu}${neu === 'angeschlagen' ? ` (−${f.waffe_beschaedigt.malus} bis zur Reparatur)` : ' und unbrauchbar'}`;
+    }
+    if (f.keine_zauber_bis) acts.push({ type: 'PLAY_FELDER', payload: { zauberGesperrtBis: f.keine_zauber_bis } });
+    if (!acts.length) {
+      if (f.ticks) toast(`Patzertabelle: ${f.ticks} Ticks auf dem Zeitstrahl nachhalten.`);
+      return;
+    }
+    logAndDispatch(acts[0], {
+      category: 'damage',
+      title: `Patzerfolgen: ${e.zeile.name}`,
+      description: `${patzerFolgenText(e, KAMPFPOSITION_LIEGEND)}${waffeText}`,
+      badge: { text: e.lp ? `-${e.lp} LP` : 'Patzer', variant: 'danger' },
+    });
+    acts.slice(1).forEach((a) => dispatch(a));
+  };
+
   const handleAttackFailure = (result: AttackFailureResult) => {
     logAndDispatch(
       { type: 'PLAY_SET_SPLITTER', payload: splitterPoints },
@@ -530,11 +579,17 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
         },
       }
     );
+    if (result.patzer) patzerAnwenden(result.patzer, result.weapon.id);
     setAttackTarget(null);
   };
 
   // Spell casting
   const handleOpenCastSpell = (spell: Spell) => {
+    // Patzertabelle der Priester „verderblich“: keine Zauber bis zur nächsten Ruhephase (GRW S. 200)
+    if (playState.zauberGesperrtBis) {
+      toast.error(`Bis zur nächsten ${playState.zauberGesperrtBis} kannst du keine Zauber wirken.`);
+      return;
+    }
     setCastSpellTarget(spell);
   };
 
@@ -560,13 +615,21 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       {
         category: 'spell',
         title: `Zauber gewirkt: ${castResult.spell.name} (${castResult.eg} EG)${castResult.damageRoll ? ` · ${castResult.damageRoll.total} Schaden` : ''}`,
-        description: `${totalFO} FO aufgewendet [${castResult.exhaustedFocus} Erschöpft, ${castResult.channeledFocus} Kanalisiert, ${castResult.consumedFocus} Verzehrt] · Auslösezeit: ${castResult.effectiveCastTicks} Ticks${modSummary}${damageSummary}${castResult.notes ? ` · Ziel: ${castResult.notes}` : ''}`,
+        description: `${totalFO} FO aufgewendet [${castResult.exhaustedFocus} Erschöpft, ${castResult.channeledFocus} Kanalisiert, ${castResult.consumedFocus} Verzehrt]${castResult.kostenText ? ` · ${castResult.kostenText}${castResult.kostenAufLp ? ` (${castResult.kostenAufLp.exhausted} Betäubung, ${castResult.kostenAufLp.consumed} echter Schaden)` : ''}` : ''} · Auslösezeit: ${castResult.effectiveCastTicks} Ticks${modSummary}${damageSummary}${castResult.notes ? ` · Ziel: ${castResult.notes}` : ''}`,
         badge: {
           text: castResult.damageRoll ? `${castResult.damageRoll.total} Schaden · ${totalFO} FO` : `${totalFO} FO`,
           variant: castResult.damageRoll ? 'danger' : 'info',
         },
       }
     );
+
+    // Geist der Gedanken: Kosten als Schaden gleicher Art auf die Lebenspunkte (GRW S. 83)
+    if (castResult.kostenAufLp) {
+      const { exhausted, consumed } = castResult.kostenAufLp;
+      if (exhausted > 0) dispatch({ type: 'PLAY_TAKE_DAMAGE', payload: { kind: 'exhausted', amount: exhausted, maxLP } });
+      if (consumed > 0) dispatch({ type: 'PLAY_TAKE_DAMAGE', payload: { kind: 'consumed', amount: consumed, maxLP } });
+    }
+    if (castResult.kostenText) toast(castResult.kostenText);
 
     const spellName = castResult.spell.name;
 
@@ -657,6 +720,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       }
     );
 
+    if (failureResult.patzer) patzerAnwenden(failureResult.patzer);
     const spellName = failureResult.spell.name;
     setCastSpellTarget(null);
     toast.error(`'${spellName}' ist verpufft! (${failureResult.exhaustedFocusLost} Fokus erschöpft)`);
@@ -884,7 +948,9 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     () => wirksameZustaende(aktiverKatalog(), conditions, playState.channeledSpells ?? []).wirksam,
     [conditions, playState.channeledSpells]
   );
-  const effectiveWoundPenalty = Math.min(0, currentWoundPenalty + activeSpellMods.woundPenaltyReduction);
+  // Blutiges Antlitz, geheime Gabe: ein Gefährte trägt die eigenen Wundabzüge bzw. man trägt die eines Gefährten (GRW S. 83)
+  const effectiveWoundPenalty = (playState.wundabzugGetragen ? 0 : Math.min(0, currentWoundPenalty + activeSpellMods.woundPenaltyReduction))
+    + Math.min(0, playState.wundabzugUebernommen ?? 0);
 
   return (
     <PlaySessionContext.Provider
@@ -950,6 +1016,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
           channeledSpells={playState.channeledSpells}
           behinderung={rollConfig.behinderung}
           abwehr={rollConfig.abwehr}
+          fertigkeitspunkte={getSkillValue(rollConfig.fertigkeit ?? rollConfig.skillName)}
           splitterPoints={splitterPoints}
           onSpendSplitterPoint={(reason, anzahl = 1) => {
             if (splitterPoints >= anzahl) {
@@ -990,6 +1057,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
           woundPenalty={effectiveWoundPenalty}
           splitterpunkte={splitterPoints}
           inventory={state.inventory || []}
+          priester={hatPriesterStaerke}
           onClose={() => setCastSpellTarget(null)}
           onCastSuccess={handleCastSpellSuccess}
           onCastFailure={handleCastSpellFailure}

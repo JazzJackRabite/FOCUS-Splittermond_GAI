@@ -24,6 +24,9 @@ type RollType = 'standard' | 'safe' | 'risk';
 import { wuerfeln, type WurfErgebnis as RollResult } from '../../utils/wuerfeln';
 import { erfolgsgrade } from '../../regelwerk/proben';
 import { abwehrErhoehung, type AbwehrAnzeige } from '../../regelwerk/abwehr';
+import { resonanzFuer } from '../../regelwerk/resonanz';
+import { geheimeGaben, mondgabe } from '../../regelwerk/grwListen';
+import { splittergabe } from '../../regelwerk/schadenUndHeilung';
 
 /** Stabile leere Liste: ein `= []` als Vorgabe erzeugt bei jedem Rendern ein neues Array und löst über den Effekt unten eine Endlosschleife aus. */
 const KEINE_ZAUBER: ChanneledSpell[] = [];
@@ -70,6 +73,8 @@ export interface RollModalProps {
   splitterPoints?: number;
   /** Aktive Abwehr oder Ausweichsprung: Ergebnis als erhöhter Widerstand bzw. Schadensminderung (GRW S. 163–164) */
   abwehr?: AbwehrAnzeige;
+  /** eigene Fertigkeitspunkte der Probe (für geliehene Punkte, Freundschaft der Trabanten) */
+  fertigkeitspunkte?: number;
   /** Callback when 1 SP is spent during or for this roll (ohne: kein Splitterpunkte-Bereich, z. B. bei Begleitern) */
   /** `anzahl`: Splitterpunkte (verstärkte Mondgabe 2) */
   onSpendSplitterPoint?: (reason: string, anzahl?: number) => void;
@@ -118,7 +123,8 @@ const D10Face: React.FC<{ value: number; dimmed?: boolean }> = ({ value, dimmed 
 export const RollModal: React.FC<RollModalProps> = ({
   skillName,
   wuerfelnder = 'held',
-  baseValue,
+  baseValue: grundwert,
+  fertigkeitspunkte,
   woundPenalty = 0,
   healthLevelName = 'Unverletzt',
   conditions = [],
@@ -138,6 +144,27 @@ export const RollModal: React.FC<RollModalProps> = ({
   onRecordRoll,
 }) => {
   const [rollType, setRollType] = useState<RollType>('standard');
+  const charCtx = useContext(CharacterContext);
+  const hg = charCtx?.calc?.heldengrad?.nr ?? 1;
+  const res = wuerfelnder === 'held' ? resonanzFuer(hg) : null;
+  const eigeneGabe = wuerfelnder === 'held' ? mondgabe(charCtx?.state?.moonSign) : null;
+  // Splittergabe Probenbonus (Paket); mit Resonanz verstärkt ein Gefährte sie (GRW S. 82)
+  const probenbonus = splittergabe('Probenbonus')?.punkte ?? 0;
+  const [spResonanz, setSpResonanz] = useState(false);
+  const spPunkte = spResonanz && res ? res.verstaerkung.probenbonus : probenbonus;
+  // Vor dem Wurf: beiseitegelegter Würfel (eigener oder eines Gefährten), geliehene Fertigkeitspunkte
+  const beiseite = wuerfelnder === 'held' ? (charCtx?.state?.playState?.beiseiteWuerfel ?? []) : [];
+  const [eigenerWuerfel, setEigenerWuerfel] = useState<number | null>(null);
+  const [fremderWuerfel, setFremderWuerfel] = useState('');
+  const [leihArt, setLeihArt] = useState<'' | 'punkte' | 'wert' | 'geheim'>('');
+  const [leihWert, setLeihWert] = useState('');
+  const fremdeGunst = res ? geheimeGaben().find((x) => x.art === 'beiseite_wuerfel_nutzen' && x.zeichen !== eigeneGabe?.name) : undefined;
+  const eigeneFreundschaftGeheim = eigeneGabe?.geheim?.art === 'fertigkeitspunkte_verleihen' && hg >= eigeneGabe.geheim.abHeldengrad ? eigeneGabe.geheim : undefined;
+  const leihZahl = Number(leihWert);
+  const baseValue = leihArt && leihWert !== '' && Number.isFinite(leihZahl)
+    ? (leihArt === 'wert' ? leihZahl : grundwert - (fertigkeitspunkte ?? 0) + leihZahl)
+    : grundwert;
+  const vorgegebenerWuerfel = eigenerWuerfel !== null ? beiseite[eigenerWuerfel] : fremderWuerfel !== '' && fremdeGunst ? Number(fremderWuerfel) : undefined;
 
   const initialModifiers = useMemo(() => {
     if (activeModifiers) return activeModifiers;
@@ -212,7 +239,7 @@ export const RollModal: React.FC<RollModalProps> = ({
     .filter((m) => m.active)
     .reduce((sum, m) => sum + m.malus, 0);
 
-  const splinterModifier = splinterBonusSpent ? 3 : 0;
+  const splinterModifier = splinterBonusSpent ? spPunkte : 0;
   const effectiveModifier = conditionMalusTotal + situativ.summe + extraModifier + splinterModifier + spellBonusTotal + mondBonus;
   const diceCount = (rollType === 'risk' ? 4 : 2) + (grossmeister ? 1 : 0);
 
@@ -223,7 +250,19 @@ export const RollModal: React.FC<RollModalProps> = ({
   };
 
   const executeRoll = (bonusApplied = splinterBonusSpent) => {
-    const r: RollResult = wuerfeln(rollType, grossmeister);
+    const vorgabe = vorgegebenerWuerfel !== undefined && vorgegebenerWuerfel >= 1 && vorgegebenerWuerfel <= 10 ? [vorgegebenerWuerfel] : [];
+    const r: RollResult = wuerfeln(rollType, grossmeister, Math.random, undefined, vorgabe);
+    // verbrauchte Vorgaben: eigener Würfel aus dem Vorrat, Gefährten-Würfel und geheime Freundschaft kosten je 1 SP
+    if (vorgabe.length && eigenerWuerfel !== null) {
+      charCtx?.dispatch({ type: 'PLAY_FELDER', payload: { beiseiteWuerfel: beiseite.filter((_, i) => i !== eigenerWuerfel) } });
+      setEigenerWuerfel(null);
+    } else if (vorgabe.length && fremdeGunst && onSpendSplitterPoint) {
+      onSpendSplitterPoint(`Geheime Gabe ${fremdeGunst.zeichen} (Gefährte): Würfel ${vorgabe[0]} genutzt (${skillName})`, fremdeGunst.kosten);
+      setFremderWuerfel('');
+    }
+    if (leihArt === 'geheim' && eigeneFreundschaftGeheim && onSpendSplitterPoint) {
+      onSpendSplitterPoint(`Geheime Gabe ${eigeneFreundschaftGeheim.zeichen}: Fertigkeitspunkte eines Gefährten (${skillName})`, eigeneFreundschaftGeheim.kosten);
+    }
 
     // Clear any previous timeout
     if (timeoutRef.current !== null) { clearTimeout(timeoutRef.current); timeoutRef.current = null; }
@@ -237,7 +276,7 @@ export const RollModal: React.FC<RollModalProps> = ({
       setIsRolling(false);
       setResult(r);
 
-      const currentEffMod = conditionMalusTotal + situativ.summe + extraModifier + (bonusApplied ? 3 : 0) + spellBonusTotal;
+      const currentEffMod = conditionMalusTotal + situativ.summe + extraModifier + (bonusApplied ? spPunkte : 0) + spellBonusTotal;
       const computedTotal = baseValue + r.result + currentEffMod;
       const computedEg =
         schwierigkeit !== null
@@ -255,7 +294,7 @@ export const RollModal: React.FC<RollModalProps> = ({
       activeConditionLabels.push(...activeSpellBonusLabels);
 
       if (bonusApplied) {
-        activeConditionLabels.push('Splitterpunkt +3');
+        activeConditionLabels.push(`Splitterpunkt +${spPunkte}${spResonanz ? ' (Resonanz)' : ''}`);
       }
 
       const rollLabel = `${skillName} (${rollType === 'standard' ? 'Standard' : rollType === 'safe' ? 'Sicherheit' : 'Risiko'})${
@@ -290,12 +329,12 @@ export const RollModal: React.FC<RollModalProps> = ({
   const handleSplinterBonus = () => {
     if (splitterPoints < 1 || splinterBonusSpent) return;
     if (onSpendSplitterPoint) {
-      onSpendSplitterPoint(`+3 auf Probe (${skillName})`);
+      onSpendSplitterPoint(`+${spPunkte} auf Probe${spResonanz ? ' (mit Resonanz eines Gefährten)' : ''} (${skillName})`);
     }
     setSplinterBonusSpent(true);
 
     if (result && onRecordRoll) {
-      const newEffMod = conditionMalusTotal + situativ.summe + extraModifier + 3 + spellBonusTotal;
+      const newEffMod = conditionMalusTotal + situativ.summe + extraModifier + spPunkte + spellBonusTotal;
       const newComputedTotal = baseValue + result.result + newEffMod;
       const newComputedEg =
         schwierigkeit !== null
@@ -311,7 +350,7 @@ export const RollModal: React.FC<RollModalProps> = ({
         .filter((b) => activeSpellBonusIds.has(b.id))
         .map((b) => `${b.source} (+${b.bonus})`);
       activeConditionLabels.push(...activeSpellBonusLabels);
-      activeConditionLabels.push('Splitterpunkt +3');
+      activeConditionLabels.push(`Splitterpunkt +${spPunkte}`);
 
       onRecordRoll({
         id: generateId(),
@@ -517,6 +556,47 @@ export const RollModal: React.FC<RollModalProps> = ({
           </p>
         </div>
 
+        {/* Vor dem Wurf: Gunst des reichen Mannes (beiseitegelegte Würfel), Freundschaft der Trabanten (geliehene Punkte) */}
+        {wuerfelnder === 'held' && (
+          <div className="mb-4 space-y-2" data-testid="vor-dem-wurf">
+            {beiseite.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="font-bold text-leise">Beiseitegelegter Würfel:</span>
+                {beiseite.map((x, i) => (
+                  <Wahlknopf key={i} gewaehlt={eigenerWuerfel === i} className="text-xs" data-testid={`beiseite-${i}`}
+                    onClick={() => { setEigenerWuerfel(eigenerWuerfel === i ? null : i); setFremderWuerfel(''); }}>{x}</Wahlknopf>
+                ))}
+                <span className="text-leise">(ein Würfel weniger)</span>
+              </div>
+            )}
+            {fremdeGunst && eigenerWuerfel === null && (
+              <label className="flex items-center gap-1.5 text-xs" title={fremdeGunst.text}>
+                <span className="font-bold text-leise">Würfel eines Gefährten ({fremdeGunst.zeichen}, {fremdeGunst.kosten} SP):</span>
+                <input type="number" min={1} max={10} value={fremderWuerfel} onChange={(e) => setFremderWuerfel(e.target.value)}
+                  className="w-14 px-2 py-1 rounded-knopf border border-rahmen bg-erhoeht text-schrift" data-testid="fremder-wuerfel" />
+              </label>
+            )}
+            <details className="text-xs">
+              <summary className="cursor-pointer text-leise font-bold">Geliehene Fertigkeitspunkte (Freundschaft der Trabanten)</summary>
+              <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <Wahlknopf gewaehlt={leihArt === 'punkte'} className="text-xs" onClick={() => setLeihArt(leihArt === 'punkte' ? '' : 'punkte')}
+                  title="Ein Gefährte verleiht seine Fertigkeitspunkte für diese Probe">Punkte</Wahlknopf>
+                <Wahlknopf gewaehlt={leihArt === 'wert'} className="text-xs" onClick={() => setLeihArt(leihArt === 'wert' ? '' : 'wert')}
+                  title="Verstärkt: der komplette Fertigkeitswert des Gefährten">Fertigkeitswert</Wahlknopf>
+                {eigeneFreundschaftGeheim && (
+                  <Wahlknopf gewaehlt={leihArt === 'geheim'} className="text-xs" onClick={() => setLeihArt(leihArt === 'geheim' ? '' : 'geheim')}
+                    title={eigeneFreundschaftGeheim.text}>Geheime Gabe ({eigeneFreundschaftGeheim.kosten} SP)</Wahlknopf>
+                )}
+                {leihArt && (
+                  <input type="number" min={0} value={leihWert} onChange={(e) => setLeihWert(e.target.value)} aria-label="Geliehener Wert"
+                    className="w-16 px-2 py-1 rounded-knopf border border-rahmen bg-erhoeht text-schrift" data-testid="leih-wert" />
+                )}
+                {leihArt && leihWert !== '' && <span className="text-leise">Basis {grundwert} → {baseValue}</span>}
+              </div>
+            </details>
+          </div>
+        )}
+
         {/* Roll button */}
         <Knopf art="primaer" onClick={handleRoll} disabled={isRolling} className="w-full text-base">
           <DiceIcon size={20} stroke="currentColor" /> Würfeln!
@@ -591,13 +671,19 @@ export const RollModal: React.FC<RollModalProps> = ({
                       ? 'Splitterpunkt-Bonus (+3) bereits für diese Probe angewendet'
                       : splitterPoints < 1
                       ? 'Keine Splitterpunkte mehr verfügbar'
-                      : '1 SP einsetzen für +3 auf dieses Würfelergebnis'
+                      : `1 SP einsetzen für +${spPunkte} auf dieses Würfelergebnis`
                   }
                   className="flex-1 text-xs font-bold"
                 >
                   <Sparkles size={14} />
-                  <span>{splinterBonusSpent ? '✓ +3 SP aktiv' : 'Splitterpunkt: +3 (1 SP)'}</span>
+                  <span>{splinterBonusSpent ? `✓ +${spPunkte} SP aktiv` : `Splitterpunkt: +${spPunkte} (1 SP)`}</span>
                 </Knopf>
+                {res && !splinterBonusSpent && (
+                  <Wahlknopf gewaehlt={spResonanz} className="text-xs" data-testid="sp-resonanz" onClick={() => setSpResonanz((x) => !x)}
+                    title={`Ein Gefährte verstärkt die Splittergabe mit einem eigenen Splitterpunkt (Resonanz, ${res.quelle})`}>
+                    Resonanz: +{res.verstaerkung.probenbonus}
+                  </Wahlknopf>
+                )}
 
                 {wuerfelnder === 'held' && (
                   <Mondgabe art={rollType} ergebnis={result} wundabzug={woundPenalty} splitterpunkte={splitterPoints} genutzt={mondGenutzt}

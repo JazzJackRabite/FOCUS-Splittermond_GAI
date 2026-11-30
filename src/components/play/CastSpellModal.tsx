@@ -1,8 +1,12 @@
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf, useEscape } from '../../fundament';
 import { Mondgabe } from './Mondgabe';
+import { CharacterContext } from '../../context/CharacterContext';
+import { geheimeGaben, mondgabe } from '../../regelwerk/grwListen';
+import { resonanzFuer } from '../../regelwerk/resonanz';
+import { useProbenbonus } from './useProbenbonus';
 import { PatzerWurf, type PatzerErgebnis } from './PatzerWurf';
-import { istVerheerend, zauberPatzerSumme, zauberPatzertabelle } from '../../regelwerk/patzer';
-import React, { useState, useEffect, useId, useMemo } from 'react';
+import { istVerheerend, priesterPatzertabelle, zauberPatzerSumme, zauberPatzertabelle } from '../../regelwerk/patzer';
+import React, { useState, useEffect, useId, useMemo, useContext } from 'react';
 import {
   X,
   Sparkles,
@@ -61,6 +65,10 @@ import { positionsModifikator, positionsNamen, positionsQuelle } from '../../reg
 
 export interface CastSpellSuccessResult {
   spell: Spell;
+  /** Geist der Gedanken: Kosten gehen als Schaden gleicher Art auf die Lebenspunkte */
+  kostenAufLp?: { exhausted: number; consumed: number };
+  /** Hinweis zur Umleitung der Kosten (Protokoll) */
+  kostenText?: string;
   exhaustedFocus: number;
   channeledFocus: number;
   consumedFocus: number;
@@ -122,6 +130,8 @@ interface CastSpellModalProps {
   woundPenalty?: number;
   splitterpunkte: number;
   inventory?: InventoryItem[];
+  /** Stärke Priester: Patzertabelle der Priester statt der Zauberer (GRW S. 200) */
+  priester?: boolean;
   onClose: () => void;
   onCastSuccess: (result: CastSpellSuccessResult) => void;
   onCastFailure: (result: CastSpellFailureResult) => void;
@@ -153,6 +163,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   woundPenalty = 0,
   splitterpunkte,
   inventory = [],
+  priester = false,
   onClose,
   onCastSuccess,
   onCastFailure,
@@ -192,6 +203,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   }, [candidateEquipment, selectedEquipmentId]);
   const grundkosten = useMemo(() => parseFocusCost(spell.cost), [spell.cost]);
   // Kosten- und Zauberdauer-Änderungen aus Meisterschaften (nur mit Regelpaketen)
+  const probenbonus = useProbenbonus(zaubernder !== 'begleiter');
   const zauberWirk = useZauberAnpassungen(schoolSkillName, grundkosten.isChanneled, zaubernder === 'begleiter', spell.name);
   const baseCost = useMemo(() => kostenAnwenden(grundkosten, zauberWirk.kosten), [grundkosten, zauberWirk.kosten]);
   const kostenGeaendert = baseCost !== grundkosten;
@@ -253,7 +265,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const [diceSum, setDiceSum] = useState<number>(0);
   const [isFumble, setIsFumble] = useState<boolean>(false);
   // Verheerender Misserfolg: Tabelle für Zauberer (GRW S. 199–200)
-  const patzertabelle = useMemo(() => zauberPatzertabelle(), []);
+  const patzertabelle = useMemo(() => (priester ? priesterPatzertabelle() : zauberPatzertabelle()), [priester]);
   const [patzerErgebnis, setPatzerErgebnis] = useState<PatzerErgebnis | null>(null);
   const [isCrit, setIsCrit] = useState<boolean>(false);
   const [rollType, setRollType] = useState<RollType>('standard');
@@ -300,12 +312,32 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   useEffect(() => { setEgNachfrage(false); }, [remainingEG]);
 
   // Calculate final focus costs after applying EG savings and enhancements
-  const finalCosts = useMemo(() => {
+  const rohKosten = useMemo(() => {
     const f0 = calculateFinalSpellCosts(baseCost, allocations, permissibleMods.specificEnhancements);
     // Auslösezeit aus Meisterschaften (z. B. Schnelle Reaktion), nicht unter das Minimum aus dem Paket
     const f = zauberWirk.ausloesung ? { ...f0, effectiveCastTicks: Math.max(egR.ausloesezeit.minimum ?? 1, f0.effectiveCastTicks + zauberWirk.ausloesung) } : f0;
     return zauberWirk.labels.length ? { ...f, modificationsSummary: [...zauberWirk.labels, ...f.modificationsSummary] } : f;
   }, [baseCost, allocations, permissibleMods.specificEnhancements, zauberWirk.labels, zauberWirk.ausloesung, egR]);
+
+  // Geist der Gedanken (GRW S. 83): Kosten auf die Lebenspunkte umleiten (eigene Gabe), bis zu n verzehrte Punkte als
+  // erschöpft (verstärkt) oder die Kosten trägt ein Gefährte (dessen geheime Gabe, Resonanz)
+  const charCtx = useContext(CharacterContext);
+  const hgZ = charCtx?.calc?.heldengrad?.nr ?? 1;
+  const eigeneGabe = zaubernder === 'held' ? mondgabe(charCtx?.state?.moonSign) : null;
+  const geistGabe = eigeneGabe?.art === 'schaden_fokus_umleiten' ? eigeneGabe : null;
+  const geistV = geistGabe?.verstaerkt?.art === 'verzehrung_zu_erschoepfung' && hgZ >= geistGabe.verstaerkt.abHeldengrad ? geistGabe.verstaerkt : null;
+  const geistFremd = zaubernder === 'held' && resonanzFuer(hgZ) ? geheimeGaben().find((x) => x.art === 'zauberkosten_umlenken' && x.zeichen !== eigeneGabe?.name) : undefined;
+  const [geistWahl, setGeistWahl] = useState<'' | 'lp' | 'verstaerkt' | 'gefaehrte'>('');
+  const geistKosten = geistWahl === 'lp' ? (geistGabe?.kosten ?? 0) : geistWahl === 'verstaerkt' ? (geistV?.kosten ?? 0) : geistWahl === 'gefaehrte' ? (geistFremd?.kosten ?? 0) : 0;
+  const finalCosts = useMemo(() => {
+    const f = rohKosten;
+    if (geistWahl === 'verstaerkt' && geistV) {
+      const k = Math.min(geistV.hoechstens ?? 0, f.effectiveConsumed);
+      return { ...f, effectiveConsumed: f.effectiveConsumed - k, effectiveExhausted: f.effectiveExhausted + k };
+    }
+    if (geistWahl === 'lp' || geistWahl === 'gefaehrte') return { ...f, effectiveExhausted: 0, effectiveChanneled: 0, effectiveConsumed: 0, totalFocus: 0 };
+    return f;
+  }, [rohKosten, geistWahl, geistV]);
 
   const currentHealingInfo = useMemo(() => {
     return calculateSpellHealing(spell.name, allocations, permissibleMods.specificEnhancements);
@@ -480,12 +512,12 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   };
 
   // Splitterpunkt actions
-  // GRW: jede Splittergabe genau einmal je Probe (Probenbonus +3)
+  // GRW: jede Splittergabe genau einmal je Probe (Probenbonus aus dem Paket, mit Resonanz verstärkt)
   const handleSpendSPBonus = () => {
     if (splitterpunkte <= 0 || spBonusGenutzt) return;
     setSpBonusGenutzt(true);
     onSpendSplitterpunkt();
-    setExtraSPBonus((prev) => prev + 3);
+    setExtraSPBonus((prev) => prev + probenbonus.punkte);
   };
 
   // EG Allocation Handlers with boundary and cost checking
@@ -564,8 +596,13 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
       };
     }
 
+    if (geistKosten > 0) onSpendSplitterpunkt(geistKosten);
     onCastSuccess({
       spell,
+      kostenAufLp: geistWahl === 'lp' ? { exhausted: rohKosten.effectiveExhausted, consumed: rohKosten.effectiveConsumed } : undefined,
+      kostenText: geistWahl === 'lp' ? `Mondzeichen ${geistGabe?.name}: Kosten auf die Lebenspunkte`
+        : geistWahl === 'verstaerkt' ? `Mondzeichen ${geistGabe?.name} verstärkt: verzehrte Punkte als erschöpft`
+        : geistWahl === 'gefaehrte' ? `Geheime Gabe ${geistFremd?.zeichen}: ein Gefährte trägt die Kosten` : undefined,
       exhaustedFocus: finalCosts.effectiveExhausted,
       channeledFocus: finalCosts.effectiveChanneled,
       consumedFocus: finalCosts.effectiveConsumed,
@@ -1130,12 +1167,13 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                     <Knopf art="primaer"
                       onClick={handleSpendSPBonus}
                       disabled={splitterpunkte <= 0 || isRolling || spBonusGenutzt}
-                      title={spBonusGenutzt ? 'Der Probenbonus ist je Probe nur einmal möglich (GRW: jede Splittergabe einmal)' : 'Kostet 1 Splitterpunkt: +3 Bonus auf das Ergebnis'}
+                      title={spBonusGenutzt ? 'Der Probenbonus ist je Probe nur einmal möglich (GRW: jede Splittergabe einmal)' : `Kostet 1 Splitterpunkt: +${probenbonus.punkte} Bonus auf das Ergebnis`}
                       className="px-2.5 py-1.5 bg-gold hover:bg-gold-hell text-seite border border-erschoepft rounded-knopf text-xs font-bold transition-colors disabled:opacity-40 flex items-center gap-1 cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>+3 (1 SP)</span>
+                      <span>+{probenbonus.punkte} (1 SP)</span>
                     </Knopf>
+                    {!spBonusGenutzt && probenbonus.schalter}
                     {zaubernder !== 'begleiter' && (
                       <Mondgabe art={rollType} wundabzug={woundPenalty} splitterpunkte={splitterpunkte} genutzt={mondGenutzt}
                         ergebnis={{ dice: rollDice, result: diceSum, isFumble, isCrit, grossmeisterWuerfel: grossmeister ? rollDice[rollDice.length - 1] : undefined }}
@@ -1207,11 +1245,11 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                         </div>
                         {zaubernder !== 'begleiter' && patzertabelle && istVerheerend(-egCalculation.negativeEG, isFumble) && (
                           <>
-                            <PatzerWurf tabelle={patzertabelle} titel="verheerende Zauberauswirkungen"
+                            <PatzerWurf tabelle={patzertabelle} titel={priester ? 'verheerende Zauberauswirkungen für Priester' : 'verheerende Zauberauswirkungen'}
                               summe={(w) => zauberPatzerSumme(w, -egCalculation.negativeEG, baseCost.total)}
                               formel={`2W10 + ${egCalculation.negativeEG} EG × ${baseCost.total} FO`}
                               ergebnis={patzerErgebnis} onErgebnis={setPatzerErgebnis} />
-                            <p className="text-[11px] text-leise">Die Folgen gelten zusätzlich zum Fokusverlust. Mit der Stärke Priester gelten stattdessen die Angaben für Priester am Ende des Abschnitts.</p>
+                            <p className="text-[11px] text-leise">Die Folgen gelten zusätzlich zum Fokusverlust.</p>
                           </>
                         )}
 
@@ -2004,6 +2042,27 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                 </div>
               )}
 
+              {(geistGabe || geistFremd) && (
+                <div className="flex flex-wrap gap-1.5 text-xs" data-testid="zauber-geist">
+                  {geistGabe && rohKosten.effectiveChanneled === 0 && (
+                    <Wahlknopf gewaehlt={geistWahl === 'lp'} className="text-xs" title={geistGabe.text} onClick={() => setGeistWahl(geistWahl === 'lp' ? '' : 'lp')}>
+                      {geistGabe.name}: Kosten auf die LP ({geistGabe.kosten} SP)
+                    </Wahlknopf>
+                  )}
+                  {geistV && rohKosten.effectiveConsumed > 0 && (
+                    <Wahlknopf gewaehlt={geistWahl === 'verstaerkt'} className="text-xs" title={geistV.text} onClick={() => setGeistWahl(geistWahl === 'verstaerkt' ? '' : 'verstaerkt')}>
+                      Verstärkt: bis {geistV.hoechstens} verzehrte als erschöpft ({geistV.kosten} SP)
+                    </Wahlknopf>
+                  )}
+                  {geistFremd && (
+                    <Wahlknopf gewaehlt={geistWahl === 'gefaehrte'} className="text-xs" title={geistFremd.text} data-testid="zauber-kosten-gefaehrte"
+                      onClick={() => setGeistWahl(geistWahl === 'gefaehrte' ? '' : 'gefaehrte')}>
+                      Kosten trägt ein Gefährte ({geistFremd.zeichen}, {geistFremd.kosten} SP)
+                    </Wahlknopf>
+                  )}
+                  {geistKosten > splitterpunkte && <span className="text-schrift">Nicht genug Splitterpunkte.</span>}
+                </div>
+              )}
               {!canAffordFocus && (
                 <div className="bg-erhoeht text-schaden border border-schaden rounded-knopf p-2 text-xs flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0" />

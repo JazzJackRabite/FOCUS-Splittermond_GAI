@@ -454,10 +454,38 @@ export interface Mondgabe {
   ticks?: number;
   mindestensTicks?: number;
   initiativeBonus?: number;
-  /** verstärkte Gabe (GRW S. 81: ab Heldengrad 2, eigene Kosten); `art` nur bei strukturierten Würfelgaben */
-  verstaerkt?: { text: string; kosten: number; abHeldengrad: number; art?: string; zusatzBonus?: number; hoechsterHoechstens?: number };
-  /** geheime Gabe (GRW S. 81: ab Heldengrad 4, Resonanz mit einem Gefährten) */
-  geheim?: { text: string; kosten: string; abHeldengrad: number };
+  hoechstensBereit?: number;
+  ruhephaseRegenerationen?: number;
+  /** verstärkte Gabe (GRW S. 81: ab Heldengrad 2, eigene Kosten); Art und Werte aus `verstaerkt.strukturiert` */
+  verstaerkt?: MondgabeStufe & { text: string; kosten: number; abHeldengrad: number };
+  /** geheime Gabe (GRW S. 81: ab Heldengrad 4, Resonanz; Kosten für jeden Beteiligten) */
+  geheim?: GeheimeGabe;
+}
+
+/** Werte einer verstärkten Gabe (je nach Art) */
+export interface MondgabeStufe {
+  art?: string;
+  zusatzBonus?: number;
+  hoechsterHoechstens?: number;
+  ticks?: number;
+  mindestensTicks?: number;
+  initiativeBonus?: number;
+  malus?: number;
+  hoechstens?: number;
+  hoechstensBereit?: number;
+  ruhephaseRegenerationen?: number;
+}
+
+export interface GeheimeGabe {
+  /** Name des Mondzeichens */
+  zeichen: string;
+  text: string;
+  /** Splitterpunkte für jeden Beteiligten */
+  kosten: number;
+  abHeldengrad: number;
+  art?: string;
+  /** wem die Gabe nützt: dem Splitterträger selbst, dem Gefährten oder beiden */
+  nutzt?: 'selbst' | 'gefaehrte' | 'beide';
 }
 
 /** Gabe des Mondzeichens (Feld `gabe_strukturiert`) zum Namen aus dem Charakter; null ohne Angabe */
@@ -469,16 +497,30 @@ export function mondgabe(name: string | undefined, k: Katalog | null = aktiverKa
   const zahl = (v: unknown) => (typeof v === 'number' ? v : undefined);
   const v = e.daten.verstaerkt as Record<string, unknown> | undefined;
   const vs = v?.strukturiert as Record<string, unknown> | undefined;
-  const gh = e.daten.geheime_gabe as Record<string, unknown> | undefined;
   return {
     name: e.name, art: g.art, kosten: zahl(g.kosten_splitterpunkte) ?? 1, text: String((g.beleg as { text?: string })?.text ?? ''),
     hoechsterHoechstens: zahl(g.hoechster_hoechstens), ticks: zahl(g.ticks), mindestensTicks: zahl(g.mindestens_ticks), initiativeBonus: zahl(g.initiative_bonus),
+    hoechstensBereit: zahl(g.hoechstens_bereit), ruhephaseRegenerationen: zahl(g.ruhephase_regenerationen),
     verstaerkt: v && typeof v.text === 'string' && zahl(v.kosten_splitterpunkte) !== undefined && zahl(v.ab_heldengrad) !== undefined
       ? { text: v.text, kosten: zahl(v.kosten_splitterpunkte)!, abHeldengrad: zahl(v.ab_heldengrad)!, art: typeof vs?.art === 'string' ? vs.art : undefined,
-          zusatzBonus: zahl(vs?.zusatz_bonus), hoechsterHoechstens: zahl(vs?.hoechster_hoechstens) }
+          zusatzBonus: zahl(vs?.zusatz_bonus), hoechsterHoechstens: zahl(vs?.hoechster_hoechstens), ticks: zahl(vs?.ticks), mindestensTicks: zahl(vs?.mindestens_ticks),
+          initiativeBonus: zahl(vs?.initiative_bonus), malus: zahl(vs?.malus), hoechstens: zahl(vs?.hoechstens), hoechstensBereit: zahl(vs?.hoechstens_bereit),
+          ruhephaseRegenerationen: zahl(vs?.ruhephase_regenerationen) }
       : undefined,
-    geheim: gh && typeof gh.text === 'string' && zahl(gh.ab_heldengrad) !== undefined
-      ? { text: gh.text, kosten: String(gh.kosten_splitterpunkte ?? ''), abHeldengrad: zahl(gh.ab_heldengrad)! }
-      : undefined,
+    geheim: geheimeGabe(e),
   };
+}
+
+function geheimeGabe(e: { name: string; daten: Record<string, unknown> }): GeheimeGabe | undefined {
+  const gh = e.daten.geheime_gabe as Record<string, unknown> | undefined;
+  const gs = gh?.strukturiert as Record<string, unknown> | undefined;
+  if (!gh || typeof gh.text !== 'string' || typeof gh.ab_heldengrad !== 'number' || typeof gs?.kosten_je_beteiligtem !== 'number') return undefined;
+  return { zeichen: e.name, text: gh.text, kosten: gs.kosten_je_beteiligtem, abHeldengrad: gh.ab_heldengrad,
+    art: typeof gs.art === 'string' ? gs.art : undefined, nutzt: gs.nutzt as GeheimeGabe['nutzt'] };
+}
+
+/** Geheime Gaben aller Mondzeichen (für Gaben, die ein Gefährte bei einem selbst einsetzt) */
+export function geheimeGaben(k: Katalog | null = aktiverKatalog()): GeheimeGabe[] {
+  if (!k) return [];
+  return k.nachTyp('mondzeichen').map((e) => geheimeGabe(e)).filter((g): g is GeheimeGabe => !!g);
 }

@@ -129,6 +129,18 @@ export interface PlayState {
   lpModifier: number;  // Manual LP modifier (added to maxLP alongside Robust bonus)
   /** Ruhephasen seit dem letzten „Neuer Tag“ (Höchstzahl aus dem Paket: ruheregeln.ruhephase.je_tag) */
   ruhephasenTag?: number;
+  /** Keine Zauber bis zu diesem Ereignis (Patzertabelle der Priester, GRW S. 200): „Ruhephase“ */
+  zauberGesperrtBis?: string;
+  /** Splittergabe Widerstand: erhöhter Widerstand gegen eine Probe (GRW S. 81; mit Resonanz höher, S. 82) */
+  widerstandBonus?: { wert: 'VTD' | 'KW' | 'GW'; punkte: number };
+  /** Gunst des reichen Mannes: beiseitegelegte Würfelergebnisse für spätere Proben dieser Sitzung */
+  beiseiteWuerfel?: number[];
+  /** Blutiges Antlitz, geheime Gabe: vom Gefährten übernommene Wundabzüge (höchstens eine Stunde) */
+  wundabzugUebernommen?: number;
+  /** Gefährte trägt die eigenen Wundabzüge (geheime Gabe Blutiges Antlitz eines Gefährten) */
+  wundabzugGetragen?: boolean;
+  /** Segen der Mondkraft für die nächste Ruhephase: Anzahl der Regenerationen */
+  segenRegenerationen?: number;
 }
 
 // ============================================================
@@ -163,6 +175,8 @@ export interface InventoryItem {
   minStrength?: number; // e.g. 3
   /** Härte (GRW: Bruchfestigkeit von Gegenständen; bei Relikten mit den Änderungen der Bausteine) */
   hardness?: number;
+  /** Beschädigung nach der Patzertabelle (GRW S. 172, 180): angeschlagen (Malus) oder demoliert (unbrauchbar) */
+  beschaedigung?: 'angeschlagen' | 'demoliert';
 }
 
 export interface Money {
@@ -411,6 +425,8 @@ export type CharacterAction =
     }
   | { type: 'PLAY_SET_SPLITTER'; payload: number }
   | { type: 'PLAY_ADD_CONDITION'; payload: StatusCondition }
+  /** Einzelne Felder des Spielzustands setzen (Zaubersperre, Widerstand, beiseitegelegte Würfel …) */
+  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen'>> }
   | { type: 'PLAY_REMOVE_CONDITION'; payload: { id: string } }
   | { type: 'PLAY_DIVINE_MERCY'; payload: { maxLP: number } }
   | { type: 'PLAY_ADD_TEMP_HP'; payload: { amount: number } }

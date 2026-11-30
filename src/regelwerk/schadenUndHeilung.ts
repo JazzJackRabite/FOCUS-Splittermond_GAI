@@ -33,15 +33,19 @@ export function splitterSchadensminderung(k: Katalog | null = aktiverKatalog()):
 }
 
 export interface Splitterwiderstand { punkte: number; text: string; quelle: string }
-/** Splittergabe „Widerstand“: ein Widerstandswert steigt (null, wenn das Paket sie nicht nennt) */
-export function splitterWiderstand(k: Katalog | null = aktiverKatalog()): Splitterwiderstand | null {
+/** Allgemeine Splittergabe mit Zahl (Probenbonus, Widerstand, Schadensminderung) aus dem Paket; null ohne Angabe */
+export function splittergabe(name: 'Probenbonus' | 'Widerstand' | 'Schadensminderung', k: Katalog | null = aktiverKatalog()): Splitterwiderstand | null {
   if (!k) return null;
   const e = k.get(SPLITTERGABEN_ID);
-  const g = (e?.daten.strukturiert?.gaben ?? []).find((x: { name: string }) => x.name === 'Widerstand');
-  const m = String(g?.wirkung ?? '').match(/\+\s*(\d+)/);
+  const g = (e?.daten.strukturiert?.gaben ?? []).find((x: { name: string }) => x.name === name);
+  const m = String(g?.wirkung ?? '').match(/[+−-]\s*(\d+)/);
   if (!e || !m) return null;
   const s: number[] = e.quelle?.buch_seiten ?? [];
   return { punkte: Number(m[1]), text: String(g.wirkung), quelle: s.length ? `GRW S. ${s[0]}` : 'GRW' };
+}
+/** Splittergabe „Widerstand“: ein Widerstandswert steigt (null, wenn das Paket sie nicht nennt) */
+export function splitterWiderstand(k: Katalog | null = aktiverKatalog()): Splitterwiderstand | null {
+  return splittergabe('Widerstand', k);
 }
 
 export interface Verschnaufpause { minuten: number; wirkung: string; quelle: string }
