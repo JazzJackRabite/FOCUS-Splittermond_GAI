@@ -16,6 +16,7 @@ export interface Kampfsituationen {
   lueckeSuchen?: { ticks: number; bonus: number; hoechstens: number };
   zielen?: { ticks: number; bonus: number; hoechstens: number };
   deckung?: { leicht: number; schwer: number };
+  reichweite?: { egJeGrundreichweite: number; hoechstensEg: number };
   kampfgetuemmel?: { malus: number };
   positionen: Kampfposition[];
   quellen: Record<string, string>;
@@ -44,12 +45,31 @@ export function kampfsituationen(k: Katalog | null = aktiverKatalog()): Kampfsit
     lueckeSuchen: n.luecke_suchen ? { ticks: n.luecke_suchen.ticks, bonus: n.luecke_suchen.bonus, hoechstens: n.luecke_suchen.hoechstens } : undefined,
     zielen: f.zielen ? { ticks: f.zielen.ticks, bonus: f.zielen.bonus, hoechstens: f.zielen.hoechstens } : undefined,
     deckung: f.deckung ? { leicht: f.deckung.leicht.zusaetzliche_eg, schwer: f.deckung.schwer.zusaetzliche_eg } : undefined,
+    reichweite: f.reichweite ? { egJeGrundreichweite: f.reichweite.eg_je_grundreichweite, hoechstensEg: f.reichweite.hoechstens_eg } : undefined,
     kampfgetuemmel: f.kampfgetuemmel ? { malus: f.kampfgetuemmel.malus } : undefined,
     positionen: (k.get(IDS.positionen)?.daten.kampfpositionen ?? []) as Kampfposition[],
     quellen: { positionen: seite(k, IDS.positionen), vorteil: seite(k, IDS.vorteil), ueberzahl: seite(k, IDS.ueberzahl), fern: seite(k, IDS.fern), nah: seite(k, IDS.nah) },
   };
   CACHE.set(k, r);
   return r;
+}
+
+/**
+ * Fernkampf über die Reichweite hinaus (GRW S. 162): je angefangene Erhöhung um die Grundreichweite
+ * kostet der Treffer EG; weiter als bis zur Höchstzahl EG reicht die Waffe nicht.
+ * Ohne Paketregel oder ohne lesbare Reichweite: 0 EG.
+ */
+export function reichweitenEg(entfernung: number, grundreichweite: number, regel: Kampfsituationen['reichweite']): { eg: number; zuWeit: boolean } {
+  if (!regel || !(grundreichweite > 0) || !(entfernung > grundreichweite)) return { eg: 0, zuWeit: false };
+  const erhoehungen = Math.ceil(entfernung / grundreichweite) - 1;
+  const eg = erhoehungen * regel.egJeGrundreichweite;
+  return { eg, zuWeit: eg > regel.hoechstensEg };
+}
+
+/** Grundreichweite einer Waffe in Metern aus der Angabe („35“, „35 m“) */
+export function grundreichweiteVon(range: string | number | undefined): number {
+  const m = String(range ?? '').match(/\d+(?:[.,]\d+)?/);
+  return m ? Number(m[0].replace(',', '.')) : 0;
 }
 
 /** Namen der Positionen in der Reihenfolge der Tabelle */

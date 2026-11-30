@@ -55371,7 +55371,15 @@
     "verstaerkt": {
      "text": "Für 2 Splitterpunkte erhöht sich der Bonus um 3 Punkte.",
      "kosten_splitterpunkte": 2,
-     "ab_heldengrad": 2
+     "ab_heldengrad": 2,
+     "strukturiert": {
+      "art": "wundabzug_als_bonus",
+      "zusatz_bonus": 3,
+      "beleg": {
+       "id": "grw:mondzeichen:blutiges-antlitz-des-mondes",
+       "text": "Für 2 Splitterpunkte erhöht sich der Bonus um 3 Punkte."
+      }
+     }
     },
     "geheime_gabe": {
      "text": "Der Splitterträger übernimmt für maximal eine Stunde die bis zu diesem Zeitpunkt erlittenen Wundabzüge eines Gefährten, sodass dieser ohne Abzüge agieren kann.",
@@ -55498,7 +55506,16 @@
     "verstaerkt": {
      "text": "Für 2 Splitterpunkte wird ein dritter Würfel geworfen und auf die ersten beiden addiert, sofern der höchste Würfel nur maximal 5 zeigt. Dabei gelten die Patzerregeln ebenfalls nicht.",
      "kosten_splitterpunkte": 2,
-     "ab_heldengrad": 2
+     "ab_heldengrad": 2,
+     "strukturiert": {
+      "art": "sicherheit_drei_addieren",
+      "hoechster_hoechstens": 5,
+      "patzer_moeglich": false,
+      "beleg": {
+       "id": "grw:mondzeichen:der-fels",
+       "text": "Für 2 Splitterpunkte wird ein dritter Würfel geworfen und auf die ersten beiden addiert, sofern der höchste Würfel nur maximal 5 zeigt. Dabei gelten die Patzerregeln ebenfalls nicht."
+      }
+     }
     },
     "geheime_gabe": {
      "text": "Ein Gefährte darf nachträglich einen Sicherheitswurf als Standardwurf werten, also beide Ergebnisse addieren.",
@@ -55541,7 +55558,15 @@
     "verstaerkt": {
      "text": "Für 2 Splitterpunkte wird stattdessen der niedrigste Würfel neu geworfen, sofern kein Patzer vorliegt.",
      "kosten_splitterpunkte": 2,
-     "ab_heldengrad": 2
+     "ab_heldengrad": 2,
+     "strukturiert": {
+      "art": "risiko_niedrigster_neu",
+      "nicht_bei_patzer": true,
+      "beleg": {
+       "id": "grw:mondzeichen:der-spieler",
+       "text": "Für 2 Splitterpunkte wird stattdessen der niedrigste Würfel neu geworfen, sofern kein Patzer vorliegt."
+      }
+     }
     },
     "geheime_gabe": {
      "text": "Ein Gefährte darf den zweitniedrigsten Würfel einer Risiko-Probe neu werfen, sofern kein Patzer vorliegt.",
@@ -79960,6 +79985,15 @@
       "belege": [
        "Für je 2 zusätzlich aufgebrachte Ticks erhält er einen Bonus in Höhe von 1 Punkt auf seinen Fernkampfangriff, wobei maximal 3 Bonuspunkte angesammelt werden können"
       ]
+     },
+     "reichweite": {
+      "eg_je_grundreichweite": 1,
+      "hoechstens_eg": 5,
+      "nur": "fernkampf",
+      "belege": [
+       "Wird die in der Waffenbeschreibung aufgeführte Reichweite überschritten, kostet es pro angefangene Erhöhung um die Grundreichweite 1 Erfolgsgrad, um den Anvisierten zu treffen",
+       "Maximal kann mit einer Fernkampfwaffe die sechsfache Reichweite erreicht werden (wofür entsprechend 5 Erfolgsgrade nötig wären)"
+      ]
      }
     }
    },
@@ -81651,6 +81685,39 @@
       }
      ],
      "quelle": "Tabelle im Abschnitt"
+    },
+    "kampfsituationen": {
+     "aktive_abwehr": {
+      "schwierigkeit": 15,
+      "bonus_bei_gelingen": 1,
+      "bonus_je_eg": 1,
+      "schild_attribute": [
+       "INT",
+       "STÄ"
+      ],
+      "vtd_ausweichen": "Akrobatik",
+      "kw": "Zähigkeit",
+      "gw": "Entschlossenheit",
+      "fern_und_zauber": [
+       "ausweichen",
+       "schild"
+      ],
+      "belege": [
+       "Die Schwierigkeit beträgt 15. Bei Gelingen ist die Verteidigung gegen diesen Angriff um 1 erhöht, jeder Erfolgsgrad erhöht sie darüber hinaus um 1 weiteren Punkt",
+       "eine beliebige Nahkampffertigkeit (für die Abwehr mit einem Schild; als Attribute werden hierfür immer INT + STÄ verwendet) oder auf seine Akrobatik (für die Abwehr durch Ausweichen)",
+       "Eine Aktive Abwehr gegen Fernkampfangriffe und Zauber ist nur mittels Ausweichen (also über Akrobatik) oder mit Schilden (also über eine Nahkampffertigkeit bei gleichzeitiger Führung eines Schildes) möglich",
+       "Auch hierbei ist eine verbessernde Probe gegen 15 möglich, die den Widerstand um 1 Punkt sowie 1 weiteren pro Erfolgsgrad erhöht. Gewürfelt wird jedoch nicht auf die Nahkampffertigkeit oder Akrobatik, sondern auf Zähigkeit (zur Erhöhung des KW) bzw. Entschlossenheit (zur Erhöhung des GW)"
+      ]
+     },
+     "ausweichsprung": {
+      "fertigkeit": "Akrobatik",
+      "schwierigkeit": 15,
+      "minderung_bei_gelingen": 1,
+      "minderung_je_eg": 1,
+      "belege": [
+       "Dazu würfelt er eine Akrobatik-Probe gegen Schwierigkeit 15. Bei Gelingen wird der eigentlich bei ihm angerichtete Schaden um 1 Punkt gesenkt (+1 pro EG)"
+      ]
+     }
     }
    },
    "hinweise": [

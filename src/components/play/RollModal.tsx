@@ -23,6 +23,7 @@ type RollType = 'standard' | 'safe' | 'risk';
 
 import { wuerfeln, type WurfErgebnis as RollResult } from '../../utils/wuerfeln';
 import { erfolgsgrade } from '../../regelwerk/proben';
+import { abwehrErhoehung, type AbwehrAnzeige } from '../../regelwerk/abwehr';
 
 /** Stabile leere Liste: ein `= []` als Vorgabe erzeugt bei jedem Rendern ein neues Array und löst über den Effekt unten eine Endlosschleife aus. */
 const KEINE_ZAUBER: ChanneledSpell[] = [];
@@ -67,8 +68,11 @@ export interface RollModalProps {
   behinderung?: number;
   /** Current available splinter points */
   splitterPoints?: number;
+  /** Aktive Abwehr oder Ausweichsprung: Ergebnis als erhöhter Widerstand bzw. Schadensminderung (GRW S. 163–164) */
+  abwehr?: AbwehrAnzeige;
   /** Callback when 1 SP is spent during or for this roll (ohne: kein Splitterpunkte-Bereich, z. B. bei Begleitern) */
-  onSpendSplitterPoint?: (reason: string) => void;
+  /** `anzahl`: Splitterpunkte (verstärkte Mondgabe 2) */
+  onSpendSplitterPoint?: (reason: string, anzahl?: number) => void;
   onClose: () => void;
   /** Optional callback after a successful roll (e.g. deduct focus costs) */
   onSuccess?: () => void;
@@ -125,6 +129,7 @@ export const RollModal: React.FC<RollModalProps> = ({
   onSpendSplitterPoint,
   onClose,
   onSuccess,
+  abwehr,
   successLabel,
   initialSchwierigkeit,
   onFailure,
@@ -597,7 +602,7 @@ export const RollModal: React.FC<RollModalProps> = ({
                 {wuerfelnder === 'held' && (
                   <Mondgabe art={rollType} ergebnis={result} wundabzug={woundPenalty} splitterpunkte={splitterPoints} genutzt={mondGenutzt}
                     onEinsatz={(grund, a) => {
-                      onSpendSplitterPoint(`${grund} (${skillName})`);
+                      onSpendSplitterPoint(`${grund} (${skillName})`, a.kosten);
                       setMondGenutzt(true);
                       if (a.ergebnis) setResult(a.ergebnis);
                       if (a.bonus) setMondBonus(a.bonus);
@@ -632,6 +637,23 @@ export const RollModal: React.FC<RollModalProps> = ({
                 </div>
               </div>
             )}
+
+            {abwehr && egResult && (() => {
+              const gelungen = egResult.differenz >= 0 && !egResult.hasFumbleModifier;
+              const plus = abwehrErhoehung(abwehr, gelungen, egResult.eg, abwehr.defensivEg);
+              const sprung = abwehr.widerstand === 'Schaden';
+              return (
+                <div data-testid="abwehr-ergebnis" title={abwehr.quelle}
+                  className={`mt-2 rounded-knopf px-4 py-2 text-sm font-bold border text-schrift ${gelungen ? 'border-unverletzt' : 'border-schaden'} bg-erhoeht`}>
+                  {gelungen
+                    ? sprung
+                      ? `Schaden um ${plus} senken`
+                      : `${abwehr.widerstand} gegen diesen Angriff: ${abwehr.wert} → ${abwehr.wert + plus} (+${plus})`
+                    : sprung ? 'Kein Schaden abgewendet' : `${abwehr.widerstand} bleibt ${abwehr.wert}`}
+                  {gelungen && abwehr.defensivEg > 0 && <span className="block text-xs font-medium text-leise">davon Defensiv: +{abwehr.defensivEg} EG</span>}
+                </div>
+              );
+            })()}
 
             {/* Probe outcome – shown automatically when Schwierigkeit + outcome labels are set */}
             {probeOutcomeLabels && schwierigkeit !== null ? (

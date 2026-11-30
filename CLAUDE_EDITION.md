@@ -1466,6 +1466,30 @@ Relikt-Punkte, Gefolgsmann-Assistent, Kauf mit Geld (Ablehnung bei zu wenig Geld
   erfasst) erscheint als „Prüft die Spielleitung“, nicht mehr als „✓ Erfüllt“.
 - FUNDAMENT: Großmeister als gewählte Meisterschaft (Grundsatz 8), `bogen_werte.hinweise`, Bezug `ausloesezeit`.
 
+## Stand 70 (30.11.2026): Lücken aus der GRW-Regelabdeckung, erster Block
+
+Aus der Prüfliste „Regelabdeckung GRW“ (121 Regeln) die ersten Lücken im Spielmodus:
+
+- Streiftreffer (GRW S. 161): statt des Schadensabzugs kann der Angreifer je angesagtem Manöver Betäubungsschaden nehmen;
+  verursacht der Angriff ohnehin keinen Schaden, gilt nur das. Der Betäubungsschaden wird beim Angreifer eingetragen
+  (Held und Begleiter).
+- Fernkampf über die Reichweite (GRW S. 162): Entfernung im Angriffsdialog; je angefangene Grundreichweite 1 EG mehr,
+  über die sechsfache Reichweite unmöglich. Reicht es nicht, geht der Schuss ins Leere (vor der Deckung geprüft).
+  Paket: `kampfsituationen.reichweite`.
+- Aktive Abwehr und Ausweichsprung (GRW S. 163–164): Knopf unter den Kampfwerten. Ausweichen, Parieren mit jeder
+  geführten Nahkampfwaffe, Schild (beste Nahkampffertigkeit mit INT + STÄ), gegen Fernkampf und Zauber nur Ausweichen
+  und Schild; KW mit Zähigkeit, GW mit Entschlossenheit. Die Probe läuft im Würfeldialog, der den erhöhten Widerstand
+  bzw. die Schadensminderung zeigt; Merkmal Defensiv gibt EG dazu. Paket: `kampfsituationen.aktive_abwehr`,
+  `kampfsituationen.ausweichsprung`.
+- Patzertabellen (GRW S. 172, 199–200): nach einem verheerenden Misserfolg (Patzer oder ≤ −5 EG) wird im Angriffs- bzw.
+  Zauberdialog auf die Tabelle gewürfelt (Zauberer: 2W10 + negative EG × Fokuskosten); das Ergebnis steht im Protokoll.
+  Die Folgen trägt man selbst ein.
+- Splitterpunkte (GRW S. 81): Splittergabe „Widerstand +3“ und „Neue Spielsitzung“ (zurück auf den Normalwert) in der
+  Splitterpunkte-Karte. Verstärkte Mondgabe ab Heldengrad 2 (2 SP; Würfelgaben von Der Fels, Der Spieler, Blutiges
+  Antlitz werden angewandt, die übrigen als Hinweis), geheime Gabe ab Heldengrad 4 als Hinweis. Paket:
+  `verstaerkt.strukturiert`.
+- Kanalisierte Zauber enden bei Bewusstlos oder Schlafend; ihr Fokus wird erschöpft (GRW S. 195–196).
+
 ## Google AI Studio
 
 Unverändert eine Vite-/React-App mit `metadata.json` im Wurzelordner; Import über „Import from GitHub“, Hosting über Cloud Run.

@@ -1,4 +1,4 @@
-import { heiltraenke, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
+import { heiltraenke, splitterWiderstand, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
 import { fokusDurchZustaende, mitZustaenden, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
 import { alleZustaende, zustandHatStufe, zustandQuelle } from '../../regelwerk/zustaende';
 import { Rauten, Knopf, Wahlknopf, Leistenknopf, Feldknopf } from '../../fundament';
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useCharacter } from '../../context/CharacterContext';
 import { usePlaySession } from '../../context/PlaySessionContext';
+import { AktiveAbwehr } from './AktiveAbwehr';
 import { grwGesundheitsstufen } from '../../regelwerk/grwListen';
 import { zustandTooltip } from '../../utils/conditionModifiers';
 import { toast } from 'react-hot-toast';
@@ -163,6 +164,8 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
   } = calc;
 
   const { healthSlots, focus, splitterPoints, channeledSpells, dyingLevel } = playState;
+  const spWiderstand = splitterWiderstand();
+  const [abwehrOffen, setAbwehrOffen] = useState(false);
   const conditions = playState.conditions ?? [];
   const tempHP = playState.tempHP ?? 0;
   const tempHPUsed = playState.tempHPUsed ?? 0;
@@ -1163,6 +1166,12 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 </span>
               </div>
             </div>
+            {/* Aktive Abwehr und Ausweichsprung (GRW S. 163–164) */}
+            {session.abwehrOptionen().length > 0 && (
+              <Knopf data-testid="aktive-abwehr" className="w-full mt-3 text-xs" onClick={() => setAbwehrOffen(true)}>
+                <Shield size={14} /> Aktive Abwehr …
+              </Knopf>
+            )}
           </div>
         </div>
 
@@ -1181,6 +1190,45 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
 
             {/* Visual tokens */}
             <Rauten wert={splitterPoints} von={maxSplitter} beschriftung={`${splitterPoints} von ${maxSplitter} Splitterpunkten`} className="my-3" />
+          </div>
+
+          {/* Splittergabe Widerstand und neue Spielsitzung (GRW S. 81) */}
+          <div className="flex flex-col gap-2 pt-2 border-t border-rahmen mt-3">
+            {spWiderstand && (
+              <Knopf data-testid="sp-widerstand" disabled={splitterPoints <= 0} title={`${spWiderstand.text} (${spWiderstand.quelle})`}
+                className="text-xs"
+                onClick={() => {
+                  const newSP = Math.max(0, splitterPoints - 1);
+                  session.logAndDispatch(
+                    { type: 'PLAY_SET_SPLITTER', payload: newSP },
+                    {
+                      category: 'splitter',
+                      title: `Widerstand +${spWiderstand.punkte} (Splittergabe)`,
+                      description: `Ein Widerstandswert (VTD, GW oder KW) +${spWiderstand.punkte} gegen eine Probe · ${newSP} SP übrig (${spWiderstand.quelle})`,
+                      badge: { text: '-1 SP', variant: 'gold' },
+                    }
+                  );
+                  toast.success(`Widerstand +${spWiderstand.punkte} für eine Probe`);
+                }}>
+                <Shield size={14} /> Widerstand +{spWiderstand.punkte} (1 SP)
+              </Knopf>
+            )}
+            <Knopf data-testid="sp-neue-sitzung" disabled={splitterPoints === maxSplitter} className="text-xs"
+              title="Zu Beginn jeder Spielsitzung wird der Stand der Splitterpunkte auf den Normalwert gesetzt; überzählige Punkte verfallen (GRW S. 81)"
+              onClick={() => {
+                session.logAndDispatch(
+                  { type: 'PLAY_SET_SPLITTER', payload: maxSplitter },
+                  {
+                    category: 'splitter',
+                    title: 'Neue Spielsitzung',
+                    description: `Splitterpunkte von ${splitterPoints} auf den Normalwert ${maxSplitter} gesetzt (GRW S. 81)`,
+                    badge: { text: `${maxSplitter} SP`, variant: 'gold' },
+                  }
+                );
+                toast.success(`Neue Spielsitzung: ${maxSplitter} Splitterpunkte`);
+              }}>
+              <RefreshCw size={14} /> Neue Spielsitzung: auf {maxSplitter} SP setzen
+            </Knopf>
           </div>
 
           {/* SP controls */}
@@ -1242,6 +1290,11 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           </div>
         </div>
       </div>
+
+      {abwehrOffen && (
+        <AktiveAbwehr optionen={session.abwehrOptionen()} widerstand={{ VTD: effectiveVTD, KW: effectiveKW, GW: effectiveGW }}
+          onWahl={session.openAktiveAbwehr} onClose={() => setAbwehrOffen(false)} />
+      )}
 
       {/* ── Take Damage Modal ── */}
       {showTakeDamageModal && (

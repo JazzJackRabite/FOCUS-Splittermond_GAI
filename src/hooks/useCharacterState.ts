@@ -1379,6 +1379,27 @@ export function baseCharacterReducer(
   }
 }
 
+/** Zustände, in denen kanalisierte Zauber nicht aufrechterhalten werden können (GRW S. 195–196) */
+const OHNE_KANALISIEREN = new Set(['Bewusstlos', 'Schlafend']);
+
+/**
+ * Im Schlaf oder bewusstlos enden alle kanalisierten Zauber; ihr kanalisierter Fokus wird erschöpft (GRW S. 195–196).
+ * Gibt den Zustand unverändert zurück, wenn nichts zu beenden ist.
+ */
+export function kanalisierteZauberOhneBewusstsein(state: CharacterState): CharacterState {
+  const ps = state.playState;
+  if (!ps?.channeledSpells?.length || !(ps.conditions ?? []).some((c) => OHNE_KANALISIEREN.has(c.key))) return state;
+  const frei = ps.channeledSpells.reduce((n, s) => n + (s.channeledFocus ?? 0), 0);
+  return {
+    ...state,
+    playState: {
+      ...ps,
+      channeledSpells: [],
+      focus: { ...ps.focus, channeled: Math.max(0, ps.focus.channeled - frei), exhausted: ps.focus.exhausted + frei },
+    },
+  };
+}
+
 function characterReducer(
   state: CharacterState,
   action: CharacterAction,
@@ -1394,7 +1415,7 @@ function characterReducer(
     };
   }
 
-  const newState = baseCharacterReducer(state, action);
+  const newState = kanalisierteZauberOhneBewusstsein(baseCharacterReducer(state, action));
 
   if (state.mode === 'xp' && ADVANCEMENT_ACTION_TYPES.has(action.type) && newState !== state) {
     const { advancementHistory: _h, ...stateSnapshot } = state;

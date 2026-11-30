@@ -118,6 +118,11 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
             log('combat', `Angriff getroffen: ${r.weapon.name} (${r.eg} EG)${r.damageRoll ? ` · ${r.damageRoll.netDamage} Schaden` : ''}`,
               `Wurf ${r.totalRoll} gegen VTD ${r.targetVTD}${r.damageRoll ? ` · ${r.damageRoll.breakdownText}` : ''}`,
               { text: r.damageRoll ? `${r.damageRoll.netDamage} SP · ${r.eg} EG` : `${r.eg} EG`, variant: r.damageRoll ? 'danger' : 'success' });
+            // Streiftreffer: Betäubungsschaden für den Angreifer (GRW S. 161)
+            if (r.streiftrefferBetaeubung > 0 && !betaeubungsimmun(k, angaben.merkmale)) {
+              setze(schadenEintragen(lage.gesamt, z, 'exhausted', r.streiftrefferBetaeubung));
+              log('damage', `Streiftreffer: ${r.streiftrefferBetaeubung} Betäubungsschaden`, 'GRW S. 161', { text: `-${r.streiftrefferBetaeubung} LP`, variant: 'warning' });
+            }
             setAngriff(null);
           }}
           onAttackFailure={r => {

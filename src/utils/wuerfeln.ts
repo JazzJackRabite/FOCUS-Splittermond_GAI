@@ -91,3 +91,27 @@ export function gabeRisikoNeuwurf(art: WurfArt, w: WurfErgebnis, rnd: () => numb
   d[1] = w10(rnd);
   return risikoWertung(d, w.grossmeisterWuerfel, grenzen);
 }
+
+/**
+ * Verstärkte Gabe von Der Fels (GRW S. 81 und Mondzeichen): beim Sicherheitswurf, wenn der höchste Würfel höchstens
+ * `hoechstens` zeigt, wird ein dritter Würfel geworfen und zu den beiden ersten addiert (kein Patzer). Sonst null.
+ */
+export function gabeSicherheitDrei(art: WurfArt, w: WurfErgebnis, hoechstens: number, rnd: () => number = Math.random): WurfErgebnis | null {
+  if (art !== 'safe') return null;
+  if (Math.max(...w.dice) > hoechstens) return null;
+  const d = ohneGrossmeister(w).slice(0, 2);
+  const dritter = w10(rnd);
+  const summe = d[0] + d[1] + dritter;
+  const g = w.grossmeisterWuerfel !== undefined ? [w.grossmeisterWuerfel] : [];
+  return { ...w, dice: [...d, dritter, ...g], result: Math.max(summe, w.result), isFumble: false, isCrit: false };
+}
+
+/**
+ * Verstärkte Gabe von Der Spieler: Risikowurf ohne Patzer, der niedrigste Würfel wird neu geworfen; danach normale Auswertung.
+ */
+export function gabeRisikoNiedrigsterNeu(art: WurfArt, w: WurfErgebnis, rnd: () => number = Math.random, grenzen: { patzer: number; triumph: number } = wurfgrenzen()): WurfErgebnis | null {
+  if (art !== 'risk' || w.isFumble) return null;
+  const d = ohneGrossmeister(w).sort((a, b) => a - b);
+  d[0] = w10(rnd);
+  return risikoWertung(d, w.grossmeisterWuerfel, grenzen);
+}

@@ -89,6 +89,8 @@ export interface AttackSuccessResult {
   egDeckung: number;
   /** zu wenige EG für das angesagte Manöver: Streiftreffer (GRW S. 161) */
   streiftreffer: boolean;
+  /** Streiftreffer: Betäubungsschaden für den Angreifer statt Schadensabzug (GRW S. 161) */
+  streiftrefferBetaeubung: number;
   isCrit: boolean;
   damageRoll?: DamageRollResult;
   notes?: string;
@@ -101,6 +103,8 @@ export interface AttackFailureResult {
   targetVTD: number;
   differenz: number;
   isFumble: boolean;
+  /** Ergebnis auf der Patzertabelle (GRW S. 172), wenn gewürfelt */
+  patzer?: PatzerErgebnis;
   notes?: string;
 }
 
@@ -114,7 +118,8 @@ export interface AttackModalProps {
   woundPenalty?: number;
   splitterpunkte: number;
   onClose: () => void;
-  onSpendSplitterpunkt: () => void;
+  /** `anzahl`: Splitterpunkte (verstärkte Mondgabe 2) */
+  onSpendSplitterpunkt: (anzahl?: number) => void;
   onRecordRoll?: (roll: RollEntry) => void;
   onAttackSuccess: (result: AttackSuccessResult) => void;
   onAttackFailure: (result: AttackFailureResult) => void;
@@ -125,9 +130,11 @@ export interface AttackModalProps {
 type RollType = 'standard' | 'safe' | 'risk';
 import { gezaehlteWuerfel, wuerfeln } from '../../utils/wuerfeln';
 import { Mondgabe } from './Mondgabe';
+import { PatzerWurf, type PatzerErgebnis } from './PatzerWurf';
+import { istVerheerend, kampfPatzertabelle } from '../../regelwerk/patzer';
 import { SituativeBoni, useSituativeBoni } from './SituativeBoni';
-import { wurfgrenzen } from '../../regelwerk/proben';
-import { ignoriertSituation, kampfsituationen, positionsModifikator, positionsNamen, vorbereitungsBonus } from '../../regelwerk/kampflage';
+import { erfolgsgrade, wurfgrenzen } from '../../regelwerk/proben';
+import { grundreichweiteVon, ignoriertSituation, kampfsituationen, positionsModifikator, positionsNamen, reichweitenEg, vorbereitungsBonus } from '../../regelwerk/kampflage';
 import { liegtLautZustaenden } from '../../regelwerk/zustandswerte';
 import { meisterschaftsIdsVon, merkmalSchaden, waffenMerkmale } from '../../regelwerk/merkmale';
 import { KAMPFPOSITION_LIEGEND } from '../../regelwerk/zustaende';
@@ -221,6 +228,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const [ueberzahl, setUeberzahl] = useState<number>(0);
   const [vorbereitungTicks, setVorbereitungTicks] = useState<number>(0);
   const [deckung, setDeckung] = useState<'keine' | 'leicht' | 'schwer'>('keine');
+  // Entfernung zum Ziel in Metern (Fernkampf, GRW S. 162); leer = innerhalb der Grundreichweite
+  const [entfernung, setEntfernung] = useState<string>('');
   const [kampfgetuemmel, setKampfgetuemmel] = useState<boolean>(false);
   const scharfschuetze = useMemo(
     () => (nahkampf ? null : ignoriertSituation('kampfgetuemmel', characterMasteries, skillName)),
@@ -261,6 +270,12 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   }, [eigenePosition, zielPosition, art, weapon.name, lage, taktischeVorteile, nahkampf, ueberzahl, vorbereitungTicks, kampfgetuemmel, scharfschuetze]);
   const situationPresetBonus = lageTeile.reduce((s, t) => s + t.wert, 0);
   const egDeckung = !nahkampf && lage.deckung && deckung !== 'keine' ? lage.deckung[deckung] : 0;
+  const grundreichweite = nahkampf ? 0 : grundreichweiteVon(weapon.range);
+  const reichweite = useMemo(
+    () => reichweitenEg(Number(entfernung.replace(',', '.')) || 0, grundreichweite, nahkampf ? undefined : lage.reichweite),
+    [entfernung, grundreichweite, nahkampf, lage.reichweite]
+  );
+  const egReichweite = reichweite.eg;
 
   const effectiveTargetVTD = targetVTD;
 
@@ -349,13 +364,25 @@ export const AttackModal: React.FC<AttackModalProps> = ({
 
   // Deckung (Fernkampf): zusätzliche EG für einen Treffer, sonst trifft der Angriff die Deckung (GRW S. 162)
   const egGesamt = egCalculation?.eg ?? 0;
-  const trifftDeckung = !!egCalculation?.isSuccess && egGesamt < egDeckung;
-  const trifft = !!egCalculation?.isSuccess && !trifftDeckung;
-  const totalEgAvailable = Math.max(0, egGesamt - egDeckung);
+  // Reichweite (Fernkampf): erst die EG für die Entfernung, sonst geht der Schuss ins Leere (GRW S. 162)
+  const zuWenigReichweite = !!egCalculation?.isSuccess && (reichweite.zuWeit || egGesamt < egReichweite);
+  const trifftDeckung = !!egCalculation?.isSuccess && !zuWenigReichweite && egGesamt < egReichweite + egDeckung;
+  const trifft = !!egCalculation?.isSuccess && !zuWenigReichweite && !trifftDeckung;
+  // Verheerender Misserfolg (Patzer oder EG unter der Grenze): Wurf auf die Patzertabelle im Kampf (GRW S. 172)
+  const patzertabelle = useMemo(() => kampfPatzertabelle(), []);
+  const verheerend = !!egCalculation && !egCalculation.isSuccess
+    && istVerheerend(erfolgsgrade(totalRollResult, effectiveTargetVTD, isFumble, isCrit).eg, isFumble);
+  const [patzerErgebnis, setPatzerErgebnis] = useState<PatzerErgebnis | null>(null);
+  const totalEgAvailable = Math.max(0, egGesamt - egReichweite - egDeckung);
   // Jedes angesagte Meisterschafts-Manöver kostet EG; reichen sie nicht, ist es ein Streiftreffer und alle EG verfallen
   const manoeverKosten = kombi.egKosten;
   const streiftreffer = trifft && totalEgAvailable < manoeverKosten;
   const freieEg = streiftreffer ? 0 : Math.max(0, totalEgAvailable - manoeverKosten);
+  // Streiftreffer: Schaden senken oder stattdessen selbst Betäubungsschaden nehmen; ohne Schaden nur Betäubung (GRW S. 161)
+  const [streifBetaeubungGewaehlt, setStreifBetaeubungGewaehlt] = useState(false);
+  const streifOhneSchaden = kombi.damageMultiplier === 0;
+  const streifBetaeubung = streiftreffer && (streifBetaeubungGewaehlt || streifOhneSchaden);
+  const streifBetaeubungPunkte = streifBetaeubung ? kombi.angesagt * regeln.streiftrefferBetaeubung : 0;
   const totalEgAllocated = egDamageSpent + egStoerendSpent + (betaeubungsschlag ? (betaeubung?.eg ?? 1) : 0) + egManoeverExtra;
   const remainingEG = Math.max(0, freieEg - totalEgAllocated);
   // Nach dem Wurf ist nichts vorbelegt: Die Spieler verteilen die EG selbst; vor dem Schadenswurf fragt der Dialog nach.
@@ -462,7 +489,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
       targetArmorReduction: targetArmor,
       maneuverConditions: streiftreffer ? [] : kombi.zustaende,
       stunDamage: betaeubungsschlag && !streiftreffer,
-      streiftrefferAbzug: streiftreffer ? kombi.angesagt * regeln.streiftrefferSchaden : 0,
+      streiftrefferAbzug: streiftreffer && !streifBetaeubung ? kombi.angesagt * regeln.streiftrefferSchaden : 0,
       merkmale: merkmalListe.length ? mkSchaden : undefined,
     });
 
@@ -515,6 +542,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
         egManoeverExtraJe,
         egDeckung,
         streiftreffer,
+        streiftrefferBetaeubung: streifBetaeubungPunkte,
         isCrit,
         damageRoll: damageRollResult || undefined,
         notes: attackNote,
@@ -546,10 +574,12 @@ export const AttackModal: React.FC<AttackModalProps> = ({
         targetVTD: effectiveTargetVTD,
         differenz: egCalculation.differenz,
         isFumble,
+        patzer: patzerErgebnis ?? undefined,
         notes: trifftDeckung ? ['Trifft die Deckung', attackNote].filter(Boolean).join(' · ') : attackNote,
       });
 
-      toast(trifftDeckung ? `Angriff mit ${weapon.name} trifft die Deckung (${egGesamt} von ${egDeckung} EG).` : `Angriff mit ${weapon.name} verfehlt (Diff ${egCalculation.differenz}).`);
+      toast(trifftDeckung ? `Angriff mit ${weapon.name} trifft die Deckung (${egGesamt} von ${egReichweite + egDeckung} EG).`
+        : zuWenigReichweite ? `Angriff mit ${weapon.name} verfehlt: zu weit entfernt (${egGesamt} von ${egReichweite} EG für die Reichweite).` : `Angriff mit ${weapon.name} verfehlt (Diff ${egCalculation.differenz}).`);
     }
 
     onClose();
@@ -590,7 +620,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 <Mondgabe art={gewuerfelteArt} wundabzug={woundPenalty} splitterpunkte={splitterpunkte} genutzt={mondGenutzt}
                   ergebnis={{ dice: rollDice, result: diceSum, isFumble, isCrit, grossmeisterWuerfel: target.grossmeister ? rollDice[rollDice.length - 1] : undefined }}
                   onEinsatz={(_grund, a) => {
-                    onSpendSplitterpunkt();
+                    onSpendSplitterpunkt(a.kosten);
                     setMondGenutzt(true);
                     if (a.ergebnis) { setRollDice(a.ergebnis.dice); setDiceSum(a.ergebnis.result); setIsFumble(a.ergebnis.isFumble); setIsCrit(a.ergebnis.isCrit); }
                     if (a.bonus) setExtraSPBonus((prev) => prev + a.bonus!);
@@ -790,6 +820,19 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     </div>
                   </div>
                 )}
+                {!nahkampf && lage.reichweite && grundreichweite > 0 && (
+                  <div className="bg-seite p-2.5 rounded-knopf border border-rahmen" title={lage.quellen.fern}>
+                    <label className="font-bold text-schrift block mb-1" htmlFor="ziel-entfernung">Entfernung zum Ziel</label>
+                    <div className="flex items-center gap-2">
+                      <input id="ziel-entfernung" type="number" min={0} inputMode="decimal" value={entfernung} placeholder={`bis ${grundreichweite}`}
+                        onChange={(e) => setEntfernung(e.target.value)} disabled={hasRolled}
+                        className="w-20 px-2 py-1 rounded-knopf border border-rahmen bg-erhoeht text-schrift" data-testid="ziel-entfernung" />
+                      <span className="text-[11px] text-leise" data-testid="reichweite-eg">
+                        m · Grundreichweite {grundreichweite} m{reichweite.zuWeit ? ' – außer Reichweite' : egReichweite > 0 ? ` – +${egReichweite} EG für einen Treffer` : ''}
+                      </span>
+                    </div>
+                  </div>
+                )}
                 {!nahkampf && lage.kampfgetuemmel && (
                   <div className="bg-seite p-2.5 rounded-knopf border border-rahmen flex items-center justify-between gap-2" title={lage.quellen.fern}>
                     <div>
@@ -802,10 +845,11 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                   </div>
                 )}
               </div>
-              {(lageTeile.length > 0 || egDeckung > 0) && (
+              {(lageTeile.length > 0 || egDeckung > 0 || egReichweite > 0) && (
                 <div className="text-leise" data-testid="lage-summe">
                   Lage: {lageTeile.map((t) => `${t.text} ${t.wert > 0 ? '+' : ''}${t.wert}`).join(', ')}
-                  {egDeckung > 0 && `${lageTeile.length ? ' · ' : ''}Deckung: ${egDeckung} EG zusätzlich für einen Treffer`}
+                  {egReichweite > 0 && `${lageTeile.length ? ' · ' : ''}Reichweite: ${egReichweite} EG zusätzlich für einen Treffer`}
+                  {egDeckung > 0 && `${lageTeile.length || egReichweite ? ' · ' : ''}Deckung: ${egDeckung} EG zusätzlich für einen Treffer`}
                 </div>
               )}
               <div className="flex items-center gap-1">
@@ -1049,7 +1093,11 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     >
                       {egCalculation.outcomeLabel}
                     </span>
-                    {trifftDeckung && <div className="text-xs text-schaden font-semibold mt-0.5" data-testid="trifft-deckung">Trifft die Deckung ({egGesamt} von {egDeckung} EG)</div>}
+                    {trifftDeckung && <div className="text-xs text-schaden font-semibold mt-0.5" data-testid="trifft-deckung">Trifft die Deckung ({egGesamt} von {egReichweite + egDeckung} EG)</div>}
+                    {verheerend && patzertabelle && (
+                      <PatzerWurf tabelle={patzertabelle} titel="Patzertabelle im Kampf" ergebnis={patzerErgebnis} onErgebnis={setPatzerErgebnis} />
+                    )}
+                    {zuWenigReichweite && <div className="text-xs text-schaden font-semibold mt-0.5" data-testid="zu-weit">{reichweite.zuWeit ? 'Außer Reichweite der Waffe' : `Zu weit: ${egGesamt} von ${egReichweite} EG für die Entfernung`}</div>}
                     <div className="text-xs text-leise tabular-nums mt-0.5">
                       Diff: {egCalculation.differenz >= 0 ? `+${egCalculation.differenz}` : egCalculation.differenz} vs. VTD {effectiveTargetVTD}
                     </div>
@@ -1085,7 +1133,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
             <div className="bg-seite border border-rahmen rounded-karte p-3.5 space-y-3">
               <div className="flex justify-between items-center">
                 <span className="text-xs font-bold uppercase tracking-wider text-gold fantasy-font flex items-center gap-1.5">
-                  <Award size={14} /> 4. Erfolgsgrade einsetzen ({egCalculation.eg} EG{egDeckung > 0 ? `, davon ${egDeckung} für die Deckung` : ''})
+                  <Award size={14} /> 4. Erfolgsgrade einsetzen ({egCalculation.eg} EG{egReichweite > 0 ? `, davon ${egReichweite} für die Reichweite` : ''}{egDeckung > 0 ? `${egReichweite > 0 ? ',' : ', davon'} ${egDeckung} für die Deckung` : ''})
                 </span>
                 <span className="text-xs tabular-nums text-leise">
                   Eingesetzt: {totalEgAllocated + (streiftreffer ? 0 : manoeverKosten)} / {totalEgAvailable} EG
@@ -1101,8 +1149,25 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 streiftreffer ? (
                   <div className="p-2.5 rounded-knopf bg-schaden-grund border border-schaden text-xs text-schrift" data-testid="streiftreffer" title={regeln.quelle}>
                     <strong>Streiftreffer:</strong> {selectedManeuver.name} {kombi.angesagt > 1 ? 'brauchen' : 'braucht'} {manoeverKosten} EG. Die Wirkung {kombi.angesagt > 1 ? 'der Manöver' : 'des Manövers'} bleibt aus,
-                    alle Erfolgsgrade verfallen, und der Schaden sinkt um {kombi.angesagt * regeln.streiftrefferSchaden} (alternativ {kombi.angesagt * regeln.streiftrefferBetaeubung} Punkte
-                    Betäubungsschaden für den Angreifer) – {regeln.quelle}.
+                    alle Erfolgsgrade verfallen – {regeln.quelle}.
+                    {streifOhneSchaden ? (
+                      <div className="mt-1.5" data-testid="streif-nur-betaeubung">
+                        Der Angriff verursacht ohnehin keinen Schaden: Du erleidest {kombi.angesagt * regeln.streiftrefferBetaeubung} Punkte Betäubungsschaden.
+                      </div>
+                    ) : (
+                      <div className="mt-1.5 flex flex-col gap-1" role="radiogroup" aria-label="Nachteil des Streiftreffers">
+                        <label className="flex items-center gap-1.5 cursor-pointer">
+                          <input type="radio" name="streif-nachteil" checked={!streifBetaeubungGewaehlt} disabled={!!damageRollResult}
+                            onChange={() => setStreifBetaeubungGewaehlt(false)} data-testid="streif-abzug" />
+                          Schaden um {kombi.angesagt * regeln.streiftrefferSchaden} senken
+                        </label>
+                        <label className="flex items-center gap-1.5 cursor-pointer">
+                          <input type="radio" name="streif-nachteil" checked={streifBetaeubungGewaehlt} disabled={!!damageRollResult}
+                            onChange={() => setStreifBetaeubungGewaehlt(true)} data-testid="streif-betaeubung" />
+                          stattdessen selbst {kombi.angesagt * regeln.streiftrefferBetaeubung} Punkte Betäubungsschaden erleiden
+                        </label>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="p-2.5 rounded-knopf bg-erhoeht border border-rahmen text-xs text-schrift" data-testid="manoever-kosten">

@@ -1,4 +1,5 @@
 import { mindestFehlbetrag, waffeImPaket, waffenlosImPaket } from '../regelwerk/ausruestung';
+import { aktiveAbwehrRegel, ausweichsprungRegel, defensivEg, type AbwehrAnzeige, type AbwehrOption } from '../regelwerk/abwehr';
 import { fokusDurchZustaende, zustandswerte } from '../regelwerk/zustandswerte';
 import { alleZustaende, nachPause, ohneNatuerlicheHeilung } from '../regelwerk/zustaende';
 import React, { createContext, useContext, useState, useMemo, useEffect, useRef, ReactNode } from 'react';
@@ -49,7 +50,8 @@ import {
   type RestDetailItem,
   type RestResultModalData,
 } from '../components/play/RestResultModal';
-import { grwFertigkeitsattribute } from '../regelwerk/grwListen';
+import { grwFertigkeitsattribute, grwFertigkeiten } from '../regelwerk/grwListen';
+import { isMeleeWeapon } from '../utils/combatRules';
 
 export interface RollModalConfig {
   skillName: string;
@@ -62,7 +64,11 @@ export interface RollModalConfig {
   behinderung?: number;
   /** Meisterschaft Großmeister in dieser Fertigkeit (Schwelle 4, GRW S. 92) */
   grossmeister?: boolean;
+  /** Aktive Abwehr oder Ausweichsprung (GRW S. 163–164): Ergebnis als erhöhter Widerstand bzw. Schadensminderung */
+  abwehr?: AbwehrAnzeige;
 }
+
+export type { AbwehrAnzeige };
 
 export type RestResultModalState = RestResultModalData;
 
@@ -103,6 +109,9 @@ export interface PlaySessionContextType {
   openRollForAttr: (attrKey: string) => void;
   openRollForSkill: (skill: string, onSuccess?: () => void, successLabel?: string) => void;
   openRollForCombat: (skill: string) => void;
+  /** Aktive Abwehr bzw. Ausweichsprung: Möglichkeiten nach Ausrüstung und Fertigkeiten (GRW S. 163–164) */
+  abwehrOptionen: () => AbwehrOption[];
+  openAktiveAbwehr: (o: AbwehrOption, aktuellerWiderstand: number) => void;
   openRollForWeapon: (
     weaponName: string,
     skill: string,
@@ -375,6 +384,66 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     setRollConfig({ skillName: skill, baseValue: total, grossmeister: hatGrossmeister(state.masteries, skill) });
   };
 
+  // Aktive Abwehr (GRW S. 163–164): Ausweichen, Parieren mit einer Nahkampfwaffe, Schild (beliebige Nahkampffertigkeit, Attribute aus dem Paket);
+  // gegen Fernkampf und Zauber nur Ausweichen und Schild; KW und GW mit den Fertigkeiten aus dem Paket; Ausweichsprung mindert Schaden.
+  const abwehrOptionen = (): AbwehrOption[] => {
+    const r = aktiveAbwehrRegel();
+    const sp = ausweichsprungRegel();
+    if (!r) return [];
+    const raus: AbwehrOption[] = [];
+    const ausweichen = getSkillTotal(r.ausweichen);
+    if (ausweichen !== null) {
+      raus.push({ id: 'nah-ausweichen', gegen: 'nahkampf', label: `Ausweichen (${r.ausweichen})`, fertigkeit: r.ausweichen, wert: ausweichen, defensivEg: 0 });
+      raus.push({ id: 'fern-ausweichen', gegen: 'fernkampf', label: `Ausweichen (${r.ausweichen})`, fertigkeit: r.ausweichen, wert: ausweichen, defensivEg: 0 });
+    }
+    const inv = (state.inventory || []).filter((i) => i.equipped);
+    for (const w of inv.filter((i) => i.type === 'weapon' && i.weaponSkill && isMeleeWeapon(i.weaponSkill, i.category))) {
+      const waffe = waffeImPaket(w);
+      const fehl = mindestFehlbetrag(waffe?.mindestattribute, currentAttributes as unknown as Record<string, number>);
+      raus.push({ id: `nah-${w.id}`, gegen: 'nahkampf', label: `${w.name} (${w.weaponSkill})`, fertigkeit: w.weaponSkill!,
+        wert: getAttackValue(w.weaponSkill!, waffe?.kampfAttribute ?? []) - fehl, defensivEg: defensivEg(w.attributes) });
+    }
+    const schilde = inv.filter((i) => i.type === 'shield');
+    if (schilde.length && r.schildAttribute.length) {
+      // beliebige Nahkampffertigkeit: die mit den meisten Punkten
+      const nah = grwFertigkeiten().kampf.filter((f) => isMeleeWeapon(f));
+      const beste = nah.reduce<{ f: string; p: number } | null>((b, f) => { const p = getSkillValue(f); return !b || p > b.p ? { f, p } : b; }, null);
+      if (beste) {
+        for (const sc of schilde) {
+          const wert = getAttackValue(beste.f, r.schildAttribute);
+          const o = { fertigkeit: beste.f, wert, defensivEg: defensivEg(sc.attributes) };
+          raus.push({ id: `nah-${sc.id}`, gegen: 'nahkampf', label: `${sc.name} (${beste.f}, ${r.schildAttribute.join(' + ')})`, ...o });
+          raus.push({ id: `fern-${sc.id}`, gegen: 'fernkampf', label: `${sc.name} (${beste.f}, ${r.schildAttribute.join(' + ')})`, ...o });
+        }
+      }
+    }
+    const kw = getSkillTotal(r.kw); const gw = getSkillTotal(r.gw);
+    if (kw !== null) raus.push({ id: 'kw', gegen: 'kw', label: r.kw, fertigkeit: r.kw, wert: kw, defensivEg: 0 });
+    if (gw !== null) raus.push({ id: 'gw', gegen: 'gw', label: r.gw, fertigkeit: r.gw, wert: gw, defensivEg: 0 });
+    const spw = sp ? getSkillTotal(sp.fertigkeit) : null;
+    if (sp && spw !== null) raus.push({ id: 'flaechenschaden', gegen: 'flaechenschaden', label: `Ausweichsprung (${sp.fertigkeit})`, fertigkeit: sp.fertigkeit, wert: spw, defensivEg: 0 });
+    return raus;
+  };
+
+  const openAktiveAbwehr = (o: AbwehrOption, aktuellerWiderstand: number) => {
+    const r = aktiveAbwehrRegel();
+    if (!r) return;
+    const sp = ausweichsprungRegel();
+    const sprung = o.gegen === 'flaechenschaden' && sp;
+    const beh = isSkillAffectedByBehinderung(o.fertigkeit) ? (totalHandicap ?? 0) : 0;
+    setRollConfig({
+      skillName: sprung ? o.label : `Aktive Abwehr: ${o.label}`,
+      baseValue: o.wert,
+      initialSchwierigkeit: sprung ? sp.schwierigkeit : r.schwierigkeit,
+      behinderung: beh,
+      grossmeister: hatGrossmeister(state.masteries, o.fertigkeit),
+      abwehr: sprung
+        ? { widerstand: 'Schaden', wert: 0, defensivEg: 0, bonusBeiGelingen: sp.minderungBeiGelingen, bonusJeEg: sp.minderungJeEg, quelle: sp.quelle }
+        : { widerstand: o.gegen === 'kw' ? 'KW' : o.gegen === 'gw' ? 'GW' : 'VTD', wert: aktuellerWiderstand, defensivEg: o.defensivEg,
+            bonusBeiGelingen: r.bonusBeiGelingen, bonusJeEg: r.bonusJeEg, quelle: r.quelle },
+    });
+  };
+
   const openRollForWeapon = (
     weaponName: string,
     skill: string,
@@ -433,6 +502,18 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
         },
       }
     );
+    // Streiftreffer: Betäubungsschaden für den Angreifer statt Schadensabzug (GRW S. 161)
+    if (result.streiftrefferBetaeubung > 0) {
+      logAndDispatch(
+        { type: 'PLAY_TAKE_DAMAGE', payload: { kind: 'exhausted', amount: result.streiftrefferBetaeubung, maxLP } },
+        {
+          category: 'damage',
+          title: `Streiftreffer: ${result.streiftrefferBetaeubung} Betäubungsschaden`,
+          description: `${result.streiftrefferBetaeubung} Betäubungsschaden für die angesagten Manöver erlitten (GRW S. 161)`,
+          badge: { text: `-${result.streiftrefferBetaeubung} LP`, variant: 'warning' },
+        }
+      );
+    }
     setAttackTarget(null);
   };
 
@@ -442,7 +523,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       {
         category: 'combat',
         title: `Angriff verfehlt: ${result.weapon.name}`,
-        description: `Manöver: ${result.maneuver.name} · Wurf: ${result.totalRoll} vs. VTD ${result.targetVTD} (Diff ${result.differenz})${result.isFumble ? ' · PATZER!' : ''}`,
+        description: `Manöver: ${result.maneuver.name} · Wurf: ${result.totalRoll} vs. VTD ${result.targetVTD} (Diff ${result.differenz})${result.isFumble ? ' · PATZER!' : ''}${result.patzer ? ` · Patzertabelle ${result.patzer.summe}: ${result.patzer.zeile.name} – ${result.patzer.zeile.wirkung}` : ''}`,
         badge: {
           text: result.isFumble ? 'Patzer' : 'Fehlschlag',
           variant: 'danger',
@@ -571,7 +652,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       {
         category: 'spell',
         title: `Zauber verpufft: ${failureResult.spell.name}`,
-        description: `Misslungene Zauberprobe (${failureResult.totalRoll} gegen Schwierigkeit ${failureResult.difficulty}). ${failureResult.exhaustedFocusLost} FO erschöpft (${failureResult.negativeEG} negative EG).`,
+        description: `Misslungene Zauberprobe (${failureResult.totalRoll} gegen Schwierigkeit ${failureResult.difficulty}). ${failureResult.exhaustedFocusLost} FO erschöpft (${failureResult.negativeEG} negative EG).${failureResult.patzer ? ` Verheerende Zauberauswirkung ${failureResult.patzer.summe} (${failureResult.patzer.zeile.name}): ${failureResult.patzer.zeile.wirkung}` : ''}`,
         badge: { text: `-${failureResult.exhaustedFocusLost} FO`, variant: 'danger' },
       }
     );
@@ -788,6 +869,17 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
   const isPlayOrCombat = mode === 'play' || mode === 'combat' || mode === 'begleiter';
   const activeSpellMods = useMemo(() => getActiveSpellModifiers(playState.channeledSpells), [playState.channeledSpells]);
   // Zustände, von denen ein aktiver Zauber Stufen unterdrückt (z. B. Erfrischung), wirken beim Würfeln nur mit der Reststufe
+  // Kanalisierte Zauber enden im Schlaf oder bei Bewusstlosigkeit (Reducer); hier nur der Hinweis (GRW S. 195–196)
+  const kanalisiertVorher = React.useRef(playState.channeledSpells?.length ?? 0);
+  useEffect(() => {
+    const jetzt = playState.channeledSpells?.length ?? 0;
+    const ohneBewusstsein = conditions.some((c) => c.key === 'Bewusstlos' || c.key === 'Schlafend');
+    if (kanalisiertVorher.current > 0 && jetzt === 0 && ohneBewusstsein) {
+      toast(`Kanalisierte Zauber enden: ${conditions.some((c) => c.key === 'Bewusstlos') ? 'bewusstlos' : 'schlafend'} (GRW S. 195–196). Der Fokus ist jetzt erschöpft.`);
+    }
+    kanalisiertVorher.current = jetzt;
+  }, [playState.channeledSpells, conditions]);
+
   const wirksameZustaendeListe = useMemo(
     () => wirksameZustaende(aktiverKatalog(), conditions, playState.channeledSpells ?? []).wirksam,
     [conditions, playState.channeledSpells]
@@ -819,6 +911,8 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
         openRollForAttr,
         openRollForSkill,
         openRollForCombat,
+        abwehrOptionen,
+        openAktiveAbwehr,
         openRollForWeapon,
         handleOpenCastSpell,
         handleCastSpellSuccess,
@@ -855,17 +949,18 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
           conditions={wirksameZustaendeListe}
           channeledSpells={playState.channeledSpells}
           behinderung={rollConfig.behinderung}
+          abwehr={rollConfig.abwehr}
           splitterPoints={splitterPoints}
-          onSpendSplitterPoint={(reason) => {
-            if (splitterPoints > 0) {
-              const newSP = splitterPoints - 1;
+          onSpendSplitterPoint={(reason, anzahl = 1) => {
+            if (splitterPoints >= anzahl) {
+              const newSP = splitterPoints - anzahl;
               logAndDispatch(
                 { type: 'PLAY_SET_SPLITTER', payload: newSP },
                 {
                   category: 'splitter',
-                  title: 'Splitterpunkt eingesetzt',
+                  title: anzahl > 1 ? `${anzahl} Splitterpunkte eingesetzt` : 'Splitterpunkt eingesetzt',
                   description: `${reason} (${newSP} SP übrig)`,
-                  badge: { text: '-1 SP', variant: 'gold' },
+                  badge: { text: `-${anzahl} SP`, variant: 'gold' },
                 }
               );
             }
@@ -898,16 +993,16 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
           onClose={() => setCastSpellTarget(null)}
           onCastSuccess={handleCastSpellSuccess}
           onCastFailure={handleCastSpellFailure}
-          onSpendSplitterpunkt={() => {
-            if (splitterPoints > 0) {
-              const newSP = splitterPoints - 1;
+          onSpendSplitterpunkt={(anzahl = 1) => {
+            if (splitterPoints >= anzahl) {
+              const newSP = splitterPoints - anzahl;
               logAndDispatch(
                 { type: 'PLAY_SET_SPLITTER', payload: newSP },
                 {
                   category: 'splitter',
-                  title: 'Splitterpunkt eingesetzt (Zauber)',
+                  title: anzahl > 1 ? `${anzahl} Splitterpunkte eingesetzt (Zauber)` : 'Splitterpunkt eingesetzt (Zauber)',
                   description: `Probe modifiziert oder wiederholt (${newSP} SP übrig)`,
-                  badge: { text: '-1 SP', variant: 'gold' },
+                  badge: { text: `-${anzahl} SP`, variant: 'gold' },
                 }
               );
             }
@@ -931,16 +1026,16 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
           woundPenalty={effectiveWoundPenalty}
           splitterpunkte={splitterPoints}
           onClose={() => setAttackTarget(null)}
-          onSpendSplitterpunkt={() => {
-            if (splitterPoints > 0) {
-              const newSP = splitterPoints - 1;
+          onSpendSplitterpunkt={(anzahl = 1) => {
+            if (splitterPoints >= anzahl) {
+              const newSP = splitterPoints - anzahl;
               logAndDispatch(
                 { type: 'PLAY_SET_SPLITTER', payload: newSP },
                 {
                   category: 'splitter',
-                  title: 'Splitterpunkt eingesetzt (Angriff)',
+                  title: anzahl > 1 ? `${anzahl} Splitterpunkte eingesetzt (Angriff)` : 'Splitterpunkt eingesetzt (Angriff)',
                   description: `Angriff modifiziert (${newSP} SP übrig)`,
-                  badge: { text: '-1 SP', variant: 'gold' },
+                  badge: { text: `-${anzahl} SP`, variant: 'gold' },
                 }
               );
               toast.success(`Splitterpunkt eingesetzt! (${newSP} verbleibend)`);

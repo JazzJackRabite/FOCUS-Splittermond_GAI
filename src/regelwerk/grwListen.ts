@@ -454,6 +454,10 @@ export interface Mondgabe {
   ticks?: number;
   mindestensTicks?: number;
   initiativeBonus?: number;
+  /** verstärkte Gabe (GRW S. 81: ab Heldengrad 2, eigene Kosten); `art` nur bei strukturierten Würfelgaben */
+  verstaerkt?: { text: string; kosten: number; abHeldengrad: number; art?: string; zusatzBonus?: number; hoechsterHoechstens?: number };
+  /** geheime Gabe (GRW S. 81: ab Heldengrad 4, Resonanz mit einem Gefährten) */
+  geheim?: { text: string; kosten: string; abHeldengrad: number };
 }
 
 /** Gabe des Mondzeichens (Feld `gabe_strukturiert`) zum Namen aus dem Charakter; null ohne Angabe */
@@ -463,8 +467,18 @@ export function mondgabe(name: string | undefined, k: Katalog | null = aktiverKa
   const g = e?.daten.gabe_strukturiert as Record<string, unknown> | undefined;
   if (!e || !g || typeof g.art !== 'string') return null;
   const zahl = (v: unknown) => (typeof v === 'number' ? v : undefined);
+  const v = e.daten.verstaerkt as Record<string, unknown> | undefined;
+  const vs = v?.strukturiert as Record<string, unknown> | undefined;
+  const gh = e.daten.geheime_gabe as Record<string, unknown> | undefined;
   return {
     name: e.name, art: g.art, kosten: zahl(g.kosten_splitterpunkte) ?? 1, text: String((g.beleg as { text?: string })?.text ?? ''),
     hoechsterHoechstens: zahl(g.hoechster_hoechstens), ticks: zahl(g.ticks), mindestensTicks: zahl(g.mindestens_ticks), initiativeBonus: zahl(g.initiative_bonus),
+    verstaerkt: v && typeof v.text === 'string' && zahl(v.kosten_splitterpunkte) !== undefined && zahl(v.ab_heldengrad) !== undefined
+      ? { text: v.text, kosten: zahl(v.kosten_splitterpunkte)!, abHeldengrad: zahl(v.ab_heldengrad)!, art: typeof vs?.art === 'string' ? vs.art : undefined,
+          zusatzBonus: zahl(vs?.zusatz_bonus), hoechsterHoechstens: zahl(vs?.hoechster_hoechstens) }
+      : undefined,
+    geheim: gh && typeof gh.text === 'string' && zahl(gh.ab_heldengrad) !== undefined
+      ? { text: gh.text, kosten: String(gh.kosten_splitterpunkte ?? ''), abHeldengrad: zahl(gh.ab_heldengrad)! }
+      : undefined,
   };
 }

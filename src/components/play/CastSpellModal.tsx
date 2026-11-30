@@ -1,5 +1,7 @@
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf, useEscape } from '../../fundament';
 import { Mondgabe } from './Mondgabe';
+import { PatzerWurf, type PatzerErgebnis } from './PatzerWurf';
+import { istVerheerend, zauberPatzerSumme, zauberPatzertabelle } from '../../regelwerk/patzer';
 import React, { useState, useEffect, useId, useMemo } from 'react';
 import {
   X,
@@ -96,6 +98,8 @@ export interface CastSpellFailureResult {
   difficulty: number;
   totalRoll: number;
   isFumble: boolean;
+  /** Ergebnis auf der Tabelle verheerender Zauberauswirkungen (GRW S. 199–200), wenn gewürfelt */
+  patzer?: PatzerErgebnis;
   notes?: string;
   rollDetails?: {
     dice: number[];
@@ -121,7 +125,8 @@ interface CastSpellModalProps {
   onClose: () => void;
   onCastSuccess: (result: CastSpellSuccessResult) => void;
   onCastFailure: (result: CastSpellFailureResult) => void;
-  onSpendSplitterpunkt: () => void;
+  /** `anzahl`: Splitterpunkte (verstärkte Mondgabe 2) */
+  onSpendSplitterpunkt: (anzahl?: number) => void;
   onRecordRoll?: (roll: RollEntry) => void;
   /** Wer zaubert: beim Begleiter keine Stärken und Meisterschaften des Helden */
   zaubernder?: 'held' | 'begleiter';
@@ -247,6 +252,9 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const [rollDice, setRollDice] = useState<number[]>([0, 0]);
   const [diceSum, setDiceSum] = useState<number>(0);
   const [isFumble, setIsFumble] = useState<boolean>(false);
+  // Verheerender Misserfolg: Tabelle für Zauberer (GRW S. 199–200)
+  const patzertabelle = useMemo(() => zauberPatzertabelle(), []);
+  const [patzerErgebnis, setPatzerErgebnis] = useState<PatzerErgebnis | null>(null);
   const [isCrit, setIsCrit] = useState<boolean>(false);
   const [rollType, setRollType] = useState<RollType>('standard');
   const [isRolling, setIsRolling] = useState<boolean>(false);
@@ -591,6 +599,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
       spell,
       exhaustedFocusLost: lostFO,
       negativeEG: egCalculation.negativeEG,
+      patzer: patzerErgebnis ?? undefined,
       difficulty: effectiveDifficulty,
       totalRoll: totalRollResult,
       isFumble,
@@ -1131,7 +1140,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       <Mondgabe art={rollType} wundabzug={woundPenalty} splitterpunkte={splitterpunkte} genutzt={mondGenutzt}
                         ergebnis={{ dice: rollDice, result: diceSum, isFumble, isCrit, grossmeisterWuerfel: grossmeister ? rollDice[rollDice.length - 1] : undefined }}
                         onEinsatz={(_grund, a) => {
-                          onSpendSplitterpunkt();
+                          onSpendSplitterpunkt(a.kosten);
                           setMondGenutzt(true);
                           if (a.ergebnis) { setRollDice(a.ergebnis.dice); setDiceSum(a.ergebnis.result); setIsFumble(a.ergebnis.isFumble); setIsCrit(a.ergebnis.isCrit); }
                           // Bonus (Wundabzug → Bonus) wie der Splitterpunkt-Bonus auf das Ergebnis
@@ -1196,6 +1205,15 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                             </p>
                           </div>
                         </div>
+                        {zaubernder !== 'begleiter' && patzertabelle && istVerheerend(-egCalculation.negativeEG, isFumble) && (
+                          <>
+                            <PatzerWurf tabelle={patzertabelle} titel="verheerende Zauberauswirkungen"
+                              summe={(w) => zauberPatzerSumme(w, -egCalculation.negativeEG, baseCost.total)}
+                              formel={`2W10 + ${egCalculation.negativeEG} EG × ${baseCost.total} FO`}
+                              ergebnis={patzerErgebnis} onErgebnis={setPatzerErgebnis} />
+                            <p className="text-[11px] text-leise">Die Folgen gelten zusätzlich zum Fokusverlust. Mit der Stärke Priester gelten stattdessen die Angaben für Priester am Ende des Abschnitts.</p>
+                          </>
+                        )}
 
                         <div className="flex items-center justify-between pt-2 border-t border-rahmen text-xs">
                           <div className="flex items-center gap-2">

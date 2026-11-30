@@ -32,6 +32,18 @@ export function splitterSchadensminderung(k: Katalog | null = aktiverKatalog()):
   return { punkte: Number(m[1]), text: String(g.wirkung), quelle: s.length ? `GRW S. ${s[0]}` : 'GRW' };
 }
 
+export interface Splitterwiderstand { punkte: number; text: string; quelle: string }
+/** Splittergabe „Widerstand“: ein Widerstandswert steigt (null, wenn das Paket sie nicht nennt) */
+export function splitterWiderstand(k: Katalog | null = aktiverKatalog()): Splitterwiderstand | null {
+  if (!k) return null;
+  const e = k.get(SPLITTERGABEN_ID);
+  const g = (e?.daten.strukturiert?.gaben ?? []).find((x: { name: string }) => x.name === 'Widerstand');
+  const m = String(g?.wirkung ?? '').match(/\+\s*(\d+)/);
+  if (!e || !m) return null;
+  const s: number[] = e.quelle?.buch_seiten ?? [];
+  return { punkte: Number(m[1]), text: String(g.wirkung), quelle: s.length ? `GRW S. ${s[0]}` : 'GRW' };
+}
+
 export interface Verschnaufpause { minuten: number; wirkung: string; quelle: string }
 /** Dauer und Wirkung der Verschnaufpause */
 export function verschnaufpause(k: Katalog | null = aktiverKatalog()): Verschnaufpause {
