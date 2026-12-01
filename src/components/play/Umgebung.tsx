@@ -1,0 +1,67 @@
+/**
+ * Umgebung für alle Würfe (GRW S. 169–170): Lichtverhältnisse mit Lichtquelle und Sichthindernis, Kampf im Wasser.
+ * Die Modifikatoren erscheinen in den Würfeldialogen bei „Stärken & Meisterschaften“ (Licht bei Angriffen und Zaubern, Wasser bei STÄ/KON/BEW vorausgewählt).
+ */
+import React, { useContext } from 'react';
+import { Wahlknopf } from '../../fundament';
+import { CharacterContext } from '../../context/CharacterContext';
+import { sonderlagen, wirksameLichtstufe, type Umgebung as UmgebungT } from '../../regelwerk/kampflage';
+
+export const Umgebung: React.FC = () => {
+  const ctx = useContext(CharacterContext);
+  const s = sonderlagen();
+  const u: UmgebungT = ctx?.state?.playState?.umgebung ?? {};
+  if (!s.licht && !s.wasser) return null;
+  const setze = (n: Partial<UmgebungT>) => {
+    const neu = { ...u, ...n };
+    const leer = !neu.licht && !neu.wasser;
+    ctx?.dispatch({ type: 'PLAY_FELDER', payload: { umgebung: leer ? undefined : neu } });
+  };
+  const l = wirksameLichtstufe(u);
+  return (
+    <div className="space-y-1.5 text-xs" data-testid="umgebung">
+      {s.licht && (
+        <>
+          <div className="flex flex-wrap gap-1" title={`Lichtverhältnisse (${s.quellen.licht})`}>
+            {s.licht.stufen.map((st) => (
+              <Wahlknopf key={st.stufe} gewaehlt={(u.licht ?? s.licht!.stufen[0].stufe) === st.stufe} className="text-xs" data-testid={`lichtstufe-${st.stufe}`}
+                onClick={() => setze({ licht: st.stufe === s.licht!.stufen[0].stufe ? undefined : st.stufe })}>
+                {st.name}{st.modifikator ? ` ${st.modifikator}` : ''}
+              </Wahlknopf>
+            ))}
+          </div>
+          {u.licht && (
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-leise">Lichtquelle:</span>
+              <Wahlknopf gewaehlt={!u.lichtquelle} className="text-xs" onClick={() => setze({ lichtquelle: undefined })}>keine</Wahlknopf>
+              {s.licht.quellen.filter((q) => q.stufe_aenderung !== undefined).map((q) => (
+                <Wahlknopf key={q.name} gewaehlt={u.lichtquelle === q.name} className="text-xs" onClick={() => setze({ lichtquelle: q.name })}>
+                  {q.name} ({q.stufe_aenderung}, {q.reichweite_m} m)
+                </Wahlknopf>
+              ))}
+            </div>
+          )}
+          {s.licht.hindernis.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-leise">Nebel, Vorhang:</span>
+              {[0, ...s.licht.hindernis].map((h) => (
+                <Wahlknopf key={h} gewaehlt={(u.hindernis ?? 0) === h} className="text-xs" onClick={() => setze({ hindernis: h || undefined, licht: u.licht ?? s.licht!.stufen[0].stufe })}>
+                  {h ? `+${h} Stufe${h > 1 ? 'n' : ''}` : 'keins'}
+                </Wahlknopf>
+              ))}
+            </div>
+          )}
+          {l && <div data-testid="sicht-wirksam">Sicht auf Ziele: {l.name}{l.modifikator ? ` (${l.modifikator})` : ''}</div>}
+        </>
+      )}
+      {s.wasser && (
+        <div className="flex flex-wrap items-center gap-1" title={`Kampf und Handlungen im Wasser (${s.quellen.wasser})`}>
+          <span className="text-leise">Wasser:</span>
+          <Wahlknopf gewaehlt={!u.wasser} className="text-xs" onClick={() => setze({ wasser: undefined })}>kein</Wahlknopf>
+          <Wahlknopf gewaehlt={u.wasser === 'huefthoch'} className="text-xs" data-testid="wasser-huefthoch" onClick={() => setze({ wasser: 'huefthoch' })}>hüfthoch −{s.wasser.huefthoch}</Wahlknopf>
+          <Wahlknopf gewaehlt={u.wasser === 'unter_wasser'} className="text-xs" onClick={() => setze({ wasser: 'unter_wasser' })}>unter Wasser −{s.wasser.unterWasser}</Wahlknopf>
+        </div>
+      )}
+    </div>
+  );
+};

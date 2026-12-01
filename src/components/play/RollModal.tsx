@@ -22,7 +22,8 @@ import { SituativeBoni, useSituativeBoni } from './SituativeBoni';
 type RollType = 'standard' | 'safe' | 'risk';
 
 import { wuerfeln, type WurfErgebnis as RollResult } from '../../utils/wuerfeln';
-import { erfolgsgrade } from '../../regelwerk/proben';
+import { erfolgsgrade, vergleich } from '../../regelwerk/proben';
+import { ProbenartWahl, ProbenartErgebnis, wirksameSchwierigkeit, type ProbenArt } from './Probenart';
 import { abwehrErhoehung, type AbwehrAnzeige } from '../../regelwerk/abwehr';
 import { resonanzFuer } from '../../regelwerk/resonanz';
 import { geheimeGaben, mondgabe } from '../../regelwerk/grwListen';
@@ -95,6 +96,12 @@ export interface RollModalProps {
   probeOutcomeLabels?: { success: string; failure: string };
   /** Optional callback to log roll to history */
   onRecordRoll?: (entry: RollEntry) => void;
+  /** Summe der Attribute der Fertigkeit: Höchstzahl der Proben einer erweiterten Probe (GRW S. 19) */
+  attributsumme?: number;
+  /** Probenart beim Öffnen */
+  initialProbenArt?: ProbenArt;
+  /** Knopf nach gewonnener vergleichender Probe (z. B. Ringend aufheben) */
+  beiSieg?: { label: string; aktion: () => void };
 }
 
 // ---------------------------------------------------------------
@@ -145,6 +152,9 @@ export const RollModal: React.FC<RollModalProps> = ({
   grossmeister = false,
   probeOutcomeLabels,
   onRecordRoll,
+  attributsumme,
+  initialProbenArt,
+  beiSieg,
 }) => {
   const [rollType, setRollType] = useState<RollType>('standard');
   const charCtx = useContext(CharacterContext);
@@ -225,6 +235,15 @@ export const RollModal: React.FC<RollModalProps> = ({
     initialSchwierigkeit !== undefined ? String(initialSchwierigkeit) : '',
   );
   const [result, setResult] = useState<RollResult | null>(null);
+  const [probenArt, setProbenArt] = useState<ProbenArt>(initialProbenArt ?? 'einfach');
+  const [vorhabenId, setVorhabenId] = useState<string | null>(null);
+  // wirksame Schwierigkeit (Helfende: gesenkt); bei der vergleichenden Probe ist sie das Ergebnis des Kontrahenten
+  const effS = wirksameSchwierigkeit(probenArt, schwierigkeit);
+  const egFuer = (gesamt: number, p: boolean, t: boolean): number | undefined => {
+    if (effS === null) return undefined;
+    if (probenArt === 'vergleichend') { const v = vergleich(gesamt, effS, p, t); return v ? (v.ausgang === 'niederlage' ? -v.eg : v.eg) : undefined; }
+    return calcEG(gesamt, effS, p, t).eg;
+  };
   const [isRolling, setIsRolling] = useState(false);
   const [splinterBonusSpent, setSplinterBonusSpent] = useState(false);
   // Mondzeichen-Gabe (einmal je Probe): ersetztes Wurfergebnis oder Bonus
@@ -282,10 +301,7 @@ export const RollModal: React.FC<RollModalProps> = ({
 
       const currentEffMod = conditionMalusTotal + situativ.summe + extraModifier + (bonusApplied ? spPunkte : 0) + spellBonusTotal;
       const computedTotal = baseValue + r.result + currentEffMod;
-      const computedEg =
-        schwierigkeit !== null
-          ? calcEG(computedTotal, schwierigkeit, r.isFumble, r.isCrit).eg
-          : undefined;
+      const computedEg = egFuer(computedTotal, r.isFumble, r.isCrit);
 
       const activeConditionLabels = modifiersList
         .filter((m) => m.active)
@@ -314,7 +330,7 @@ export const RollModal: React.FC<RollModalProps> = ({
           baseVal: baseValue,
           modifier: currentEffMod,
           total: computedTotal,
-          target: schwierigkeit ?? undefined,
+          target: effS ?? undefined,
           eg: computedEg,
           isTriumph: r.isCrit,
           isPatzer: r.isFumble,
@@ -340,10 +356,7 @@ export const RollModal: React.FC<RollModalProps> = ({
     if (result && onRecordRoll) {
       const newEffMod = conditionMalusTotal + situativ.summe + extraModifier + spPunkte + spellBonusTotal;
       const newComputedTotal = baseValue + result.result + newEffMod;
-      const newComputedEg =
-        schwierigkeit !== null
-          ? calcEG(newComputedTotal, schwierigkeit, result.isFumble, result.isCrit).eg
-          : undefined;
+      const newComputedEg = egFuer(newComputedTotal, result.isFumble, result.isCrit);
 
       const activeConditionLabels = modifiersList
         .filter((m) => m.active)
@@ -364,7 +377,7 @@ export const RollModal: React.FC<RollModalProps> = ({
         baseVal: baseValue,
         modifier: newEffMod,
         total: newComputedTotal,
-        target: schwierigkeit ?? undefined,
+        target: effS ?? undefined,
         eg: newComputedEg,
         isTriumph: result.isCrit,
         isPatzer: result.isFumble,
@@ -374,8 +387,8 @@ export const RollModal: React.FC<RollModalProps> = ({
 
   const total = result ? baseValue + result.result + effectiveModifier : null;
   const egResult =
-    total !== null && result && schwierigkeit !== null
-      ? calcEG(total, schwierigkeit, result.isFumble, result.isCrit)
+    total !== null && result && effS !== null && probenArt !== 'vergleichend'
+      ? calcEG(total, effS, result.isFumble, result.isCrit)
       : null;
 
   return (
@@ -521,7 +534,7 @@ export const RollModal: React.FC<RollModalProps> = ({
           </div>
           <div className="flex-1">
             <label className="block text-xs uppercase text-leise font-bold mb-1">
-              Schwierigkeit (optional)
+              {probenArt === 'vergleichend' ? 'Ergebnis Kontrahent' : 'Schwierigkeit (optional)'}
             </label>
             <input
               type="number"
@@ -537,6 +550,11 @@ export const RollModal: React.FC<RollModalProps> = ({
             />
           </div>
         </div>
+
+        <ProbenartWahl art={probenArt} setArt={setProbenArt} schwierigkeit={schwierigkeit}
+          setSchwierigkeit={(n) => { setSchwierigkeit(n); setSchwierigkeitStr(String(n)); }}
+          fertigkeit={fertigkeit ?? skillName} attributsumme={attributsumme} vorhabenId={vorhabenId} setVorhabenId={setVorhabenId}
+          mitVorhaben={wuerfelnder === 'held' && !abwehr} />
 
         {/* Roll type selection */}
         <div className="mb-4">
@@ -723,9 +741,14 @@ export const RollModal: React.FC<RollModalProps> = ({
                   </div>
                 )}
                 <div className="text-xs text-leise font-medium">
-                  Differenz: {egResult.differenz >= 0 ? '+' : ''}{egResult.differenz} (Schwierigkeit {schwierigkeit})
+                  Differenz: {egResult.differenz >= 0 ? '+' : ''}{egResult.differenz} (Schwierigkeit {effS})
                 </div>
               </div>
+            )}
+
+            {result && total !== null && (
+              <ProbenartErgebnis art={probenArt} total={total} schwierigkeit={effS} patzer={result.isFumble} triumph={result.isCrit} vorhabenId={vorhabenId} wurf={result}
+                beiSieg={beiSieg ? { label: beiSieg.label, aktion: () => { beiSieg.aktion(); onClose(); } } : undefined} />
             )}
 
             {abwehr && egResult && (() => {

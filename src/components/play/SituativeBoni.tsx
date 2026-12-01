@@ -4,7 +4,8 @@ import { Sparkles } from 'lucide-react';
 import { CharacterContext } from '../../context/CharacterContext';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { bausteineAktiv, reliktSchwerpunktBoni } from '../../regelwerk/relikte';
-import { schwerpunktBonusJe } from '../../regelwerk/grwListen';
+import { grwFertigkeitsattribute, schwerpunktBonusJe } from '../../regelwerk/grwListen';
+import { sonderlagen, wassermalus, wirksameLichtstufe } from '../../regelwerk/kampflage';
 import { situativeBoni, zauberAnpassungen, zauberTypen, type KostenDelta, type SituativerBonus, type WurfArtKontext, type ZauberAnpassung } from '../../regelwerk/wirkungen';
 
 /**
@@ -12,7 +13,8 @@ import { situativeBoni, zauberAnpassungen, zauberTypen, type KostenDelta, type S
  * Ohne Regelpakete oder ohne passende Wirkungen liefert der Hook eine leere Liste.
  */
 /** aus: keine Wirkungen des Helden (etwa wenn ein Begleiter würfelt) */
-export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = false) {
+/** attribute: Attribute des Wurfs, wenn sie nicht an der Fertigkeit hängen (Angriff: Attribute der Waffe) */
+export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = false, attributeDesWurfs?: string[]) {
   const heldCtx = useContext(CharacterContext);
   const ctx = aus ? null : heldCtx;
   const liste = ctx?.calc?.wirkungen?.liste;
@@ -20,6 +22,7 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
   const relikte = ctx?.state?.relikte;
   const inventar = ctx?.state?.inventory;
   const masteries = ctx?.state?.masteries;
+  const umgebung = heldCtx?.state?.playState?.umgebung;
   const boni = useMemo(() => {
     const k = aktiverKatalog();
     const aus = k && liste ? situativeBoni(k, liste, art, fertigkeit, attribute) : [];
@@ -38,9 +41,22 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
       for (const [n, anz] of zaehl) sp.push({ id: `schwerpunkt:${fertigkeit}:${n}`, quelle: `Schwerpunkt ${n}`, wert: je * anz,
         text: `+${je * anz}`, bedingung: 'wenn die Probe den Schwerpunkt behandelt', beleg: 'Schwerpunkte (GRW S. 92)' });
     }
-    return [...aus, ...rel, ...sp] as SituativerBonus[];
-  }, [liste, art, fertigkeit, attribute, relikte, inventar, masteries]);
-  const [gewaehlt, setGewaehlt] = useState<Set<string>>(new Set());
+    // Umgebung (GRW S. 169–170): Licht bei Angriffen und Zaubern vorausgewählt, bei Proben nach Spielleitung; Wasser für STÄ/KON/BEW
+    const um: (SituativerBonus & { auto?: boolean })[] = [];
+    if (umgebung && art !== 'abwehr') {
+      const lq = sonderlagen(k).quellen;
+      const l = wirksameLichtstufe(umgebung, k);
+      if (l && l.modifikator !== 0) um.push({ id: 'umgebung:licht', quelle: l.name, wert: l.modifikator, text: String(l.modifikator), auto: art !== 'probe',
+        bedingung: art === 'probe' ? 'wenn die Sicht eine Rolle spielt (Spielleitung)' : art === 'zauber' ? 'nicht bei Reichweite Zauberer' : 'Sicht auf das Ziel', beleg: `Lichtverhältnisse (${lq.licht})` });
+      const wm = wassermalus(umgebung, fertigkeit, attributeDesWurfs?.length ? attributeDesWurfs : grwFertigkeitsattribute(k)[fertigkeit], k);
+      if (wm) um.push({ id: 'umgebung:wasser', quelle: umgebung.wasser === 'huefthoch' ? 'hüfthohes Wasser' : 'unter Wasser', wert: wm, text: String(wm), auto: true,
+        bedingung: 'Schwimmen-Meisterschaften können den Malus senken', beleg: `Kampf und Handlungen im Wasser (${lq.wasser})` });
+    }
+    return [...aus, ...rel, ...sp, ...um] as SituativerBonus[];
+  }, [liste, art, fertigkeit, attribute, relikte, inventar, masteries, umgebung, attributeDesWurfs?.join(',')]);
+  const autoIds = boni.filter((b) => (b as { auto?: boolean }).auto).map((b) => b.id).join('|');
+  const [gewaehlt, setGewaehlt] = useState<Set<string>>(() => new Set(autoIds ? autoIds.split('|') : []));
+  useEffect(() => { if (autoIds) setGewaehlt((g) => new Set([...g, ...autoIds.split('|')])); }, [autoIds]);
   const umschalten = (id: string) => setGewaehlt(g => { const n = new Set(g); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   // Typus des Ziels: wählt die Boni gegen diesen Typus aus und nimmt die gegen andere Typen zurück
   const typen = useMemo(() => [...new Set(boni.map(b => b.typus).filter((t): t is string => !!t))].sort(), [boni]);

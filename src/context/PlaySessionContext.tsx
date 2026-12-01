@@ -16,6 +16,7 @@ import type {
   StatusCondition,
 } from '../types';
 import { useCharacter } from './CharacterContext';
+import type { ProbenArt } from '../components/play/Probenart';
 import { aktiverKatalog } from '../regelwerk/bruecke';
 import { lpWirkung, wirksameZustaende } from '../regelwerk/zauberwerte';
 import { hatGrossmeister } from '../regelwerk/bruecke';
@@ -70,6 +71,10 @@ export interface RollModalConfig {
   abwehr?: AbwehrAnzeige;
   /** Fertigkeit der Probe, wenn sie vom angezeigten Namen abweicht (z. B. „Aktive Abwehr: …“) */
   fertigkeit?: string;
+  /** Probenart beim Öffnen (z. B. vergleichend beim Befreien aus einer Umklammerung) */
+  probenArt?: ProbenArt;
+  /** Knopf nach gewonnener vergleichender Probe */
+  beiSieg?: { label: string; aktion: () => void };
 }
 
 export type { AbwehrAnzeige };
@@ -1044,6 +1049,9 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
           probeOutcomeLabels={rollConfig.probeOutcomeLabels}
           onRecordRoll={handleRecordRoll}
           grossmeister={rollConfig.grossmeister}
+          initialProbenArt={rollConfig.probenArt}
+          beiSieg={rollConfig.beiSieg}
+          attributsumme={(() => { const at = grwFertigkeitsattribute()[rollConfig.fertigkeit ?? rollConfig.skillName]; return at ? (currentAttributes[at[0]] ?? 0) + (currentAttributes[at[1]] ?? 0) : undefined; })()}
         />
       )}
 

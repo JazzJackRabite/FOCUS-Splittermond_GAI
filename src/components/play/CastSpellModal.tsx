@@ -6,6 +6,7 @@ import { resonanzFuer } from '../../regelwerk/resonanz';
 import { useProbenbonus } from './useProbenbonus';
 import { PatzerWurf, type PatzerErgebnis } from './PatzerWurf';
 import { istVerheerend, priesterPatzertabelle, zauberPatzerSumme, zauberPatzertabelle } from '../../regelwerk/patzer';
+import { aktiverKatalog, meisterschaftId } from '../../regelwerk/bruecke';
 import React, { useState, useEffect, useId, useMemo, useContext } from 'react';
 import {
   X,
@@ -61,7 +62,7 @@ import { wuerfeln } from '../../utils/wuerfeln';
 import { SituativeBoni, useSituativeBoni, useZauberAnpassungen, ZauberAnpassungen } from './SituativeBoni';
 import { kostenAnwenden, zauberdauerAnpassen } from '../../regelwerk/wirkungen';
 import { wurfgrenzen } from '../../regelwerk/proben';
-import { positionsModifikator, positionsNamen, positionsQuelle } from '../../regelwerk/kampflage';
+import { positionsModifikator, positionsNamen, positionsQuelle, sonderlagen } from '../../regelwerk/kampflage';
 
 export interface CastSpellSuccessResult {
   spell: Spell;
@@ -742,6 +743,13 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
           </div>
 
           <ZauberAnpassungen anpassungen={zauberWirk.anpassungen} gewaehlt={zauberWirk.gewaehlt} onToggle={zauberWirk.umschalten} />
+          {(() => {
+            // Zauber verzögern (GRW S. 199): mit der Meisterschaft aus dem Paket höchstens so viele Ticks
+            const v = sonderlagen().verzoegern;
+            const k = aktiverKatalog();
+            const hat = v?.meisterschaft && k && Object.entries(charCtx?.state?.masteries ?? {}).some(([f, ms]) => ms.some((m) => meisterschaftId(k, m.name, f, (m as { regelId?: string }).regelId) === v.meisterschaft));
+            return v && hat ? <p className="text-xs text-leise" data-testid="zauber-verzoegern">Zauber verzögern: Auslösen bis zu {v.hoechstensTicks} Ticks nach dem Fokussieren ({sonderlagen().quellen.verzoegern}).</p> : null;
+          })()}
 
           {/* Spell Description Collapsible */}
           {spell.description && (

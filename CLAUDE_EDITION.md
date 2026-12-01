@@ -1537,3 +1537,32 @@ Waffe). Jede umgesetzte Regel der Prüfliste nennt jetzt einen Test.
 Unverändert eine Vite-/React-App mit `metadata.json` im Wurzelordner; Import über „Import from GitHub“, Hosting über Cloud Run.
 Neue Abhängigkeiten gibt es nicht. Die Regelpakete liegen in `public/` und werden zur Laufzeit geladen.
 
+
+## Stand 73 (01.12.2026): Probenarten, Schaden von außen, Kampfsonderlagen
+
+**Proben (GRW S. 17–21).** Im Würfeldialog Schnellwahl der Schwierigkeit (15–35 aus dem Paket) und die Probenarten
+„Vergleichend“ (Ergebnis des Kontrahenten, Patzer/Triumph ±9 statt EG, Gleichstand-Hinweis), „Ich helfe“ (Schwierigkeit −5,
+Beitrag ±1 je EG für den Hauptverantwortlichen) und „Erweitert“: erweiterte Proben bleiben im Spielzustand
+(`erweiterteProben`), sammeln Fortschrittspunkte (1 + EG, misslungen −EG, verheerend alles verloren), zählen die Proben bis
+zur Attributsumme und nehmen die FP eines Kontrahenten auf (vergleichende erweiterte Probe). `regelwerk/proben.ts`,
+`components/play/Probenart.tsx`.
+
+**Schaden von außen (GRW S. 174–178, 191).** Neuer Dialog „Umwelt, Gift, Krankheit“ unter + Schaden/+ Heilung:
+Feuer, Sturz (Stufe aus der Höhe, freiwilliger Sprung), Hitze, Kälte (Kleidung, Spielleitung ±) mit Minderungsprobe,
+Schaden und Zuständen (Hitze/Kälte nur einmal je Stufe); Ersticken, Überanstrengung, Verhungern; Gifte (Liste oder eigenes,
+Giftwurf oder festes Ergebnis gegen KW, Stufe 1 + EG, Gegengift bis Giftgrad, „abgeklungen“); Ausdauertrunk; Krankheiten
+(Infektionswurf, Ausbruch in der Startphase mit Zustand Krank, Zuständen und kanalisierten LP, Ruhephasen im Intervall,
+Auskurieren mit Phasenwechsel, zweite Probe am Tag nicht schlimmer, Phase 0 = genesen). Die Krankheiten fehlten im
+Datenbestand und kommen jetzt mit Buchtext über `kernregeln.py` ins Paket. `regelwerk/aussenschaden.ts`,
+`components/play/AussenSchaden.tsx`.
+
+**Kampfsonderlagen ohne Tickleiste (GRW S. 164–171, 198–199).** Umgebung im Zustandsbereich (Licht mit Lichtquelle und
+Nebel, Wasser): Modifikatoren erscheinen in allen Würfeldialogen, bei Angriffen und Zaubern vorausgewählt, Licht bei Proben
+nur angeboten, Wasser nur für STÄ/KON/BEW (Angriffe: Attribute der Waffe), nicht für Schwimmen. Ringend: Befreien mit
+Athletik oder Akrobatik als vergleichende Probe, nach dem Sieg „Ringend aufheben“. Waffen: „Falsche Hand / zweite Waffe“
++2 WGS, entfällt mit „Kampf mit zwei Waffen“ in der Fertigkeit; Warnung bei zweihändiger Waffe mit Schild. Schaden
+erleiden: „kontinuierliche Aktion“ öffnet danach Entschlossenheit gegen 10 + Schaden. Zauberdialog: Hinweis auf Zauber
+verzögern (15 Ticks) mit der Meisterschaft; Überzahl: Koloss zählt wie seine Stufe. `regelwerk/kampflage.ts`
+(`sonderlagen`), `components/play/Umgebung.tsx`.
+
+Tests: probenarten, aussenschaden, kampfsonderlagen (25 neue). Paketfeld `helfer_*` heißt jetzt `hilfe_*` (Grimoire-Namenstest).

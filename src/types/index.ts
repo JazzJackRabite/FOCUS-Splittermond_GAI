@@ -141,6 +141,29 @@ export interface PlayState {
   wundabzugGetragen?: boolean;
   /** Segen der Mondkraft für die nächste Ruhephase: Anzahl der Regenerationen */
   segenRegenerationen?: number;
+  /** laufende erweiterte Proben (GRW S. 19–21): Fortschrittspunkte über mehrere Proben */
+  erweiterteProben?: ErweiterteProbe[];
+  /** wirkende Gifte (GRW S. 175–176): eingetragene Zustandsstufen, damit ein Gegengift sie aufheben kann */
+  vergiftungen?: { id: string; name: string; grad: number; dauer?: string; anteile: { id: string; stufe?: number }[] }[];
+  /** Krankheiten (GRW S. 176–178): Phase (null = noch nicht ausgebrochen), Ruhephasen im Intervall, Wirkungen der Phase */
+  krankheiten?: { id: string; name: string; phase: number | null; ruhephasen: number; anteile: { id: string; stufe?: number }[]; lpKanalisiert: number }[];
+  /** Umgebung (GRW S. 169–170): Lichtstufe, Lichtquelle, Sichthindernis, Wasser */
+  umgebung?: { licht?: number; lichtquelle?: string; hindernis?: number; wasser?: 'huefthoch' | 'unter_wasser' };
+}
+
+/** Erweiterte Probe (GRW S. 19): Fortschrittspunkte bis zum Ziel, höchstens so viele Proben wie die Attributsumme */
+export interface ErweiterteProbe {
+  id: string;
+  fertigkeit: string;
+  schwierigkeit: number;
+  zielFp: number;
+  fp: number;
+  proben: number;
+  hoechstzahl?: number;
+  /** vergleichende erweiterte Probe (GRW S. 20–21): Fortschrittspunkte des Kontrahenten */
+  gegnerFp?: number;
+  /** verheerend misslungen: alle Fortschrittspunkte verloren, Probe misslungen */
+  gescheitert?: boolean;
 }
 
 // ============================================================
@@ -177,6 +200,8 @@ export interface InventoryItem {
   hardness?: number;
   /** Beschädigung nach der Patzertabelle (GRW S. 172, 180): angeschlagen (Malus) oder demoliert (unbrauchbar) */
   beschaedigung?: 'angeschlagen' | 'demoliert';
+  /** mit der falschen Hand bzw. als zweite Waffe geführt (GRW S. 171): WGS steigt */
+  falscheHand?: boolean;
 }
 
 export interface Money {
@@ -426,7 +451,7 @@ export type CharacterAction =
   | { type: 'PLAY_SET_SPLITTER'; payload: number }
   | { type: 'PLAY_ADD_CONDITION'; payload: StatusCondition }
   /** Einzelne Felder des Spielzustands setzen (Zaubersperre, Widerstand, beiseitegelegte Würfel …) */
-  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen'>> }
+  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung'>> }
   | { type: 'PLAY_REMOVE_CONDITION'; payload: { id: string } }
   | { type: 'PLAY_DIVINE_MERCY'; payload: { maxLP: number } }
   | { type: 'PLAY_ADD_TEMP_HP'; payload: { amount: number } }

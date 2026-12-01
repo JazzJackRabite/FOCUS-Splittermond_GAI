@@ -104,3 +104,88 @@ export function wurfgrenzen(k: Katalog | null = aktiverKatalog()): { patzer: num
   const r = probenregeln(k);
   return { patzer: r.patzerSummeHoechstens, triumph: r.triumphSummeMindestens, wuerfel: r.wuerfel };
 }
+
+// ---------------------------------------------------------------
+// Schwierigkeit, erweiterte, vergleichende Proben und Zusammenarbeit (GRW S. 17–21)
+// ---------------------------------------------------------------
+const SCHWIERIGKEIT_ID = 'grw:regel:proben-regeln:die-schwierigkeit';
+const ERWEITERT_ID = 'grw:regel:proben-regeln:die-erweiterte-probe';
+const HOECHSTZAHL_ID = 'grw:regel:proben-regeln:teilerfolge-und-maximale-probenanzahl';
+const VERGLEICH_ID = 'grw:regel:proben-regeln:vergleichende-proben';
+const ZUSAMMEN_ID = 'grw:regel:proben-regeln:zusammenarbeiten';
+
+const zahl = (x: unknown): number | undefined => (typeof x === 'number' && Number.isFinite(x) ? x : undefined);
+
+/** Orientierungswerte der Schwierigkeit (GRW S. 17); jeder andere Wert ist ebenso erlaubt */
+export function schwierigkeitsstufen(k: Katalog | null = aktiverKatalog()): { wert: number; name: string }[] {
+  const st = k?.get(SCHWIERIGKEIT_ID)?.daten.strukturiert?.stufen;
+  return Array.isArray(st) ? (st as { wert: unknown; name: unknown }[]).filter((x) => zahl(x.wert) !== undefined && typeof x.name === 'string').map((x) => ({ wert: x.wert as number, name: x.name as string })) : [];
+}
+
+export interface ErweiterteRegeln { fpBeiGelingen: number; fpJeEg: number; verheerendAllesVerloren: boolean; verheerendAbEg: number; hoechstzahlAusAttributen: boolean }
+
+/** Regeln der erweiterten Probe; null ohne Paketwerte */
+export function erweiterteRegeln(k: Katalog | null = aktiverKatalog()): ErweiterteRegeln | null {
+  const s = k?.get(ERWEITERT_ID)?.daten.strukturiert;
+  const b = zahl(s?.fp_bei_gelingen), j = zahl(s?.fp_je_eg);
+  if (b === undefined || j === undefined) return null;
+  return {
+    fpBeiGelingen: b, fpJeEg: j,
+    verheerendAllesVerloren: s?.verheerend_alles_verloren === true,
+    verheerendAbEg: zahl(k?.get(EG_ID)?.daten.strukturiert?.verheerend_ab_eg) ?? -Infinity,
+    hoechstzahlAusAttributen: k?.get(HOECHSTZAHL_ID)?.daten.strukturiert?.hoechstzahl_aus === 'attributsumme',
+  };
+}
+
+/** Fortschritt einer Einzelprobe: gelungen 1 + EG, misslungen die negativen EG, verheerend alles verloren */
+export function fortschritt(e: ProbenErgebnis, k: Katalog | null = aktiverKatalog()): { delta: number; allesVerloren: boolean } | null {
+  const r = erweiterteRegeln(k);
+  if (!r) return null;
+  if (!e.gelungen && r.verheerendAllesVerloren && e.eg <= r.verheerendAbEg) return { delta: 0, allesVerloren: true };
+  return { delta: e.gelungen ? r.fpBeiGelingen + e.eg * r.fpJeEg : Math.min(0, e.eg), allesVerloren: false };
+}
+
+/** Neuer Stand einer erweiterten Probe nach einer Einzelprobe */
+export function erweiterteProbeEintragen<T extends { fp: number; proben: number; gescheitert?: boolean }>(p: T, e: ProbenErgebnis, k: Katalog | null = aktiverKatalog()): T {
+  const f = fortschritt(e, k);
+  if (!f) return p;
+  return f.allesVerloren ? { ...p, fp: 0, proben: p.proben + 1, gescheitert: true } : { ...p, fp: p.fp + f.delta, proben: p.proben + 1 };
+}
+
+export interface VergleichsRegeln { triumphBonus: number; patzerMalus: number; gleichstand: string[] }
+
+export function vergleichsRegeln(k: Katalog | null = aktiverKatalog()): VergleichsRegeln | null {
+  const s = k?.get(VERGLEICH_ID)?.daten.strukturiert;
+  const t = zahl(s?.triumph_bonus), p = zahl(s?.patzer_malus);
+  if (t === undefined || p === undefined) return null;
+  return { triumphBonus: t, patzerMalus: p, gleichstand: Array.isArray(s?.gleichstand) ? s.gleichstand.filter((x: unknown) => typeof x === 'string') : [] };
+}
+
+/**
+ * Vergleichende Probe (GRW S. 20): Patzer/Triumph geben einen Malus/Bonus statt EG; das höhere Ergebnis siegt,
+ * das Ergebnis des Unterlegenen gilt als Schwierigkeit.
+ */
+export function vergleich(eigen: number, gegner: number, patzer: boolean, triumph: boolean, k: Katalog | null = aktiverKatalog()):
+  { wert: number; ausgang: 'sieg' | 'niederlage' | 'gleichstand'; eg: number } | null {
+  const r = vergleichsRegeln(k);
+  if (!r) return null;
+  const wert = eigen + (triumph ? r.triumphBonus : 0) - (patzer ? r.patzerMalus : 0);
+  const ausgang = wert > gegner ? 'sieg' : wert < gegner ? 'niederlage' : 'gleichstand';
+  const eg = ausgang === 'niederlage' ? erfolgsgrade(gegner, wert, false, false, k).eg : erfolgsgrade(wert, gegner, false, false, k).eg;
+  return { wert, ausgang, eg };
+}
+
+export interface ZusammenarbeitRegeln { helferSchwierigkeit: number; bonus: number; jeEg: number }
+
+export function zusammenarbeitRegeln(k: Katalog | null = aktiverKatalog()): ZusammenarbeitRegeln | null {
+  const s = k?.get(ZUSAMMEN_ID)?.daten.strukturiert;
+  const h = zahl(s?.hilfe_schwierigkeit_aenderung), b = zahl(s?.hilfe_bonus), j = zahl(s?.hilfe_je_eg);
+  return h === undefined || b === undefined || j === undefined ? null : { helferSchwierigkeit: h, bonus: b, jeEg: j };
+}
+
+/** Beitrag eines Helfers für den Hauptverantwortlichen (GRW S. 21): gelungen +1 (+1 je EG), misslungen −1 (−1 je negativem EG) */
+export function helferBeitrag(e: ProbenErgebnis, k: Katalog | null = aktiverKatalog()): number | null {
+  const r = zusammenarbeitRegeln(k);
+  if (!r) return null;
+  return e.gelungen ? r.bonus + Math.max(0, e.eg) * r.jeEg : -(r.bonus + Math.max(0, -e.eg) * r.jeEg);
+}

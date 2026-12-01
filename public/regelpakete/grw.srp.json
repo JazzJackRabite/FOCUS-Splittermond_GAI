@@ -19,7 +19,7 @@
  },
  "abhaengigkeiten": [],
  "statistik": {
-  "eintraege": 1549,
+  "eintraege": 1550,
   "nach_typ": {
    "abstammung": 17,
    "alchemikum": 14,
@@ -43,7 +43,7 @@
    "objektzustand": 3,
    "qualitaetspreis": 9,
    "rasse": 5,
-   "regel": 239,
+   "regel": 240,
    "ressource": 10,
    "ruestung": 10,
    "schild": 5,
@@ -58,7 +58,7 @@
    "zustand": 17
   },
   "nach_aktion": {
-   "neu": 1549
+   "neu": 1550
   }
  },
  "eintraege": [
@@ -61783,6 +61783,16 @@
      "telare": 500
     },
     "gruppe": "Alchemika, Gifte und Kräuter",
+    "strukturiert": {
+     "heilt_zustand": {
+      "name": "Erschöpft",
+      "stufen": 1
+     },
+     "beleg": {
+      "id": "grw:alchemikum:ausdauertrunk",
+      "text": "heilt 1 Stufe des Zustands Erschöpft"
+     }
+    },
     "regelgruppe": "grw:alchemikum:ausdauertrunk"
    }
   },
@@ -61836,6 +61846,13 @@
      "telare": 500
     },
     "gruppe": "Alchemika, Gifte und Kräuter",
+    "strukturiert": {
+     "gegengift_bis_grad": 1,
+     "beleg": {
+      "id": "grw:alchemikum:gegengift-leicht",
+      "text": "bis Giftgrad 1"
+     }
+    },
     "regelgruppe": "grw:alchemikum:gegengift-leicht"
    }
   },
@@ -61863,6 +61880,13 @@
      "telare": 1000
     },
     "gruppe": "Alchemika, Gifte und Kräuter",
+    "strukturiert": {
+     "gegengift_bis_grad": 2,
+     "beleg": {
+      "id": "grw:alchemikum:gegengift-mittel",
+      "text": "bis Giftgrad 2"
+     }
+    },
     "regelgruppe": "grw:alchemikum:gegengift-mittel"
    }
   },
@@ -61890,6 +61914,13 @@
      "telare": 2500
     },
     "gruppe": "Alchemika, Gifte und Kräuter",
+    "strukturiert": {
+     "gegengift_bis_grad": 4,
+     "beleg": {
+      "id": "grw:alchemikum:gegengift-sehr-stark",
+      "text": "bis Giftgrad 4"
+     }
+    },
     "regelgruppe": "grw:alchemikum:gegengift-sehr-stark"
    }
   },
@@ -61917,6 +61948,13 @@
      "telare": 1500
     },
     "gruppe": "Alchemika, Gifte und Kräuter",
+    "strukturiert": {
+     "gegengift_bis_grad": 3,
+     "beleg": {
+      "id": "grw:alchemikum:gegengift-stark",
+      "text": "bis Giftgrad 3"
+     }
+    },
     "regelgruppe": "grw:alchemikum:gegengift-stark"
    }
   },
@@ -62155,6 +62193,12 @@
     "wirkung": "Benommen (Gift)",
     "dauer": "5 Minuten",
     "original": "Blut 2 / Benommen (Gift) / 5 Minuten",
+    "zustaende": [
+     {
+      "name": "Benommen",
+      "ursache": "Gift"
+     }
+    ],
     "regelgruppe": "grw:gift:echsentarr"
    }
   },
@@ -62181,6 +62225,12 @@
     "wirkung": "Schlafend (Gift)",
     "dauer": "1 Stunde",
     "original": "Blut 4 / Schlafend (Gift) / 1 Stunde",
+    "zustaende": [
+     {
+      "name": "Schlafend",
+      "ursache": "Gift"
+     }
+    ],
     "regelgruppe": "grw:gift:karmesintraum"
    }
   },
@@ -62207,6 +62257,13 @@
     "wirkung": "Blutend (Gift)",
     "dauer": "60 Ticks",
     "original": "Blut 1 / Blutend (Gift) / 60 Ticks",
+    "zustaende": [
+     {
+      "name": "Blutend",
+      "ursache": "Gift"
+     }
+    ],
+    "dauer_ticks": 60,
     "regelgruppe": "grw:gift:klingenfett"
    }
   },
@@ -62233,6 +62290,14 @@
     "wirkung": "Sterbend 3 (Gift)",
     "dauer": "120 Ticks",
     "original": "Einnahme 5 / Sterbend 3 (Gift) / 120 Ticks",
+    "zustaende": [
+     {
+      "name": "Sterbend",
+      "stufe": 3,
+      "ursache": "Gift"
+     }
+    ],
+    "dauer_ticks": 120,
     "regelgruppe": "grw:gift:koenigsblut"
    }
   },
@@ -62259,6 +62324,12 @@
     "wirkung": "Schlafend (Gift)",
     "dauer": "5 Stunden",
     "original": "Einnahme 3 / Schlafend (Gift) / 5 Stunden",
+    "zustaende": [
+     {
+      "name": "Schlafend",
+      "ursache": "Gift"
+     }
+    ],
     "regelgruppe": "grw:gift:rosentrunk"
    }
   },
@@ -62285,6 +62356,12 @@
     "wirkung": "Geblendet (Gift)",
     "dauer": "1 Stunde",
     "original": "Kontakt 4 / Geblendet (Gift) / 1 Stunde",
+    "zustaende": [
+     {
+      "name": "Geblendet",
+      "ursache": "Gift"
+     }
+    ],
     "regelgruppe": "grw:gift:streunerweiss"
    }
   },
@@ -62310,7 +62387,17 @@
     "grad": 2,
     "wirkung": "Benommen (Gift), Erschöpft (Gift)",
     "dauer": "3 Tage",
-    "original": "Einnahme 2 / Benommen (Gift), Erschöpft (Gift) / 3 Tage"
+    "original": "Einnahme 2 / Benommen (Gift), Erschöpft (Gift) / 3 Tage",
+    "zustaende": [
+     {
+      "name": "Benommen",
+      "ursache": "Gift"
+     },
+     {
+      "name": "Erschöpft",
+      "ursache": "Gift"
+     }
+    ]
    }
   },
   {
@@ -77457,7 +77544,29 @@
    "daten": {
     "regeltext": "Giftarten Die Art eines Giftes bestimmt, auf welchem Weg das Gift in den Körper gelangt und wie viel Zeit bis zum Eintreten des Effekts verstreicht. Blutgifte werden auf Waffen aufgetragen oder durch Biss oder Krallen von Tieren übertragen und entfalten ihre Wirkung sofort, nachdem mit diesen Schaden verursacht wird, der die Schadensreduktion übertrifft. Der Effekt von flüssigen oder gasförmigen Einnahmegiften tritt dagegen 5 Ticks nach dem Herunterschlucken bzw. Einatmen in Kraft. Kontaktgifte schließlich entfalten ihre Wirkung 10 Ticks nach einer Berührung mit der bloßen Haut.",
     "regelverweise": [],
-    "regelbereich": "giftregeln"
+    "regelbereich": "giftregeln",
+    "strukturiert": {
+     "wirkung_nach_ticks": {
+      "Blut": 0,
+      "Einnahme": 5,
+      "Kontakt": 10
+     },
+     "blut_bedingung": "Schaden über der Schadensreduktion",
+     "belege": [
+      {
+       "id": "grw:regel:giftregeln:giftarten",
+       "text": "entfalten ihre Wirkung sofort, nachdem mit diesen Schaden verursacht wird, der die Schadensreduktion übertrifft."
+      },
+      {
+       "id": "grw:regel:giftregeln:giftarten",
+       "text": "Der Effekt von flüssigen oder gasförmigen Einnahmegiften tritt dagegen 5 Ticks nach dem Herunterschlucken bzw. Einatmen in Kraft."
+      },
+      {
+       "id": "grw:regel:giftregeln:giftarten",
+       "text": "Kontaktgifte schließlich entfalten ihre Wirkung 10 Ticks nach einer Berührung mit der bloßen Haut."
+      }
+     ]
+    }
    }
   },
   {
@@ -77501,7 +77610,21 @@
    "daten": {
     "regeltext": "Mehrere Portionen Pro Portion eines Gifts wird unabhängig von der Verabreichungsweise stets nur eine Person betroffen, ebenso wie mit jeder Dosis lediglich ein einziger Gegenstand präpariert werden kann. Auch vermag eine Portion nur ein einziges Mal Wirkung zu entfalten und behandelte Gegenstände sind nach erstmaligem Auslösen ungiftig. Bis dahin ist die Haltbarkeit eines Gifts jedoch unbegrenzt, selbst nach dem Auftragen auf ein Objekt.",
     "regelverweise": [],
-    "regelbereich": "giftregeln"
+    "regelbereich": "giftregeln",
+    "strukturiert": {
+     "ziele_je_portion": 1,
+     "einmalig": true,
+     "belege": [
+      {
+       "id": "grw:regel:giftregeln:mehrere-portionen",
+       "text": "Pro Portion eines Gifts wird unabhängig von der Verabreichungsweise stets nur eine Person betroffen"
+      },
+      {
+       "id": "grw:regel:giftregeln:mehrere-portionen",
+       "text": "Auch vermag eine Portion nur ein einziges Mal Wirkung zu entfalten"
+      }
+     ]
+    }
    }
   },
   {
@@ -77556,7 +77679,34 @@
       "inhalt_importiert": false
      }
     ],
-    "regelbereich": "giftregeln"
+    "regelbereich": "giftregeln",
+    "strukturiert": {
+     "fertigkeitswert_je_grad": 4,
+     "wurf": "2W10",
+     "festes_ergebnis": 11,
+     "widerstand": "KW",
+     "aktive_abwehr": true,
+     "stufe_basis": 1,
+     "stufe_je_eg": 1,
+     "belege": [
+      {
+       "id": "grw:regel:giftregeln:wirkung",
+       "text": "alternativ kann der Spielleiter auch einfach ein Ergebnis von 11 annehmen"
+      },
+      {
+       "id": "grw:regel:giftregeln:wirkung",
+       "text": "Der vierfache Grad des Giftes wird dabei als Fertigkeitswert genutzt."
+      },
+      {
+       "id": "grw:regel:giftregeln:wirkung",
+       "text": "Die Schwierigkeit der „Attacke“ durch das Gift ist der Körperliche Widerstand des Opfers, der nach den üblichen Regeln durch Aktive Abwehr"
+      },
+      {
+       "id": "grw:regel:giftregeln:wirkung",
+       "text": "beträgt die Stufe grundsätzlich 1, erhöht sich jedoch pro Erfolgsgrad bei der Vergiftung um 1 weiteren Punkt."
+      }
+     ]
+    }
    }
   },
   {
@@ -80423,7 +80573,17 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "kampf_regeln"
+    "regelbereich": "kampf_regeln",
+    "kampfsituationen": {
+     "koloss": {
+      "ueberzahl_wie_stufe": true,
+      "zustaende_ganze_kreatur": true,
+      "belege": [
+       "Für die Berechnung der Überzahl zählt ein Koloss als so viele Kampfteilnehmer, wie die Stufe des Merkmals Koloss beträgt.",
+       "Zustände, die ein Koloss erleidet, gelten immer für die gesamte Kreatur"
+      ]
+     }
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -80452,7 +80612,18 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "kampf_regeln"
+    "regelbereich": "kampf_regeln",
+    "kampfsituationen": {
+     "falsche_hand": {
+      "wgs": 2,
+      "auch_zweite_waffe": true,
+      "aufgehoben_durch": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:kampf-mit-zwei-waffen",
+      "belege": [
+       "mit seiner falschen Hand kämpfen muss steigt seine Waffengeschwindigkeit mit dieser falschen Hand um 2 Punkte",
+       "Auch in diesem Fall steigt die Waffengeschwindigkeit für diese Waffe um 2 Punkte."
+      ]
+     }
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -80481,7 +80652,17 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "kampf_regeln"
+    "regelbereich": "kampf_regeln",
+    "kampfsituationen": {
+     "zweihaendig": {
+      "merkmal": "grw:merkmal:zweihaendig",
+      "kein_schild": true,
+      "nicht_einhaendig": true,
+      "belege": [
+       "doch ist es nicht möglich, mit ihnen einhändig zu kämpfen oder gleichzeitig einen Schild zu tragen."
+      ]
+     }
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -80520,7 +80701,26 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "kampf_regeln"
+    "regelbereich": "kampf_regeln",
+    "kampfsituationen": {
+     "wasser": {
+      "huefthoch": {
+       "malus": 3
+      },
+      "unter_wasser": {
+       "malus": 6
+      },
+      "attribute": [
+       "STÄ",
+       "KON",
+       "BEW"
+      ],
+      "ausser": "Schwimmen",
+      "belege": [
+       "Alle Handlungen mit Ausnahme von Schwimmen, in die STÄ, KON oder BEW eingehen, erleiden in hüfthohem Wasser einen Malus in Höhe von 3 Punkten, vollständig unter Wasser sogar einen Malus in Höhe von 6 Punkten."
+      ]
+     }
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -80712,7 +80912,17 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "kampf_regeln"
+    "regelbereich": "kampf_regeln",
+    "kampfsituationen": {
+     "unterbrechen": {
+      "fertigkeit": "Entschlossenheit",
+      "schwierigkeit_grund": 10,
+      "plus_erlittener_schaden": true,
+      "belege": [
+       "muss dem Unterbrochenen eine Entschlossenheit-Probe gegen Schwierigkeit 10 + erlittene Schadenspunkte gelingen, um genug Willensstärke aufzubringen, die Handlung abzuschließen."
+      ]
+     }
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -80821,7 +81031,100 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "kampf_regeln"
+    "regelbereich": "kampf_regeln",
+    "strukturiert": {
+     "stufen": [
+      {
+       "name": "Tageslicht",
+       "stufe": 1,
+       "modifikator": 0
+      },
+      {
+       "name": "Dämmerlicht",
+       "stufe": 2,
+       "modifikator": -3
+      },
+      {
+       "name": "Leichte Dunkelheit",
+       "stufe": 3,
+       "modifikator": -6
+      },
+      {
+       "name": "Starke Dunkelheit",
+       "stufe": 4,
+       "modifikator": -9
+      },
+      {
+       "name": "Finsternis",
+       "stufe": 5,
+       "modifikator": -12
+      }
+     ],
+     "lichtquellen": [
+      {
+       "name": "Kerze",
+       "stufe_aenderung": -2,
+       "reichweite_m": 3
+      },
+      {
+       "name": "Fackel",
+       "stufe_aenderung": -3,
+       "reichweite_m": 10
+      },
+      {
+       "name": "Laterne",
+       "stufe_aenderung": -3,
+       "reichweite_m": 15
+      },
+      {
+       "name": "Lagerfeuer",
+       "stufe_aenderung": -3,
+       "reichweite_m": 30
+      },
+      {
+       "name": "Leuchtfeuer",
+       "stufe_aenderung": -4,
+       "reichweite_m": 50
+      },
+      {
+       "name": "Lichtzauber",
+       "nach_zauber": true
+      }
+     ],
+     "sichthindernis_stufen": [
+      1,
+      2
+     ],
+     "nur_staerkste_quelle": true,
+     "gilt_fuer": [
+      "angriff",
+      "zauber"
+     ],
+     "proben_nach_sl": true,
+     "zauber_nicht_bei_reichweite": "Zauberer",
+     "belege": [
+      {
+       "id": "grw:regel:kampf-regeln:lichtverhaeltnisse",
+       "text": "Bei schlechten Lichtverhältnissen fällt entsprechend ein Malus auf Proben an, um ein Ziel zu treffen."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:lichtverhaeltnisse",
+       "text": "Aber auch anderweitige Fertigkeitsproben (wie etwa Wahrnehmung oder alle anderen Fertigkeiten) sind hiervon je nach Maßgabe des Spielleiters betroffen."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:lichtverhaeltnisse",
+       "text": "Pure Sichthindernisse wie einhüllender Nebel oder dünne Seidenvorhänge verschlechtern die Sichtverhältnisse je nach Situation um 1 bis 2 Stufen."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:lichtverhaeltnisse",
+       "text": "Diese Modifikatoren gelten auch für alle Zauber, die nicht nur mit Reichweite Zauberer gewirkt werden"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:lichtverhaeltnisse",
+       "text": "Es gilt stets nur die stärkste Lichtquelle, mehrere Lichtquellen verbessern also die Lichtverhältnisse nicht zusätzlich."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -81559,7 +81862,439 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "kampf_regeln"
+    "regelbereich": "kampf_regeln",
+    "strukturiert": {
+     "brand": {
+      "stufen": [
+       {
+        "stufe": 1,
+        "name": "Fackel",
+        "schaden": "1W6",
+        "zustaende": [
+         {
+          "name": "Brennend",
+          "stufe": 1,
+          "dauer_ticks": 30
+         }
+        ]
+       },
+       {
+        "stufe": 2,
+        "name": "Kaminfeuer",
+        "schaden": "2W6",
+        "zustaende": [
+         {
+          "name": "Brennend",
+          "stufe": 2,
+          "dauer_ticks": 30
+         }
+        ]
+       },
+       {
+        "stufe": 3,
+        "name": "Scheiterhaufen",
+        "schaden": "3W6",
+        "zustaende": [
+         {
+          "name": "Brennend",
+          "stufe": 3,
+          "dauer_ticks": 30
+         }
+        ]
+       },
+       {
+        "stufe": 4,
+        "name": "Feuersbrunst",
+        "schaden": "4W6",
+        "zustaende": [
+         {
+          "name": "Brennend",
+          "stufe": 3,
+          "dauer_ticks": 30
+         }
+        ]
+       },
+       {
+        "stufe": 5,
+        "name": "Feuersturm",
+        "schaden": "5W6",
+        "zustaende": [
+         {
+          "name": "Brennend",
+          "stufe": 3,
+          "dauer_ticks": 30
+         }
+        ]
+       }
+      ],
+      "beruehrung_mindestens_ticks": 5,
+      "brennende_konstruktion_stufe": -1,
+      "nasse_kleidung_stufe": -1,
+      "einmalig_bei_beruehrung": true
+     },
+     "fall": {
+      "stufen": [
+       {
+        "stufe": 1,
+        "ab_m": 1.0,
+        "schaden": "1W6+3",
+        "zustaende": []
+       },
+       {
+        "stufe": 2,
+        "ab_m": 2.5,
+        "schaden": "2W6+6",
+        "zustaende": [
+         {
+          "name": "Verwundet",
+          "stufe": 1
+         }
+        ]
+       },
+       {
+        "stufe": 3,
+        "ab_m": 5.0,
+        "schaden": "4W6+12",
+        "zustaende": [
+         {
+          "name": "Verwundet",
+          "stufe": 2
+         },
+         {
+          "name": "Blutend",
+          "stufe": 1
+         }
+        ]
+       },
+       {
+        "stufe": 4,
+        "ab_m": 7.5,
+        "schaden": "6W6+18",
+        "zustaende": [
+         {
+          "name": "Verwundet",
+          "stufe": 3
+         },
+         {
+          "name": "Blutend",
+          "stufe": 2
+         }
+        ]
+       },
+       {
+        "stufe": 5,
+        "ab_m": 10.0,
+        "schaden": "8W6+24",
+        "zustaende": [
+         {
+          "name": "Verwundet",
+          "stufe": 4
+         },
+         {
+          "name": "Blutend",
+          "stufe": 3
+         }
+        ]
+       }
+      ],
+      "probe": {
+       "fertigkeit": "grw:fertigkeit:akrobatik",
+       "schwierigkeit": 20,
+       "minderung": 1,
+       "je_eg": 1
+      },
+      "freiwillig_stufe": -1,
+      "freiwillig_bis_m": 15
+     },
+     "hitze": {
+      "stufen": [
+       {
+        "stufe": 1,
+        "temperatur": "30 bis 40°",
+        "schaden": "1W6",
+        "intervall": "Tag",
+        "zustaende": []
+       },
+       {
+        "stufe": 2,
+        "temperatur": "41 bis 50°",
+        "schaden": "2W6",
+        "intervall": "Tag",
+        "zustaende": [
+         {
+          "name": "Erschöpft",
+          "stufe": 1
+         }
+        ]
+       },
+       {
+        "stufe": 3,
+        "temperatur": "51 bis 60°",
+        "schaden": "2W6",
+        "intervall": "Stunde",
+        "zustaende": [
+         {
+          "name": "Sterbend",
+          "stufe": 1,
+          "ursache": "Hitze"
+         },
+         {
+          "name": "Erschöpft",
+          "stufe": 2
+         }
+        ]
+       },
+       {
+        "stufe": 4,
+        "temperatur": "61 bis 70°",
+        "schaden": "3W6",
+        "intervall": "Stunde",
+        "zustaende": [
+         {
+          "name": "Sterbend",
+          "stufe": 1,
+          "ursache": "Hitze"
+         },
+         {
+          "name": "Erschöpft",
+          "stufe": 3
+         }
+        ]
+       },
+       {
+        "stufe": 5,
+        "temperatur": "ab 71°",
+        "schaden": "4W6",
+        "intervall": "Stunde",
+        "zustaende": [
+         {
+          "name": "Sterbend",
+          "stufe": 1,
+          "ursache": "Hitze"
+         },
+         {
+          "name": "Erschöpft",
+          "stufe": 4
+         }
+        ]
+       }
+      ],
+      "probe": {
+       "fertigkeit": "grw:fertigkeit:zaehigkeit",
+       "schwierigkeit": 15,
+       "minderung": 1,
+       "je_eg": 1
+      },
+      "zustaende_einmalig": true,
+      "kleidung": [
+       {
+        "name": "luftige oder nasse Kleidung",
+        "stufe": -1
+       }
+      ]
+     },
+     "kaelte": {
+      "stufen": [
+       {
+        "stufe": 1,
+        "temperatur": "-1° bis -10°",
+        "schaden": "1W6",
+        "intervall": "Tag",
+        "zustaende": []
+       },
+       {
+        "stufe": 2,
+        "temperatur": "-11° bis -20°",
+        "schaden": "2W6",
+        "intervall": "Tag",
+        "zustaende": [
+         {
+          "name": "Sterbend",
+          "stufe": 1,
+          "ursache": "Kälte"
+         }
+        ]
+       },
+       {
+        "stufe": 3,
+        "temperatur": "-21° bis -30°",
+        "schaden": "3W6",
+        "intervall": "Stunde",
+        "zustaende": [
+         {
+          "name": "Sterbend",
+          "stufe": 1,
+          "ursache": "Kälte"
+         },
+         {
+          "name": "Verwundet",
+          "stufe": 1
+         }
+        ]
+       },
+       {
+        "stufe": 4,
+        "temperatur": "-31° bis -40°",
+        "schaden": "4W6",
+        "intervall": "Stunde",
+        "zustaende": [
+         {
+          "name": "Sterbend",
+          "stufe": 1,
+          "ursache": "Kälte"
+         },
+         {
+          "name": "Verwundet",
+          "stufe": 2
+         }
+        ]
+       },
+       {
+        "stufe": 5,
+        "temperatur": "ab -41°",
+        "schaden": "5W6",
+        "intervall": "Stunde",
+        "zustaende": [
+         {
+          "name": "Sterbend",
+          "stufe": 2,
+          "ursache": "Kälte"
+         },
+         {
+          "name": "Verwundet",
+          "stufe": 3
+         }
+        ]
+       }
+      ],
+      "probe": {
+       "fertigkeit": "grw:fertigkeit:zaehigkeit",
+       "schwierigkeit": 15,
+       "minderung": 1,
+       "je_eg": 1
+      },
+      "zustaende_einmalig": true,
+      "kleidung": [
+       {
+        "name": "Winterkleidung",
+        "stufe": -1
+       },
+       {
+        "name": "Polarkleidung",
+        "stufe": -2
+       }
+      ]
+     },
+     "ersticken": {
+      "sekunden_je_kon": 30,
+      "probe_alle_sekunden": 10,
+      "fertigkeit": "grw:fertigkeit:zaehigkeit",
+      "schwierigkeit": 15,
+      "steigerung": 5,
+      "taetigkeit_teiler": 2,
+      "folge": {
+       "name": "Sterbend",
+       "stufe": 3,
+       "ursache": "Ersticken"
+      }
+     },
+     "ueberanstrengung": {
+      "stunden_je_kon": 2,
+      "mindestens": 1,
+      "fertigkeit": "grw:fertigkeit:zaehigkeit",
+      "schwierigkeit": 20,
+      "steigerung": 5,
+      "misslungen": {
+       "zustand": "Erschöpft",
+       "stufe": 1,
+       "je_negativem_eg": 1,
+       "betaeubung": 5
+      }
+     },
+     "verhungern": {
+      "tage_je_kon": 1,
+      "eingeschraenkt_faktor": 2,
+      "folge": {
+       "name": "Sterbend",
+       "stufe": 1,
+       "ursache": "Verhungern"
+      }
+     },
+     "belege": [
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Der angegebene Feuerschaden tritt einmalig bei Berührung auf, zudem entzünden sich brennbare Materialien bei Kontakt und erhalten für 30 Ticks den Zustand Brennend wie bei der Stufe angegeben."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Die Berührung muss dabei mindestens 5 Ticks dauern"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Der Aufenthalt in einer brennenden Konstruktion wird ebenfalls über kontinuierlich wirkender Brandschaden mit einer um 1 gesenkten Stufe abgehandelt."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Nasse Kleidung senkt den Brandschaden um 1 Stufe."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Zudem reduziert eine gelungene Akrobatik-Probe gegen 20 den Fallschaden um 1 Punkt sowie 1 weiteren Punkt pro Erfolgsgrad."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Wenn ein Abenteurer freiwillig hinabspringt, anstatt zu stürzen, zählt der Fallschaden als um eine Stufe reduziert"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Dies ist nur bis zu einer Höhe von maximal 15 m möglich, bei größeren Höhen zählt immer der höchste Fallschaden."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Luftige oder nasse Kleidung vermag die Hitzestufe um 1 zu senken"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Der Hitzeschaden sinkt nach gelungener Zähigkeit-Probe gegen 15 um 1 Punkt und 1 weiteren pro Erfolgsgrad."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Die auftretenden Zustände werden nur einmalig vergeben und addieren sich nicht auf."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Winterkleidung vermag die Kältestufe um 1 zu senken, Polarkleidung sogar um 2."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Zudem sinkt der Kälteschaden nach gelungener Zähigkeit-Probe gegen 15 um 1 Punkt und 1 weiteren pro Erfolgsgrad."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Ein Wesen kann pro Punkt Konstitution 30 Sekunden lang die Luft anhalten. Je 10 zusätzliche Sekunden erfordern eine Zähigkeit-Probe. Die Anfangsschwierigkeit beträgt 15, sie steigt mit jeder Probe um 5 Punkte."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Führt ein Abenteurer in dieser Zeit körperliche Tätigkeiten durch oder wird gewürgt, halbiert sich die Dauer."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Ist die Zeit verstrichen, erhält das Wesen den Zustand Sterbend 3 (Ersticken), bis es wieder atmen kann."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Ein Wesen kann eine Anzahl an Stunden schwerster Arbeiten ausführen, die seiner doppelten Konstitution entspricht (mind. 1). Ist diese Zeit überschritten, muss er pro angebrochene weitere Stunde eine Zähigkeit-Probe gegen 20 ablegen."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Bei Misslingen erhält er 1 Stufe des Zustands Erschöpft (sowie 1 weitere pro negativem Erfolgsgrad) und 5 Punkte Betäubungsschaden. Jede Stunde steigt die Schwierigkeit der Probe um 5."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:sonstige-schadensquellen",
+       "text": "Ein Wesen kann eine Anzahl an Tagen ohne Trinkwasser überleben, die seiner Konstitution entspricht, und doppelt so lang bei stark eingeschränkter Flüssigkeits- oder Nahrungszufuhr. Danach erhält es den Zustand Sterbend 1 (Verhungern), bis es wieder Nahrung zu sich nimmt."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -81910,6 +82645,18 @@
       "minderung_je_eg": 1,
       "belege": [
        "Dazu würfelt er eine Akrobatik-Probe gegen Schwierigkeit 15. Bei Gelingen wird der eigentlich bei ihm angerichtete Schaden um 1 Punkt gesenkt (+1 pro EG)"
+      ]
+     },
+     "umklammerung_befreien": {
+      "fertigkeiten": [
+       "Athletik",
+       "Akrobatik"
+      ],
+      "probe": "vergleichend",
+      "zustand": "Ringend",
+      "belege": [
+       "Um sich aus einer Umklammerung durch eine Person (und damit dem Zustand Ringend) zu befreien ist eine vergleichende Probe auf Athletik oder Akrobatik gegen die zugehörige Kampffertigkeit des Kontrahenten erforderlich",
+       "Wenn der Kämpfer ein besseres Ergebnis als der Haltende erzielt, kann er sich befreien."
       ]
      }
     }
@@ -82522,6 +83269,371 @@
     "regelverweise": [],
     "regelbereich": "kraeuterregeln"
    }
+  },
+  {
+   "id": "grw:regel:krankheitsregeln:krankheiten",
+   "typ": "regel",
+   "aktion": "neu",
+   "name": "Krankheiten",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     176,
+     177,
+     178
+    ],
+    "pdf_seiten": [
+     177,
+     178,
+     179
+    ],
+    "alt_id": null,
+    "kategorie_in_datenbank": "krankheitsregeln"
+   },
+   "daten": {
+    "text": "Krankheiten sind eine besonders tückische Plage, da sie als unsichtbare Gefahr drohen. Ob durch mangelnde Hygiene, Kontakt mit verschmutztem Wasser oder Kadavern – es gibt unzählige Arten, sich mit einer Krankheit zu infizieren. Die hier aufgeführten Krankheiten sind als beispielhaft zu verstehen und stellen einige weit verbreitete Krankheiten in Lorakis dar. Sie dienen auch als Anregung für Sie, eigene Krankheiten zu entwerfen, wenn Sie diese in Ihr Spiel einbauen möchten. Krankheiten werden nach dem folgenden Schema verzeichnet: Infektionsart: Auf welche Arten kann man in Kontakt mit Krankheitserregern kommen? Die Infektionsarten sind allgemein gehalten, ohne Ansteckungswahrscheinlichkeit bei Kontakt mit kranken Personen oder ähnlichem. Sollten Sie eine solche benötigen, würfeln Sie mit 1W10: Erzielt der Wurf eine 1, sind Krankheitserreger vorhanden und es muss ein Infektionswurf durchgeführt werden. Grad: Ein Maß für die Gefährlichkeit der Krankheit, er bestimmt den Probenwurf der Krankheit sowie den Widerstandswert gegen Heilung und Auskurieren. Eine Krankheit von Grad 1 oder 2 ist auch für Suchende zu bewältigen, eine Krankheit mit Grad 5 ist dagegen selbst für Heroen eine Gefahr. Infektionswurf: Der Probenwurf der Krankheit. Er entspricht dem vierfachen Grad + 2W10. Die Schwierigkeit ist der Körperliche Widerstand des Opfers, der nach den üblichen Regeln durch Aktive Abwehr (siehe S. 138) erhöht werden kann. Ausbruch: Alle genannten Krankheiten brechen nach der ersten Ruhephase nach der Infektion aus. Auf längere Inkubationszeiten wird an dieser Stelle verzichtet, daher findet sich bei den einzelnen Krankheiten auch kein Eintrag hierzu. Krankheitsverlauf: Die Krankheit verläuft immer in verschiedenen Phasen, die zunehmend bedrohlicher werden. Hier stehen die Auswirkungen und regeltechnischen Abzüge verzeichnet. In der als Startphase markierten Phase befindet sich der Abenteurer bei Ausbruch der Krankheit (er erhält ab sofort den entsprechenden Zustand Krank, über den auch der Verlauf der Krankheit nachgehalten werden kann). Phase 0 ist nicht genannt, sie steht für die Genesung von der Krankheit. Eine Krankheit hält sich üblicherweise nicht ewig: Sollte es dem Patienten nicht gelingen, eine Krankheit auszukurieren, sondern er immer die Phasen hoch und runter wandern, ohne jemals gesund zu werden, hält die Krankheit maximal eine Anzahl von Wochen in Höhe ihres Grades, bevor sie verschwindet. Wenn eine Krankheit Zustände verleiht, dann bleiben diese nur so lange aktiv, wie man sich in der entsprechenden Phase befindet. Wechselt man in eine andere Phase, werden die alten Auswirkungen durch die neuen ersetzt, es werden keine Zustandsstufen aufaddiert. Intervall: Das Intervall bestimmt, wie oft ein Abenteurer Zähigkeit-Proben ablegen muss, um den weiteren Krankheitsverlauf zu bestimmen (und gegebenenfalls die Krankheit auszukurieren). Gemessen wird in Ruhephasen, denn ein erkrankter Abenteurer kann am Tag mehrere Ruhephasen einlegen und so schneller von der Krankheit genesen. Auskurieren: Dies ist der Wurf, den der erkrankte Abenteurer ablegt, um nach Ablauf des Intervalls die Krankheit auszukurieren. Die erzielten Erfolgsgrade bestimmen den weiteren Verlauf. Die Schwierigkeit ist sehr hoch, denn bereits ein einfacher Erfolg in der Zähigkeit-Probe verbessert den Zustand. Wenn der Abenteurer mehr als eine Ruhephase am Tag einlegt, ist bei der zweiten Probe an diesem Tag im schlimmsten Fall ein Ergebnis von Knapp misslungen möglich (die Krankheit wird also nicht schlimmer, nur weil er sich intensiver ausruht). Besonderheiten: Hier steht, welche Besonderheiten und Auffälligkeiten für diese Krankheit zutreffen.",
+    "tabellen": [
+     {
+      "kopf": [
+       "Erfolgsgrad",
+       "weiterer Verlauf der Krankheit"
+      ],
+      "zeilen": [
+       [
+        "Verheerend",
+        "Die Krankheit verschlimmert sich (steigt) um zwei Phasen."
+       ],
+       [
+        "Misslungen (ab -3 EG)",
+        "Die Krankheit verschlimmert sich (steigt) um eine Phase."
+       ],
+       [
+        "Knapp misslungen / Misslungen (bis -2 EG)",
+        "Keine Veränderung im Krankheitsverlauf."
+       ],
+       [
+        "Gelungen",
+        "Die Krankheit verbessert sich (sinkt) um eine Phase."
+       ],
+       [
+        "Herausragend",
+        "Die Krankheit verbessert sich (sinkt) um zwei Phasen."
+       ]
+      ],
+      "titel": "Auskurierenprobe",
+      "buch_seite": 177,
+      "pdf_seite": 178
+     }
+    ],
+    "kaesten": [
+     {
+      "titel": "Dschungelfieber",
+      "text": "Das Dschungelfieber stammt angeblich aus den Wäldern Arakeas. Es ist allerdings in ganz Lorakis verbreitet, vermutlich durch Zugvögel als Überträger. Die Keime überleben selbst in zubereitetem Fleisch, daher sollte auf den Genuss von Innereien infizierter Vögel konsequent verzichtet werden. Infektionsart: Genuss von verunreinigtem Wasser oder dem Fleisch infizierter Tiere, Kontakt mit infizierten Tieren oder ihren Kadavern bzw. ihrem Kot. Grad / Infektionswurf: 2 / 8 +2W10 Krankheitsverlauf: Phase 1: Leichtes Unwohlsein und Übelkeit: Malus in Höhe von 2 Punkten auf Proben, in die BEW, STÄ und/oder KON eingehen. Phase 2 (Startphase): Fieber mit gerötetem Rachen, Übelkeit. 5 Lebenspunkte kanalisiert. Zustand Erschöpft 1 (Krankheit). Phase 3: ausgeprägte Fieberschübe mit Schwächeanfällen. 5 Lebenspunkte kanalisiert. Zustand Erschöpft 1 (Krankheit). Wenn eine Probe, in die BEW, KON oder STÄ eingeht, scheitert: sofort Probe auf Zähigkeit gegen 20, ansonsten Zustand Benommen 1 (Krankheit). Phase 4: starkes Fieber, Entkräftung, Sehstörungen. 10 Lebenspunkte kanalisiert. Zustand Erschöpft 1 (Krankheit), Benommen 1 (Krankheit). Malus in Höhe von 2 Punkten auf Proben, in die STÄ, KON und/oder VER eingehen. Auskurieren / Intervall: Zähigkeit gegen 23 / 6 Ruhephasen"
+     },
+     {
+      "titel": "Schlafkrankheit",
+      "text": "So harmlos der Name klingt, so gefährlich kann die Schlafkrankheit sein, wenn man sie nicht behandelt. Es ist ein Irrglaube, dass sie nur in warmfeuchten Gebieten vorkommt, es reicht in Dakardsmyr oder Arkuri bereits ein warmer Frühling, damit die übertragenden Mückenarten in den stehenden Gewässern brüten. Infektionsart: Verschiedene Mückenarten übertragen die Krankheit beim Stechen. Der Aufenthalt in Sumpf- und Seegebieten im Frühsommer kann riskant sein. Grad / Infektionswurf: 3 / 12 +2W10 Krankheitsverlauf: Phase 1: Übernächtigung. Ruhephasen müssen mindestens 9 Stunden dauern, ansonsten erleidet der Erkrankte den Zustand Erschöpft 1 (Krankheit) bis zur nächsten Ruhephase. Phase 2 (Startphase): Erhöhtes Schlafbedürfnis und langsame Handlungen. Zustand Benommen 1 (Krankheit), sowie ein Malus in Höhe von 1 Punkt auf alle Proben, in die INT und/oder VER eingehen. Der Geistige Widerstand gegen Schlaf-Effekte ist um 3 Punkte reduziert. Phase 3: Aufmerksamkeitsstörungen und Orientierungslosigkeit. Zustände Benommen 2, Erschöpft 2 (Krankheit). Der Geistige Widerstand gegen Schlaf-Effekte ist um 5 Punkte reduziert. Phase 4: nahezu völlige Lethargie. Zustand Schlafend (Krankheit) dauerhaft, kann durch handfestes Berühren und großen Lärm aufgeweckt werden. Im Wachzustand Erschöpft 3 (Krankheit), Benommen 3 (Krankheit). Nach jeder Stunde Zähigkeit-Probe gegen 25 erforderlich, um wach zu bleiben. Der Geistige Widerstand gegen Schlaf-Effekte ist um 10 Punkte reduziert. Auskurieren / Intervall: Zähigkeit gegen 27 / 5 Ruhephasen Besonderheiten: Die Schlafkrankheit verschwindet nicht von selbst."
+     },
+     {
+      "titel": "Blutfluss",
+      "text": "Blutfluss ist eine besonders tückische Krankheit, da sie keine äußerlichen Anzeichen zeigt, sondern nur zu einem zunehmenden Verlust von Blut über Kot- und Urinausscheidungen führt. Sie wird daher oft erst sehr spät als Krankheit erkannt. Infektionsart: Über Wunden gelangen die Krankheitserreger in die Blutbahn und breiten sich im Körper aus. Grad / Infektionswurf: 4 / 16 +2W10 Krankheitsverlauf: Phase 1: Leichtes Schwächegefühl, das durch ausreichend Nahrung und Flüssigkeitsaufnahme kompensiert werden kann. Reisegeschwindigkeit -10%, Wasserbedarf verdoppelt. Phase 2 (Startphase): Magenschmerzen und Durchfall. Malus in Höhe von 2 Punkten auf Proben, in die STÄ und/oder KON eingehen. Körperlicher Widerstand um 2 Punkte gesenkt. Phase 3: Schwerer Durchfall, Appetitlosigkeit, Schwächegefühl. Der Körper kühlt aus, die Haut erscheint blasser. Körperlicher Widerstand um 5 Punkte gesenkt. Zustand Erschöpft 2 (Krankheit). 10 Lebenspunkte kanalisiert. Phase 4: Schwindel und Schwäche. Deutlich sichtbare Anzeichen der Auszehrung. Körperlicher Widerstand um 8 Punkte gesenkt. Zustand Erschöpft 4 (Krankheit). 15 Lebenspunkte kanalisiert. Auskurieren / Intervall: Zähigkeit gegen 31 / 5 Ruhephasen"
+     },
+     {
+      "titel": "Grabfäule",
+      "text": "Die Fäule, auch Grabräuberkrankheit genannt, ereilt mitunter Personen und Tiere, die in unterirdischen Kavernen tätig sind. Ursache dieser Erkrankung ist ein gefährlicher Pilz, der bei Erschütterungen nahezu unsichtbare Sporen absondert. Sie haften an Haut und Haaren und können so weitergetragen werden. Infektionsart: Aufnahme der Sporen durch Einnahme, etwa weil sie sich auf Nahrung festgesetzt haben. Grad / Infektionswurf: 6 / 24 +2W10 Krankheitsverlauf: Phase 1: Husten und schwerer Atem. Alle Proben und Widerstände erhalten einen Malus in Höhe von 2 Punkten, wenn der Zustand Erschöpft abgewehrt werden soll. Phase 2 (Startphase): Atemnot, Muskelschmerzen. Alle Proben und Widerstände erhalten einen Malus in Höhe von 2 Punkten, wenn der Zustand Erschöpft abgewehrt werden soll. Malus in Höhe von 2 Punkten auf Proben, in die STÄ und/ oder BEW eingehen. Lebenspunkte-Regeneration um 3 Punkte gesenkt. Phase 3: Zur Atemnot kommen schwere Gliederschmerzen, die Haut verfärbt sich schwärzlich und fühlt sich weich und verformbar an. Alle Proben und Widerstände erhalten einen Malus in Höhe von 2 Punkten, wenn der Zustand Erschöpft abgewehrt werden soll. Malus in Höhe von 5 Punkten auf Proben, in die STÄ und/oder BEW eingehen. Keine natürliche Lebenspunkte-Regeneration möglich. Phase 4: Das Fleisch beginnt sich von den Knochen zu lösen. Alle Proben und Widerstände erhalten einen Malus in Höhe von 2 Punkten, wenn der Zustand Erschöpft abgewehrt werden soll. Malus in Höhe von 5 Punkten auf Proben, in die STÄ und/oder BEW eingehen. Keine natürliche Lebenspunkte-Regeneration möglich, außerdem erhält ein Erkrankter jeden Tag 2 Punkte Schaden. Jede misslungene Probe einer Tätigkeit, in die BEW und/oder STÄ eingehen, führt zu 1W6+2 Schaden. Auskurieren / Intervall: Zähigkeit gegen 39 / 5 Ruhephasen"
+     }
+    ],
+    "regelbereich": "krankheitsregeln",
+    "hinweise": [
+     "Ergänzt am 01.12.2026 aus GRW S. 176–178 (im Datenbestand fehlend)."
+    ],
+    "strukturiert": {
+     "infektion_je_grad": 4,
+     "wurf": "2W10",
+     "widerstand": "KW",
+     "aktive_abwehr": true,
+     "ausbruch": "nach der ersten Ruhephase",
+     "zustand": "Krank",
+     "hoechstdauer_wochen_je_grad": 1,
+     "ansteckung_wurf": {
+      "wuerfel": "1W10",
+      "treffer": 1
+     },
+     "auskurieren_verlauf": [
+      {
+       "bis_eg": -5,
+       "phasen": 2
+      },
+      {
+       "bis_eg": -3,
+       "phasen": 1
+      },
+      {
+       "bis_eg": -1,
+       "phasen": 0
+      },
+      {
+       "bis_eg": 4,
+       "phasen": -1
+      },
+      {
+       "bis_eg": null,
+       "phasen": -2
+      }
+     ],
+     "zweite_probe_am_tag_schlechtestens_phasen": 0,
+     "zustaende_nur_in_phase": true,
+     "krankheiten": [
+      {
+       "name": "Dschungelfieber",
+       "buch_seite": 177,
+       "grad": 2,
+       "infektionsart": "Genuss von verunreinigtem Wasser oder dem Fleisch infizierter Tiere, Kontakt mit infizierten Tieren oder ihren Kadavern bzw. ihrem Kot.",
+       "auskurieren": {
+        "fertigkeit": "grw:fertigkeit:zaehigkeit",
+        "schwierigkeit": 23
+       },
+       "intervall_ruhephasen": 6,
+       "phasen": [
+        {
+         "phase": 1,
+         "text": "Leichtes Unwohlsein und Übelkeit: Malus in Höhe von 2 Punkten auf Proben, in die BEW, STÄ und/oder KON eingehen.",
+         "zustaende": []
+        },
+        {
+         "phase": 2,
+         "startphase": true,
+         "text": "Fieber mit gerötetem Rachen, Übelkeit. 5 Lebenspunkte kanalisiert. Zustand Erschöpft 1 (Krankheit).",
+         "zustaende": [
+          {
+           "name": "Erschöpft",
+           "stufe": 1,
+           "ursache": "Krankheit"
+          }
+         ],
+         "lp_kanalisiert": 5
+        },
+        {
+         "phase": 3,
+         "text": "ausgeprägte Fieberschübe mit Schwächeanfällen. 5 Lebenspunkte kanalisiert. Zustand Erschöpft 1 (Krankheit). Wenn eine Probe, in die BEW, KON oder STÄ eingeht, scheitert: sofort Probe auf Zähigkeit gegen 20, ansonsten Zustand Benommen 1 (Krankheit).",
+         "zustaende": [
+          {
+           "name": "Erschöpft",
+           "stufe": 1,
+           "ursache": "Krankheit"
+          }
+         ],
+         "lp_kanalisiert": 5
+        },
+        {
+         "phase": 4,
+         "text": "starkes Fieber, Entkräftung, Sehstörungen. 10 Lebenspunkte kanalisiert. Zustand Erschöpft 1 (Krankheit), Benommen 1 (Krankheit). Malus in Höhe von 2 Punkten auf Proben, in die STÄ, KON und/oder VER eingehen.",
+         "zustaende": [
+          {
+           "name": "Erschöpft",
+           "stufe": 1,
+           "ursache": "Krankheit"
+          },
+          {
+           "name": "Benommen",
+           "stufe": 1,
+           "ursache": "Krankheit"
+          }
+         ],
+         "lp_kanalisiert": 10
+        }
+       ],
+       "beleg": {
+        "id": "grw:regel:krankheitsregeln:krankheiten",
+        "text": "Das Dschungelfieber stammt angeblich aus den Wäldern Arakeas"
+       }
+      },
+      {
+       "name": "Schlafkrankheit",
+       "buch_seite": 177,
+       "grad": 3,
+       "infektionsart": "Verschiedene Mückenarten übertragen die Krankheit beim Stechen. Der Aufenthalt in Sumpf- und Seegebieten im Frühsommer kann riskant sein.",
+       "auskurieren": {
+        "fertigkeit": "grw:fertigkeit:zaehigkeit",
+        "schwierigkeit": 27
+       },
+       "intervall_ruhephasen": 5,
+       "phasen": [
+        {
+         "phase": 1,
+         "text": "Übernächtigung. Ruhephasen müssen mindestens 9 Stunden dauern, ansonsten erleidet der Erkrankte den Zustand Erschöpft 1 (Krankheit) bis zur nächsten Ruhephase.",
+         "zustaende": []
+        },
+        {
+         "phase": 2,
+         "startphase": true,
+         "text": "Erhöhtes Schlafbedürfnis und langsame Handlungen. Zustand Benommen 1 (Krankheit), sowie ein Malus in Höhe von 1 Punkt auf alle Proben, in die INT und/oder VER eingehen. Der Geistige Widerstand gegen Schlaf-Effekte ist um 3 Punkte reduziert.",
+         "zustaende": [
+          {
+           "name": "Benommen",
+           "stufe": 1,
+           "ursache": "Krankheit"
+          }
+         ]
+        },
+        {
+         "phase": 3,
+         "text": "Aufmerksamkeitsstörungen und Orientierungslosigkeit. Zustände Benommen 2, Erschöpft 2 (Krankheit). Der Geistige Widerstand gegen Schlaf-Effekte ist um 5 Punkte reduziert.",
+         "zustaende": [
+          {
+           "name": "Benommen",
+           "stufe": 2,
+           "ursache": "Krankheit"
+          },
+          {
+           "name": "Erschöpft",
+           "stufe": 2,
+           "ursache": "Krankheit"
+          }
+         ]
+        },
+        {
+         "phase": 4,
+         "text": "nahezu völlige Lethargie. Zustand Schlafend (Krankheit) dauerhaft, kann durch handfestes Berühren und großen Lärm aufgeweckt werden. Im Wachzustand Erschöpft 3 (Krankheit), Benommen 3 (Krankheit). Nach jeder Stunde Zähigkeit-Probe gegen 25 erforderlich, um wach zu bleiben. Der Geistige Widerstand gegen Schlaf-Effekte ist um 10 Punkte reduziert.",
+         "zustaende": [
+          {
+           "name": "Schlafend",
+           "ursache": "Krankheit"
+          }
+         ]
+        }
+       ],
+       "besonderheiten": "Die Schlafkrankheit verschwindet nicht von selbst.",
+       "beleg": {
+        "id": "grw:regel:krankheitsregeln:krankheiten",
+        "text": "So harmlos der Name klingt, so gefährlich kann die Schlafkra"
+       }
+      },
+      {
+       "name": "Blutfluss",
+       "buch_seite": 178,
+       "grad": 4,
+       "infektionsart": "Über Wunden gelangen die Krankheitserreger in die Blutbahn und breiten sich im Körper aus.",
+       "auskurieren": {
+        "fertigkeit": "grw:fertigkeit:zaehigkeit",
+        "schwierigkeit": 31
+       },
+       "intervall_ruhephasen": 5,
+       "phasen": [
+        {
+         "phase": 1,
+         "text": "Leichtes Schwächegefühl, das durch ausreichend Nahrung und Flüssigkeitsaufnahme kompensiert werden kann. Reisegeschwindigkeit -10%, Wasserbedarf verdoppelt.",
+         "zustaende": []
+        },
+        {
+         "phase": 2,
+         "startphase": true,
+         "text": "Magenschmerzen und Durchfall. Malus in Höhe von 2 Punkten auf Proben, in die STÄ und/oder KON eingehen. Körperlicher Widerstand um 2 Punkte gesenkt.",
+         "zustaende": [],
+         "kw_aenderung": -2
+        },
+        {
+         "phase": 3,
+         "text": "Schwerer Durchfall, Appetitlosigkeit, Schwächegefühl. Der Körper kühlt aus, die Haut erscheint blasser. Körperlicher Widerstand um 5 Punkte gesenkt. Zustand Erschöpft 2 (Krankheit). 10 Lebenspunkte kanalisiert.",
+         "zustaende": [
+          {
+           "name": "Erschöpft",
+           "stufe": 2,
+           "ursache": "Krankheit"
+          }
+         ],
+         "lp_kanalisiert": 10,
+         "kw_aenderung": -5
+        },
+        {
+         "phase": 4,
+         "text": "Schwindel und Schwäche. Deutlich sichtbare Anzeichen der Auszehrung. Körperlicher Widerstand um 8 Punkte gesenkt. Zustand Erschöpft 4 (Krankheit). 15 Lebenspunkte kanalisiert.",
+         "zustaende": [
+          {
+           "name": "Erschöpft",
+           "stufe": 4,
+           "ursache": "Krankheit"
+          }
+         ],
+         "lp_kanalisiert": 15,
+         "kw_aenderung": -8
+        }
+       ],
+       "beleg": {
+        "id": "grw:regel:krankheitsregeln:krankheiten",
+        "text": "Blutfluss ist eine besonders tückische Krankheit, da sie kei"
+       }
+      },
+      {
+       "name": "Grabfäule",
+       "buch_seite": 178,
+       "grad": 6,
+       "infektionsart": "Aufnahme der Sporen durch Einnahme, etwa weil sie sich auf Nahrung festgesetzt haben.",
+       "auskurieren": {
+        "fertigkeit": "grw:fertigkeit:zaehigkeit",
+        "schwierigkeit": 39
+       },
+       "intervall_ruhephasen": 5,
+       "phasen": [
+        {
+         "phase": 1,
+         "text": "Husten und schwerer Atem. Alle Proben und Widerstände erhalten einen Malus in Höhe von 2 Punkten, wenn der Zustand Erschöpft abgewehrt werden soll.",
+         "zustaende": []
+        },
+        {
+         "phase": 2,
+         "startphase": true,
+         "text": "Atemnot, Muskelschmerzen. Alle Proben und Widerstände erhalten einen Malus in Höhe von 2 Punkten, wenn der Zustand Erschöpft abgewehrt werden soll. Malus in Höhe von 2 Punkten auf Proben, in die STÄ und/ oder BEW eingehen. Lebenspunkte-Regeneration um 3 Punkte gesenkt.",
+         "zustaende": []
+        },
+        {
+         "phase": 3,
+         "text": "Zur Atemnot kommen schwere Gliederschmerzen, die Haut verfärbt sich schwärzlich und fühlt sich weich und verformbar an. Alle Proben und Widerstände erhalten einen Malus in Höhe von 2 Punkten, wenn der Zustand Erschöpft abgewehrt werden soll. Malus in Höhe von 5 Punkten auf Proben, in die STÄ und/oder BEW eingehen. Keine natürliche Lebenspunkte-Regeneration möglich.",
+         "zustaende": []
+        },
+        {
+         "phase": 4,
+         "text": "Das Fleisch beginnt sich von den Knochen zu lösen. Alle Proben und Widerstände erhalten einen Malus in Höhe von 2 Punkten, wenn der Zustand Erschöpft abgewehrt werden soll. Malus in Höhe von 5 Punkten auf Proben, in die STÄ und/oder BEW eingehen. Keine natürliche Lebenspunkte-Regeneration möglich, außerdem erhält ein Erkrankter jeden Tag 2 Punkte Schaden. Jede misslungene Probe einer Tätigkeit, in die BEW und/oder STÄ eingehen, führt zu 1W6+2 Schaden.",
+         "zustaende": []
+        }
+       ],
+       "beleg": {
+        "id": "grw:regel:krankheitsregeln:krankheiten",
+        "text": "Die Fäule, auch Grabräuberkrankheit genannt, ereilt mitunter"
+       }
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:regel:krankheitsregeln:krankheiten",
+       "text": "Er entspricht dem vierfachen Grad + 2W10. Die Schwierigkeit ist der Körperliche Widerstand des Opfers"
+      },
+      {
+       "id": "grw:regel:krankheitsregeln:krankheiten",
+       "text": "Alle genannten Krankheiten brechen nach der ersten Ruhephase nach der Infektion aus."
+      },
+      {
+       "id": "grw:regel:krankheitsregeln:krankheiten",
+       "text": "hält die Krankheit maximal eine Anzahl von Wochen in Höhe ihres Grades, bevor sie verschwindet."
+      },
+      {
+       "id": "grw:regel:krankheitsregeln:krankheiten",
+       "text": "Erzielt der Wurf eine 1, sind Krankheitserreger vorhanden und es muss ein Infektionswurf durchgeführt werden."
+      },
+      {
+       "id": "grw:regel:krankheitsregeln:krankheiten",
+       "text": "Wechselt man in eine andere Phase, werden die alten Auswirkungen durch die neuen ersetzt, es werden keine Zustandsstufen aufaddiert."
+      },
+      {
+       "id": "grw:regel:krankheitsregeln:krankheiten",
+       "text": "ist bei der zweiten Probe an diesem Tag im schlimmsten Fall ein Ergebnis von Knapp misslungen möglich"
+      }
+     ]
+    }
+   },
+   "hinweise": [
+    "Ergänzt am 01.12.2026 aus GRW S. 176–178 (im Datenbestand fehlend)."
+   ]
   },
   {
    "id": "grw:regel:magie-regeln:der-zaubervorgang",
@@ -83446,7 +84558,16 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "magie_regeln"
+    "regelbereich": "magie_regeln",
+    "kampfsituationen": {
+     "zauber_verzoegern": {
+      "hoechstens_ticks": 15,
+      "meisterschaft": "grw:meisterschaft:allgemeine-magiemeisterschaften:zauber-verzoegern",
+      "belege": [
+       "Dies ist jedoch nur 15 Ticks lang möglich."
+      ]
+     }
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -83812,6 +84933,9 @@
     "regelbereich": "proben_regeln",
     "strukturiert": {
      "fortschritt_je_gelungener_probe": "1 + EG",
+     "fp_bei_gelingen": 1,
+     "fp_je_eg": 1,
+     "verheerend_alles_verloren": true,
      "misslungen": "negative EG werden abgezogen",
      "verheerend": "alle Fortschrittspunkte verloren, Probe misslungen",
      "notation": "erweiterte <Fertigkeit>-Probe gg. <Schwierigkeit> (<Zeitraum>; <FP> FP)",
@@ -83928,7 +85052,38 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "proben_regeln"
+    "regelbereich": "proben_regeln",
+    "strukturiert": {
+     "stufen": [
+      {
+       "wert": 15,
+       "name": "einfach"
+      },
+      {
+       "wert": 20,
+       "name": "durchschnittlich"
+      },
+      {
+       "wert": 25,
+       "name": "herausfordernd"
+      },
+      {
+       "wert": 30,
+       "name": "sehr schwierig"
+      },
+      {
+       "wert": 35,
+       "name": "nahezu unmöglich"
+      }
+     ],
+     "beliebige_werte": true,
+     "belege": [
+      {
+       "id": "grw:regel:proben-regeln:die-schwierigkeit",
+       "text": "Selbstverständlich ist die Höhe der Schwierigkeit nicht auf die unten abgedruckten groben Orientierungswerte beschränkt, sie kann jeden beliebigen Wert einnehmen."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -84339,6 +85494,7 @@
     "regelbereich": "proben_regeln",
     "strukturiert": {
      "hoechstzahl_proben": "Summe der beteiligten Attribute",
+     "hoechstzahl_aus": "attributsumme",
      "belege": [
       {
        "id": "grw:regel:proben-regeln:teilerfolge-und-maximale-probenanzahl",
@@ -84510,9 +85666,11 @@
     ],
     "regelbereich": "proben_regeln",
     "strukturiert": {
-     "helfer_schwierigkeit_aenderung": -5,
-     "helfer_gelungen": "+1, +1 je EG",
-     "helfer_misslungen": "−1, −1 je negativem EG",
+     "hilfe_schwierigkeit_aenderung": -5,
+     "hilfe_bonus": 1,
+     "hilfe_je_eg": 1,
+     "hilfe_gelungen": "+1, +1 je EG",
+     "hilfe_misslungen": "−1, −1 je negativem EG",
      "belege": [
       {
        "id": "grw:regel:proben-regeln:zusammenarbeiten",

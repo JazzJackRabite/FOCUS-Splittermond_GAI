@@ -1,4 +1,5 @@
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Marke, Wahlknopf, useEscape } from '../../fundament';
+import { waffenAttribute } from '../../regelwerk/ausruestung';
 import React, { useState, useMemo, useEffect, useId, useContext } from 'react';
 import {
   Sword,
@@ -135,7 +136,7 @@ import { PatzerWurf, type PatzerErgebnis } from './PatzerWurf';
 import { istVerheerend, kampfPatzertabelle } from '../../regelwerk/patzer';
 import { SituativeBoni, useSituativeBoni } from './SituativeBoni';
 import { erfolgsgrade, wurfgrenzen } from '../../regelwerk/proben';
-import { grundreichweiteVon, ignoriertSituation, kampfsituationen, positionsModifikator, positionsNamen, reichweitenEg, vorbereitungsBonus } from '../../regelwerk/kampflage';
+import { grundreichweiteVon, ignoriertSituation, kampfsituationen, positionsModifikator, positionsNamen, reichweitenEg, sonderlagen, vorbereitungsBonus } from '../../regelwerk/kampflage';
 import { liegtLautZustaenden } from '../../regelwerk/zustandswerte';
 import { meisterschaftsIdsVon, merkmalSchaden, waffenMerkmale } from '../../regelwerk/merkmale';
 import { KAMPFPOSITION_LIEGEND } from '../../regelwerk/zustaende';
@@ -178,7 +179,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
 }) => {
   const modalHeadingId = useId();
   const { weapon, skillName, skillTotal } = target;
-  const situativ = useSituativeBoni('angriff', skillName, angreifer === 'begleiter');
+  const situativ = useSituativeBoni('angriff', skillName, angreifer === 'begleiter', waffenAttribute(weapon));
 
   // Available Maneuvers (Free + Masteries) filtered strictly by weapon category & skill
   const availableManeuvers = useMemo(() => {
@@ -801,7 +802,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     wert={taktischeVorteile} setze={setTaktischeVorteile} mehrMoeglich testid="lage-vorteil" einheit="Vorteil" />
                 )}
                 {nahkampf && lage.ueberzahl && (
-                  <EgZaehler titel="Überzahl" text={`+${lage.ueberzahl.bonusJeKaempfer} je überzähligem Kämpfer, höchstens +${lage.ueberzahl.hoechstens} (${lage.quellen.ueberzahl})`}
+                  <EgZaehler titel="Überzahl" text={`+${lage.ueberzahl.bonusJeKaempfer} je überzähligem Kämpfer, höchstens +${lage.ueberzahl.hoechstens} (${lage.quellen.ueberzahl})${sonderlagen().koloss?.ueberzahlWieStufe ? `; ein Koloss zählt so viele Kämpfer wie die Stufe seines Merkmals (${sonderlagen().quellen.koloss})` : ''}`}
                     wert={ueberzahl} setze={setUeberzahl} mehrMoeglich={ueberzahl * lage.ueberzahl.bonusJeKaempfer < lage.ueberzahl.hoechstens} testid="lage-ueberzahl" einheit="Kämpfer" />
                 )}
                 {(nahkampf ? lage.lueckeSuchen : lage.zielen) && (() => {

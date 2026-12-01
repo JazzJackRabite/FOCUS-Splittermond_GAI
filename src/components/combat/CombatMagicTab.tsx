@@ -21,6 +21,7 @@ import { SourceBadge } from '../ui/SourceBadge';
 
 import type { WeaponItem, ArmorItem, ShieldItem } from '../../types/regeldaten';
 import { beschaedigungsMalus } from '../../regelwerk/patzer';
+import { falscheHandAufschlag, istZweihaendig, sonderlagen } from '../../regelwerk/kampflage';
 import { alleAusruestung, mindestattributeVon, mindestFehlbetrag, waffenAttribute, waffenlosImPaket } from '../../regelwerk/ausruestung';
 import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
 import { bausteineAktiv, reliktZauber } from '../../regelwerk/relikte';
@@ -419,6 +420,11 @@ export const CombatMagicTab: React.FC = () => {
                 const itemSrc = getItemSource(w);
                 const enchantments = getWeaponEnchantments(w, channeledSpells);
                 const effectiveAT = skillVal + enchantments.atBonus;
+                // falsche Hand / zweite Waffe (GRW S. 171): WGS steigt, außer mit der passenden Meisterschaft; Zweihändig: kein Schild
+                const zweihaendig = istZweihaendig(w.attributes, katalog);
+                const fh = !zweihaendig ? falscheHandAufschlag(masteries, skillName, katalog) : null;
+                const fhWgs = w.falscheHand && fh ? fh.wgs : 0;
+                const schildAn = zweihaendig && inventory.some((i) => i.type === 'shield' && i.equipped);
                 return (
                   <div
                     key={w.id}
@@ -549,7 +555,8 @@ export const CombatMagicTab: React.FC = () => {
                       <div className="bg-flaeche rounded-knopf border border-rahmen p-2 text-center">
                         <span className="text-[11px] uppercase font-bold text-leise block leading-tight">WGS</span>
                         <span className="text-base font-bold tabular-nums text-schrift mt-0.5 block">
-                          {(Number(w.wgs) || 7) + mindestFehl} <span className="text-xs text-leise font-normal">Ticks</span>
+                          {(Number(w.wgs) || 7) + mindestFehl + fhWgs} <span className="text-xs text-leise font-normal">Ticks</span>
+                          {fhWgs > 0 && <span className="block text-[11px] text-leise font-normal" data-testid="falsche-hand-wgs">falsche Hand +{fhWgs}</span>}
                           {mindestFehl > 0 && (
                             <span className="block text-[11px] text-schaden font-normal" data-testid="mindestattribute-fehl"
                               title="Mindestattribute nicht erreicht: Fehlbetrag vom Angriff abgezogen und auf die WGS aufgeschlagen (GRW S. 186)">
@@ -568,6 +575,19 @@ export const CombatMagicTab: React.FC = () => {
                       )}
                     </div>
 
+                    {(fh || zweihaendig) && (
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        {fh && (
+                          <Wahlknopf gewaehlt={!!w.falscheHand} className="text-xs" data-testid="falsche-hand"
+                            title={`Kampf mit der falschen Hand oder einer zweiten Waffe (${sonderlagen(katalog).quellen.falscheHand})`}
+                            onClick={() => dispatch({ type: 'UPDATE_INVENTORY_ITEM', payload: { id: w.id, updates: { falscheHand: !w.falscheHand } } })}>
+                            Falsche Hand / zweite Waffe{fh.aufgehobenDurch ? ` (${fh.aufgehobenDurch}: ohne Aufschlag)` : ` (+${fh.wgs} WGS)`}
+                          </Wahlknopf>
+                        )}
+                        {schildAn && <span className="text-schrift border border-schaden rounded-knopf px-2 py-0.5" data-testid="zweihaendig-schild">Zweihändig: nicht zusammen mit einem Schild ({sonderlagen(katalog).quellen.zweihaendig})</span>}
+                      </div>
+                    )}
+
                     {/* Merkmale / Traits */}
                     {w.attributes && (
                       <div className="bg-erhoeht border border-rahmen rounded-knopf px-2.5 py-1 text-xs text-schrift flex items-start gap-1.5">
@@ -579,7 +599,7 @@ export const CombatMagicTab: React.FC = () => {
                     {/* Primary Combat Action Buttons (Roll Attack & Roll Damage) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-rahmen">
                       <Knopf art="sekundaer"
-                        onClick={() => session.openRollForWeapon(w.name, skillName, 0, 15, w)}
+                        onClick={() => session.openRollForWeapon(w.name, skillName, 0, 15, fhWgs ? { ...w, wgs: (Number(w.wgs) || 7) + fhWgs } : w)}
                         className="w-full text-xs gap-1.5 active:scale-95"
                         title={`Angriff & Manöver mit ${w.name} öffnen (2W10 + AT vs. VTD)`}
                       >

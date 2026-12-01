@@ -156,3 +156,92 @@ export function positionsBeschreibung(position: string, rolle: 'eigene' | 'gegne
 export function positionsQuelle(k: Katalog | null = aktiverKatalog()): string {
   return kampfsituationen(k).quellen.positionen ?? '';
 }
+
+// ---------------------------------------------------------------- Sonderlagen ohne Tickleiste (GRW S. 164–171, 199)
+const SONDER = {
+  abwehr: 'grw:regel:kampf-regeln:verteidigungshandlungen',
+  falscheHand: 'grw:regel:kampf-regeln:kampf-mit-der-falschen-hand-zwei-haenden',
+  zweihaendig: 'grw:regel:kampf-regeln:kampf-mit-zweihaendigen-waffen',
+  wasser: 'grw:regel:kampf-regeln:kampf-und-handlungen-im-wasser',
+  unterbrechen: 'grw:regel:kampf-regeln:kontinuierliche-aktionen-abbrechen-unterbrechen',
+  koloss: 'grw:regel:kampf-regeln:kampf-gegen-kolosse',
+  verzoegern: 'grw:regel:magie-regeln:zauber-verzoegern',
+  licht: 'grw:regel:kampf-regeln:lichtverhaeltnisse',
+} as const;
+
+export interface Sonderlagen {
+  umklammerung?: { fertigkeiten: string[]; zustand: string };
+  falscheHand?: { wgs: number; aufgehobenDurch?: string };
+  zweihaendig?: { merkmal: string; keinSchild: boolean };
+  wasser?: { huefthoch: number; unterWasser: number; attribute: string[]; ausser: string };
+  unterbrechen?: { fertigkeit: string; grund: number };
+  koloss?: { ueberzahlWieStufe: boolean };
+  verzoegern?: { hoechstensTicks: number; meisterschaft?: string };
+  licht?: { stufen: { name: string; stufe: number; modifikator: number }[]; quellen: { name: string; stufe_aenderung?: number; reichweite_m?: number; nach_zauber?: boolean }[]; hindernis: number[] };
+  quellen: Record<string, string>;
+}
+
+export function sonderlagen(k: Katalog | null = aktiverKatalog()): Sonderlagen {
+  if (!k) return { quellen: {} };
+  const ks = (id: string) => k.get(id)?.daten.kampfsituationen ?? {};
+  const u = ks(SONDER.abwehr).umklammerung_befreien, f = ks(SONDER.falscheHand).falsche_hand, z = ks(SONDER.zweihaendig).zweihaendig;
+  const w = ks(SONDER.wasser).wasser, un = ks(SONDER.unterbrechen).unterbrechen, ko = ks(SONDER.koloss).koloss, v = ks(SONDER.verzoegern).zauber_verzoegern;
+  const l = k.get(SONDER.licht)?.daten.strukturiert;
+  return {
+    umklammerung: u ? { fertigkeiten: u.fertigkeiten, zustand: u.zustand } : undefined,
+    falscheHand: f ? { wgs: f.wgs, aufgehobenDurch: f.aufgehoben_durch } : undefined,
+    zweihaendig: z ? { merkmal: z.merkmal, keinSchild: !!z.kein_schild } : undefined,
+    wasser: w ? { huefthoch: w.huefthoch.malus, unterWasser: w.unter_wasser.malus, attribute: (w.attribute as string[]).map((a) => a.replace('Ä', 'A')), ausser: w.ausser } : undefined,
+    unterbrechen: un ? { fertigkeit: un.fertigkeit, grund: un.schwierigkeit_grund } : undefined,
+    koloss: ko ? { ueberzahlWieStufe: !!ko.ueberzahl_wie_stufe } : undefined,
+    verzoegern: v ? { hoechstensTicks: v.hoechstens_ticks, meisterschaft: v.meisterschaft } : undefined,
+    licht: Array.isArray(l?.stufen) ? { stufen: l.stufen, quellen: l.lichtquellen ?? [], hindernis: l.sichthindernis_stufen ?? [] } : undefined,
+    quellen: Object.fromEntries(Object.entries(SONDER).map(([n, id]) => [n, seite(k, id)])),
+  };
+}
+
+/** Umgebung im Spielzustand: Lichtstufe (1 = Tageslicht), Lichtquelle, Sichthindernis, Wasser */
+export interface Umgebung { licht?: number; lichtquelle?: string; hindernis?: number; wasser?: 'huefthoch' | 'unter_wasser' }
+
+/** wirksame Lichtstufe: Grundstufe + Sichthindernis, die stärkste Lichtquelle senkt sie (nicht unter Stufe 1) */
+export function wirksameLichtstufe(u: Umgebung, k: Katalog | null = aktiverKatalog()): { stufe: number; name: string; modifikator: number } | null {
+  const l = sonderlagen(k).licht;
+  if (!l || !u.licht) return null;
+  const q = l.quellen.find((x) => x.name === u.lichtquelle);
+  const min = Math.min(...l.stufen.map((s) => s.stufe)), max = Math.max(...l.stufen.map((s) => s.stufe));
+  const n = Math.max(min, Math.min(max, u.licht + (u.hindernis ?? 0) + (q?.stufe_aenderung ?? 0)));
+  const s = l.stufen.find((x) => x.stufe === n);
+  return s ? { stufe: s.stufe, name: s.name, modifikator: s.modifikator } : null;
+}
+
+/** Malus im Wasser für eine Fertigkeit mit diesen Attributen (Schwimmen ausgenommen) */
+export function wassermalus(u: Umgebung, fertigkeit: string, attribute: string[] | null | undefined, k: Katalog | null = aktiverKatalog()): number {
+  const w = sonderlagen(k).wasser;
+  if (!w || !u.wasser || fertigkeit === w.ausser || !attribute?.some((a) => w.attribute.includes(a))) return 0;
+  return -(u.wasser === 'huefthoch' ? w.huefthoch : w.unterWasser);
+}
+
+/** Schwierigkeit, eine kontinuierliche Aktion nach erlittenem Schaden fortzusetzen (GRW S. 167) */
+export function unterbrechenSchwierigkeit(schaden: number, k: Katalog | null = aktiverKatalog()): { fertigkeit: string; schwierigkeit: number } | null {
+  const u = sonderlagen(k).unterbrechen;
+  return u ? { fertigkeit: u.fertigkeit, schwierigkeit: u.grund + schaden } : null;
+}
+
+/**
+ * WGS-Aufschlag mit der falschen Hand oder als zweite Waffe (GRW S. 171); entfällt mit der Meisterschaft aus dem Paket
+ * (Kampf mit zwei Waffen) in der Kampffertigkeit der Waffe.
+ */
+export function falscheHandAufschlag(masteries: Record<string, GelernteMeisterschaft[]> | undefined, waffenFertigkeit: string, k: Katalog | null = aktiverKatalog()):
+  { wgs: number; aufgehobenDurch: string | null } | null {
+  const f = sonderlagen(k).falscheHand;
+  if (!f || !k) return null;
+  const m = f.aufgehobenDurch ? (masteries?.[waffenFertigkeit] ?? []).find((x) => meisterschaftId(k, x.name, waffenFertigkeit, x.regelId) === f.aufgehobenDurch) : undefined;
+  return { wgs: m ? 0 : f.wgs, aufgehobenDurch: m ? (k.get(f.aufgehobenDurch!)?.name ?? m.name) : null };
+}
+
+/** Hat die Waffe das Merkmal Zweihändig (Name des Merkmals aus dem Paket)? Dann kein Schild und nicht einhändig (GRW S. 171). */
+export function istZweihaendig(merkmale: string | undefined, k: Katalog | null = aktiverKatalog()): boolean {
+  const z = sonderlagen(k).zweihaendig;
+  const name = z ? k?.get(z.merkmal)?.name : undefined;
+  return !!name && !!merkmale && new RegExp(`(^|[,;\\s])${name}($|[,;\\s])`, 'i').test(merkmale);
+}

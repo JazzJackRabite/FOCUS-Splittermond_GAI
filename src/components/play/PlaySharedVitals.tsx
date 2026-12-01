@@ -24,6 +24,9 @@ import { toast } from 'react-hot-toast';
 import { generateId } from '../../utils/id';
 import type { StatusCondition, HealthSlot, ChanneledSpell } from '../../types';
 import { TakeDamageModal } from './TakeDamageModal';
+import { AussenSchaden } from './AussenSchaden';
+import { Umgebung } from './Umgebung';
+import { sonderlagen, unterbrechenSchwierigkeit } from '../../regelwerk/kampflage';
 import { HealModal } from './HealModal';
 import { FocusCostModal } from './FocusCostModal';
 import { FocusRegenModal } from './FocusRegenModal';
@@ -174,6 +177,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
 
   // Damage & Heal modals & Stepper amounts state
   const [showTakeDamageModal, setShowTakeDamageModal] = useState<boolean>(false);
+  const [aussenOffen, setAussenOffen] = useState(false);
   const [showHealModal, setShowHealModal] = useState<boolean>(false);
   const [tempHPAmount, setTempHPAmount] = useState<number>(1);
 
@@ -526,6 +530,27 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           Keine aktiven Zustände
         </div>
       )}
+      {(() => {
+        const u = sonderlagen().umklammerung;
+        const ringend = u ? conditions.find((c) => c.key === u.zustand) : undefined;
+        if (!u || !ringend) return null;
+        return (
+          <div className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="ringend-befreien" title={`Aus Umklammerung befreien (${sonderlagen().quellen.abwehr})`}>
+            <span className="text-leise">Befreien (vergleichende Probe gegen den Haltenden):</span>
+            {u.fertigkeiten.map((f) => (
+              <Knopf key={f} eng className="text-xs" data-testid={`befreien-${f}`} onClick={() => session.setRollConfig({
+                skillName: f, baseValue: calc.getSkillTotal(f) ?? 0, probenArt: 'vergleichend',
+                beiSieg: { label: `Befreit: ${u.zustand} aufheben`, aktion: () => session.logAndDispatch({ type: 'PLAY_REMOVE_CONDITION', payload: { id: ringend.id } },
+                  { category: 'condition', title: 'Aus der Umklammerung befreit', description: `${u.zustand} aufgehoben (${f})`, badge: { text: `${u.zustand} weg`, variant: 'success' } }) },
+              })}>{f}</Knopf>
+            ))}
+          </div>
+        );
+      })()}
+      <details className="text-xs" open={!!playState.umgebung}>
+        <summary className="cursor-pointer text-leise font-semibold">Umgebung: Licht, Wasser{playState.umgebung ? ' (aktiv)' : ''}</summary>
+        <div className="pt-1.5"><Umgebung /></div>
+      </details>
     </div>
   );
 
@@ -754,6 +779,10 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                   <span>+ Heilung</span>
                 </Knopf>
               </div>
+              <Knopf eng className="w-full text-xs" data-testid="aussen-schaden" onClick={() => setAussenOffen(true)}
+                title="Feuer, Sturz, Hitze, Kälte, Ersticken, Überanstrengung, Hunger, Gift und Krankheit (GRW S. 174–178)">
+                Umwelt, Gift, Krankheit
+              </Knopf>
 
               {/* ── Action Stepper Row 2: Temp LP & LP-Modifikator ── */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
@@ -1287,6 +1316,8 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           onWahl={session.openAktiveAbwehr} onClose={() => setAbwehrOffen(false)} />
       )}
 
+      {aussenOffen && <AussenSchaden kw={effectiveKW} onClose={() => setAussenOffen(false)} />}
+
       {/* ── Take Damage Modal ── */}
       {showTakeDamageModal && (
         <TakeDamageModal
@@ -1299,7 +1330,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           currentHealthSlots={healthSlots}
           aktiveZustaende={conditions}
           fokusFrei={focusAvailable}
-          onApplyDamage={({ kind, amount: gesamt, spendSplitter, resonanz: mitResonanz, aufFokus = 0, zuBetaeubung = 0, mondKosten = 0, mondText, selectedConditions, note }) => {
+          onApplyDamage={({ kind, amount: gesamt, spendSplitter, resonanz: mitResonanz, aufFokus = 0, zuBetaeubung = 0, mondKosten = 0, mondText, selectedConditions, note, unterbrechung }) => {
             const sp = (spendSplitter ? 1 : 0) + mondKosten;
             if (sp > 0 && splitterPoints >= sp) {
               const newSP = splitterPoints - sp;
@@ -1369,6 +1400,12 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 );
               });
               toast.success(`${selectedConditions.length} Zustand/Zustände hinzugefügt`);
+            }
+            // Unterbrechen (GRW S. 167, 198): Entschlossenheit gegen 10 + erlittene Schadenspunkte
+            const ub = unterbrechung ? unterbrechenSchwierigkeit(amount) : null;
+            if (ub && amount > 0) {
+              session.setRollConfig({ skillName: ub.fertigkeit, baseValue: calc.getSkillTotal(ub.fertigkeit) ?? 0, initialSchwierigkeit: ub.schwierigkeit,
+                probeOutcomeLabels: { success: 'Die Aktion geht weiter.', failure: 'Die Aktion ist unterbrochen: weiter als Abwartender.' } });
             }
           }}
         />
