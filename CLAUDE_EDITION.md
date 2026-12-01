@@ -1515,6 +1515,23 @@ Aus der Prüfliste „Regelabdeckung GRW“ (121 Regeln) die ersten Lücken im S
   Aktive Abwehr ein. Probenbonus und Schadensminderung kommen jetzt ebenfalls als Zahl aus dem Paket.
 - Auslegung: Gaben eines Gefährten setzen voraus, dass auch der eigene Charakter Heldengrad 3 hat (Resonanz).
 
+## Stand 72 (01.12.2026): Online-Prüfung von Stand 70/71, Testlücken
+
+Online mit dem Archetyp Telkin Feuerfaust geprüft: Aktive Abwehr (KW 19 → 23, mit Splitterpunkt 24), Patzer im Zauber
+(Priester-Tabelle, Zustände angewandt), Patzer im Kampf (Streitaxt angeschlagen, AT −3), Widerstand mit Resonanz (+5),
+Blutiges Antlitz geheim, geheime Gabe Der Fels eines Gefährten. Gefundene Fehler, behoben:
+
+- Aktive Abwehr mit einer beschädigten Waffe ohne Malus; eine demolierte Waffe stand noch zur Wahl (GRW S. 172).
+- Meisterschaften mit Bezug „Aktive Abwehr“ (Verteidiger, Arkane Verteidigung II, Riposte) erschienen im Abwehrwurf nicht.
+  Neu: Wurfart „abwehr“ für die situativen Boni (`regelwerk/wirkungen.ts`); der Würfeldialog nutzt die Fertigkeit der Abwehr.
+- Freie Meisterschaften: die Schwellen 6/9/12/15 standen fest im Code (`utils/validation.ts`); jetzt aus dem Paket
+  (`grwSchwellen()`), ohne Paket keine Plätze.
+- Übernommener oder getragener Wundabzug steht in der Beschriftung des Würfeldialogs; Ausrüstungsbonus auf VTD mit Hinweis.
+
+Tests: `regelabdeckung.test.tsx` für Regeln ohne eigenen Test (Triumph, Wundabzug nur aus echtem Schaden, Traglast, Rassen,
+Vermögen, Heldengrade, Schwellen, freier Zauber, Zauber in zwei Schulen, Währung, Abwehr-Meisterschaften, beschädigte
+Waffe). Jede umgesetzte Regel der Prüfliste nennt jetzt einen Test.
+
 ## Google AI Studio
 
 Unverändert eine Vite-/React-App mit `metadata.json` im Wurzelordner; Import über „Import from GitHub“, Hosting über Cloud Run.

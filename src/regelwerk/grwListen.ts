@@ -194,6 +194,10 @@ export function grwFertigkeiten(k: Katalog | null = aktiverKatalog()): { allgeme
 export function grwFertigkeitsattribute(k: Katalog | null = aktiverKatalog()): Record<string, string[] | null> {
   return listen(k)?.fertigkeiten.attribute ?? {};
 }
+/** Alle Schwellen mit ihren Mindestpunkten aus dem Paket (Schwelle → Punkte); leer ohne Paket */
+export function grwSchwellen(k: Katalog | null = aktiverKatalog()): Record<number, number> {
+  return listen(k)?.schwellen ?? {};
+}
 /** Fertigkeitswert, ab dem Meisterschaften einer Schwelle gewählt werden können (GRW: Meisterschaften erhalten) */
 export function schwellenwert(schwelle: number, k: Katalog | null = aktiverKatalog()): number {
   const w = listen(k)?.schwellen[schwelle];

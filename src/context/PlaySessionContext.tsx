@@ -402,19 +402,22 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     }
     const inv = (state.inventory || []).filter((i) => i.equipped);
     for (const w of inv.filter((i) => i.type === 'weapon' && i.weaponSkill && isMeleeWeapon(i.weaponSkill, i.category))) {
+      // beschädigt (Patzertabelle): angeschlagen mit Malus, demoliert unbrauchbar (GRW S. 172)
+      const schaden = beschaedigungsMalus(w.beschaedigung);
+      if (schaden === null) continue;
       const waffe = waffeImPaket(w);
       const fehl = mindestFehlbetrag(waffe?.mindestattribute, currentAttributes as unknown as Record<string, number>);
-      raus.push({ id: `nah-${w.id}`, gegen: 'nahkampf', label: `${w.name} (${w.weaponSkill})`, fertigkeit: w.weaponSkill!,
-        wert: getAttackValue(w.weaponSkill!, waffe?.kampfAttribute ?? []) - fehl, defensivEg: defensivEg(w.attributes) });
+      raus.push({ id: `nah-${w.id}`, gegen: 'nahkampf', label: `${w.name} (${w.weaponSkill})${schaden ? `, angeschlagen −${schaden}` : ''}`, fertigkeit: w.weaponSkill!,
+        wert: getAttackValue(w.weaponSkill!, waffe?.kampfAttribute ?? []) - fehl - schaden, defensivEg: defensivEg(w.attributes) });
     }
-    const schilde = inv.filter((i) => i.type === 'shield');
+    const schilde = inv.filter((i) => i.type === 'shield' && beschaedigungsMalus(i.beschaedigung) !== null);
     if (schilde.length && r.schildAttribute.length) {
       // beliebige Nahkampffertigkeit: die mit den meisten Punkten
       const nah = grwFertigkeiten().kampf.filter((f) => isMeleeWeapon(f));
       const beste = nah.reduce<{ f: string; p: number } | null>((b, f) => { const p = getSkillValue(f); return !b || p > b.p ? { f, p } : b; }, null);
       if (beste) {
         for (const sc of schilde) {
-          const wert = getAttackValue(beste.f, r.schildAttribute);
+          const wert = getAttackValue(beste.f, r.schildAttribute) - (beschaedigungsMalus(sc.beschaedigung) ?? 0);
           const o = { fertigkeit: beste.f, wert, defensivEg: defensivEg(sc.attributes) };
           raus.push({ id: `nah-${sc.id}`, gegen: 'nahkampf', label: `${sc.name} (${beste.f}, ${r.schildAttribute.join(' + ')})`, ...o });
           raus.push({ id: `fern-${sc.id}`, gegen: 'fernkampf', label: `${sc.name} (${beste.f}, ${r.schildAttribute.join(' + ')})`, ...o });
@@ -1011,12 +1014,13 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
           skillName={rollConfig.skillName}
           baseValue={rollConfig.baseValue}
           woundPenalty={effectiveWoundPenalty}
-          healthLevelName={currentHealthLevelName}
+          healthLevelName={playState.wundabzugGetragen ? `${currentHealthLevelName}, trägt ein Gefährte` : playState.wundabzugUebernommen ? `${currentHealthLevelName}, ${playState.wundabzugUebernommen} von einem Gefährten übernommen` : currentHealthLevelName}
           conditions={wirksameZustaendeListe}
           channeledSpells={playState.channeledSpells}
           behinderung={rollConfig.behinderung}
           abwehr={rollConfig.abwehr}
           fertigkeitspunkte={getSkillValue(rollConfig.fertigkeit ?? rollConfig.skillName)}
+          fertigkeit={rollConfig.fertigkeit}
           splitterPoints={splitterPoints}
           onSpendSplitterPoint={(reason, anzahl = 1) => {
             if (splitterPoints >= anzahl) {

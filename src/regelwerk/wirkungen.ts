@@ -169,7 +169,8 @@ export function wirkungKurz(w: Wirkung): string {
 }
 
 // ---------------------------------------------------------------- Situative Boni beim Würfeln
-export type WurfArtKontext = 'probe' | 'angriff' | 'zauber';
+/** Art des Wurfs; „abwehr“ = Probe zur Aktiven Abwehr (GRW S. 163) */
+export type WurfArtKontext = 'probe' | 'angriff' | 'zauber' | 'abwehr';
 
 export interface SituativerBonus {
   /** eindeutig je Wirkung des Charakters */
@@ -223,6 +224,7 @@ export function situativeBoni(k: Katalog, liste: CharakterWirkung[], art: WurfAr
       else if (w.bezug === 'angriff') passt = art === 'angriff';
       else if (w.bezug === 'nahkampfangriff') passt = art === 'angriff' && nahkampf;
       else if (w.bezug === 'zauber') passt = art === 'zauber' && giltFuerSchule(k, cw, fertigkeit);
+      else if (w.bezug === 'aktive_abwehr') passt = art === 'abwehr';
       else if (w.bezug === 'schaden') { passt = art === 'angriff' || art === 'zauber'; nurHinweis = true; }
     } else if (art === 'angriff' && cw.status === 'bedingt' && (w.art === 'zusatzschaden' || w.art === 'sr_ignorieren')) {
       passt = true; nurHinweis = true;

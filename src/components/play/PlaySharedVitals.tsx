@@ -1119,7 +1119,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                   {zw.hinweise.length > 0 && <span className="text-[11px] text-erschoepft font-bold ml-1">(liegend)</span>}
                   {zw.plus.VTD === 0 && zw.hinweise.length === 0 && (
                     <>
-                      {gearVtdBonus > 0 && <span className="text-[11px] text-unverletzt font-bold ml-0.5">+{gearVtdBonus}</span>}
+                      {gearVtdBonus > 0 && <span className="text-[11px] text-leise font-bold ml-0.5" title={`+${gearVtdBonus} VTD durch Ausrüstung`}>+{gearVtdBonus}</span>}
                       {activeSpellMods.vtdBonus > 0 && (
                         <span
                           className="text-[11px] text-schrift font-bold ml-0.5 bg-magie-grund px-1 py-0.2 rounded-knopf border border-magie"

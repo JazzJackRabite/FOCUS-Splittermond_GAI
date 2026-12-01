@@ -1,20 +1,19 @@
+import { grwSchwellen } from '../regelwerk/grwListen';
+
 /**
- * Validates that free mastery tiers can be assigned given the current skill value.
- * Returns true if the assignment is valid.
+ * Lassen sich die freien Meisterschaften (je erreichter Schwelle eine, für diese oder eine niedrigere Schwelle;
+ * GRW S. 92) bei diesem Wert unterbringen? Die Schwellenwerte kommen aus dem Paket; ohne Paket gibt es keine Plätze.
  */
 export const validateFreeMasteryAssignment = (
   skillVal: number,
   freeMasteriesTiers: number[],
+  schwellen: Record<number, number> = grwSchwellen(),
 ): boolean => {
-  const slots: number[] = [];
-  if (skillVal >= 6) slots.push(1);
-  if (skillVal >= 9) slots.push(2);
-  if (skillVal >= 12) slots.push(3);
-  if (skillVal >= 15) slots.push(4);
-
+  const slots = Object.entries(schwellen)
+    .filter(([, punkte]) => typeof punkte === 'number' && punkte > 0 && skillVal >= punkte)
+    .map(([schwelle]) => Number(schwelle))
+    .sort((a, b) => b - a);
   const needed = [...freeMasteriesTiers].sort((a, b) => b - a);
-  slots.sort((a, b) => b - a);
-
   for (const mTier of needed) {
     const slotIndex = slots.findIndex((s) => s >= mTier);
     if (slotIndex === -1) return false;

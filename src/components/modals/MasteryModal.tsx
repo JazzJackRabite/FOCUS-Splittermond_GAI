@@ -15,7 +15,7 @@ import {
 } from '../../utils/prerequisiteValidator';
 import type { Mastery } from '../../types';
 import { allgemeineKampfgruppenFuer, grwAllgemeineKampfmeisterschaftenFuer, grwGrossmeister, grwAllgemeineMagiemeisterschaften, grwFertigkeitsKategorien,
-  schwerpunktAuswahl, schwerpunktHoechstensJeHeldengrad, schwerpunktRegel } from '../../regelwerk/grwListen';
+  grwSchwellen, schwerpunktAuswahl, schwerpunktHoechstensJeHeldengrad, schwerpunktRegel } from '../../regelwerk/grwListen';
 
 interface MasteryModalProps {
   skillName: string;
@@ -615,7 +615,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
                 Kein passender Gratis-Slot für Schwelle {tier} verfügbar.
                 {(() => {
                   // höchste Schwelle, für die noch ein Platz frei ist (Plätze der Schwellen 1–4 je erreichter Schwelle)
-                  const frei = [4, 3, 2, 1].find((t) => validateFreeMasteryAssignment(skillVal, [...currentFreeTiers, t]));
+                  const frei = Object.keys(grwSchwellen()).map(Number).sort((a, b) => b - a).find((t) => validateFreeMasteryAssignment(skillVal, [...currentFreeTiers, t]));
                   if (frei) return ` Frei ist noch ein Platz für Schwelle ${frei} oder niedriger.`;
                   return currentFreeTiers.some((t) => t < tier)
                     ? ' Alle Plätze sind belegt; gratis gewählte Meisterschaften niedrigerer Schwelle können höhere Plätze belegen.'

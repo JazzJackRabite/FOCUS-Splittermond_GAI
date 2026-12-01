@@ -75,6 +75,8 @@ export interface RollModalProps {
   abwehr?: AbwehrAnzeige;
   /** eigene Fertigkeitspunkte der Probe (für geliehene Punkte, Freundschaft der Trabanten) */
   fertigkeitspunkte?: number;
+  /** Fertigkeit der Probe, wenn der angezeigte Name abweicht (Aktive Abwehr) */
+  fertigkeit?: string;
   /** Callback when 1 SP is spent during or for this roll (ohne: kein Splitterpunkte-Bereich, z. B. bei Begleitern) */
   /** `anzahl`: Splitterpunkte (verstärkte Mondgabe 2) */
   onSpendSplitterPoint?: (reason: string, anzahl?: number) => void;
@@ -125,6 +127,7 @@ export const RollModal: React.FC<RollModalProps> = ({
   wuerfelnder = 'held',
   baseValue: grundwert,
   fertigkeitspunkte,
+  fertigkeit,
   woundPenalty = 0,
   healthLevelName = 'Unverletzt',
   conditions = [],
@@ -181,7 +184,8 @@ export const RollModal: React.FC<RollModalProps> = ({
   }, [activeModifiers, conditions, woundPenalty, healthLevelName, behinderung, skillName]);
 
   const [modifiersList, setModifiersList] = useState<ActiveRollModifier[]>(initialModifiers);
-  const situativ = useSituativeBoni('probe', skillName, wuerfelnder === 'begleiter');
+  // Aktive Abwehr: Wirkungen mit Bezug „Aktive Abwehr“ und die der verwendeten Fertigkeit
+  const situativ = useSituativeBoni(abwehr ? 'abwehr' : 'probe', fertigkeit ?? skillName, wuerfelnder === 'begleiter');
 
   // Splittermond GRW: Aktive kanalisierte Zauber-Boni (automatisch aktiv)
   const spellBonuses = useMemo(() => {
