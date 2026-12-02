@@ -1590,7 +1590,7 @@ fehlten im GRW-Datenbestand und kommen mit Buchtext über `kernregeln.py` ins Pa
 Spielleitung (ohne EP)“ für Ressourcen (S. 75, 261; Feld `belohnungStufen`). Bei den Splitterpunkten: „Schwäche ausgespielt
 +1 SP“ je Schwäche (S. 81, 83), auch über den Startwert hinaus.
 
-**Zauber.** Affinität des Ortes +1 bis +3 im Zauberdialog (S. 198).
+**Zauber.** Affinität des Ortes +1 bis +3 im Zauberdialog (S. 198); bei Zaubern gegen die Verteidigung „Ziel im Nahkampf“ (Kampfgetümmel) und Deckung (zusätzliche EG) wie im Fernkampf (S. 162, 198).
 
 Tests: handwerk.test.tsx (15). Hinweis: Grimoire-Eintragsnamen vermieden (Arten heißen intern `strukturgeber`/`einmalig`,
 Anzeigenamen aus dem Paket).

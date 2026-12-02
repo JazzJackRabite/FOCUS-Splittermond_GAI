@@ -129,6 +129,15 @@ describe('Zauber gegen die Verteidigung (GRW S. 170)', () => {
     expect(screen.queryByTestId('zauber-position-ziel')).toBeNull();
   });
 
+  it('Ziel im Nahkampf und Deckung wie im Fernkampf (GRW S. 162, 198); Affinität +1 bis +3', () => {
+    const z = zauber('VTD');
+    expect(screen.getByTestId('zauber-fernlage').textContent).toContain('EG mehr nötig');
+    fireEvent.click(screen.getByTestId('zauber-getuemmel'));
+    expect(screen.getByTestId('zauber-getuemmel').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('zauber-affinitaet').textContent).toBe('Affinität:–+1+2+3');
+    z.unmount();
+  });
+
   it('unverteilte Erfolgsgrade: erst Hinweis, beim zweiten Klick vollendet', () => {
     const erfolg = vi.fn();
     render(

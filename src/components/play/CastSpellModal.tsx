@@ -62,8 +62,8 @@ import { wuerfeln } from '../../utils/wuerfeln';
 import { SituativeBoni, useSituativeBoni, useZauberAnpassungen, ZauberAnpassungen } from './SituativeBoni';
 import { kostenAnwenden, zauberdauerAnpassen } from '../../regelwerk/wirkungen';
 import { wurfgrenzen } from '../../regelwerk/proben';
-import { positionsModifikator, positionsNamen, positionsQuelle, sonderlagen } from '../../regelwerk/kampflage';
-import { affinitaet } from '../../regelwerk/handwerk';
+import { kampfsituationen, positionsModifikator, positionsNamen, positionsQuelle, sonderlagen } from '../../regelwerk/kampflage';
+import { affinitaet, handwerkQuelle } from '../../regelwerk/handwerk';
 
 export interface CastSpellSuccessResult {
   spell: Spell;
@@ -262,7 +262,12 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const positionen = useMemo(() => (gegenVTD ? positionsNamen() : []), [gegenVTD]);
   const [zielPosition, setZielPosition] = useState<string>(positionen[0] ?? '');
   const positionsMod = gegenVTD && zielPosition ? positionsModifikator(zielPosition, 'fernkampf', 'gegnerisch') : 0;
-  const totalRollModifier = schoolSkillTotal + woundPenalty + totalConditionPenalty + situationalMod + situativ.summe + positionsMod + (spell.probeFertigkeit ? 0 : affinitaetMod);
+  // Zauber gegen die Verteidigung: Kampfgetümmel und Deckung wie im Fernkampf (GRW S. 162, 198)
+  const fernLage = kampfsituationen();
+  const [getuemmel, setGetuemmel] = useState(false);
+  const [zDeckung, setZDeckung] = useState<'keine' | 'leicht' | 'schwer'>('keine');
+  const getuemmelMod = gegenVTD && getuemmel && fernLage.kampfgetuemmel ? -fernLage.kampfgetuemmel.malus : 0;
+  const totalRollModifier = schoolSkillTotal + woundPenalty + totalConditionPenalty + situationalMod + situativ.summe + positionsMod + getuemmelMod + (spell.probeFertigkeit ? 0 : affinitaetMod);
 
   // Step 2: Roll execution & state
   const [hasRolled, setHasRolled] = useState<boolean>(false);
@@ -989,6 +994,19 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                     {positionen.map((p) => { const w = positionsModifikator(p, 'fernkampf', 'gegnerisch'); return <option key={p} value={p}>{p}{w ? ` (${w > 0 ? '+' : ''}${w})` : ''}</option>; })}
                   </select>
                 </label>
+              )}
+
+              {gegenVTD && (fernLage.kampfgetuemmel || fernLage.deckung) && (
+                <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="zauber-fernlage" title={`${fernLage.quellen.fern}; ${handwerkQuelle('zaubermods')}`}>
+                  {fernLage.kampfgetuemmel && (
+                    <Wahlknopf gewaehlt={getuemmel} className="text-xs" data-testid="zauber-getuemmel" onClick={() => setGetuemmel(!getuemmel)}>Ziel im Nahkampf −{fernLage.kampfgetuemmel.malus}</Wahlknopf>
+                  )}
+                  {fernLage.deckung && (['keine', 'leicht', 'schwer'] as const).map((d) => (
+                    <Wahlknopf key={d} gewaehlt={zDeckung === d} className="text-xs" onClick={() => setZDeckung(d)}>
+                      {d === 'keine' ? 'keine Deckung' : `${d === 'leicht' ? 'leichte' : 'schwere'} Deckung: ${fernLage.deckung![d]} EG mehr nötig`}
+                    </Wahlknopf>
+                  ))}
+                </div>
               )}
 
               {/* Optional Target Note */}
