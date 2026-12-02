@@ -641,6 +641,14 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
 
     const spellName = castResult.spell.name;
 
+    // einmaliger Strukturgeber: nach dem Wirken verbraucht (GRW S. 254)
+    const rolle = castSpellTarget.verbrauchtNachWirken ? state.inventory?.find((i) => i.id === castSpellTarget.verbrauchtNachWirken) : undefined;
+    if (rolle) {
+      if ((rolle.quantity ?? 1) > 1) dispatch({ type: 'UPDATE_INVENTORY_ITEM', payload: { id: rolle.id, updates: { quantity: rolle.quantity - 1 } } });
+      else dispatch({ type: 'REMOVE_INVENTORY_ITEM', payload: { id: rolle.id } });
+      toast(`${rolle.name} ist verbraucht.`);
+    }
+
     // Zusätzliche Lebenspunkte (z. B. Lebenskraft stärken, Aura der Lebenskraft): Wert aus den Regelpaketen, mit der
     // gewählten Verstärkung der verstärkte Wert
     const mitVerstaerkung = (castResult.modificationsSummary || []).some((m) => m.toLowerCase().startsWith('verstärkung:'));

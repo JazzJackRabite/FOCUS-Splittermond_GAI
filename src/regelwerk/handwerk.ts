@@ -1,0 +1,362 @@
+/**
+ * Handwerk und Sammeln (GRW S. 125, 141–145, 179–181, 198, 254–255): Gegenstandsqualität und Verbesserungen, Herstellen,
+ * Fälschen, Reparieren, Einschätzen, Alchemika, Kräuter, Zutaten, Nahrung, unbelebte Objekte, Verfügbarkeit,
+ * Strukturgeber (auch einmalige), Affinität beim Zaubern. Alle Zahlen kommen aus dem Paket.
+ */
+import type { Katalog } from './katalog';
+import { aktiverKatalog } from './bruecke';
+import { probenregeln, type ProbenErgebnis } from './proben';
+import { verheerendAbEg } from './patzer';
+
+/** Einstufungen aus dem Paket: verheerend (EG-Grenze), herausragend (höchste Stufe der Tabelle) */
+const istVerheerend = (e: ProbenErgebnis, k: Katalog | null) => { const g = verheerendAbEg(k); return !e.gelungen && g !== null && e.eg <= g; };
+const istHerausragend = (e: ProbenErgebnis, k: Katalog | null = aktiverKatalog()) => { const st = probenregeln(k).stufen[0]; return e.gelungen && !!st && e.einstufung === st.einstufung; };
+
+const ID = {
+  qualitaet: 'grw:regel:herstellung-regeln:gegenstandsqualitaet',
+  herstellen: 'grw:regel:herstellung-regeln:gegenstaende-herstellen',
+  reparieren: 'grw:regel:herstellung-regeln:gegenstaende-reparieren',
+  einschaetzen: 'grw:regel:herstellung-regeln:gegenstaende-einschaetzen',
+  alchemika: 'grw:regel:herstellung-regeln:alchemika-herstellen',
+  kraeuter: 'grw:regel:kraeuterregeln:kraeuter-suchen',
+  zutaten: 'grw:regel:kraeuterregeln:zutaten-sammeln',
+  nahrung: 'grw:regel:kraeuterregeln:nahrungssuche',
+  objekte: 'grw:regel:objektregeln:werte-unbelebter-objekte',
+  verfuegbarkeit: 'grw:regel:ausruestungsregeln:qualitaet-preis-und-verfuegbarkeit',
+  zaubermods: 'grw:regel:magie-regeln:modifikatoren',
+} as const;
+
+// Artefaktregel: der Eintrag mit Auslösung und Preisen der einmaligen Strukturgeber (GRW S. 254–255)
+// Komplexität: der Eintrag mit der Tabelle der Komplexitätsstufen (GRW S. 141–142)
+const komplexEintrag = (k: Katalog | null) => k?.nachTyp('regel').find((e) => e.daten.strukturiert?.komplexitaet) ?? null;
+const artefaktEintrag = (k: Katalog | null) => k?.nachTyp('regel').find((e) => e.daten.strukturiert?.ausloesen && e.daten.strukturiert?.preise_einmalig) ?? null;
+const strukt = (k: Katalog | null, id: string) => (id === 'artefakte' ? artefaktEintrag(k)?.daten.strukturiert : k?.get(id)?.daten.strukturiert) ?? null;
+const seite = (k: Katalog | null, id: string) => {
+  const s = (id === 'artefakte' ? artefaktEintrag(k) : k?.get(id))?.quelle.buch_seiten ?? [];
+  return s.length ? `GRW S. ${s[0]}${s.length > 1 ? `–${s[s.length - 1]}` : ''}` : '';
+};
+export const handwerkQuelle = (art: keyof typeof ID | 'artefakte', k: Katalog | null = aktiverKatalog()) => seite(k, art === 'artefakte' ? art : ID[art]);
+
+// ---------------------------------------------------------------- Gegenstandsqualität und Verbesserungen
+export type VerbesserungsFeld = 'schwerpunkt_bonus' | 'last' | 'schaden' | 'wgs' | 'sr' | 'behinderung' | 'tick_zuschlag' | 'haerte';
+export interface Verbesserung { name: string; feld: VerbesserungsFeld; je: number; kosten: number; hoechstens?: number; hoechstens_haelfte?: boolean }
+export interface QualitaetsRegeln {
+  verbesserungen: Verbesserung[];
+  preise: { qualitaet: number; gegenstand_aufschlag_l: number; alchemikum_l: number | null }[];
+  ueber6: { gegenstand_l: number; alchemikum_l: number };
+  negativProzent: number; hoechste: number; meisterwerk: number; meisterwerkIds: string[];
+}
+
+export function qualitaetsRegeln(k: Katalog | null = aktiverKatalog()): QualitaetsRegeln | null {
+  const s = strukt(k, ID.qualitaet);
+  if (!Array.isArray(s?.verbesserungen)) return null;
+  return { verbesserungen: s.verbesserungen, preise: s.preise, ueber6: s.je_stufe_ueber_6, negativProzent: s.negativ_prozent_je_stufe,
+    hoechste: s.hoechste_qualitaet, meisterwerk: s.meisterwerk_qualitaet, meisterwerkIds: s.meisterwerk ?? [] };
+}
+
+/** Welche Verbesserungen zu welcher Art von Gegenstand passen (Felder, die der Gegenstand hat) */
+export function verbesserungenFuer(typ: 'weapon' | 'armor' | 'shield' | 'gear' | 'alchemika' | 'other', k: Katalog | null = aktiverKatalog()): Verbesserung[] {
+  const r = qualitaetsRegeln(k);
+  if (!r || typ === 'alchemika') return [];
+  const passt: Record<string, VerbesserungsFeld[]> = {
+    weapon: ['schwerpunkt_bonus', 'last', 'schaden', 'wgs', 'haerte'],
+    armor: ['schwerpunkt_bonus', 'last', 'sr', 'behinderung', 'tick_zuschlag', 'haerte'],
+    shield: ['schwerpunkt_bonus', 'last', 'behinderung', 'tick_zuschlag', 'haerte'],
+  };
+  const f = passt[typ] ?? ['schwerpunkt_bonus', 'last', 'haerte'];
+  return r.verbesserungen.filter((v) => f.includes(v.feld));
+}
+
+/** Höchste erreichbare Qualität: mit einer Meisterschaft „Meisterwerk“ aus dem Paket eine Stufe mehr */
+export function hoechsteQualitaet(meisterschaftsIds: string[], k: Katalog | null = aktiverKatalog()): number {
+  const r = qualitaetsRegeln(k);
+  if (!r) return 0;
+  return meisterschaftsIds.some((i) => r.meisterwerkIds.includes(i)) ? r.meisterwerk : r.hoechste;
+}
+
+export type VerbesserungsWahl = Partial<Record<VerbesserungsFeld, number>>;
+
+/** Qualitätsstufen einer Auswahl von Verbesserungen und Verstöße gegen die Höchstwerte */
+export function qualitaetAus(wahl: VerbesserungsWahl, k: Katalog | null = aktiverKatalog()): { qualitaet: number; fehler: string[] } {
+  const r = qualitaetsRegeln(k);
+  if (!r) return { qualitaet: 0, fehler: [] };
+  let q = 0; const fehler: string[] = [];
+  for (const v of r.verbesserungen) {
+    const n = wahl[v.feld] ?? 0;
+    if (n <= 0) continue;
+    q += n * v.kosten;
+    if (v.hoechstens !== undefined && n > v.hoechstens) fehler.push(`${v.name}: höchstens ${v.hoechstens}`);
+  }
+  return { qualitaet: q, fehler };
+}
+
+const lunareInTelare = 100;
+
+/** Preis in Telaren für einen Gegenstand dieser Qualität (Grundpreis bei Qualität 0) */
+export function preisMitQualitaet(grundTelare: number, qualitaet: number, k: Katalog | null = aktiverKatalog()): number {
+  const r = qualitaetsRegeln(k);
+  if (!r || qualitaet === 0) return grundTelare;
+  if (qualitaet < 0) return Math.round(grundTelare * Math.max(0, 1 + (qualitaet * r.negativProzent) / 100));
+  const zeile = r.preise.find((p) => p.qualitaet === Math.min(qualitaet, 6));
+  const ueber = Math.max(0, qualitaet - 6) * r.ueber6.gegenstand_l;
+  return grundTelare + ((zeile?.gegenstand_aufschlag_l ?? 0) + ueber) * lunareInTelare;
+}
+
+/** Preis eines Alchemikums dieser Qualität in Telaren */
+export function alchemikumPreis(qualitaet: number, k: Katalog | null = aktiverKatalog()): number | null {
+  const r = qualitaetsRegeln(k);
+  if (!r) return null;
+  const q = Math.max(0, qualitaet);
+  const zeile = r.preise.find((p) => p.qualitaet === Math.min(q, 6));
+  if (zeile?.alchemikum_l == null) return null;
+  return (zeile.alchemikum_l + Math.max(0, q - 6) * r.ueber6.alchemikum_l) * lunareInTelare;
+}
+
+/** Verbesserungen auf die Werte eines Gegenstands anwenden */
+export function verbesserterGegenstand<T extends { damage?: string; wgs?: number | string; sr?: number; handicap?: number; tickModifier?: number; weight?: number; hardness?: number }>(
+  g: T, wahl: VerbesserungsWahl, k: Katalog | null = aktiverKatalog(),
+): T {
+  const r = qualitaetsRegeln(k);
+  if (!r) return g;
+  const je = (f: VerbesserungsFeld) => (r.verbesserungen.find((v) => v.feld === f)?.je ?? 0) * (wahl[f] ?? 0);
+  const out = { ...g };
+  if (wahl.schaden && g.damage) {
+    const m = /^(\d+W\d+)\s*([+-]\s*\d+)?$/i.exec(g.damage.replace(/\s/g, ''));
+    if (m) { const z = (m[2] ? parseInt(m[2].replace(/\s/g, ''), 10) : 0) + je('schaden'); out.damage = `${m[1]}${z ? (z > 0 ? `+${z}` : z) : ''}`; }
+  }
+  if (wahl.wgs && g.wgs !== undefined) out.wgs = Number(g.wgs) + je('wgs');
+  if (wahl.sr) out.sr = (g.sr ?? 0) + je('sr');
+  if (wahl.behinderung) out.handicap = Math.max(0, (g.handicap ?? 0) + je('behinderung'));
+  if (wahl.tick_zuschlag) out.tickModifier = Math.max(0, (g.tickModifier ?? 0) + je('tick_zuschlag'));
+  if (wahl.last && g.weight !== undefined) out.weight = Math.max(Math.ceil(g.weight / 2), g.weight + je('last'));
+  if (wahl.haerte) out.hardness = (g.hardness ?? 0) + je('haerte');
+  return out;
+}
+
+// ---------------------------------------------------------------- Herstellen, Fälschen, Reparieren, Einschätzen
+interface Verlauf { verheerend?: { alles_verloren?: boolean; material_verloren?: boolean; unfall?: boolean; patzertabelle?: boolean }; misslungen?: { fp?: number; fp_je_negativem_eg?: number };
+  knapp_misslungen?: { fp?: number; material_l_je_qualitaet?: number; material_l_mindestens?: number; fokus_je_qualitaet?: number; fokus_mindestens?: number; haltbarkeit?: number };
+  gelungen?: { fp: number; fp_je_eg: number }; herausragend?: { halbe_zeit?: boolean } }
+
+export interface Projektregeln { schwierigkeit: number; zielFp: number; verlauf: Verlauf }
+
+/** Herstellen (GRW S. 143–144): Schwierigkeit 20 + 2 × Qualität, Fortschrittspunkte 2 × Qualität (mindestens 1); Fälschen mit einfacher Qualität */
+export function herstellRegeln(qualitaet: number, faelschung = false, k: Katalog | null = aktiverKatalog()): Projektregeln | null {
+  const s = strukt(k, ID.herstellen);
+  if (!s) return null;
+  const jeS = faelschung ? s.faelschen.schwierigkeit_je_qualitaet : s.schwierigkeit_je_qualitaet;
+  const jeF = faelschung ? s.faelschen.fp_je_qualitaet : s.fp_je_qualitaet;
+  return { schwierigkeit: s.schwierigkeit_grund + jeS * qualitaet, zielFp: Math.max(s.fp_mindestens, jeF * qualitaet), verlauf: s.verlauf };
+}
+
+/** Materialkosten in Telaren: ein Drittel des Preises, mit vorhandenem Material ein Zehntel */
+export function materialkosten(preisTelare: number, vorhanden = false, k: Katalog | null = aktiverKatalog()): number | null {
+  const s = strukt(k, ID.herstellen);
+  if (!s) return null;
+  return Math.ceil(preisTelare / (vorhanden ? s.material_vorhanden_teiler : s.material_teiler));
+}
+
+export interface Fortschritt { fp: number; allesVerloren: boolean; knapp?: { fp: number; materialL?: number; fokus?: number; haltbarkeit?: number }; halbeZeit?: boolean; patzertabelle?: boolean; unfall?: boolean }
+
+/** Fortschritt eines Projekts nach einer Probe (Herstellen, Zutaten sammeln, Artefakte) */
+export function projektFortschritt(v: Verlauf, e: ProbenErgebnis, qualitaet: number, k: Katalog | null = aktiverKatalog()): Fortschritt {
+  if (istVerheerend(e, k)) {
+    return { fp: 0, allesVerloren: !!v.verheerend?.alles_verloren, patzertabelle: !!v.verheerend?.patzertabelle, unfall: !!v.verheerend?.unfall };
+  }
+  if (e.gelungen) {
+    const g = v.gelungen ?? { fp: 1, fp_je_eg: 1 };
+    return { fp: g.fp + Math.max(0, e.eg) * g.fp_je_eg, allesVerloren: false, halbeZeit: istHerausragend(e, k) && !!v.herausragend?.halbe_zeit };
+  }
+  if (e.eg === 0 && v.knapp_misslungen) {
+    const kn = v.knapp_misslungen;
+    return { fp: 0, allesVerloren: false, knapp: { fp: kn.fp ?? 1,
+      ...(kn.material_l_je_qualitaet !== undefined ? { materialL: Math.max(kn.material_l_mindestens ?? 0, kn.material_l_je_qualitaet * qualitaet) } : {}),
+      ...(kn.fokus_je_qualitaet !== undefined ? { fokus: Math.max(kn.fokus_mindestens ?? 0, kn.fokus_je_qualitaet * qualitaet) } : {}),
+      ...(kn.haltbarkeit !== undefined ? { haltbarkeit: kn.haltbarkeit } : {}) } };
+  }
+  const m = v.misslungen ?? {};
+  return { fp: m.fp ?? (m.fp_je_negativem_eg ?? 0) * Math.abs(Math.min(0, e.eg)), allesVerloren: false };
+}
+
+/** Reparieren (GRW S. 144): Schwierigkeit 20 + Qualität, 2 Stunden */
+export function reparierenRegeln(qualitaet: number, k: Katalog | null = aktiverKatalog()) {
+  const s = strukt(k, ID.reparieren);
+  return s ? { schwierigkeit: s.schwierigkeit_grund + s.schwierigkeit_je_qualitaet * qualitaet, stunden: s.stunden, knappStunden: s.knapp_zusatz_stunden } : null;
+}
+
+/** Einschätzen (GRW S. 145): Schwierigkeit 20, bei Fälschungen 20 + 2 × vorgetäuschte Qualität */
+export function einschaetzenRegeln(faelschungQualitaet = 0, k: Katalog | null = aktiverKatalog()) {
+  const s = strukt(k, ID.einschaetzen);
+  return s ? { schwierigkeit: s.schwierigkeit + s.faelschung_je_qualitaet * faelschungQualitaet, fertigkeit: k?.get(s.fertigkeit)?.name ?? '' } : null;
+}
+
+/** Komplexität eines Gegenstands (U, G, F, M, A) mit Voraussetzung */
+export function komplexitaet(buchstabe: string | undefined, k: Katalog | null = aktiverKatalog()): { name: string; meisterschaft?: string; anleitung?: boolean } | null {
+  const s = komplexEintrag(k)?.daten.strukturiert;
+  return buchstabe && s?.komplexitaet?.[buchstabe] ? s.komplexitaet[buchstabe] : null;
+}
+
+// ---------------------------------------------------------------- Alchemika
+export interface AlchemieWirkung { name: string; kosten: number; je_grad?: boolean }
+export function alchemieRegeln(k: Katalog | null = aktiverKatalog()) {
+  const s = strukt(k, ID.alchemika);
+  return s ? { wirkungen: s.wirkungen as AlchemieWirkung[], frei: s.freie_stufen as number, hoechstens: s.hoechstens_wirkungen as number, artZusatz: s.zusaetzliche_wirkungsart as number, arten: s.wirkungsarten as string[] } : null;
+}
+
+/** Qualität eines Alchemikums: Summe der Wirkungsstufen minus die freie Stufe, je weitere Wirkungsart +1 */
+export function alchemikumQualitaet(wahl: { index: number; stufen: number }[], arten: number, k: Katalog | null = aktiverKatalog()): { qualitaet: number; fehler: string[] } {
+  const r = alchemieRegeln(k);
+  if (!r) return { qualitaet: 0, fehler: [] };
+  const fehler: string[] = [];
+  const genutzt = wahl.filter((w) => w.stufen > 0);
+  if (genutzt.length > r.hoechstens) fehler.push(`höchstens ${r.hoechstens} Wirkungen`);
+  const summe = genutzt.reduce((s, w) => s + (r.wirkungen[w.index]?.kosten ?? 0) * w.stufen, 0);
+  return { qualitaet: Math.max(0, summe - r.frei) + Math.max(0, arten - 1) * r.artZusatz, fehler };
+}
+
+// ---------------------------------------------------------------- Sammeln
+export function kraeuterRegeln(k: Katalog | null = aktiverKatalog()) {
+  const s = strukt(k, ID.kraeuter);
+  return s ? { fertigkeit: k?.get(s.fertigkeit)?.name ?? '', grund: s.schwierigkeit_grund as number, stunden: s.stunden as number, hoechstens: s.hoechstens_wirkungen as number,
+    wirkungen: s.wirkungen as { name: string; zuschlag: number; je_grad?: boolean }[], ergebnis: s.ergebnis } : null;
+}
+
+export function kraeuterSchwierigkeit(wahl: { index: number; grad: number }[], k: Katalog | null = aktiverKatalog()): number | null {
+  const r = kraeuterRegeln(k);
+  if (!r) return null;
+  return r.grund + wahl.slice(0, r.hoechstens).reduce((s, w) => s + (r.wirkungen[w.index]?.zuschlag ?? 0) * (r.wirkungen[w.index]?.je_grad ? Math.max(1, w.grad) : 1), 0);
+}
+
+export function kraeuterErgebnis(e: ProbenErgebnis, k: Katalog | null = aktiverKatalog()): { anwendungen: number; tage: number; gegenteil?: boolean } | null {
+  const r = kraeuterRegeln(k);
+  if (!r) return null;
+  const x = r.ergebnis;
+  if (istVerheerend(e, k)) return { anwendungen: 1, tage: x.gelungen.tage, gegenteil: true };
+  if (e.gelungen) { const g = istHerausragend(e, k) ? x.herausragend : x.gelungen; return { anwendungen: g.anwendungen + Math.max(0, e.eg) * g.je_eg, tage: g.tage }; }
+  if (e.eg === 0) return { anwendungen: x.knapp_misslungen.anwendungen, tage: x.knapp_misslungen.tage };
+  return { anwendungen: 0, tage: 0 };
+}
+
+export function zutatenRegeln(qualitaet: number, k: Katalog | null = aktiverKatalog()): (Projektregeln & { fertigkeit: string; stunden: number }) | null {
+  const s = strukt(k, ID.zutaten);
+  return s ? { fertigkeit: k?.get(s.fertigkeit)?.name ?? '', stunden: s.stunden, schwierigkeit: s.schwierigkeit_grund + s.schwierigkeit_je_qualitaet * qualitaet,
+    zielFp: Math.max(1, s.fp_je_qualitaet * qualitaet), verlauf: s.verlauf } : null;
+}
+
+export function nahrungRegeln(k: Katalog | null = aktiverKatalog()) {
+  const s = strukt(k, ID.nahrung);
+  return s ? { fertigkeit: k?.get(s.fertigkeit)?.name ?? '', schwierigkeit: s.schwierigkeit as number, stunden: s.stunden as number, ergebnis: s.ergebnis } : null;
+}
+
+export function nahrungErgebnis(e: ProbenErgebnis, k: Katalog | null = aktiverKatalog()): { rationen: number; haltbarTage: number; heilung?: number; gefahr?: boolean } | null {
+  const r = nahrungRegeln(k);
+  if (!r) return null;
+  const x = r.ergebnis;
+  if (istVerheerend(e, k)) return { rationen: 0, haltbarTage: 0, gefahr: true };
+  if (e.gelungen) {
+    const g = istHerausragend(e, k) ? x.herausragend : x.gelungen;
+    return { rationen: g.rationen + Math.max(0, e.eg) * g.je_eg, haltbarTage: g.haltbar_tage, ...(g.heilung ? { heilung: g.heilung } : {}) };
+  }
+  if (e.eg === 0) return { rationen: x.knapp_misslungen.rationen, haltbarTage: x.knapp_misslungen.haltbar_tage };
+  return { rationen: 0, haltbarTage: 0 };
+}
+
+// ---------------------------------------------------------------- Unbelebte Objekte
+export function objektRegeln(k: Katalog | null = aktiverKatalog()) {
+  const s = strukt(k, ID.objekte);
+  return s ? { stufen: s.stufen as string[], malus: s.angeschlagen_malus as number, materialien: s.materialien as { name: string; haerte: number }[],
+    beispiele: s.beispiele as { name: string; last: number; haerte: number; je_2qm?: boolean }[], nahkampf: s.nahkampf_schwierigkeit_aenderung as number, mindestLast: s.werkzeug_mindest_last_gross as number } : null;
+}
+
+/** Haltbarkeit = Last + Härte; Zustand nach dem bisher erlittenen Schaden (je Stufe Punkte in Höhe der Haltbarkeit) */
+export function objektZustand(last: number, haerte: number, schaden: number, k: Katalog | null = aktiverKatalog()): { haltbarkeit: number; stufe: string | null; zerstoert: boolean; rest: number } | null {
+  const r = objektRegeln(k);
+  if (!r) return null;
+  const h = last + haerte;
+  const gesamt = h * r.stufen.length;
+  if (schaden >= gesamt || (h === 0 && schaden > 0)) return { haltbarkeit: h, stufe: null, zerstoert: true, rest: 0 };
+  const i = h > 0 ? Math.floor(schaden / h) : 0;
+  return { haltbarkeit: h, stufe: r.stufen[i], zerstoert: false, rest: h - (schaden - i * h) };
+}
+
+/** Schaden am Objekt nach Abzug der Härte */
+export const objektTreffer = (schaden: number, haerte: number) => Math.max(0, schaden - haerte);
+
+// ---------------------------------------------------------------- Verfügbarkeit
+export function verfuegbarkeitMitQualitaet(grund: string | undefined, qualitaet: number, k: Katalog | null = aktiverKatalog()): string | undefined {
+  const s = strukt(k, ID.verfuegbarkeit);
+  if (!s || !grund) return grund;
+  const i = (s.stufen as string[]).indexOf(grund);
+  if (i < 0) return grund;
+  return s.stufen[Math.min(s.stufen.length - 1, i + Math.floor(Math.max(0, qualitaet) / s.qualitaet_je_stufe))];
+}
+
+// ---------------------------------------------------------------- Strukturgeber, auch einmalige
+export interface ArtefaktWirkung { name: string; kosten: number; voraussetzung: string; art: 'gw' | 'kw' | 'zauber'; grad?: number; je?: number; hoechstens?: number; nur_strukturgeber?: boolean }
+export function artefaktRegeln(k: Katalog | null = aktiverKatalog()) {
+  const s = strukt(k, 'artefakte');
+  return s ? { namen: s.namen as { strukturgeber: string; einmalig: string }, wirkungen: s.wirkungen as ArtefaktWirkung[], qMin: s.qualitaet_min as number, qMax: s.qualitaet_max as number, preiseStrukturgeber: s.preise_strukturgeber as { qualitaet: number; aufschlag_l: number }[],
+    einmaligJeGrad: s.einmalig_l_je_grad as number, einmaligMin: s.einmalig_mindestens_l as number, herstellung: s.herstellung,
+    ausloesen: k?.get(s.ausloesen.fertigkeit)?.name ?? '' } : null;
+}
+
+/** Artefaktqualität aus GW-/KW-Bonus und Zauberverankerungen (Grade) */
+export function artefaktQualitaet(gw: number, kw: number, zauberGrade: number[], k: Katalog | null = aktiverKatalog()): { qualitaet: number; fehler: string[] } {
+  const r = artefaktRegeln(k);
+  if (!r) return { qualitaet: 0, fehler: [] };
+  const w = (a: string, g?: number) => r.wirkungen.find((x) => x.art === a && (g === undefined || x.grad === g));
+  let q = gw * (w('gw')?.kosten ?? 0) + kw * (w('kw')?.kosten ?? 0);
+  for (const g of zauberGrade) q += w('zauber', g)?.kosten ?? 0;
+  const fehler: string[] = [];
+  if (gw > (w('gw')?.hoechstens ?? 0)) fehler.push(`Geistiger Widerstand höchstens +${w('gw')?.hoechstens}`);
+  if (kw > (w('kw')?.hoechstens ?? 0)) fehler.push(`Körperlicher Widerstand höchstens +${w('kw')?.hoechstens}`);
+  if (q > r.qMax) fehler.push(`Artefaktqualität höchstens ${r.qMax}`);
+  return { qualitaet: q, fehler };
+}
+
+export function einmaligPreis(grad: number, k: Katalog | null = aktiverKatalog()): number | null {
+  const r = artefaktRegeln(k);
+  return r ? Math.max(r.einmaligMin, r.einmaligJeGrad * grad) * lunareInTelare : null;
+}
+
+export function strukturgeberPreis(grundTelare: number, qualitaet: number, k: Katalog | null = aktiverKatalog()): number | null {
+  const r = artefaktRegeln(k);
+  const z = r?.preiseStrukturgeber.find((p) => p.qualitaet === qualitaet);
+  return z ? grundTelare + z.aufschlag_l * lunareInTelare : null;
+}
+
+export function artefaktProjekt(qualitaet: number, k: Katalog | null = aktiverKatalog()): Projektregeln | null {
+  const r = artefaktRegeln(k);
+  if (!r) return null;
+  const h = r.herstellung;
+  return { schwierigkeit: h.schwierigkeit_grund + h.schwierigkeit_je_qualitaet * qualitaet, zielFp: Math.max(h.fp_mindestens, h.fp_je_qualitaet * qualitaet), verlauf: h.verlauf };
+}
+
+// ---------------------------------------------------------------- Affinität beim Zaubern
+export function affinitaet(k: Katalog | null = aktiverKatalog()): { min: number; max: number; quelle: string } | null {
+  const s = strukt(k, ID.zaubermods);
+  return s?.affinitaet ? { min: s.affinitaet.min, max: s.affinitaet.max, quelle: seite(k, ID.zaubermods) } : null;
+}
+
+/** Widerstandsbonus selbst gefertigter Strukturgeber im Inventar: je Wert nur der höchste (GRW S. 254) */
+export function artefaktWiderstand(inventar: Array<{ name: string; artefakt?: { art: string; gw?: number; kw?: number } }>): Record<string, { summe: number; quellen: { name: string; wert: number }[] }> {
+  const out: Record<string, { summe: number; quellen: { name: string; wert: number }[] }> = {};
+  for (const i of inventar) {
+    if (i.artefakt?.art !== 'strukturgeber') continue;
+    for (const [feld, wert] of [['GW', i.artefakt.gw ?? 0], ['KW', i.artefakt.kw ?? 0]] as [string, number][]) {
+      if (wert > 0 && (!out[feld] || wert > out[feld].summe)) out[feld] = { summe: wert, quellen: [{ name: i.name, wert }] };
+    }
+  }
+  return out;
+}
+
+/** Verfügbarkeit und Komplexität eines Ausrüstungseintrags aus dem Paket */
+export function ausruestungsHerstellung(id: string | undefined, k: Katalog | null = aktiverKatalog()): { verfuegbarkeit?: string; komplexitaet?: string } {
+  const d = id ? k?.get(id)?.daten : undefined;
+  return d ? { verfuegbarkeit: d.verfuegbarkeit, komplexitaet: d.komplexitaet } : {};
+}
+
+/** Magieschulen (Fertigkeiten der Kategorie Magieschule), in denen der Charakter Punkte hat */
+export function magieschulenMitPunkten(punkte: (name: string) => number, k: Katalog | null = aktiverKatalog()): string[] {
+  return (k?.nachTyp('fertigkeit') ?? []).filter((e) => e.daten.kategorie === 'Magieschule' && punkte(e.name) > 0).map((e) => e.name);
+}

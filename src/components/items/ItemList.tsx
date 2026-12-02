@@ -39,7 +39,7 @@ export const ItemList: React.FC<ItemListProps> = ({
         const itemLevel = item.level ?? 1;
         const itemPointCost = item.pointCost !== undefined ? item.pointCost : 1;
         const epStufen = Number(item.xpStufen) || 0;
-        const creationCost = (itemLevel - epStufen) * itemPointCost;
+        const creationCost = (itemLevel - epStufen - (Number(item.belohnungStufen) || 0)) * itemPointCost;
         const xpCost = itemLevel * itemPointCost * xpMultiplier;
 
         // Schwächen: ablegen oder ersetzen beim Erreichen eines neuen Heldengrades (GRW S. 83–84, 88) – ohne EP
@@ -48,7 +48,7 @@ export const ItemList: React.FC<ItemListProps> = ({
         const kulturkunde = gratisStaerkeDerKultur();
         const canDelete = mode === 'creation'
           ? !item.isRacial
-          : istSchwaeche || (item.source === 'xp' && !item.isRacial && !item.isFree && item.pointCost !== 0);
+          : istSchwaeche || item.source === 'belohnung' || (item.source === 'xp' && !item.isRacial && !item.isFree && item.pointCost !== 0);
 
         let details: { desc: string; source: string; page?: number } | null = null;
         if (typeLabel.includes('Sprach')) {
@@ -80,11 +80,14 @@ export const ItemList: React.FC<ItemListProps> = ({
                   <span data-testid="ressource-steigerung" className="bg-erhoeht border border-rahmen px-2 py-0.5 rounded-knopf text-[11px] font-bold text-schrift uppercase tracking-wider">
                     +{itemLevel} · gesamt {items.filter((o) => o.name === item.name).reduce((n, o) => n + (o.level ?? 1), 0)}
                   </span>
-                ) : item.level && item.level > 1 ? (
+                ) : item.level && (item.level > 1 || item.level < 0) ? (
                   <span className="bg-erhoeht border border-rahmen px-2 py-0.5 rounded-knopf text-[11px] font-bold text-schrift uppercase tracking-wider">
                     Stufe {item.level}
                   </span>
                 ) : null}
+                {(Number(item.belohnungStufen) || 0) > 0 && (
+                  <span className="text-[11px] text-leise" title="GRW S. 75, 261" data-testid="ressource-belohnt">{item.belohnungStufen} als Belohnung</span>
+                )}
                 <SourceBadge
                   source={source}
                   page={page}

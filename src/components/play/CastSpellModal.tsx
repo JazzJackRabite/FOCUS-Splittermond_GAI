@@ -63,6 +63,7 @@ import { SituativeBoni, useSituativeBoni, useZauberAnpassungen, ZauberAnpassunge
 import { kostenAnwenden, zauberdauerAnpassen } from '../../regelwerk/wirkungen';
 import { wurfgrenzen } from '../../regelwerk/proben';
 import { positionsModifikator, positionsNamen, positionsQuelle, sonderlagen } from '../../regelwerk/kampflage';
+import { affinitaet } from '../../regelwerk/handwerk';
 
 export interface CastSpellSuccessResult {
   spell: Spell;
@@ -239,6 +240,9 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
 
   const [selectedPreset, setSelectedPreset] = useState<string>(() => (isFixedDifficulty ? String(fixedDiffValue) : '15'));
   const [situationalMod, setSituationalMod] = useState<number>(0);
+  // Affinität des Ortes zur Magieschule (GRW S. 198): +1 bis +3 nach Spielleitung, nur positiv
+  const aff = affinitaet();
+  const [affinitaetMod, setAffinitaetMod] = useState(0);
   const [spellTargetNote, setSpellTargetNote] = useState<string>('');
   const [showSpellDetails, setShowSpellDetails] = useState<boolean>(false);
   const [manualInputOpen, setManualInputOpen] = useState<boolean>(false);
@@ -258,7 +262,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const positionen = useMemo(() => (gegenVTD ? positionsNamen() : []), [gegenVTD]);
   const [zielPosition, setZielPosition] = useState<string>(positionen[0] ?? '');
   const positionsMod = gegenVTD && zielPosition ? positionsModifikator(zielPosition, 'fernkampf', 'gegnerisch') : 0;
-  const totalRollModifier = schoolSkillTotal + woundPenalty + totalConditionPenalty + situationalMod + situativ.summe + positionsMod;
+  const totalRollModifier = schoolSkillTotal + woundPenalty + totalConditionPenalty + situationalMod + situativ.summe + positionsMod + (spell.probeFertigkeit ? 0 : affinitaetMod);
 
   // Step 2: Roll execution & state
   const [hasRolled, setHasRolled] = useState<boolean>(false);
@@ -1047,6 +1051,14 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                     +
                   </Knopf>
                 </div>
+                {aff && !spell.probeFertigkeit && (
+                  <div className="flex items-center gap-1 text-xs" data-testid="zauber-affinitaet" title={`Affinität des Ortes zur Magieschule, nach Spielleitung (${aff.quelle})`}>
+                    <span className="text-leise">Affinität:</span>
+                    {[0, ...Array.from({ length: aff.max - aff.min + 1 }, (_, i) => aff.min + i)].map((n) => (
+                      <Wahlknopf key={n} gewaehlt={affinitaetMod === n} className="text-xs" onClick={() => setAffinitaetMod(n)}>{n ? `+${n}` : '–'}</Wahlknopf>
+                    ))}
+                  </div>
+                )}
                 <span className="font-bold text-sm text-schrift pl-1">
                   = {totalRollModifier >= 0 ? `+${totalRollModifier}` : totalRollModifier}
                 </span>

@@ -24,7 +24,8 @@ import { beschaedigungsMalus } from '../../regelwerk/patzer';
 import { falscheHandAufschlag, istZweihaendig, sonderlagen } from '../../regelwerk/kampflage';
 import { alleAusruestung, mindestattributeVon, mindestFehlbetrag, waffenAttribute, waffenlosImPaket } from '../../regelwerk/ausruestung';
 import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
-import { bausteineAktiv, reliktZauber } from '../../regelwerk/relikte';
+import { bausteineAktiv, reliktZauber, zauberZumWirken } from '../../regelwerk/relikte';
+import { artefaktRegeln } from '../../regelwerk/handwerk';
 import { getMasteryDetails } from '../../utils/gameResourceManager';
 import {
   getFullSpellInfo,
@@ -103,6 +104,15 @@ export const CombatMagicTab: React.FC = () => {
     () => reliktZauber(katalog, state.relikte ?? [], state.inventory ?? [], bausteineAktiv(katalog)),
     [katalog, state.relikte, state.inventory],
   );
+  // selbst gefertigte Strukturgeber (Werkstatt, GRW S. 254–255): Probe auf Arkane Kunde, einmalige nach dem Wirken verbraucht
+  const zauberAusArtefakten = useMemo(() => {
+    const fert = artefaktRegeln(katalog)?.ausloesen ?? '';
+    if (!katalog || !fert) return [];
+    return (state.inventory ?? []).flatMap((i) => (i.artefakt?.zauber ?? []).map((z) => {
+      const sp = zauberZumWirken(katalog, z.id, z.grad, fert, i.name);
+      return sp ? { item: i, spell: i.artefakt?.art === 'einmalig' ? { ...sp, verbrauchtNachWirken: i.id } : sp } : null;
+    }).filter((x): x is { item: typeof i; spell: Spell } => !!x));
+  }, [katalog, state.inventory]);
   // Waffen, Rüstungen und Schilde aus GRW und hochgeladenen Regelpaketen
   const ausruestung = useMemo(() => alleAusruestung(katalog), [katalog]);
   const WEAPONS_DATA = useMemo(() => ausruestung.filter((i): i is WeaponItem => i.type === 'weapon'), [ausruestung]);
@@ -882,7 +892,7 @@ export const CombatMagicTab: React.FC = () => {
               </h3>
             </div>
 
-            {spellsList.length === 0 && zauberAusRelikten.length === 0 ? (
+            {spellsList.length === 0 && zauberAusRelikten.length === 0 && zauberAusArtefakten.length === 0 ? (
               <p className="text-xs text-leise italic p-3 text-center bg-erhoeht rounded-knopf border border-rahmen">
                 Noch keine Zauber erlernt. Erlerne Zauber in der Steigerung.
               </p>
@@ -907,6 +917,21 @@ export const CombatMagicTab: React.FC = () => {
                   {zauberAusRelikten.map((z, idx) => (
                     <div key={`${z.relikt.id}-${z.spell.name}-${idx}`}>
                       <div className="text-[11px] text-leise mb-0.5">{z.relikt.name}</div>
+                      <QuickSpellCard spell={z.spell} session={session} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            {zauberAusArtefakten.length > 0 && (
+              <div className="mt-4" data-testid="zauber-aus-artefakten">
+                <div className="text-xs text-leise mb-1.5">
+                  Aus Strukturgebern: Probe auf {zauberAusArtefakten[0].spell.probeFertigkeit} gegen die Schwierigkeit des Zaubers, Fokus trägst du selbst; {artefaktRegeln(katalog)?.namen.einmalig ?? ''} ist danach verbraucht (GRW S. 254–255).
+                </div>
+                <div className="space-y-2">
+                  {zauberAusArtefakten.map((z, idx) => (
+                    <div key={`${z.item.id}-${z.spell.name}-${idx}`}>
+                      <div className="text-[11px] text-leise mb-0.5">{z.item.name}</div>
                       <QuickSpellCard spell={z.spell} session={session} />
                     </div>
                   ))}

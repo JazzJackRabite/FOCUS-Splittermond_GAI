@@ -19,7 +19,7 @@
  },
  "abhaengigkeiten": [],
  "statistik": {
-  "eintraege": 1550,
+  "eintraege": 1552,
   "nach_typ": {
    "abstammung": 17,
    "alchemikum": 14,
@@ -43,7 +43,7 @@
    "objektzustand": 3,
    "qualitaetspreis": 9,
    "rasse": 5,
-   "regel": 240,
+   "regel": 242,
    "ressource": 10,
    "ruestung": 10,
    "schild": 5,
@@ -58,7 +58,7 @@
    "zustand": 17
   },
   "nach_aktion": {
-   "neu": 1550
+   "neu": 1552
   }
  },
  "eintraege": [
@@ -74958,7 +74958,38 @@
     "regeltext": "Qualität, Preis und Verfügbarkeit Die Preise in der Liste gelten für Gegenstände der normalen Qualität 0. Gegenstände mit höherer oder niedrigerer Qualität weichen in den Preisen ab. Natürlich sind nicht in jedem Dorf hochqualitative Gegenstände erhältlich. Für je 2 Punkte Gegenstandsqualität steigt die Verfügbarkeit daher auf die nächsthöhere Stufe (bis zu Metropole – dort gibt es üblicherweise alles).",
     "tabelle": "qualitaetspreise",
     "regelverweise": [],
-    "regelbereich": "ausruestungsregeln"
+    "regelbereich": "ausruestungsregeln",
+    "strukturiert": {
+     "stufen": [
+      "Dorf",
+      "Kleinstadt",
+      "Großstadt",
+      "Metropole"
+     ],
+     "qualitaet_je_stufe": 2,
+     "belege": [
+      {
+       "id": "grw:regel:ausruestungsregeln:qualitaet-preis-und-verfuegbarkeit",
+       "text": "Für je 2 Punkte Gegenstandsqualität steigt die Verfügbarkeit daher auf die nächsthöhere Stufe (bis zu Metropole – dort gibt es üblicherweise alles)."
+      },
+      {
+       "id": "grw:regel:ausruestungsregeln:verfuegbarkeit",
+       "text": "Dorf: Der Artikel kann in jedem kleinen Dorf und jedem Weiler gefunden werden."
+      },
+      {
+       "id": "grw:regel:ausruestungsregeln:verfuegbarkeit",
+       "text": "Kleinstadt:"
+      },
+      {
+       "id": "grw:regel:ausruestungsregeln:verfuegbarkeit",
+       "text": "Großstadt:"
+      },
+      {
+       "id": "grw:regel:ausruestungsregeln:verfuegbarkeit",
+       "text": "Metropole:"
+      }
+     ]
+    }
    }
   },
   {
@@ -79511,7 +79542,75 @@
     "hinweise": [
      "Ergänzt am 06.11.2026 (Herstellung, Gegenstandsqualität und Verbesserungen; Wirkungen von Strukturgebern; Anlass: Relikte im Editor)."
     ],
-    "regelbereich": "herstellung_regeln"
+    "regelbereich": "herstellung_regeln",
+    "strukturiert": {
+     "wirkungen": [
+      {
+       "name": "sofortige Heilung von 4 Punkten Schaden, maximal 12 Punkte",
+       "kosten": 1
+      },
+      {
+       "name": "Heilung eines Giftes, pro Giftgrad",
+       "kosten": 1,
+       "je_grad": true
+      },
+      {
+       "name": "Schwierigkeit der Behandlung einer Krankheit sinkt um 10, pro Krankheitsgrad",
+       "kosten": 1,
+       "je_grad": true
+      },
+      {
+       "name": "Attributsbonus (+1 auf alle Proben mit dem Attribut, 1 Stunde, maximal 2 Punkte)",
+       "kosten": 1
+      },
+      {
+       "name": "Heilung des Zustandes Bewusstlos",
+       "kosten": 2
+      },
+      {
+       "name": "Heilung einer Stufe des Zustandes Erschöpft",
+       "kosten": 1
+      },
+      {
+       "name": "Heilung von Siechtum 1",
+       "kosten": 2
+      },
+      {
+       "name": "Heilung von Siechtum 2 (nur gegen eine einzelne konkrete Ursache)",
+       "kosten": 4
+      },
+      {
+       "name": "Gift (Klingenfett: Blut 1/ Blutend (Gift)/60 Ticks)",
+       "kosten": 1
+      },
+      {
+       "name": "Gift (Echsentarr: Blut 2/ Benommen (Gift)/5 Minuten)",
+       "kosten": 2
+      }
+     ],
+     "freie_stufen": 1,
+     "hoechstens_wirkungen": 2,
+     "zusaetzliche_wirkungsart": 1,
+     "wirkungsarten": [
+      "Einnahme",
+      "Blut",
+      "Kontakt"
+     ],
+     "belege": [
+      {
+       "id": "grw:regel:herstellung-regeln:alchemika-herstellen",
+       "text": "Ein Alchemikum mit Qualität 0 erhält 1 Wirkung in Höhe von 1 Stufe automatisch"
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:alchemika-herstellen",
+       "text": "Maximal können zwei unterschiedliche Wirkungen miteinander kombiniert werden."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:alchemika-herstellen",
+       "text": "Jede zusätzliche Wirkungsart erhöht die Qualität um 1."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 06.11.2026 (Herstellung, Gegenstandsqualität und Verbesserungen; Wirkungen von Strukturgebern; Anlass: Relikte im Editor)."
@@ -79547,7 +79646,18 @@
     "hinweise": [
      "Ergänzt am 06.11.2026 (Herstellung, Gegenstandsqualität und Verbesserungen; Wirkungen von Strukturgebern; Anlass: Relikte im Editor)."
     ],
-    "regelbereich": "herstellung_regeln"
+    "regelbereich": "herstellung_regeln",
+    "strukturiert": {
+     "schwierigkeit": 20,
+     "faelschung_je_qualitaet": 2,
+     "fertigkeit": "grw:fertigkeit:strassenkunde",
+     "belege": [
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-einschaetzen",
+       "text": "Die Schwierigkeit beträgt 20, bei Fälschungen 20 zuzüglich der doppelten (vorgetäuschten) Gegenstandsqualität."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 06.11.2026 (Herstellung, Gegenstandsqualität und Verbesserungen; Wirkungen von Strukturgebern; Anlass: Relikte im Editor)."
@@ -79585,7 +79695,78 @@
     "hinweise": [
      "Ergänzt am 06.11.2026 (Herstellung, Gegenstandsqualität und Verbesserungen; Wirkungen von Strukturgebern; Anlass: Relikte im Editor)."
     ],
-    "regelbereich": "herstellung_regeln"
+    "regelbereich": "herstellung_regeln",
+    "strukturiert": {
+     "schwierigkeit_grund": 20,
+     "schwierigkeit_je_qualitaet": 2,
+     "fp_je_qualitaet": 2,
+     "fp_mindestens": 1,
+     "material_teiler": 3,
+     "material_vorhanden_teiler": 10,
+     "verlauf": {
+      "verheerend": {
+       "alles_verloren": true,
+       "material_verloren": true
+      },
+      "misslungen": {
+       "fp": -1
+      },
+      "knapp_misslungen": {
+       "fp": 1,
+       "material_l_je_qualitaet": 1,
+       "material_l_mindestens": 1
+      },
+      "gelungen": {
+       "fp": 1,
+       "fp_je_eg": 1
+      },
+      "herausragend": {
+       "halbe_zeit": true
+      }
+     },
+     "faelschen": {
+      "schwierigkeit_je_qualitaet": 1,
+      "fp_je_qualitaet": 1
+     },
+     "belege": [
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-herstellen",
+       "text": "Die Schwierigkeit beträgt 20 zuzüglich der doppelten Gegenstandsqualität."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-herstellen",
+       "text": "Insgesamt müssen Fortschrittspunkte in Höhe der doppelten Gegenstandsqualität angesammelt werden (mindestens 1)."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-herstellen",
+       "text": "Sie betragen ein Drittel des Preises des fertigen Produktes."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-herstellen",
+       "text": "Ist der Handwerker bereits im Besitz des Materials, reduzieren sich die Kosten auf ein Zehntel (Verbrauchsmaterial)."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-herstellen",
+       "text": "Der Handwerker verliert nicht nur jeglichen Fortschritt, sondern auch das Rohmaterial."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-herstellen",
+       "text": "Misslungen: Der Handwerker verliert 1 angesammelten Fortschrittspunkt."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-herstellen",
+       "text": "Wenn der Handwerker zusätzliches Material im Wert von (Gegenstandsqualität) Lunaren aufwendet (mindestens 1), kann er doch noch 1 Fortschrittspunkt ansammeln."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-herstellen",
+       "text": "Gelungen: Der Handwerker erhält 1 Fortschrittspunkt +1 pro Erfolgsgrad"
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-herstellen",
+       "text": "Die Schwierigkeit beträgt aber nur 20 zuzüglich der einfachen (vorgetäuschten) Gegenstandsqualität, und es müssen auch nur Fortschrittspunkte in Höhe der einfachen (vorgetäuschten) Gegenstandsqualität angesammelt werden."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 06.11.2026 (Herstellung, Gegenstandsqualität und Verbesserungen; Wirkungen von Strukturgebern; Anlass: Relikte im Editor)."
@@ -79614,7 +79795,28 @@
     "hinweise": [
      "Ergänzt am 06.11.2026 (Herstellung, Gegenstandsqualität und Verbesserungen; Wirkungen von Strukturgebern; Anlass: Relikte im Editor)."
     ],
-    "regelbereich": "herstellung_regeln"
+    "regelbereich": "herstellung_regeln",
+    "strukturiert": {
+     "schwierigkeit_grund": 20,
+     "schwierigkeit_je_qualitaet": 1,
+     "stunden": 2,
+     "knapp_zusatz_stunden": 2,
+     "verheerend_zerstoert": true,
+     "belege": [
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-reparieren",
+       "text": "Die Schwierigkeit beträgt 20 zuzüglich der Gegenstandsqualität und nimmt 2 Stunden in Anspruch."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-reparieren",
+       "text": "Wenn der Handwerker 2 zusätzliche Stunden aufwendet, gelingt die Reparatur."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-reparieren",
+       "text": "Anstatt den Gegenstand zu reparieren, wird er irreparabel beschädigt."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 06.11.2026 (Herstellung, Gegenstandsqualität und Verbesserungen; Wirkungen von Strukturgebern; Anlass: Relikte im Editor)."
@@ -79755,7 +79957,126 @@
     "hinweise": [
      "Ergänzt am 06.11.2026 (Herstellung, Gegenstandsqualität und Verbesserungen; Wirkungen von Strukturgebern; Anlass: Relikte im Editor)."
     ],
-    "regelbereich": "herstellung_regeln"
+    "regelbereich": "herstellung_regeln",
+    "strukturiert": {
+     "verbesserungen": [
+      {
+       "name": "Bonus von 1 auf einen Schwerpunkt einer passenden Fertigkeit*, maximal +3",
+       "feld": "schwerpunkt_bonus",
+       "je": 1,
+       "kosten": 2,
+       "hoechstens": 3
+      },
+      {
+       "name": "Last -1, maximal auf die Hälfte, ohne Verlust an Haltbarkeit",
+       "feld": "last",
+       "je": -1,
+       "kosten": 1,
+       "hoechstens_haelfte": true
+      },
+      {
+       "name": "Waffenschaden +1, maximal +2",
+       "feld": "schaden",
+       "je": 1,
+       "kosten": 1,
+       "hoechstens": 2
+      },
+      {
+       "name": "Waffengeschwindigkeit -1, maximal -1",
+       "feld": "wgs",
+       "je": -1,
+       "kosten": 2,
+       "hoechstens": 1
+      },
+      {
+       "name": "Schadensreduktion +1 (maximal +1)",
+       "feld": "sr",
+       "je": 1,
+       "kosten": 2,
+       "hoechstens": 1
+      },
+      {
+       "name": "Behinderung -1 (maximal -1)",
+       "feld": "behinderung",
+       "je": -1,
+       "kosten": 2,
+       "hoechstens": 1
+      },
+      {
+       "name": "Tick-Zuschlag -1 (maximal -1)",
+       "feld": "tick_zuschlag",
+       "je": -1,
+       "kosten": 2,
+       "hoechstens": 1
+      },
+      {
+       "name": "Härte +1, maximal +2",
+       "feld": "haerte",
+       "je": 1,
+       "kosten": 1,
+       "hoechstens": 2
+      }
+     ],
+     "preise": [
+      {
+       "qualitaet": 0,
+       "gegenstand_aufschlag_l": 0,
+       "alchemikum_l": 5
+      },
+      {
+       "qualitaet": 1,
+       "gegenstand_aufschlag_l": 15,
+       "alchemikum_l": 10
+      },
+      {
+       "qualitaet": 2,
+       "gegenstand_aufschlag_l": 30,
+       "alchemikum_l": 15
+      },
+      {
+       "qualitaet": 3,
+       "gegenstand_aufschlag_l": 60,
+       "alchemikum_l": 25
+      },
+      {
+       "qualitaet": 4,
+       "gegenstand_aufschlag_l": 90,
+       "alchemikum_l": 35
+      },
+      {
+       "qualitaet": 5,
+       "gegenstand_aufschlag_l": 150,
+       "alchemikum_l": 55
+      },
+      {
+       "qualitaet": 6,
+       "gegenstand_aufschlag_l": 210,
+       "alchemikum_l": 75
+      }
+     ],
+     "je_stufe_ueber_6": {
+      "gegenstand_l": 75,
+      "alchemikum_l": 25
+     },
+     "negativ_prozent_je_stufe": 10,
+     "hoechste_qualitaet": 6,
+     "meisterwerk_qualitaet": 7,
+     "meisterwerk": [
+      "grw:meisterschaft:alchemie:meisterwerk",
+      "grw:meisterschaft:edelhandwerk:meisterwerk",
+      "grw:meisterschaft:handwerk:meisterwerk"
+     ],
+     "belege": [
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstandsqualitaet",
+       "text": "Die maximal erreichbare Qualität ist 6 (mit der Meisterschaft Meisterwerk 7)."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstandsqualitaet",
+       "text": "Es ist nicht möglich, negative und positive Qualität zu kombinieren"
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 06.11.2026 (Herstellung, Gegenstandsqualität und Verbesserungen; Wirkungen von Strukturgebern; Anlass: Relikte im Editor)."
@@ -79898,7 +80219,34 @@
     "hinweise": [
      "Ergänzt am 06.11.2026 (Herstellung, Gegenstandsqualität und Verbesserungen; Wirkungen von Strukturgebern; Anlass: Relikte im Editor)."
     ],
-    "regelbereich": "herstellung_regeln"
+    "regelbereich": "herstellung_regeln",
+    "strukturiert": {
+     "komplexitaet": {
+      "U": {
+       "name": "ungeübt"
+      },
+      "G": {
+       "name": "Geselle",
+       "meisterschaft": "Geselle"
+      },
+      "F": {
+       "name": "Fachmann",
+       "meisterschaft": "Fachmann"
+      },
+      "M": {
+       "name": "Meister",
+       "meisterschaft": "Meister"
+      },
+      "A": {
+       "name": "Anleitung",
+       "anleitung": true
+      }
+     },
+     "beleg": {
+      "id": "grw:regel:herstellung-regeln:komplexe-gegenstaende-anleitungen-und-rezepturen",
+      "text": "Tabelle Komplexität"
+     }
+    }
    },
    "hinweise": [
     "Ergänzt am 06.11.2026 (Herstellung, Gegenstandsqualität und Verbesserungen; Wirkungen von Strukturgebern; Anlass: Relikte im Editor)."
@@ -83223,7 +83571,155 @@
     "regeltext": "Kräuter suchen Überall in Lorakis wachsen nützliche Kräuter, die von Kundigen sinnvoll eingesetzt werden können. Wer sich in der Natur auskennt, findet fast überall das, was er benötigt. Probe: Einfache Probe (Naturkunde), Schwierigkeit 20 zuzüglich der Wirkung. Jede Probe benötigt 3 Stunden. Wenn ein Naturkundiger keine bestimmte Pflanze sucht, sondern einfach nur Kräuter mit einer bestimmten grundlegenden Wirkung benötigt, hängt die Schwierigkeit von der gesuchten Wirkung ab. Eine Pflanze kann maximal zwei Wirkungen besitzen. Für stärkere oder speziellere Wirkungen muss der Naturkundige eine konkrete Pflanze suchen.",
     "regelverweise": [],
     "tabelle": "kraeuterwirkungen",
-    "regelbereich": "kraeuterregeln"
+    "regelbereich": "kraeuterregeln",
+    "tabellen": [
+     {
+      "titel": "Kräuter: Wirkung und Schwierigkeit",
+      "kopf": [
+       "Wirkung",
+       "Schwierigkeit"
+      ],
+      "zeilen": [
+       [
+        "Heilung von 4 Punkten Schaden innerhalb von 1 Stunde",
+        "+5"
+       ],
+       [
+        "Heilung der nächsten Ruhephase um 3 Punkte erhöht",
+        "+3"
+       ],
+       [
+        "Heilung von Siechtum 1",
+        "+12"
+       ],
+       [
+        "Heilung von Siechtum 2 (nur gegen eine einzelne konkrete Ursache)",
+        "+18"
+       ],
+       [
+        "Behandlung eines Giftes, pro Giftgrad",
+        "+5"
+       ],
+       [
+        "Krankheitslindernd (Bonus in Höhe von 3 Punkten auf Heilkunde-Probe zum Behandeln einer Krankheit, pro Krankheitsgrad)",
+        "+3"
+       ],
+       [
+        "Wundlindernd (Bonus in Höhe von 3 Punkten auf Heilkunde-Probe zum Versorgen von Wunden)",
+        "+3"
+       ],
+       [
+        "Beruhigend (Heilung von Zustand Angsterfüllt, Panisch oder Rasend)",
+        "+3"
+       ],
+       [
+        "Giftpflanze (Einnahme 1/Blutend/30 Ticks)",
+        "+5"
+       ],
+       [
+        "Giftpflanze (Einnahme 2/Benommen/5 Minuten)",
+        "+5"
+       ]
+      ],
+      "buch_seite": 125,
+      "pdf_seite": 126,
+      "hinweis": "Ergänzt am 02.12.2026 aus GRW S. 125 (im Datenbestand fehlend)."
+     }
+    ],
+    "strukturiert": {
+     "fertigkeit": "grw:fertigkeit:naturkunde",
+     "schwierigkeit_grund": 20,
+     "stunden": 3,
+     "hoechstens_wirkungen": 2,
+     "wirkungen": [
+      {
+       "name": "Heilung von 4 Punkten Schaden innerhalb von 1 Stunde",
+       "zuschlag": 5
+      },
+      {
+       "name": "Heilung der nächsten Ruhephase um 3 Punkte erhöht",
+       "zuschlag": 3
+      },
+      {
+       "name": "Heilung von Siechtum 1",
+       "zuschlag": 12
+      },
+      {
+       "name": "Heilung von Siechtum 2 (nur gegen eine einzelne konkrete Ursache)",
+       "zuschlag": 18
+      },
+      {
+       "name": "Behandlung eines Giftes, pro Giftgrad",
+       "zuschlag": 5,
+       "je_grad": true
+      },
+      {
+       "name": "Krankheitslindernd (Bonus in Höhe von 3 Punkten auf Heilkunde-Probe zum Behandeln einer Krankheit, pro Krankheitsgrad)",
+       "zuschlag": 3,
+       "je_grad": true
+      },
+      {
+       "name": "Wundlindernd (Bonus in Höhe von 3 Punkten auf Heilkunde-Probe zum Versorgen von Wunden)",
+       "zuschlag": 3
+      },
+      {
+       "name": "Beruhigend (Heilung von Zustand Angsterfüllt, Panisch oder Rasend)",
+       "zuschlag": 3
+      },
+      {
+       "name": "Giftpflanze (Einnahme 1/Blutend/30 Ticks)",
+       "zuschlag": 5
+      },
+      {
+       "name": "Giftpflanze (Einnahme 2/Benommen/5 Minuten)",
+       "zuschlag": 5
+      }
+     ],
+     "ergebnis": {
+      "verheerend": {
+       "gegenteil": true
+      },
+      "misslungen": {
+       "anwendungen": 0
+      },
+      "knapp_misslungen": {
+       "anwendungen": 1,
+       "tage": 0.5
+      },
+      "gelungen": {
+       "anwendungen": 1,
+       "je_eg": 1,
+       "tage": 1
+      },
+      "herausragend": {
+       "anwendungen": 1,
+       "je_eg": 1,
+       "tage": 2
+      }
+     },
+     "belege": [
+      {
+       "id": "grw:regel:kraeuterregeln:kraeuter-suchen",
+       "text": "Probe: Einfache Probe (Naturkunde), Schwierigkeit 20 zuzüglich der Wirkung. Jede Probe benötigt 3 Stunden."
+      },
+      {
+       "id": "grw:regel:kraeuterregeln:kraeuter-suchen",
+       "text": "Eine Pflanze kann maximal zwei Wirkungen besitzen."
+      },
+      {
+       "id": "grw:regel:kraeuterregeln:kraeutersuche-probenergebnisse",
+       "text": "Knapp misslungen: Der Naturkundige findet zwar 1 Anwendung der Pflanze, die Pflanze behält ihre Wirkung aber nur einen halben Tag."
+      },
+      {
+       "id": "grw:regel:kraeuterregeln:kraeutersuche-probenergebnisse",
+       "text": "Gelungen: Der Naturkundige findet 1 Anwendung der Pflanze (+1 weitere pro Erfolgsgrad). Die Pflanze behält ihre Wirkung für 1 Tag."
+      },
+      {
+       "id": "grw:regel:kraeuterregeln:kraeutersuche-probenergebnisse",
+       "text": "die ihre Wirkung 2 Tage lang behalten."
+      }
+     ]
+    }
    }
   },
   {
@@ -83269,6 +83765,144 @@
     "regelverweise": [],
     "regelbereich": "kraeuterregeln"
    }
+  },
+  {
+   "id": "grw:regel:kraeuterregeln:nahrungssuche",
+   "typ": "regel",
+   "aktion": "neu",
+   "name": "Nahrungssuche (Pflanzen und Kräuter)",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     125
+    ],
+    "pdf_seiten": [
+     126
+    ],
+    "alt_id": null,
+    "kategorie_in_datenbank": "kraeuterregeln"
+   },
+   "daten": {
+    "text": "Die Natur bietet nützliche und nahrhafte Pflanzen. Wer nicht jagen will oder kann, kann versuchen, essbare Pflanzen zu finden. Probe: Einfache Probe (Naturkunde), Schwierigkeit 20. Die Probe nimmt 3 Stunden in Anspruch. Verheerend: Der Abenteurer findet keine Nahrung und gerät in Gefahr: Vielleicht stolpert er versehentlich in einen Wolfsbau, gerät in Treibsand oder scheucht ein Hornissennest auf. Misslungen: Pech gehabt. Nichts gefunden. Knapp misslungen: Der Abenteurer findet zwar eine halbe Tagesration, beschädigt aber sein Werkzeug oder seine Ausrüstung leicht, sodass sie repariert werden muss. Die Haltbarkeit beträgt 1 Tag. Gelungen: Der Abenteurer findet 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad). Die Haltbarkeit beträgt 3 Tage. Herausragend: Der Abenteurer findet nicht nur 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad), sondern auch noch besonders nahr- und schmackhafte Nahrung, die die nächtliche Heilung um 1 Punkt erhöht. Die Haltbarkeit beträgt eine Woche.",
+    "regelbereich": "kraeuterregeln",
+    "hinweise": [
+     "Ergänzt am 02.12.2026 aus GRW S. 125 (im Datenbestand fehlend)."
+    ],
+    "strukturiert": {
+     "fertigkeit": "grw:fertigkeit:naturkunde",
+     "schwierigkeit": 20,
+     "stunden": 3,
+     "ergebnis": {
+      "knapp_misslungen": {
+       "rationen": 0.5,
+       "haltbar_tage": 1
+      },
+      "gelungen": {
+       "rationen": 1,
+       "je_eg": 0.5,
+       "haltbar_tage": 3
+      },
+      "herausragend": {
+       "rationen": 1,
+       "je_eg": 0.5,
+       "haltbar_tage": 7,
+       "heilung": 1
+      }
+     },
+     "belege": [
+      {
+       "id": "grw:regel:kraeuterregeln:nahrungssuche",
+       "text": "Probe: Einfache Probe (Naturkunde), Schwierigkeit 20. Die Probe nimmt 3 Stunden in Anspruch."
+      },
+      {
+       "id": "grw:regel:kraeuterregeln:nahrungssuche",
+       "text": "Gelungen: Der Abenteurer findet 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad). Die Haltbarkeit beträgt 3 Tage."
+      },
+      {
+       "id": "grw:regel:kraeuterregeln:nahrungssuche",
+       "text": "Die Haltbarkeit beträgt eine Woche."
+      },
+      {
+       "id": "grw:regel:kraeuterregeln:nahrungssuche",
+       "text": "die die nächtliche Heilung um 1 Punkt erhöht."
+      }
+     ]
+    }
+   },
+   "hinweise": [
+    "Ergänzt am 02.12.2026 aus GRW S. 125 (im Datenbestand fehlend)."
+   ]
+  },
+  {
+   "id": "grw:regel:kraeuterregeln:zutaten-sammeln",
+   "typ": "regel",
+   "aktion": "neu",
+   "name": "Zutaten sammeln",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     125
+    ],
+    "pdf_seiten": [
+     126
+    ],
+    "alt_id": null,
+    "kategorie_in_datenbank": "kraeuterregeln"
+   },
+   "daten": {
+    "text": "Alchemisten benötigen für ihre Produkte bestimmte Zutaten. Das sind oft sonderbare und ausgefallene Dinge, aber für einfache Wirkungen (wie sie auf S. 144 beschrieben werden) können die passenden Zutaten einfach in der Natur gefunden werden. Probe: Erweiterte Probe (Naturkunde), Schwierigkeit 20 zuzüglich der Qualität des gewünschten alchemistischen Produkts. Insgesamt werden Fortschrittspunkte in Höhe der Qualität benötigt. Jede Probe nimmt 3 Stunden in Anspruch. Verheerend: Der Sammler begeht einen großen Fehler. Er glaubt, die richtigen Zutaten gefunden zu haben. Beim Versuch, diese zu einem alchemistischen Produkt zu verarbeiten, geschieht aber ein Unfall (das Gebräu verdirbt, geht in Flammen auf oder ähnliches). Misslungen: Der Sammler verliert 1 angesammelten Fortschrittspunkt pro negativem Erfolgsgrad. Knapp misslungen: Der Sammler beschädigt sein Werkzeug oder seine Ausrüstung (Haltbarkeit -2, siehe S. 180) leicht. Dennoch erhält er 1 Fortschrittspunkt. Gelungen: Der Sammler erhält 1 Fortschrittspunkt +1 pro Erfolgsgrad. Herausragend: Die Probe gelingt zusätzlich in der halben Zeit.",
+    "regelbereich": "kraeuterregeln",
+    "hinweise": [
+     "Ergänzt am 02.12.2026 aus GRW S. 125 (im Datenbestand fehlend)."
+    ],
+    "strukturiert": {
+     "fertigkeit": "grw:fertigkeit:naturkunde",
+     "schwierigkeit_grund": 20,
+     "schwierigkeit_je_qualitaet": 1,
+     "fp_je_qualitaet": 1,
+     "stunden": 3,
+     "verlauf": {
+      "verheerend": {
+       "unfall": true
+      },
+      "misslungen": {
+       "fp_je_negativem_eg": -1
+      },
+      "knapp_misslungen": {
+       "fp": 1,
+       "haltbarkeit": -2
+      },
+      "gelungen": {
+       "fp": 1,
+       "fp_je_eg": 1
+      },
+      "herausragend": {
+       "halbe_zeit": true
+      }
+     },
+     "belege": [
+      {
+       "id": "grw:regel:kraeuterregeln:zutaten-sammeln",
+       "text": "Probe: Erweiterte Probe (Naturkunde), Schwierigkeit 20 zuzüglich der Qualität des gewünschten alchemistischen Produkts. Insgesamt werden Fortschrittspunkte in Höhe der Qualität benötigt."
+      },
+      {
+       "id": "grw:regel:kraeuterregeln:zutaten-sammeln",
+       "text": "Misslungen: Der Sammler verliert 1 angesammelten Fortschrittspunkt pro negativem Erfolgsgrad."
+      },
+      {
+       "id": "grw:regel:kraeuterregeln:zutaten-sammeln",
+       "text": "Dennoch erhält er 1 Fortschrittspunkt."
+      },
+      {
+       "id": "grw:regel:kraeuterregeln:zutaten-sammeln",
+       "text": "Gelungen: Der Sammler erhält 1 Fortschrittspunkt +1 pro Erfolgsgrad."
+      }
+     ]
+    }
+   },
+   "hinweise": [
+    "Ergänzt am 02.12.2026 aus GRW S. 125 (im Datenbestand fehlend)."
+   ]
   },
   {
    "id": "grw:regel:krankheitsregeln:krankheiten",
@@ -84111,7 +84745,26 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "magie_regeln"
+    "regelbereich": "magie_regeln",
+    "strukturiert": {
+     "affinitaet": {
+      "min": 1,
+      "max": 3,
+      "nur_positiv": true,
+      "je_magieschule": true
+     },
+     "beruehrung_licht_nur_im_kampf": true,
+     "belege": [
+      {
+       "id": "grw:regel:magie-regeln:modifikatoren",
+       "text": "Affinitäten wirken stets nur positiv und auf einzelne Magieschulen. Der Modifikator kann von +1 bis +3 betragen und liegt im Ermessen des Spielleiters."
+      },
+      {
+       "id": "grw:regel:magie-regeln:modifikatoren",
+       "text": "für Zauber mit Reichweite Berührung müssen diese Modifikatoren nur im Kampf und in ähnlich unübersichtlichen Situationen angewendet werden"
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -84797,7 +85450,367 @@
    },
    "daten": {
     "regeltext": "Unbelebte Objekte Burgmauern, Türen und Alltagsgegenstände fallen alle in den Bereich der unbelebten Objekte. In den meisten Fällen dienen sie einfach zur Ausgestaltung des Hintergrundes einer Szene – es kann aber sein, dass sie unverhofft in den Mittelpunkt der Aufmerksamkeit rücken. In so einem Fall ist es nötig, unbelebte Objekte mit einigen spielrelevanten Werten zu versehen. Werte von unbelebten Objekten Unbelebte Objekte verfügen über drei Werte: Last, Härte und Haltbarkeit. Last Last ist ein Wert, der mit der Größenklasse von Lebewesen vergleichbar ist. Anstatt direkt mit Gewichts- und Größenangaben zu hantieren, umfasst Last Gewicht und Größe eines unbelebten Objektes auf abstrakte Weise. Obwohl sich der Begriff Last natürlich vor allem auf Ausrüstungsgegenstände bezieht, wird er der Einfachheit und Einheitlichkeit halber auch für andere unbelebte Objekte verwendet. Bitte bedenken Sie dabei immer, dass Last ein abstrakter Wert ist, der sich nicht direkt miteinander verrechnen lässt. So gibt es durchaus Gegenstände mit Last 0 – was nicht bedeutet, dass sie gewichtslos sind, sondern nur, dass sie klein und leicht genug sind, um (in normalen Mengen) problemlos mitgeführt zu werden. Härte Härte hängt von Verarbeitung und Material ab und beschreibt die Widerstandsfähigkeit eines unbelebten Objektes, also die Fähigkeit, Beschädigungen zu widerstehen, ohne strukturellen Schaden zu nehmen (gewissermaßen ist die Härte also das äquivalent zur Schadensreduktion für Objekte). Die Härte wird entsprechend von jedem Schaden abgezogen, der an einem unbelebten Objekt angerichtet wird. Generell gilt als Faustregel, dass ein Objekt, das ein anderes Objekt zerstören soll, mindestens die gleiche Härte aufweisen muss wie das zu zerstörende Objekt (siehe unten). Je nach Verarbeitung kann die Härte um 1 bis 2 Punkte nach oben oder unten variieren. Haltbarkeit Haltbarkeit ist eine Angabe für die „Lebenspunkte“ eines Gegenstandes. Verliert ein unbelebtes Objekt Haltbarkeit, wird es strukturell beschädigt, bis es vollkommen zerstört ist. Ähnlich wie Lebewesen haben unbelebte Objekte „Gesundheitsstufen“ (drei in ihrem Fall) und können in jeder Stufe Schaden in Höhe ihrer Haltbarkeit erleiden, bevor sie in die nächste Stufe rutschen. Die Haltbarkeit beträgt die Summe aus Last und Härte des Gegenstandes. Gegenstände mit Haltbarkeit 0 (Last und Härte je 0) sind außerordentlich filigran und zerbrechen schon bei geringster Gewalteinwirkung.",
-    "regelbereich": "objektregeln"
+    "regelbereich": "objektregeln",
+    "tabellen": [
+     {
+      "titel": "Härte von Materialien",
+      "kopf": [
+       "Material",
+       "Härte"
+      ],
+      "zeilen": [
+       [
+        "Stoff, dünnes Glas",
+        "0"
+       ],
+       [
+        "Dickes Glas",
+        "1"
+       ],
+       [
+        "Leder",
+        "1"
+       ],
+       [
+        "Dickes Leder",
+        "2"
+       ],
+       [
+        "Weiches Holz",
+        "2"
+       ],
+       [
+        "Hartes Holz",
+        "3"
+       ],
+       [
+        "Gehärtetes Leder",
+        "3"
+       ],
+       [
+        "Weicher Stein",
+        "4"
+       ],
+       [
+        "Harter Stein",
+        "5"
+       ],
+       [
+        "Eisen",
+        "6"
+       ],
+       [
+        "Stahl",
+        "7"
+       ],
+       [
+        "Mondstein",
+        "10"
+       ],
+       [
+        "Verstärkter Stahl",
+        "12"
+       ],
+       [
+        "Mondstahl",
+        "13"
+       ]
+      ],
+      "buch_seite": 179,
+      "pdf_seite": 180,
+      "hinweis": "Ergänzt am 02.12.2026 aus GRW S. 179."
+     },
+     {
+      "titel": "Beispiele für unbelebte Objekte",
+      "kopf": [
+       "Gegenstand",
+       "Last",
+       "Härte",
+       "Haltbarkeit (Last + Härte)"
+      ],
+      "zeilen": [
+       [
+        "Trinkglas",
+        "0",
+        "0",
+        "0"
+       ],
+       [
+        "Seil",
+        "1",
+        "1",
+        "2"
+       ],
+       [
+        "Türschloss",
+        "1",
+        "6",
+        "7"
+       ],
+       [
+        "Schwert",
+        "2",
+        "7",
+        "9"
+       ],
+       [
+        "Einfacher Tisch",
+        "6",
+        "2",
+        "8"
+       ],
+       [
+        "Truhe",
+        "6",
+        "2",
+        "8"
+       ],
+       [
+        "Schrank",
+        "8",
+        "2",
+        "10"
+       ],
+       [
+        "Einfache Tür",
+        "8",
+        "3",
+        "11"
+       ],
+       [
+        "Eisenbarren",
+        "4",
+        "6",
+        "10"
+       ],
+       [
+        "Stabile Tür",
+        "8",
+        "4",
+        "12"
+       ],
+       [
+        "Holzwand*",
+        "9",
+        "3",
+        "12"
+       ],
+       [
+        "Eisentür",
+        "10",
+        "6",
+        "16"
+       ],
+       [
+        "Außenportal",
+        "12",
+        "5",
+        "17"
+       ],
+       [
+        "Steinwand*",
+        "15",
+        "4",
+        "19"
+       ],
+       [
+        "Kutsche",
+        "20",
+        "3",
+        "23"
+       ],
+       [
+        "Mauerstück*",
+        "20",
+        "5",
+        "25"
+       ]
+      ],
+      "buch_seite": 179,
+      "pdf_seite": 180,
+      "hinweis": "Ergänzt am 02.12.2026 aus GRW S. 179."
+     }
+    ],
+    "strukturiert": {
+     "haltbarkeit": "last_plus_haerte",
+     "stufen": [
+      "Unbeschädigt",
+      "Angeschlagen",
+      "Demoliert"
+     ],
+     "angeschlagen_malus": 3,
+     "materialien": [
+      {
+       "name": "Stoff, dünnes Glas",
+       "haerte": 0
+      },
+      {
+       "name": "Dickes Glas",
+       "haerte": 1
+      },
+      {
+       "name": "Leder",
+       "haerte": 1
+      },
+      {
+       "name": "Dickes Leder",
+       "haerte": 2
+      },
+      {
+       "name": "Weiches Holz",
+       "haerte": 2
+      },
+      {
+       "name": "Hartes Holz",
+       "haerte": 3
+      },
+      {
+       "name": "Gehärtetes Leder",
+       "haerte": 3
+      },
+      {
+       "name": "Weicher Stein",
+       "haerte": 4
+      },
+      {
+       "name": "Harter Stein",
+       "haerte": 5
+      },
+      {
+       "name": "Eisen",
+       "haerte": 6
+      },
+      {
+       "name": "Stahl",
+       "haerte": 7
+      },
+      {
+       "name": "Mondstein",
+       "haerte": 10
+      },
+      {
+       "name": "Verstärkter Stahl",
+       "haerte": 12
+      },
+      {
+       "name": "Mondstahl",
+       "haerte": 13
+      }
+     ],
+     "beispiele": [
+      {
+       "name": "Trinkglas",
+       "last": 0,
+       "haerte": 0
+      },
+      {
+       "name": "Seil",
+       "last": 1,
+       "haerte": 1
+      },
+      {
+       "name": "Türschloss",
+       "last": 1,
+       "haerte": 6
+      },
+      {
+       "name": "Schwert",
+       "last": 2,
+       "haerte": 7
+      },
+      {
+       "name": "Einfacher Tisch",
+       "last": 6,
+       "haerte": 2
+      },
+      {
+       "name": "Truhe",
+       "last": 6,
+       "haerte": 2
+      },
+      {
+       "name": "Schrank",
+       "last": 8,
+       "haerte": 2
+      },
+      {
+       "name": "Einfache Tür",
+       "last": 8,
+       "haerte": 3
+      },
+      {
+       "name": "Eisenbarren",
+       "last": 4,
+       "haerte": 6
+      },
+      {
+       "name": "Stabile Tür",
+       "last": 8,
+       "haerte": 4
+      },
+      {
+       "name": "Holzwand",
+       "last": 9,
+       "haerte": 3,
+       "je_2qm": true
+      },
+      {
+       "name": "Eisentür",
+       "last": 10,
+       "haerte": 6
+      },
+      {
+       "name": "Außenportal",
+       "last": 12,
+       "haerte": 5
+      },
+      {
+       "name": "Steinwand",
+       "last": 15,
+       "haerte": 4,
+       "je_2qm": true
+      },
+      {
+       "name": "Kutsche",
+       "last": 20,
+       "haerte": 3
+      },
+      {
+       "name": "Mauerstück",
+       "last": 20,
+       "haerte": 5,
+       "je_2qm": true
+      }
+     ],
+     "nahkampf_schwierigkeit_aenderung": -5,
+     "werkzeug_mindest_last_gross": 3,
+     "belege": [
+      {
+       "id": "grw:regel:objektregeln:werte-unbelebter-objekte",
+       "text": "Die Haltbarkeit beträgt die Summe aus Last und Härte des Gegenstandes."
+      },
+      {
+       "id": "grw:regel:objektregeln:gesundheitsstufen-und-zerstoerung",
+       "text": "Objekte besitzen drei „Gesundheitsstufen“: Unbeschädigt, Angeschlagen und Demoliert. In jeder Stufe verfügen Objekte über Punkte in Höhe ihrer Haltbarkeit."
+      },
+      {
+       "id": "grw:regel:objektregeln:gesundheitsstufen-und-zerstoerung",
+       "text": "Verliert ein Objekt sämtliche Haltbarkeit, ist es völlig zerstört."
+      },
+      {
+       "id": "grw:regel:objektregeln:objekte-beschaedigen",
+       "text": "Vom angerichteten Schaden wird die Härte des Objekts abgezogen. Den Rest verliert das Objekt an Haltbarkeit."
+      },
+      {
+       "id": "grw:regel:objektregeln:objekte-beschaedigen",
+       "text": "reduzieren Sie die dort angegebenen Werte aufgrund des deutlich leichteren Treffens im Nahkampf um je 5 Punkte."
+      },
+      {
+       "id": "grw:regel:objektregeln:zerstoerung-von-objekten",
+       "text": "also mindestens eine Last von 3 besitzen."
+      }
+     ]
+    }
    }
   },
   {
@@ -87156,7 +88169,195 @@
       ]
      }
     ],
-    "regelbereich": "zauber_regeln"
+    "regelbereich": "zauber_regeln",
+    "strukturiert": {
+     "wirkungen": [
+      {
+       "name": "+1 auf geistigen Widerstand, maximal +3",
+       "kosten": 2,
+       "voraussetzung": "Meisterschaft Zauberfinger in Bann- oder Schutzmagie",
+       "art": "gw",
+       "je": 1,
+       "hoechstens": 3,
+       "nur_strukturgeber": true
+      },
+      {
+       "name": "+1 auf körperlichen Widerstand, maximal +3",
+       "kosten": 2,
+       "voraussetzung": "Meisterschaft Zauberfinger in Bann- oder Schutzmagie",
+       "art": "kw",
+       "je": 1,
+       "hoechstens": 3,
+       "nur_strukturgeber": true
+      },
+      {
+       "name": "Zauberverankerung des Zaubergrades 0",
+       "kosten": 1,
+       "voraussetzung": "Kenntnis des Zaubers, Meisterschaft Zauberfinger oder Schriftrollen erstellen I",
+       "art": "zauber",
+       "grad": 0
+      },
+      {
+       "name": "Zauberverankerung des Zaubergrades 1",
+       "kosten": 2,
+       "voraussetzung": "Kenntnis des Zaubers, Meisterschaft Zauberfinger oder Schriftrollen erstellen I",
+       "art": "zauber",
+       "grad": 1
+      },
+      {
+       "name": "Zauberverankerung des Zaubergrades 2",
+       "kosten": 3,
+       "voraussetzung": "Kenntnis des Zaubers, Meisterschaft Wunderwirker oder Schriftrollen erstellen II",
+       "art": "zauber",
+       "grad": 2
+      },
+      {
+       "name": "Zauberverankerung des Zaubergrades 3",
+       "kosten": 4,
+       "voraussetzung": "Kenntnis des Zaubers, Meisterschaft Wunderwirker oder Schriftrollen erstellen II",
+       "art": "zauber",
+       "grad": 3
+      },
+      {
+       "name": "Zauberverankerung des Zaubergrades 4",
+       "kosten": 5,
+       "voraussetzung": "Kenntnis des Zaubers, Meisterschaft Artefaktmeister oder Schriftrollen erstellen III",
+       "art": "zauber",
+       "grad": 4
+      },
+      {
+       "name": "Zauberverankerung des Zaubergrades 5",
+       "kosten": 6,
+       "voraussetzung": "Kenntnis des Zaubers, Meisterschaft Artefaktmeister oder Schriftrollen erstellen III",
+       "art": "zauber",
+       "grad": 5
+      }
+     ],
+     "preise_strukturgeber": [
+      {
+       "qualitaet": 1,
+       "aufschlag_l": 15
+      },
+      {
+       "qualitaet": 2,
+       "aufschlag_l": 30
+      },
+      {
+       "qualitaet": 3,
+       "aufschlag_l": 60
+      },
+      {
+       "qualitaet": 4,
+       "aufschlag_l": 90
+      },
+      {
+       "qualitaet": 5,
+       "aufschlag_l": 150
+      },
+      {
+       "qualitaet": 6,
+       "aufschlag_l": 210
+      }
+     ],
+     "preise_einmalig": [
+      {
+       "grad": 0,
+       "preis_l": 3
+      },
+      {
+       "grad": 1,
+       "preis_l": 6
+      },
+      {
+       "grad": 2,
+       "preis_l": 12
+      },
+      {
+       "grad": 3,
+       "preis_l": 18
+      },
+      {
+       "grad": 4,
+       "preis_l": 24
+      },
+      {
+       "grad": 5,
+       "preis_l": 30
+      }
+     ],
+     "einmalig_l_je_grad": 6,
+     "einmalig_mindestens_l": 3,
+     "namen": {
+      "strukturgeber": "Strukturgeber",
+      "einmalig": "Schriftrolle"
+     },
+     "qualitaet_min": 1,
+     "qualitaet_max": 6,
+     "nur_hoechster_widerstand": true,
+     "herstellung": {
+      "schwierigkeit_grund": 20,
+      "schwierigkeit_je_qualitaet": 2,
+      "fp_je_qualitaet": 2,
+      "fp_mindestens": 1,
+      "material_teiler": 3,
+      "fokus_je_widerstandspunkt": 2,
+      "verlauf": {
+       "verheerend": {
+        "alles_verloren": true,
+        "patzertabelle": true
+       },
+       "misslungen": {
+        "fp_je_negativem_eg": -1
+       },
+       "knapp_misslungen": {
+        "fp": 1,
+        "fokus_je_qualitaet": 1,
+        "fokus_mindestens": 1
+       },
+       "gelungen": {
+        "fp": 1,
+        "fp_je_eg": 1
+       }
+      }
+     },
+     "ausloesen": {
+      "fertigkeit": "grw:fertigkeit:arkane-kunde"
+     },
+     "belege": [
+      {
+       "id": "grw:regel:zauber-regeln:artefakte-und-schriftrollen",
+       "text": "Die Artefaktqualität beträgt zwischen 1 und 6."
+      },
+      {
+       "id": "grw:regel:zauber-regeln:artefakte-und-schriftrollen",
+       "text": "Es gilt nur der höchste Bonus bei mehreren entsprechenden Artefakten."
+      },
+      {
+       "id": "grw:regel:zauber-regeln:artefakte-und-schriftrollen",
+       "text": "Die Preise einer Schriftrolle betragen den Zaubergrad des darin eingewirkten Zaubers mal 6 in Lunaren, mindestens aber 3 Lunare."
+      },
+      {
+       "id": "grw:regel:zauber-regeln:artefakte-und-schriftrollen",
+       "text": "Die Schwierigkeit beträgt 20 zuzüglich der doppelten Artefaktqualität. Insgesamt müssen Fortschrittspunkte in Höhe der doppelten Artefaktqualität angesammelt werden (mindestens 1)."
+      },
+      {
+       "id": "grw:regel:zauber-regeln:artefakte-und-schriftrollen",
+       "text": "Bei verbessertem Widerstand 2 Punkte pro Bonuspunkt, bei Zauberverankerung in Höhe der Zauberkosten (kanalisierte Punkte werden lediglich erschöpft)."
+      },
+      {
+       "id": "grw:regel:zauber-regeln:artefakte-und-schriftrollen",
+       "text": "Misslungen: Der Zauberer verliert Fortschrittspunkte in Höhe der negativen Erfolgsgrade."
+      },
+      {
+       "id": "grw:regel:zauber-regeln:artefakte-und-schriftrollen",
+       "text": "Wenn der Zauberer zusätzliche Fokuskosten in Höhe von [Artefaktqualität] Punkten erschöpft (mindestens 1), kann er doch noch 1 Fortschrittspunkt ansammeln."
+      },
+      {
+       "id": "grw:regel:zauber-regeln:artefakte-und-schriftrollen",
+       "text": "Probe: Einfache Probe (Arkane Kunde). Die Schwierigkeit ist die Schwierigkeit des verankerten Zaubers."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Bei der Prüfung am 28.10.2026 ergänzt (Regeltext fehlte in der Datenbank).",

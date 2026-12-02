@@ -30,7 +30,7 @@ const Zahl: React.FC<{ wert: string; setze: (s: string) => void; testid?: string
 );
 
 /** Probe mit Ergebnis von Hand oder Standardwurf (Fertigkeitswert + Wundabzug) */
-const Probe: React.FC<{ fertigkeit: string; schwierigkeit: number; onErgebnis: (e: ProbenErgebnis | null) => void; testid: string }> = ({ fertigkeit, schwierigkeit, onErgebnis, testid }) => {
+export const Probe: React.FC<{ fertigkeit: string; schwierigkeit: number; onErgebnis: (e: ProbenErgebnis | null) => void; testid: string }> = ({ fertigkeit, schwierigkeit, onErgebnis, testid }) => {
   const { calc } = useCharacter();
   const [wert, setWert] = useState('');
   const [e, setE] = useState<ProbenErgebnis | null>(null);

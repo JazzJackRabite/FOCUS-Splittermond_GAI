@@ -1,5 +1,7 @@
 import { Dialogfenster, Dialoghintergrund, Wahlknopf, Knopf, Reiter } from '../../fundament';
 import React, { useState, useMemo } from 'react';
+import { Werkstatt } from './Werkstatt';
+import { artefaktRegeln } from '../../regelwerk/handwerk';
 import {
   Package,
   Coins,
@@ -94,6 +96,7 @@ export const InventoryView: React.FC = () => {
 
   // Edit item state
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
+  const [werkstattOffen, setWerkstattOffen] = useState(false);
 
   // Filtered inventory items
   const filteredItems = useMemo(() => {
@@ -444,6 +447,10 @@ export const InventoryView: React.FC = () => {
             <Plus size={14} className="text-gold" />
             <span>Gegenstand</span>
           </Knopf>
+          <Knopf onClick={() => setWerkstattOffen(true)} className="text-xs font-bold shrink-0 whitespace-nowrap" data-testid="werkstatt-oeffnen"
+            title="Herstellen, Reparieren, Kräuter, Strukturgeber (GRW S. 125, 141–145, 254–255)">
+            Werkstatt
+          </Knopf>
         </div>
       </div>
 
@@ -485,6 +492,16 @@ export const InventoryView: React.FC = () => {
                     {item.price && (
                       <span className="text-[11px] text-leise font-medium">
                         Preis: {item.price}
+                      </span>
+                    )}
+                    {(item.qualitaet ?? 0) !== 0 && (
+                      <span className="text-[11px] bg-erhoeht text-schrift font-medium px-2 py-0.5 rounded-knopf border border-gold" title={(item.verbesserungen ?? []).join(', ')} data-testid="item-qualitaet">
+                        Qualität {item.qualitaet}
+                      </span>
+                    )}
+                    {item.artefakt && (
+                      <span className="text-[11px] bg-magie-grund text-schrift font-medium px-2 py-0.5 rounded-knopf border border-magie">
+                        {item.artefakt.art === 'einmalig' ? artefaktRegeln()?.namen.einmalig : `${artefaktRegeln()?.namen.strukturgeber ?? ''} ${item.artefakt.qualitaet}`}
                       </span>
                     )}
                     <SourceBadge
@@ -1237,6 +1254,7 @@ export const InventoryView: React.FC = () => {
           </Dialogfenster>
         </Dialoghintergrund>
       )}
+      {werkstattOffen && <Werkstatt onClose={() => setWerkstattOffen(false)} />}
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import { artefaktWiderstand } from '../regelwerk/handwerk';
 import { aktiverKatalog } from '../regelwerk/bruecke';
 import { freieZauberGrade } from '../regelwerk/abgeleitet';
 import { wundstufenVerschiebung } from '../regelwerk/zustaende';
@@ -125,7 +126,7 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
     .filter((s) => s.source === 'xp')
     .reduce((a, b) => a + (Number(b.level) || 1) * (Number(b.pointCost) || 1), 0);
   const resourceXpPoints = resourcesList
-    .reduce((a, b) => a + (b.source === 'xp' ? (Number(b.level) || 1) : (Number(b.xpStufen) || 0)), 0);
+    .reduce((a, b) => a + (b.source === 'xp' ? (Number(b.level) || 1) - (Number(b.belohnungStufen) || 0) : b.source === 'creation' ? (Number(b.xpStufen) || 0) : 0), 0);
 
   xpSpent += strengthXpPoints * calculateItemCost('strength', 1) + resourceXpPoints * calculateItemCost('resource', 1);
 
@@ -236,7 +237,9 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
   }
 
   // 5c. Relikte im Besitz: Bonus auf GW/KW (Strukturgeber, GRW S. 254: nur der höchste Bonus zählt), nur mit Regelpaketen
-  const reliktBoni = regelwerk ? reliktWiderstandFuerCharakter(state) : {};
+  const reliktBoni: Record<string, { summe: number; quellen: { name: string; wert: number }[] }> = regelwerk ? { ...reliktWiderstandFuerCharakter(state) } : {};
+  // selbst gefertigte Strukturgeber (Werkstatt): auch hier zählt je Wert nur der höchste Bonus
+  if (regelwerk) for (const [wert, b] of Object.entries(artefaktWiderstand(state.inventory ?? []))) if (!reliktBoni[wert] || b.summe > reliktBoni[wert].summe) reliktBoni[wert] = b;
   for (const [wert, b] of Object.entries(reliktBoni)) {
     if (wert in derived) (derived as unknown as Record<string, number>)[wert] += b.summe;
   }
@@ -302,7 +305,7 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
     }, 0);
   const resourcePoints = resourcesList
     .filter((r) => r.source === 'creation')
-    .reduce((a, b) => a + (Number(b.level) || 1) - (Number(b.xpStufen) || 0), 0);
+    .reduce((a, b) => a + (Number(b.level) || 1) - (Number(b.xpStufen) || 0) - (Number(b.belohnungStufen) || 0), 0);
   const languagePoints = languagesList
     .filter((l) => l.source === 'creation' && !l.isFree)
     .reduce((a, b) => {

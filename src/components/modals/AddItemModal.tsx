@@ -25,6 +25,7 @@ interface StrengthData {
 interface ResourceData {
   name: string;
   maxStufe?: number;
+  minStufe?: number;
   mehrfach?: boolean;
   desc?: string;
   source?: string;
@@ -58,6 +59,8 @@ interface AddItemModalProps {
     isFree: boolean,
     /** Ressource: Index des vorhandenen Eintrags, dessen Stufe steigt (statt eines neuen Eintrags) */
     zielIndex?: number,
+    /** Ressource als Belohnung der Spielleitung ohne EP (GRW S. 75, 261) */
+    belohnung?: boolean,
   ) => void;
   mode: AppMode;
   type: 'strength' | 'resource' | 'weakness' | 'language';
@@ -127,6 +130,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
   const [customSource, setCustomSource] = useState('');
   const [desc, setDesc] = useState('');
   const [level, setLevel] = useState(1);
+  const [belohnung, setBelohnung] = useState(false);
   const [isMotherTongue, setIsMotherTongue] = useState(false);
 
   const filteredItems = useMemo(() => {
@@ -174,6 +178,10 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
   const zielIndex: number | undefined = !vorhandeneIdx.length ? undefined
     : resMehrfach ? (zielWahl === 'neu' ? undefined : Number(zielWahl)) : vorhandeneIdx[0].i;
   const resMax = (currentItemData as ResourceData | null)?.maxStufe ?? 6;
+  // Kernressourcen dürfen bei der Erschaffung negativ werden (GRW S. 24), bis zur niedrigsten Stufe der Tabelle; 0 wird übersprungen
+  const resMin = isResource && mode === 'creation' && zielIndex === undefined ? Math.min(1, (currentItemData as ResourceData | null)?.minStufe ?? 1) : 1;
+  const runter = (l: number) => (l - 1 === 0 && resMin < 0 ? -1 : Math.max(resMin, l - 1));
+  const hoch = (l: number) => (l + 1 === 0 ? 1 : Math.min(maxLevel, l + 1));
   const maxLevel = zielIndex !== undefined
     ? Math.max(1, Math.min(resMehrfach ? resMax : (sperre?.restStufen ?? resMax), resMax - (Number(existingItems[zielIndex]?.level) || 0)))
     : sperre ? Math.max(1, sperre.restStufen) : (isStrength ? 1 : 6);
@@ -198,7 +206,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
     currentCost = isMotherTongue ? 0 : level * pointCost;
   } else {
     if (isLanguage) currentCost = 5;
-    else currentCost = level * pointCost * xpMultiplier;
+    else currentCost = isResource && belohnung ? 0 : level * pointCost * xpMultiplier;
   }
 
   const isAffordable =
@@ -247,7 +255,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
     }
 
     if (zielVoll && !hausregeln) return;
-    onAdd(name, level, finalDesc, pointCost, source, page, isFree, zielIndex);
+    onAdd(name, level, finalDesc, pointCost, source, page, isFree, zielIndex, isResource && mode !== 'creation' && belohnung);
     onClose();
   };
 
@@ -434,7 +442,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                 <label className="block text-xs uppercase text-leise mb-1">Stufe / Wert</label>
                 <div className="flex items-center space-x-3">
                   <Knopf nurSymbol
-                    onClick={() => setLevel(Math.max(1, level - 1))}
+                    onClick={() => setLevel(runter(level))}
                     className="shrink-0"
                   >
                     -
@@ -446,7 +454,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                     className="w-12 text-center font-bold p-1 border-none bg-transparent text-schrift"
                   />
                   <Knopf nurSymbol
-                    onClick={() => setLevel(Math.min(maxLevel, level + 1))}
+                    onClick={() => setLevel(hoch(level))}
                     className="shrink-0"
                   >
                     +
@@ -464,6 +472,15 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
             </div>
           )}
 
+          {isResource && mode !== 'creation' && (
+            <label className="flex items-center gap-2 text-xs text-schrift" title="GRW S. 75, 261: Die Spielleitung kann Ressourcenpunkte als Belohnung für erlebte Abenteuer verteilen">
+              <input type="checkbox" checked={belohnung} onChange={(e) => setBelohnung(e.target.checked)} data-testid="ressource-belohnung" />
+              Belohnung der Spielleitung (ohne EP)
+            </label>
+          )}
+          {isResource && mode === 'creation' && level < 0 && (
+            <div className="text-xs text-leise" data-testid="ressource-negativ">Negative Kernressource: gibt {-level} Punkt(e) für andere Ressourcen frei, nur mit Zustimmung der Spielleitung (GRW S. 24).</div>
+          )}
           {isLanguage && !isMotherTongue && mode !== 'creation' && (
             <div className="text-right">
               <div className="text-xs uppercase text-leise font-semibold">Kosten</div>

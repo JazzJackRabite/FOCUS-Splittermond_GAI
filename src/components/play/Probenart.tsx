@@ -48,7 +48,7 @@ export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit,
   const stufen = schwierigkeitsstufen();
   const vr = vergleichsRegeln(), zr = zusammenarbeitRegeln(), er = erweiterteRegeln();
   const { liste, setze } = useErweiterte();
-  const eigene = liste.filter((p) => p.fertigkeit === fertigkeit);
+  const eigene = liste.filter((p) => p.fertigkeit === fertigkeit && !p.projekt);
   const [ziel, setZiel] = useState('');
   const arten: { id: ProbenArt; text: string; da: boolean; titel: string }[] = [
     { id: 'einfach', text: 'Einfach', da: true, titel: 'Einzelne Probe gegen die Schwierigkeit' },

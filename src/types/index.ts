@@ -59,6 +59,8 @@ export interface Spell {
   probeFertigkeit?: string;
   /** Name des Relikts, aus dem der Zauber ausgelöst wird */
   ausRelikt?: string;
+  /** Inventareintrag eines einmaligen Strukturgebers: nach dem Wirken verbraucht (GRW S. 254) */
+  verbrauchtNachWirken?: string;
 }
 
 export interface ItemEntry {
@@ -74,6 +76,8 @@ export interface ItemEntry {
   onlyCreation?: boolean;
   /** Ressource: mit EP gekaufte Stufen auf einem Eintrag aus der Erschaffung (in `level` enthalten) */
   xpStufen?: number;
+  /** Ressource: Stufen als Belohnung der Spielleitung ohne EP (GRW S. 75, 261; in `level` enthalten) */
+  belohnungStufen?: number;
 }
 
 // ============================================================
@@ -164,6 +168,8 @@ export interface ErweiterteProbe {
   gegnerFp?: number;
   /** verheerend misslungen: alle Fortschrittspunkte verloren, Probe misslungen */
   gescheitert?: boolean;
+  /** Projekt der Werkstatt (GRW S. 125, 143–144, 255): eigene Regeln für den Fortschritt, Ergebnis als Gegenstand */
+  projekt?: { art: 'herstellen' | 'alchemie' | 'artefakt' | 'zutaten'; qualitaet: number; name: string; ergebnis?: InventoryItem; materialTelare?: number };
 }
 
 // ============================================================
@@ -202,6 +208,11 @@ export interface InventoryItem {
   beschaedigung?: 'angeschlagen' | 'demoliert';
   /** mit der falschen Hand bzw. als zweite Waffe geführt (GRW S. 171): WGS steigt */
   falscheHand?: boolean;
+  /** Gegenstandsqualität (GRW S. 142–143) mit den gewählten Verbesserungen */
+  qualitaet?: number;
+  verbesserungen?: string[];
+  /** Strukturgeber, dauerhaft oder einmalig (GRW S. 254–255): Widerstandsbonus und verankerte Zauber */
+  artefakt?: { art: 'strukturgeber' | 'einmalig'; qualitaet: number; gw?: number; kw?: number; zauber?: { id: string; grad: number }[] };
 }
 
 export interface Money {
@@ -407,7 +418,7 @@ export type CharacterAction =
   | { type: 'ADD_STRENGTH'; payload: ItemEntry }
   | { type: 'REMOVE_STRENGTH'; payload: number }
   | { type: 'ADD_RESOURCE'; payload: ItemEntry }
-  | { type: 'RESOURCE_STEIGERN'; payload: { index: number; stufen: number } }
+  | { type: 'RESOURCE_STEIGERN'; payload: { index: number; stufen: number; belohnung?: boolean } }
   | { type: 'SCHWAECHEN_HG'; payload: number }
   | { type: 'REMOVE_RESOURCE'; payload: number }
   | { type: 'ADD_WEAKNESS'; payload: ItemEntry }

@@ -101,7 +101,8 @@ function ausPaket(k: Katalog): Listen | null {
       const punkte = offen ? [] : (t?.zeilen ?? []).map((z) => z.punkte).filter((p): p is number => typeof p === 'number');
       const stufen = t?.zeilen?.length ? `\n\nStufenübersicht:\n${t.zeilen.map((z) => `Stufe ${z.werte[0]}: ${z.werte.slice(1).join(' - ')}`).join('\n')}` : '';
       L.ressourcen.push({ name: e.name, source: kurz, page: seite(e) ?? 0, desc: `${d.beschreibung ?? ''}${stufen}`,
-        ...(punkte.length ? { maxStufe: Math.max(...punkte) } : {}), ...(d.mehrfach_erwerbbar ? { mehrfach: true } : {}) });
+        ...(punkte.length ? { maxStufe: Math.max(...punkte) } : {}), ...(punkte.length && Math.min(...punkte) < 0 && d.art === 'kern' ? { minStufe: Math.min(...punkte) } : {}),
+        ...(d.mehrfach_erwerbbar ? { mehrfach: true } : {}) });
     } else if (e.typ === 'sprache') {
       L.sprachen.push({ name: e.name, source: kurz, page: seite(e) ?? 0, family: d.untergruppe ?? d.familie ?? undefined });
     } else if (e.typ === 'mondzeichen') {
@@ -360,7 +361,7 @@ export function vermoegenName(k: Katalog | null = aktiverKatalog()): string | nu
 export function erschaffungsVermoegen(liste: ItemEntry[], k: Katalog | null = aktiverKatalog()): number {
   const name = vermoegenName(k);
   if (!name) return 0;
-  return liste.filter((r) => r.name === name && r.source === 'creation').reduce((s, r) => s + (Number(r.level) || 0) - (Number(r.xpStufen) || 0), 0);
+  return liste.filter((r) => r.name === name && r.source === 'creation').reduce((s, r) => s + (Number(r.level) || 0) - (Number(r.xpStufen) || 0) - (Number(r.belohnungStufen) || 0), 0);
 }
 
 const MUENZE: Record<string, keyof Money> = { solar: 'solare', solare: 'solare', lunar: 'lunare', lunare: 'lunare', telar: 'telare', telare: 'telare' };

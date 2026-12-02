@@ -362,6 +362,28 @@ export function reliktWiderstand(relikte: Relikt[], inventar: Array<{ id: string
   return out;
 }
 
+/** Zauber aus dem Paket als wirkbarer Zauber mit eigener Probenfertigkeit (Relikte, Strukturgeber; GRW S. 254–255) */
+export function zauberZumWirken(k: Katalog, zauber: string, grad: number | undefined, fert: string, quelle: string): Spell | null {
+  const z = k.get(zauber) ?? k.nachTyp('zauber').find(e => e.name === zauber);
+  if (!z || z.typ !== 'zauber') return null;
+  const d = z.daten as D;
+  const schulen = (d.schulen ?? []) as Array<{ id: string; schule: string; grad: number | null }>;
+  const s = schulen.find(x => x.grad === (grad ?? 0)) ?? schulen[0];
+  const sw = d.schwierigkeit_strukturiert as { art?: string; wert?: number } | undefined;
+  const spell: Spell = {
+    name: z.name, school: (s && k.get(s.id)?.name) ?? s?.schule ?? '', grade: grad ?? s?.grad ?? 0, cost: txt(d.kosten),
+    castTime: txt(d.zauberdauer) || undefined, range: txt(d.reichweite) || undefined, duration: txt(d.wirkungsdauer) || undefined,
+    target: (d.typus ?? []).join(', ') || undefined,
+    description: [txt(d.wirkung), txt(d.erfolgsgrade) ? `Erfolgsgrade:\n${txt(d.erfolgsgrade)}` : ''].filter(Boolean).join('\n\n'),
+    page: (z.quelle.buch_seiten ?? [])[0], source: k.pakete[z.quelle.paket]?.kuerzel ?? z.quelle.paket.toUpperCase(),
+    difficulty: txt(d.schwierigkeit) || undefined,
+    ...(sw?.art === 'fest' && typeof sw.wert === 'number' ? { difficultyType: 'fest' as const, difficultyValue: sw.wert }
+      : sw?.art && ['VTD', 'GW', 'KW'].includes(sw.art) ? { difficultyType: sw.art as 'VTD' | 'GW' | 'KW' } : {}),
+    probeFertigkeit: fert, ausRelikt: quelle,
+  };
+  return spell;
+}
+
 export interface ReliktZauber { relikt: Relikt; spell: Spell; ausloesung: NonNullable<BausteinInfo['ausloesung']> }
 
 /** Zauber aus Zauberverankerungen der Relikte im Besitz, als Zauber zum Wirken (Probe auf die Fertigkeit der Auslösung) */
@@ -375,24 +397,9 @@ export function reliktZauber(k: Katalog | null, relikte: Relikt[], inventar: Arr
     for (const w of r.bausteine) {
       const b = nachId.get(w.id);
       if (!b?.ausloesung || !w.auswahl) continue;
-      const z = k.get(w.auswahl) ?? k.nachTyp('zauber').find(e => e.name === w.auswahl);
-      if (!z || z.typ !== 'zauber') continue;
-      const d = z.daten as D;
-      const schulen = (d.schulen ?? []) as Array<{ id: string; schule: string; grad: number | null }>;
-      const s = schulen.find(x => x.grad === (w.grad ?? 0)) ?? schulen[0];
       const fert = k.get(b.ausloesung.fertigkeit)?.name ?? b.ausloesung.fertigkeit;
-      const sw = d.schwierigkeit_strukturiert as { art?: string; wert?: number } | undefined;
-      const spell: Spell = {
-        name: z.name, school: (s && k.get(s.id)?.name) ?? s?.schule ?? '', grade: w.grad ?? s?.grad ?? 0, cost: txt(d.kosten),
-        castTime: txt(d.zauberdauer) || undefined, range: txt(d.reichweite) || undefined, duration: txt(d.wirkungsdauer) || undefined,
-        target: (d.typus ?? []).join(', ') || undefined,
-        description: [txt(d.wirkung), txt(d.erfolgsgrade) ? `Erfolgsgrade:\n${txt(d.erfolgsgrade)}` : ''].filter(Boolean).join('\n\n'),
-        page: (z.quelle.buch_seiten ?? [])[0], source: k.pakete[z.quelle.paket]?.kuerzel ?? z.quelle.paket.toUpperCase(),
-        difficulty: txt(d.schwierigkeit) || undefined,
-        ...(sw?.art === 'fest' && typeof sw.wert === 'number' ? { difficultyType: 'fest' as const, difficultyValue: sw.wert }
-          : sw?.art && ['VTD', 'GW', 'KW'].includes(sw.art) ? { difficultyType: sw.art as 'VTD' | 'GW' | 'KW' } : {}),
-        probeFertigkeit: fert, ausRelikt: r.name,
-      };
+      const spell = zauberZumWirken(k, w.auswahl, w.grad, fert, r.name);
+      if (!spell) continue;
       out.push({ relikt: r, spell, ausloesung: b.ausloesung });
     }
   }

@@ -1566,3 +1566,31 @@ verzögern (15 Ticks) mit der Meisterschaft; Überzahl: Koloss zählt wie seine 
 (`sonderlagen`), `components/play/Umgebung.tsx`.
 
 Tests: probenarten, aussenschaden, kampfsonderlagen (25 neue). Paketfeld `helfer_*` heißt jetzt `hilfe_*` (Grimoire-Namenstest).
+
+## Stand 74 (02.12.2026): Handwerk, Sammeln, Objekte, Strukturgeber, Ressourcen
+
+**Werkstatt (Inventar → „Werkstatt“).** Herstellen (GRW S. 142–144): Gegenstand aus Katalog oder Inventar wählen,
+Verbesserungen mit Kosten und Höchstwerten (Schaden, WGS, SR, Behinderung, Tick-Zuschlag, Last, Härte, Schwerpunkt-Bonus),
+Qualität bis 6 (mit Meisterwerk 7), Schwierigkeit 20 + 2 × Q, FP 2 × Q, Preis und Materialkosten, Verfügbarkeit (je 2 Q eine
+Stufe), Komplexität; Fälschen mit einfacher Qualität. Projekte laufen als erweiterte Probe mit dem Verlauf aus dem Paket
+(misslungen −1 FP, knapp +1 FP gegen Material, verheerend alles verloren, herausragend halbe Zeit) und landen fertig mit den
+geänderten Werten im Inventar. Alchemie (S. 144): Wirkungen, freie Stufe, zwei Wirkungen, Anwendungsarten. Strukturgeber
+(S. 254–255): Widerstand und Zauberverankerung (dauerhaft oder einmalig), Artefaktqualität, Preise, Herstellung mit
+Magieschule; fertige Strukturgeber geben GW/KW (nur der höchste Bonus, zusammen mit Relikten) und ihre Zauber erscheinen in
+„Kampf & Magie“ mit Probe auf Arkane Kunde, einmalige werden nach dem Wirken verbraucht. Reparieren (20 + Q, knapp mit 2
+Stunden mehr) hebt die Beschädigung auf; Einschätzen (Fälschung + 2 × Q). Kräuter suchen, Zutaten sammeln, Nahrungssuche
+(S. 125) mit Ergebnis ins Inventar. Tür, Truhe, Mauer (S. 179–180): Beispiele und Härte der Materialien, Treffer minus Härte,
+Stufen Unbeschädigt/Angeschlagen/Demoliert/zerstört. `regelwerk/handwerk.ts`, `features/inventory/Werkstatt.tsx`.
+
+**Daten.** Die Wirkungstabelle der Kräuter, Zutaten sammeln, Nahrungssuche, die Härte der Materialien und die Beispielobjekte
+fehlten im GRW-Datenbestand und kommen mit Buchtext über `kernregeln.py` ins Paket.
+
+**Ressourcen und Schwächen.** Kernressourcen lassen sich bei der Erschaffung bis zur niedrigsten Stufe der Tabelle senken
+(−2, GRW S. 24; Hinweis auf die Zustimmung der Spielleitung, Punkte werden frei). In der Steigerung gibt es „Belohnung der
+Spielleitung (ohne EP)“ für Ressourcen (S. 75, 261; Feld `belohnungStufen`). Bei den Splitterpunkten: „Schwäche ausgespielt
++1 SP“ je Schwäche (S. 81, 83), auch über den Startwert hinaus.
+
+**Zauber.** Affinität des Ortes +1 bis +3 im Zauberdialog (S. 198).
+
+Tests: handwerk.test.tsx (15). Hinweis: Grimoire-Eintragsnamen vermieden (Arten heißen intern `strukturgeber`/`einmalig`,
+Anzeigenamen aus dem Paket).

@@ -32,7 +32,7 @@ export function useItemHandlers({ state, calc, dispatch }: ItemHandlersParams) {
 
   const addListEntry = useCallback((
     type: string, name: string, level: number, desc: string,
-    pointCost: number, source: string, page: number | undefined, isFree = false, zielIndex?: number,
+    pointCost: number, source: string, page: number | undefined, isFree = false, zielIndex?: number, belohnung = false,
   ) => {
     const sourceMode = mode;
     if (type === 'weakness') {
@@ -58,7 +58,7 @@ export function useItemHandlers({ state, calc, dispatch }: ItemHandlersParams) {
     if (mode === 'creation') {
       cost = isFree ? 0 : level * pointCost;
     } else {
-      cost = type === 'language' ? 5 : level * pointCost * multiplier;
+      cost = type === 'language' ? 5 : belohnung ? 0 : level * pointCost * multiplier;
     }
     if (mode === 'creation') {
       if (type === 'strength' && creationUsage.strength + cost > creationUsage.strengthLimit && regelverstoss('Nicht genügend Punkte!')) return;
@@ -66,9 +66,10 @@ export function useItemHandlers({ state, calc, dispatch }: ItemHandlersParams) {
     } else {
       if (xpAvailable < cost && regelverstoss('Nicht genügend EP!')) return;
     }
-    const newItem: ItemEntry = { name, level, source: sourceMode, desc, pointCost, isFree, sourceRef: source, page };
+    const newItem: ItemEntry = { name, level, source: belohnung ? 'belohnung' : sourceMode, desc, pointCost, isFree, sourceRef: source, page,
+      ...(belohnung ? { belohnungStufen: level } : {}) };
     if (type === 'strength') dispatch({ type: 'ADD_STRENGTH', payload: newItem });
-    else if (type === 'resource' && zielIndex !== undefined) dispatch({ type: 'RESOURCE_STEIGERN', payload: { index: zielIndex, stufen: level } });
+    else if (type === 'resource' && zielIndex !== undefined) dispatch({ type: 'RESOURCE_STEIGERN', payload: { index: zielIndex, stufen: level, ...(belohnung ? { belohnung } : {}) } });
     else if (type === 'resource') dispatch({ type: 'ADD_RESOURCE', payload: newItem });
     else if (type === 'language') dispatch({ type: 'ADD_LANGUAGE', payload: newItem });
     toast.success(`${name} hinzugefügt`);
@@ -83,7 +84,7 @@ export function useItemHandlers({ state, calc, dispatch }: ItemHandlersParams) {
       dispatch({ type: 'REMOVE_STRENGTH', payload: idx });
     } else if (type === 'resource') {
       const item = resourcesList[idx];
-      if (mode === 'xp' && item?.source !== 'xp' && regelverstoss('In der Steigerung können bei der Erschaffung gewählte Ressourcen nicht entfernt werden.')) return;
+      if (mode === 'xp' && item?.source !== 'xp' && item?.source !== 'belohnung' && regelverstoss('In der Steigerung können bei der Erschaffung gewählte Ressourcen nicht entfernt werden.')) return;
       itemName = item?.name ?? '';
       dispatch({ type: 'REMOVE_RESOURCE', payload: idx });
     } else if (type === 'weakness') {

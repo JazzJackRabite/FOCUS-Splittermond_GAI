@@ -79,6 +79,8 @@ export interface ResourceData {
     desc: string;
     /** höchste Stufe der Ressourcentabelle */
     maxStufe?: number;
+    /** niedrigste Stufe der Tabelle (Kernressourcen: negativ, nur bei der Erschaffung mit Zustimmung der Spielleitung, GRW S. 24) */
+    minStufe?: number;
     /** mehrfach erwerbbar (je Erwerb ein eigener Eintrag, z. B. ein Tier, ein Relikt) */
     mehrfach?: boolean;
 }

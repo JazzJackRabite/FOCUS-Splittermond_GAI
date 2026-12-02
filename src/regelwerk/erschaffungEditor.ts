@@ -168,7 +168,7 @@ export function bauAusEditor(k: Katalog, state: CharacterState): { bau: Bau; hin
   for (const r of state.resourcesList.filter(r => r.source === 'creation')) {
     const i = idNachName(k, 'ressource', r.name.replace(/\s*\(.*\)$/, ''));
     if (!i) { hinweise.push(`Ressource „${r.name}“ steht nicht im Regelwerk`); continue; }
-    res[i] = (res[i] ?? 0) + (Number(r.level) || 1) - (Number(r.xpStufen) || 0);
+    res[i] = (res[i] ?? 0) + (Number(r.level) || 1) - (Number(r.xpStufen) || 0) - (Number(r.belohnungStufen) || 0);
   }
   for (const m of [wahl.kultur, wahl.abstammung]) {
     if (!m?.modul || !k.get(m.modul)) continue;
@@ -252,7 +252,7 @@ export function bauAusEditor(k: Katalog, state: CharacterState): { bau: Bau; hin
     // mit EP gekaufte Ressourcenstufen: eigene EP-Einträge und EP-Stufen auf Erschaffungs-Einträgen, je Ressource summiert
     ep.ressourcen = {};
     for (const r of state.resourcesList) {
-      const n = r.source === 'xp' ? (Number(r.level) || 1) : (Number(r.xpStufen) || 0);
+      const n = r.source === 'xp' ? (Number(r.level) || 1) - (Number(r.belohnungStufen) || 0) : (Number(r.xpStufen) || 0);
       if (!n) continue;
       const id = idNachName(k, 'ressource', r.name) ?? r.name;
       ep.ressourcen[id] = (ep.ressourcen[id] ?? 0) + n;

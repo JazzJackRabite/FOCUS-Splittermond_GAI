@@ -547,13 +547,13 @@ export function baseCharacterReducer(
 
     case 'ADD_RESOURCE': {
       const item = action.payload;
-      const cost = item.isFree ? 0 : (item.level ?? 1) * (item.pointCost ?? 1) * calculateItemCost('strength', 1);
+      const cost = item.isFree || item.source === 'belohnung' ? 0 : (item.level ?? 1) * (item.pointCost ?? 1) * calculateItemCost('strength', 1);
       let newLog = state.advancementLog ?? [];
       if (state.mode === 'xp') {
         const schonDa = state.resourcesList.some((r) => r.name === item.name) && !getResolvedResources().list.find((r) => r.name === item.name)?.mehrfach;
         const entry = createLogEntry(
           'resource',
-          schonDa ? `Ressource gesteigert: ${item.name} +${item.level ?? 1}` : `Ressource erworben: ${item.name}`,
+          item.source === 'belohnung' ? `Belohnung der Spielleitung: ${item.name}` : schonDa ? `Ressource gesteigert: ${item.name} +${item.level ?? 1}` : `Ressource erworben: ${item.name}`,
           `Stufe ${item.level}${item.desc ? ` · ${item.desc}` : ''}`,
           -cost,
         );
@@ -578,17 +578,21 @@ export function baseCharacterReducer(
 
     case 'RESOURCE_STEIGERN': {
       // eine vorhandene Ressource um Stufen erhöhen; nach der Erschaffung mit EP (bei Erschaffungs-Einträgen als xpStufen)
-      const { index, stufen } = action.payload;
+      const { index, stufen, belohnung } = action.payload;
       const alt = state.resourcesList[index];
       if (!alt || stufen <= 0) return state;
       const liste = [...state.resourcesList];
-      const mitEp = state.mode === 'xp';
+      // Belohnung der Spielleitung (GRW S. 75, 261): Stufen ohne EP
+      const mitEp = state.mode === 'xp' && !belohnung;
       liste[index] = { ...alt, level: (Number(alt.level) || 0) + stufen,
-        ...(mitEp && alt.source !== 'xp' ? { xpStufen: (alt.xpStufen ?? 0) + stufen } : {}) };
+        ...(mitEp && alt.source !== 'xp' ? { xpStufen: (alt.xpStufen ?? 0) + stufen } : {}),
+        ...(belohnung ? { belohnungStufen: (alt.belohnungStufen ?? 0) + stufen } : {}) };
       let newLog = state.advancementLog ?? [];
       if (mitEp) {
         const cost = stufen * (alt.pointCost ?? 1) * calculateItemCost('strength', 1);
         newLog = [createLogEntry('resource', `Ressource gesteigert: ${alt.name}`, `Stufe ${alt.level} → ${liste[index].level}`, -cost), ...newLog];
+      } else if (belohnung) {
+        newLog = [createLogEntry('resource', `Belohnung der Spielleitung: ${alt.name}`, `Stufe ${alt.level} → ${liste[index].level}, ohne EP (GRW S. 75)`, 0), ...newLog];
       }
       // Ressource Kreatur: der Begleiter, der diese Stufe nutzt, wächst mit (sonst bliebe er auf der alten Stufe stehen)
       let begleiter = state.begleiter;
