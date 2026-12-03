@@ -19,7 +19,7 @@ import {
   alchemieRegeln, alchemikumPreis, ausruestungsHerstellung, magieschulenMitPunkten, alchemikumQualitaet, artefaktProjekt, artefaktQualitaet, artefaktRegeln, einschaetzenRegeln, handwerkQuelle,
   herstellRegeln, hoechsteQualitaet, komplexitaet, kraeuterErgebnis, kraeuterRegeln, kraeuterSchwierigkeit, materialkosten, nahrungErgebnis, nahrungRegeln,
   objektRegeln, objektTreffer, objektZustand, preisMitQualitaet, projektFortschritt, qualitaetAus, reparierenRegeln, einmaligPreis, strukturgeberPreis,
-  verbesserterGegenstand, verbesserungenFuer, verfuegbarkeitMitQualitaet, zutatenRegeln, type Fortschritt, type VerbesserungsWahl,
+  beschreibungAngleichen, verbesserterGegenstand, verbesserungenFuer, verfuegbarkeitMitQualitaet, zutatenRegeln, type Fortschritt, type VerbesserungsWahl,
 } from '../../regelwerk/handwerk';
 
 type Reiter = 'herstellen' | 'alchemie' | 'artefakt' | 'reparieren' | 'natur' | 'objekt';
@@ -97,7 +97,7 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const basis = faelschung ? vorlage.item : verbesserterGegenstand(vorlage.item, wahl);
     const ergebnis: InventoryItem = { ...basis, id: generateId(), name: q ? `${vorlage.item.name} (Qualität ${q}${faelschung ? ', Fälschung' : ''})` : vorlage.item.name,
       price: telareText(faelschung ? vorlage.grund : preisFertig), ...(q ? { qualitaet: faelschung ? 0 : q, verbesserungen: verb } : {}),
-      desc: [vorlage.item.desc, verb.length ? `Verbesserungen: ${verb.join(', ')}` : '', faelschung ? `Fälschung: täuscht Qualität ${q} vor` : ''].filter(Boolean).join('\n') };
+      desc: [faelschung ? vorlage.item.desc : beschreibungAngleichen(vorlage.item.desc, basis, { preis: telareText(preisFertig), verfuegbarkeit: verfuegbarkeitMitQualitaet(vorlage.verf, q) }), verb.length ? `Verbesserungen: ${verb.join(', ')}` : '', faelschung ? `Fälschung: täuscht Qualität ${q} vor` : ''].filter(Boolean).join('\n') };
     neuesProjekt({ fertigkeit: handwerk, schwierigkeit: hr.schwierigkeit, zielFp: hr.zielFp, projekt: { art: 'herstellen', qualitaet: q, name: ergebnis.name, ergebnis, ...(material !== null ? { materialTelare: material } : {}) } });
     setVorlage(null); setWahl({});
   };
@@ -214,7 +214,7 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1 text-schrift" />
               {treffer.map((t, i) => (
                 <Knopf key={i} eng className="w-full text-xs justify-start" data-testid="werkstatt-treffer" onClick={() => waehle(t.i, (t as { id?: string }).id)}>
-                  {t.i.name} <span className="text-leise ml-1">{t.quelle}{t.i.price ? ` · ${t.i.price}` : ''}</span>
+                  {t.i.name} <span className="text-leise ml-1">{t.i.category ? `${t.i.category} · ` : ''}{t.quelle}{t.i.price ? ` · ${t.i.price}` : ''}</span>
                 </Knopf>
               ))}
             </div>

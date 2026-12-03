@@ -1594,3 +1594,8 @@ Spielleitung (ohne EP)“ für Ressourcen (S. 75, 261; Feld `belohnungStufen`). 
 
 Tests: handwerk.test.tsx (15). Hinweis: Grimoire-Eintragsnamen vermieden (Arten heißen intern `strukturgeber`/`einmalig`,
 Anzeigenamen aus dem Paket).
+
+**Nachtrag 03.12. (Online-Prüfung).** Die Werkstatt-Suche nennt die Art (Nahkampf/Fernkampf usw.), damit gleichnamige
+Einträge unterscheidbar sind. Ein hergestellter Gegenstand trägt die verbesserten Werte, Preis und Verfügbarkeit auch in der
+Beschreibungszeile (`beschreibungAngleichen`). Bestätigte Auslegungen: Resonanz ab eigenem Heldengrad 3; Gegengift „bis
+Giftgrad n“ hebt die Giftzustände sofort auf.

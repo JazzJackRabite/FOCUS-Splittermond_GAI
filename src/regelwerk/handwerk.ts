@@ -133,6 +133,21 @@ export function verbesserterGegenstand<T extends { damage?: string; wgs?: number
   return out;
 }
 
+/** Werteteile einer Gegenstandsbeschreibung („Schaden: 1W6-1 | WGS: 5 | …“) an den verbesserten Gegenstand angleichen */
+const WERTE_FELDER: Array<[string, 'damage' | 'wgs' | 'weight' | 'hardness' | 'sr' | 'handicap' | 'tickModifier']> = [
+  ['Schaden', 'damage'], ['WGS', 'wgs'], ['Last', 'weight'], ['Härte', 'hardness'], ['SR', 'sr'], ['Behinderung', 'handicap'], ['Tick-Zuschlag', 'tickModifier'],
+];
+export function beschreibungAngleichen(
+  text: string | undefined, neu: { damage?: string; wgs?: number | string; weight?: number; hardness?: number; sr?: number; handicap?: number; tickModifier?: number },
+  extra: { preis?: string; verfuegbarkeit?: string } = {},
+): string | undefined {
+  if (!text) return text;
+  const werte: Record<string, string | undefined> = { Preis: extra.preis, 'Verfügbarkeit': extra.verfuegbarkeit };
+  for (const [label, feld] of WERTE_FELDER) if (neu[feld] !== undefined) werte[label] = String(neu[feld]);
+  return text.replace(/(^|\| )([A-Za-zÄÖÜäöü-]+): ([^|\n]*?)(?= \||\n|$)/g, (ganz, vor: string, label: string) =>
+    werte[label] !== undefined ? `${vor}${label}: ${werte[label]}` : ganz);
+}
+
 // ---------------------------------------------------------------- Herstellen, Fälschen, Reparieren, Einschätzen
 interface Verlauf { verheerend?: { alles_verloren?: boolean; material_verloren?: boolean; unfall?: boolean; patzertabelle?: boolean }; misslungen?: { fp?: number; fp_je_negativem_eg?: number };
   knapp_misslungen?: { fp?: number; material_l_je_qualitaet?: number; material_l_mindestens?: number; fokus_je_qualitaet?: number; fokus_mindestens?: number; haltbarkeit?: number };

@@ -9,7 +9,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import {
   affinitaet, alchemikumPreis, alchemikumQualitaet, artefaktProjekt, artefaktQualitaet, artefaktWiderstand, einschaetzenRegeln, herstellRegeln,
   hoechsteQualitaet, komplexitaet, kraeuterErgebnis, kraeuterSchwierigkeit, materialkosten, nahrungErgebnis, objektRegeln, objektTreffer, objektZustand,
-  preisMitQualitaet, projektFortschritt, qualitaetAus, reparierenRegeln, einmaligPreis, strukturgeberPreis, verbesserterGegenstand,
+  preisMitQualitaet, projektFortschritt, qualitaetAus, reparierenRegeln, einmaligPreis, strukturgeberPreis, verbesserterGegenstand, beschreibungAngleichen,
   verbesserungenFuer, verfuegbarkeitMitQualitaet, zutatenRegeln,
 } from '../regelwerk/handwerk';
 import { erfolgsgrade } from '../regelwerk/proben';
@@ -40,6 +40,9 @@ describe('Gegenstandsqualität (GRW S. 142–143, 181)', () => {
   it('Verbesserungen ändern die Werte des Gegenstands', () => {
     expect(verbesserterGegenstand({ damage: '1W6+4', wgs: 9, weight: 2, hardness: 7 }, { schaden: 2, wgs: 1, last: 1, haerte: 1 }))
       .toEqual({ damage: '1W6+6', wgs: 8, weight: 1, hardness: 8 });
+    const zeile = 'Improvisiert · Fertigkeit: Wurfwaffen | Schaden: 1W6-1 | WGS: 5 | Last: 1 | Härte: 7 | Preis: 3 L | Verfügbarkeit: Dorf | Merkmale: Improvisiert';
+    expect(beschreibungAngleichen(zeile, { damage: '1W6', wgs: 4, weight: 1, hardness: 7 }, { preis: '63 L', verfuegbarkeit: 'Kleinstadt' }))
+      .toBe('Improvisiert · Fertigkeit: Wurfwaffen | Schaden: 1W6 | WGS: 4 | Last: 1 | Härte: 7 | Preis: 63 L | Verfügbarkeit: Kleinstadt | Merkmale: Improvisiert');
     expect(verbesserterGegenstand({ sr: 2, handicap: 1, tickModifier: 1 }, { sr: 1, behinderung: 1, tick_zuschlag: 1 })).toEqual({ sr: 3, handicap: 0, tickModifier: 0 });
   });
 });
