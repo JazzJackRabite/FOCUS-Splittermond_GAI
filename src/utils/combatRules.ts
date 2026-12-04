@@ -3,7 +3,7 @@ import type { MerkmalSchaden, MerkmalWirkung } from '../regelwerk/merkmale';
 import type { Eintrag } from '../regelwerk/typen';
 import type { Wirkung } from '../regelwerk/wirkungen';
 import { aktiverKatalog, meisterschaftId, norm } from '../regelwerk/bruecke';
-import { erfolgsgrade } from '../regelwerk/proben';
+import { erfolgsgrade, ohnePunkteBegrenzen } from '../regelwerk/proben';
 
 export interface AttackEGCalculation {
   totalRoll: number;
@@ -25,9 +25,12 @@ export function calculateAttackEG(
   totalRoll: number,
   targetVTD: number,
   isFumble: boolean = false,
-  isCrit: boolean = false
+  isCrit: boolean = false,
+  ohnePunkte: boolean = false
 ): AttackEGCalculation {
-  const r = erfolgsgrade(totalRoll, targetVTD, isFumble, isCrit);
+  // ohne Fertigkeitspunkte in der Kampffertigkeit höchstens 0 EG (GRW S. 18)
+  const roh = erfolgsgrade(totalRoll, targetVTD, isFumble, isCrit);
+  const r = ohnePunkte ? ohnePunkteBegrenzen(roh) : roh;
   return {
     totalRoll,
     targetVTD,

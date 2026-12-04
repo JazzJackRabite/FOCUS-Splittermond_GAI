@@ -17,6 +17,7 @@ import type {
 } from '../types';
 import { useCharacter } from './CharacterContext';
 import type { ProbenArt } from '../components/play/Probenart';
+import { zustaendeFuerAbzuege } from '../regelwerk/staerkenfelder';
 import { aktiverKatalog } from '../regelwerk/bruecke';
 import { lpWirkung, wirksameZustaende } from '../regelwerk/zauberwerte';
 import { hatGrossmeister } from '../regelwerk/bruecke';
@@ -496,6 +497,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       weapon: payload,
       skillName: skill,
       skillTotal: totalVal,
+      fertigkeitspunkte: getSkillValue(skill),
       customBonus,
       targetVTD: targetVTD ?? 15,
       grossmeister: hatGrossmeister(state.masteries, skill),
@@ -719,19 +721,21 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
   const handleCastSpellFailure = (failureResult: CastSpellFailureResult) => {
     if (!castSpellTarget) return;
 
+    // Reicht der freie Fokus nicht, werden bereits erschöpfte Punkte in Höhe der Differenz verzehrt (GRW S. 198)
+    const verzehrt = Math.min(focus.exhausted, Math.max(0, failureResult.exhaustedFocusLost - focusAvailable));
     logAndDispatch(
       {
         type: 'PLAY_CAST_SPELL',
         payload: {
-          exhaustedFocus: failureResult.exhaustedFocusLost,
+          exhaustedFocus: Math.min(failureResult.exhaustedFocusLost, focusAvailable) - verzehrt,
           channeledFocus: 0,
-          consumedFocus: 0,
+          consumedFocus: verzehrt,
         },
       },
       {
         category: 'spell',
         title: `Zauber verpufft: ${failureResult.spell.name}`,
-        description: `Misslungene Zauberprobe (${failureResult.totalRoll} gegen Schwierigkeit ${failureResult.difficulty}). ${failureResult.exhaustedFocusLost} FO erschöpft (${failureResult.negativeEG} negative EG).${failureResult.patzer ? ` Verheerende Zauberauswirkung ${failureResult.patzer.summe} (${failureResult.patzer.zeile.name}): ${failureResult.patzer.zeile.wirkung}` : ''}`,
+        description: `Misslungene Zauberprobe (${failureResult.totalRoll} gegen Schwierigkeit ${failureResult.difficulty}). ${failureResult.exhaustedFocusLost} FO erschöpft (${failureResult.negativeEG} negative EG)${verzehrt ? `; der freie Fokus reicht nicht, ${verzehrt} erschöpfte Punkte werden verzehrt (GRW S. 198)` : ''}.${failureResult.patzer ? ` Verheerende Zauberauswirkung ${failureResult.patzer.summe} (${failureResult.patzer.zeile.name}): ${failureResult.patzer.zeile.wirkung}` : ''}`,
         badge: { text: `-${failureResult.exhaustedFocusLost} FO`, variant: 'danger' },
       }
     );
@@ -962,8 +966,8 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
   }, [playState.channeledSpells, conditions]);
 
   const wirksameZustaendeListe = useMemo(
-    () => wirksameZustaende(aktiverKatalog(), conditions, playState.channeledSpells ?? []).wirksam,
-    [conditions, playState.channeledSpells]
+    () => zustaendeFuerAbzuege(state, wirksameZustaende(aktiverKatalog(), conditions, playState.channeledSpells ?? []).wirksam),
+    [conditions, playState.channeledSpells, state.strengthsList]
   );
   // Blutiges Antlitz, geheime Gabe: ein Gefährte trägt die eigenen Wundabzüge bzw. man trägt die eines Gefährten (GRW S. 83)
   const effectiveWoundPenalty = (playState.wundabzugGetragen ? 0 : Math.min(0, currentWoundPenalty + activeSpellMods.woundPenaltyReduction))

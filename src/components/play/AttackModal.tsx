@@ -1,3 +1,4 @@
+import { erzwungeneWurfart } from '../../regelwerk/zustaende';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Marke, Wahlknopf, useEscape } from '../../fundament';
 import { waffenAttribute } from '../../regelwerk/ausruestung';
 import React, { useState, useMemo, useEffect, useId, useContext } from 'react';
@@ -27,6 +28,7 @@ import {
   istWaffenlos,
   zauberHoechstbonus,
 } from '../../utils/magicRules';
+import { staerkenFeld } from '../../regelwerk/staerkenfelder';
 import { CharacterContext } from '../../context/CharacterContext';
 import {
   calculateAttackEG,
@@ -62,6 +64,8 @@ export interface AttackTargetConfig {
   weapon: AttackWeaponData;
   skillName: string;
   skillTotal: number;
+  /** Fertigkeitspunkte der Kampffertigkeit (0: höchstens 0 EG, GRW S. 18) */
+  fertigkeitspunkte?: number;
   customBonus?: number;
   targetVTD?: number;
   /** Meisterschaft Großmeister in der Waffenfertigkeit: zusätzlicher W10 */
@@ -179,6 +183,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
 }) => {
   const modalHeadingId = useId();
   const { weapon, skillName, skillTotal } = target;
+  const ohnePunkte = target.fertigkeitspunkte === 0;
   const situativ = useSituativeBoni('angriff', skillName, angreifer === 'begleiter', waffenAttribute(weapon));
 
   // Available Maneuvers (Free + Masteries) filtered strictly by weapon category & skill
@@ -277,7 +282,13 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     () => reichweitenEg(Number(entfernung.replace(',', '.')) || 0, grundreichweite, nahkampf ? undefined : lage.reichweite),
     [entfernung, grundreichweite, nahkampf, lage.reichweite]
   );
-  const egReichweite = reichweite.eg;
+  // Entfernungssinn: im Fernkampf immer einen Erfolgsgrad weniger für weiter entfernte Ziele (Feld der Stärke, GRW S. 72)
+  const charCtxAt = useContext(CharacterContext);
+  const entfernungssinn = !nahkampf && charCtxAt?.state ? staerkenFeld(charCtxAt.state, 'reichweite_eg_weniger') : null;
+  const egReichweite = Math.max(0, reichweite.eg - (reichweite.eg > 0 ? entfernungssinn?.summe ?? 0 : 0));
+  // Natürliche Waffe: waffenlos nach Wahl echter Schaden statt Betäubungsschaden
+  const natuerlicheWaffe = istWaffenlos(weapon.id, weapon.name) && charCtxAt?.state ? staerkenFeld(charCtxAt.state, 'waffenlos_echter_schaden') : null;
+  const [echterSchaden, setEchterSchaden] = useState(false);
 
   const effectiveTargetVTD = targetVTD;
 
@@ -338,7 +349,10 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const [diceSum, setDiceSum] = useState<number>(0);
   const [isFumble, setIsFumble] = useState<boolean>(false);
   const [isCrit, setIsCrit] = useState<boolean>(false);
-  const [rollType, setRollType] = useState<RollType>('standard');
+  const [rollTypeWahl, setRollType] = useState<RollType>('standard');
+  // Angsterfüllt/Rasend erzwingen die Wurfart (Feld `wurfart` des Zustands, GRW S. 168)
+  const wurfZwang = useMemo(() => erzwungeneWurfart(conditions), [conditions]);
+  const rollType: RollType = wurfZwang?.art ?? rollTypeWahl;
   const [isRolling, setIsRolling] = useState<boolean>(false);
   const [extraSPBonus, setExtraSPBonus] = useState<number>(0);
   // GRW: jede Splittergabe einmal je Probe – Probenbonus und Mondzeichen-Gabe je Wurf einmal
@@ -355,7 +369,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   // EG calculation
   const egCalculation: AttackEGCalculation | null = useMemo(() => {
     if (!hasRolled) return null;
-    return calculateAttackEG(totalRollResult, effectiveTargetVTD, isFumble, isCrit);
+    return calculateAttackEG(totalRollResult, effectiveTargetVTD, isFumble, isCrit, ohnePunkte);
   }, [hasRolled, totalRollResult, effectiveTargetVTD, isFumble, isCrit]);
 
   // Step 3: EG Allocation
@@ -404,7 +418,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
 
   // Execute the attack roll
   const handleExecuteRoll = (forcedType?: RollType) => {
-    const typeToUse = forcedType || rollType;
+    const typeToUse = wurfZwang?.art ?? (forcedType || rollType);
     setIsRolling(true);
 
     setTimeout(() => {
@@ -435,7 +449,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
         sum + totalAttackModifier + extraSPBonus,
         effectiveTargetVTD,
         fumble,
-        crit
+        crit,
+        ohnePunkte
       );
       verteileStandard(calc.eg, calc.isSuccess);
     }, 180);
@@ -464,7 +479,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
       val + totalAttackModifier + extraSPBonus,
       effectiveTargetVTD,
       val <= grenzen.patzer,
-      val >= grenzen.triumph
+      val >= grenzen.triumph,
+      ohnePunkte
     );
     verteileStandard(calc.eg, calc.isSuccess);
   };
@@ -493,7 +509,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
       maneuverConditions: streiftreffer ? [] : kombi.zustaende,
       stunDamage: betaeubungsschlag && !streiftreffer,
       streiftrefferAbzug: streiftreffer && !streifBetaeubung ? kombi.angesagt * regeln.streiftrefferSchaden : 0,
-      merkmale: merkmalListe.length ? mkSchaden : undefined,
+      merkmale: merkmalListe.length ? (echterSchaden && natuerlicheWaffe?.summe ? { ...mkSchaden, betaeubung: false } : mkSchaden) : undefined,
     });
 
     setDamageRollResult(res);
@@ -773,6 +789,12 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                   </ul>
                 )}
                 {mkSchaden.hinweise.map((t) => <div key={t} className="text-leise">{t}</div>)}
+                {mkSchaden.betaeubung && !!natuerlicheWaffe?.summe && (
+                  <Wahlknopf gewaehlt={echterSchaden} className="text-xs" data-testid="natuerliche-waffe" onClick={() => setEchterSchaden(!echterSchaden)}
+                    title="Im unbewaffneten Nahkampf nach Wahl echter Schaden statt Betäubungsschaden (GRW S. 72)">
+                    Echter Schaden ({natuerlicheWaffe.quellen.join(', ')})
+                  </Wahlknopf>
+                )}
               </div>
             )}
 
@@ -833,6 +855,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                         className="w-20 px-2 py-1 rounded-knopf border border-rahmen bg-erhoeht text-schrift" data-testid="ziel-entfernung" />
                       <span className="text-[11px] text-leise" data-testid="reichweite-eg">
                         m · Grundreichweite {grundreichweite} m{reichweite.zuWeit ? ' – außer Reichweite' : egReichweite > 0 ? ` – +${egReichweite} EG für einen Treffer` : ''}
+                        {reichweite.eg > 0 && !!entfernungssinn?.summe && ` (${entfernungssinn.quellen.join(', ')}: −${Math.min(reichweite.eg, entfernungssinn.summe)} EG)`}
                       </span>
                     </div>
                   </div>
@@ -965,7 +988,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
               </span>
               <div className="flex items-center gap-1">
                 {(['standard', 'safe', 'risk'] as RollType[]).map((mode) => (
-                  <Wahlknopf gewaehlt={rollType === mode} mittig key={mode} onClick={() => {
+                  <Wahlknopf gewaehlt={rollType === mode} mittig key={mode} disabled={!!wurfZwang && mode !== wurfZwang.art} onClick={() => {
                       setRollType(mode);
                       if (hasRolled) handleExecuteRoll(mode);
                     }} className="text-xs font-medium">
@@ -974,6 +997,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 ))}
               </div>
             </div>
+            {wurfZwang && <p className="text-xs text-schaden mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : 'Risikowurf'} erlaubt.</p>}
 
             {/* Total calculation formula bar */}
             <div className="bg-seite p-2.5 rounded-knopf border border-rahmen flex items-center justify-between text-xs tabular-nums flex-wrap gap-2">

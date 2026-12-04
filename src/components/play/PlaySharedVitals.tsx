@@ -1,6 +1,6 @@
 import { heiltraenke, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
 import { fokusDurchZustaende, mitZustaenden, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
-import { alleZustaende, zustandHatStufe, zustandQuelle } from '../../regelwerk/zustaende';
+import { alleZustaende, zustandHatStufe, zustandQuelle, zustandsverlauf } from '../../regelwerk/zustaende';
 import { Rauten, Knopf, Wahlknopf, Leistenknopf, Feldknopf } from '../../fundament';
 import React, { useState, useMemo } from 'react';
 import {
@@ -30,6 +30,8 @@ import { sonderlagen, unterbrechenSchwierigkeit } from '../../regelwerk/kampflag
 import { HealModal } from './HealModal';
 import type { HeilkundeAnwendung } from './HeilkundeProbe';
 import { sterbeIntervall, sterbendName } from '../../regelwerk/heilkunde';
+import { wuerfelAusdruck } from '../../regelwerk/patzer';
+import { zustaendeFuerAbzuege } from '../../regelwerk/staerkenfelder';
 import { regelIdsErmitteln } from '../../regelwerk/ids';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { FocusCostModal } from './FocusCostModal';
@@ -217,7 +219,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
   const woundPenaltyDisplay = effectiveWoundPenalty;
 
   // Zustände wirken auf die abgeleiteten Werte (Zahlen aus den Paketeinträgen, regelwerk/zustandswerte.ts)
-  const zw = useMemo(() => zustandswerte(conditions), [conditions]);
+  const zw = useMemo(() => zustandswerte(zustaendeFuerAbzuege(state, conditions)), [conditions, state.strengthsList]);
   // Wundabzüge gelten auch für Initiative und Geschwindigkeit (GRW S. 157, 172): GSW sinkt, INI steigt (kleiner ist besser)
   const effectiveGSW = Math.max(0, mitZustaenden('GSW', derived.GSW + activeSpellMods.gswBonus, zw) + effectiveWoundPenalty);
   const effectiveINI = mitZustaenden('INI', derived.INI, zw) - effectiveWoundPenalty;
@@ -571,6 +573,35 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           </div>
         );
       })()}
+      {conditions.map((c) => {
+        // Blutend/Brennend: Schaden je Intervall, Brennend zusätzlich Löschen (GRW S. 168; Werte aus dem Paket)
+        const v = zustandsverlauf(c.key);
+        if (!v) return null;
+        const stufe = c.level ?? 1;
+        const id = c.key.toLowerCase();
+        const schadenText = v.lpJeStufe != null ? `${v.lpJeStufe * stufe} LP` : v.schadenJeStufe ? `${stufe}×${v.schadenJeStufe}` : '';
+        const intervall = () => {
+          const betrag = v.lpJeStufe != null ? v.lpJeStufe * stufe
+            : v.schadenJeStufe ? Array.from({ length: stufe }, () => wuerfelAusdruck(v.schadenJeStufe!)).reduce((a, b) => a + b, 0) : 0;
+          if (betrag <= 0) return;
+          session.logAndDispatch({ type: 'PLAY_TAKE_DAMAGE', payload: { kind: 'consumed', amount: betrag, maxLP } },
+            { category: 'damage', title: `${c.key} ${stufe}: ${v.ticks} Ticks verstrichen`, description: `−${betrag} LP${v.schadenJeStufe ? ` (${schadenText})` : ''} (${v.quelle})`, badge: { text: `−${betrag} LP`, variant: 'danger' } });
+        };
+        const loeschen = () => {
+          if (!v.loeschen) return;
+          const rest = stufe - v.loeschen.stufen;
+          const neu = rest > 0 ? conditions.map((x) => x.id === c.id ? { ...x, level: rest } : x) : conditions.filter((x) => x.id !== c.id);
+          session.logAndDispatch({ type: 'PLAY_FELDER', payload: { conditions: neu } },
+            { category: 'condition', title: `${c.key} gelöscht`, description: `${v.loeschen.ticks} Ticks: −${v.loeschen.stufen} Stufe (${v.quelle})`, badge: { text: rest > 0 ? `${c.key} ${rest}` : `${c.key} weg`, variant: 'success' } });
+        };
+        return (
+          <div key={`verlauf-${c.id}`} className="flex flex-wrap items-center gap-1.5 text-xs" data-testid={`${id}-intervall`}>
+            <span className="text-leise">{c.key} {stufe}: alle {v.ticks} Ticks {schadenText} ({v.quelle})</span>
+            <Knopf eng art="gefahr" className="text-xs" data-testid={`${id}-intervall-knopf`} onClick={intervall}>{v.ticks} Ticks verstrichen</Knopf>
+            {v.loeschen && <Knopf eng className="text-xs" data-testid={`${id}-loeschen-knopf`} onClick={loeschen}>Löschen ({v.loeschen.ticks} Ticks): −{v.loeschen.stufen} Stufe</Knopf>}
+          </div>
+        );
+      })}
       {(() => {
         const u = sonderlagen().umklammerung;
         const ringend = u ? conditions.find((c) => c.key === u.zustand) : undefined;

@@ -12,6 +12,7 @@ import { wuerfeln } from '../../utils/wuerfeln';
 import { wuerfelAusdruck } from '../../regelwerk/patzer';
 import { erfolgsgrade, type ProbenErgebnis } from '../../regelwerk/proben';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
+import { staerkenFeld } from '../../regelwerk/staerkenfelder';
 import { giftSchwierigkeit, heilkundeFolge, heilkundeRegeln, krankheitBehandelt, krankheitSchwierigkeit } from '../../regelwerk/heilkunde';
 import { alleZustaende } from '../../regelwerk/zustaende';
 import {
@@ -82,12 +83,14 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
   const [probe, setProbe] = useState<ProbenErgebnis | null>(null);
   const [mitZustand, setMitZustand] = useState(true);
   const uq: Umweltquelle | null = q ? q[quelle] : null;
+  // Hitze- bzw. Kälteresistenz: Stufe um 1 gesenkt (Feld der Stärke, GRW S. 72–73)
+  const resistenz = quelle === 'hitze' ? staerkenFeld(state, 'hitzestufe_weniger') : quelle === 'kaelte' ? staerkenFeld(state, 'kaeltestufe_weniger') : { summe: 0, quellen: [] as string[], werte: [] };
   const hoeheM = parseFloat(hoehe.replace(',', '.'));
   const grundStufe = quelle === 'fall' && q && !isNaN(hoeheM) ? fallStufe(q.fall, hoeheM) : stufe;
   const aenderung = !q ? 0
     : quelle === 'fall' ? (freiwillig && !isNaN(hoeheM) && hoeheM <= q.fall.freiwillig_bis_m ? q.fall.freiwillig_stufe : 0)
       : quelle === 'brand' ? (nass ? q.brand.nasse_kleidung_stufe : 0) + (konstruktion ? q.brand.brennende_konstruktion_stufe : 0)
-        : kleidung + slAnpassung;
+        : kleidung + slAnpassung - resistenz.summe;
   const wirksam = uq && grundStufe > 0 ? quellenStufe(uq, grundStufe, aenderung) : null;
   const minderung = uq?.probe && probe ? probenMinderung(uq.probe, probe) : 0;
   const umweltAnwenden = () => {
@@ -111,6 +114,8 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
   const [stunde, setStunde] = useState(1);
   const [ueberProbe, setUeberProbe] = useState<ProbenErgebnis | null>(null);
   const [eingeschraenkt, setEingeschraenkt] = useState(false);
+  // Ausdauernd: für Überanstrengung zählt die KON verdoppelt (Feld der Stärke, GRW S. 72)
+  const konUeber = (() => { const f = staerkenFeld(state, 'ueberanstrengung_kon_faktor'); const x = f.werte.find((v): v is number => typeof v === 'number'); return { faktor: x ?? 1, quellen: f.quellen }; })();
   const folge = (z: Zustandsangabe, titel: string) => felder({ conditions: hinzu([z], titel).conds }, { title: `${titel}: ${zText([z])}`, description: 'GRW S. 175' });
 
   // ---------------------------------------------------------------- Gifte
@@ -237,6 +242,7 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
               <Knopf eng className="text-xs" onClick={() => setSlAnpassung((x) => x - 1)}>−1</Knopf>
               <span>{slAnpassung > 0 ? `+${slAnpassung}` : slAnpassung}</span>
               <Knopf eng className="text-xs" onClick={() => setSlAnpassung((x) => x + 1)}>+1</Knopf>
+              {resistenz.summe > 0 && <span className="text-schrift ml-2" data-testid="umwelt-resistenz">{resistenz.quellen.join(', ')}: −{resistenz.summe}</span>}
             </div>
           )}
           <div className="rounded-knopf border border-rahmen p-2" data-testid="umwelt-stufe">
@@ -269,7 +275,7 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
           </section>
           <section className="space-y-1">
             <h4 className="font-bold">Überanstrengung</h4>
-            <div>Schwerste Arbeit ohne Folgen: {Math.max(q.ueberanstrengung.mindestens, q.ueberanstrengung.stunden_je_kon * kon)} Stunden.</div>
+            <div>Schwerste Arbeit ohne Folgen: {Math.max(q.ueberanstrengung.mindestens, q.ueberanstrengung.stunden_je_kon * kon * konUeber.faktor)} Stunden{konUeber.quellen.length ? ` (${konUeber.quellen.join(', ')}: KON verdoppelt)` : ''}.</div>
             <div className="flex items-center gap-2">
               <span>Weitere Stunde {stunde}</span>
               <Knopf eng className="text-xs" onClick={() => { setStunde((n) => n + 1); setUeberProbe(null); }}>nächste Stunde</Knopf>

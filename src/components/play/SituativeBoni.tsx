@@ -6,6 +6,8 @@ import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { bausteineAktiv, reliktSchwerpunktBoni } from '../../regelwerk/relikte';
 import { grwFertigkeitsattribute, schwerpunktBonusJe } from '../../regelwerk/grwListen';
 import { sonderlagen, wassermalus, wirksameLichtstufe } from '../../regelwerk/kampflage';
+import { lichtVerbesserung } from '../../regelwerk/staerkenfelder';
+import { sichtObergrenze } from '../../regelwerk/zustaende';
 import { situativeBoni, zauberAnpassungen, zauberTypen, type KostenDelta, type SituativerBonus, type WurfArtKontext, type ZauberAnpassung } from '../../regelwerk/wirkungen';
 
 /**
@@ -23,6 +25,7 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
   const inventar = ctx?.state?.inventory;
   const masteries = ctx?.state?.masteries;
   const umgebung = heldCtx?.state?.playState?.umgebung;
+  const zustaende = heldCtx?.state?.playState?.conditions;
   const boni = useMemo(() => {
     const k = aktiverKatalog();
     const aus = k && liste ? situativeBoni(k, liste, art, fertigkeit, attribute) : [];
@@ -45,15 +48,20 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
     const um: (SituativerBonus & { auto?: boolean })[] = [];
     if (umgebung && art !== 'abwehr') {
       const lq = sonderlagen(k).quellen;
-      const l = wirksameLichtstufe(umgebung, k);
-      if (l && l.modifikator !== 0) um.push({ id: 'umgebung:licht', quelle: l.name, wert: l.modifikator, text: String(l.modifikator), auto: art !== 'probe',
-        bedingung: art === 'probe' ? 'wenn die Sicht eine Rolle spielt (Spielleitung)' : art === 'zauber' ? 'nicht bei Reichweite Zauberer' : 'Sicht auf das Ziel', beleg: `Lichtverhältnisse (${lq.licht})` });
+      const lv = ctx?.state ? lichtVerbesserung(ctx.state, k) : null;
+      const l = wirksameLichtstufe(umgebung, k, lv);
+      // Geblendet: Zustand und Licht zusammen höchstens −12 (Feld `mit_licht_hoechstens`, GRW S. 168)
+      const sg = l && l.modifikator < 0 ? sichtObergrenze(zustaende ?? [], k) : null;
+      const licht = l ? (sg ? Math.min(0, Math.max(l.modifikator, sg.grenze - sg.zustandsMalus)) : l.modifikator) : 0;
+      if (l && licht !== 0) um.push({ id: 'umgebung:licht', quelle: l.name, wert: licht, text: String(licht), auto: art !== 'probe',
+        bedingung: (art === 'probe' ? 'wenn die Sicht eine Rolle spielt (Spielleitung)' : art === 'zauber' ? 'nicht bei Reichweite Zauberer' : 'Sicht auf das Ziel') + (lv ? `; ${lv.quellen.join(', ')} eingerechnet` : '')
+          + (sg && licht !== l.modifikator ? `; mit ${sg.zustand} zusammen höchstens ${sg.grenze}` : ''), beleg: `Lichtverhältnisse (${lq.licht})` });
       const wm = wassermalus(umgebung, fertigkeit, attributeDesWurfs?.length ? attributeDesWurfs : grwFertigkeitsattribute(k)[fertigkeit], k);
       if (wm) um.push({ id: 'umgebung:wasser', quelle: umgebung.wasser === 'huefthoch' ? 'hüfthohes Wasser' : 'unter Wasser', wert: wm, text: String(wm), auto: true,
         bedingung: 'Schwimmen-Meisterschaften können den Malus senken', beleg: `Kampf und Handlungen im Wasser (${lq.wasser})` });
     }
     return [...aus, ...rel, ...sp, ...um] as SituativerBonus[];
-  }, [liste, art, fertigkeit, attribute, relikte, inventar, masteries, umgebung, attributeDesWurfs?.join(',')]);
+  }, [liste, art, fertigkeit, attribute, relikte, inventar, masteries, umgebung, zustaende, attributeDesWurfs?.join(','), ctx?.state?.strengthsList]);
   const autoIds = boni.filter((b) => (b as { auto?: boolean }).auto).map((b) => b.id).join('|');
   const [gewaehlt, setGewaehlt] = useState<Set<string>>(() => new Set(autoIds ? autoIds.split('|') : []));
   useEffect(() => { if (autoIds) setGewaehlt((g) => new Set([...g, ...autoIds.split('|')])); }, [autoIds]);

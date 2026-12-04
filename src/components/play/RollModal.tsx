@@ -1,3 +1,4 @@
+import { erzwungeneWurfart } from '../../regelwerk/zustaende';
 import React, { useState, useEffect, useRef, useMemo, useContext } from 'react';
 import { X, Sparkles, Zap, Check } from 'lucide-react';
 import DiceIcon from '../ui/DiceIcon';
@@ -22,7 +23,7 @@ import { SituativeBoni, useSituativeBoni } from './SituativeBoni';
 type RollType = 'standard' | 'safe' | 'risk';
 
 import { wuerfeln, type WurfErgebnis as RollResult } from '../../utils/wuerfeln';
-import { erfolgsgrade, vergleich } from '../../regelwerk/proben';
+import { erfolgsgrade, knappAlsMisserfolg, ohnePunkteBegrenzen, vergleich } from '../../regelwerk/proben';
 import { ProbenartWahl, ProbenartErgebnis, wirksameSchwierigkeit, type ProbenArt } from './Probenart';
 import { abwehrErhoehung, type AbwehrAnzeige } from '../../regelwerk/abwehr';
 import { resonanzFuer } from '../../regelwerk/resonanz';
@@ -52,10 +53,16 @@ function calcEG(
   schwierigkeit: number,
   isFumble: boolean,
   isCrit: boolean,
-): EGResult {
-  // Erfolgsgrade und Einstufung nach den Probenregeln des Pakets (regelwerk/proben.ts, GRW S. 17–18)
-  const r = erfolgsgrade(total, schwierigkeit, isFumble, isCrit);
-  return { eg: r.eg, differenz: r.differenz, qualitaet: r.einstufung, qualitaetEmoji: '', hasFumbleModifier: isFumble, hasCritModifier: r.triumph };
+  ohnePunkte = false,
+  knappAlsMisslungen = false,
+): EGResult & { begrenzt?: boolean; knapp?: boolean } {
+  // Erfolgsgrade und Einstufung nach den Probenregeln des Pakets (regelwerk/proben.ts, GRW S. 17–18);
+  // ohne Fertigkeitspunkte höchstens 0 EG, knapp misslungen wahlweise als Misserfolg
+  const roh = erfolgsgrade(total, schwierigkeit, isFumble, isCrit);
+  const b = ohnePunkte ? ohnePunkteBegrenzen(roh) : roh;
+  const km = knappAlsMisserfolg(b);
+  const r = knappAlsMisslungen && km ? km : b;
+  return { eg: r.eg, differenz: r.differenz, qualitaet: r.einstufung, qualitaetEmoji: '', hasFumbleModifier: isFumble, hasCritModifier: r.triumph, begrenzt: b !== roh, knapp: !!km };
 }
 
 export interface RollModalProps {
@@ -156,7 +163,10 @@ export const RollModal: React.FC<RollModalProps> = ({
   initialProbenArt,
   beiSieg,
 }) => {
-  const [rollType, setRollType] = useState<RollType>('standard');
+  const [rollTypeWahl, setRollType] = useState<RollType>('standard');
+  // Angsterfüllt/Rasend erzwingen die Wurfart (Feld `wurfart` des Zustands, GRW S. 168)
+  const wurfZwang = useMemo(() => erzwungeneWurfart(conditions), [conditions]);
+  const rollType: RollType = wurfZwang?.art ?? rollTypeWahl;
   const charCtx = useContext(CharacterContext);
   const hg = charCtx?.calc?.heldengrad?.nr ?? 1;
   const res = wuerfelnder === 'held' ? resonanzFuer(hg) : null;
@@ -239,10 +249,14 @@ export const RollModal: React.FC<RollModalProps> = ({
   const [vorhabenId, setVorhabenId] = useState<string | null>(null);
   // wirksame Schwierigkeit (Helfende: gesenkt); bei der vergleichenden Probe ist sie das Ergebnis des Kontrahenten
   const effS = wirksameSchwierigkeit(probenArt, schwierigkeit);
+  // Probe ohne Fertigkeitspunkte (GRW S. 18): höchstens 0 EG, außer bei geliehenen Punkten
+  const ohnePunkte = fertigkeitspunkte === 0 && !leihArt;
+  const [knappMisslungen, setKnappMisslungen] = useState(false);
+  useEffect(() => setKnappMisslungen(false), [result]);
   const egFuer = (gesamt: number, p: boolean, t: boolean): number | undefined => {
     if (effS === null) return undefined;
     if (probenArt === 'vergleichend') { const v = vergleich(gesamt, effS, p, t); return v ? (v.ausgang === 'niederlage' ? -v.eg : v.eg) : undefined; }
-    return calcEG(gesamt, effS, p, t).eg;
+    return calcEG(gesamt, effS, p, t, ohnePunkte, knappMisslungen).eg;
   };
   const [isRolling, setIsRolling] = useState(false);
   const [splinterBonusSpent, setSplinterBonusSpent] = useState(false);
@@ -388,7 +402,7 @@ export const RollModal: React.FC<RollModalProps> = ({
   const total = result ? baseValue + result.result + effectiveModifier : null;
   const egResult =
     total !== null && result && effS !== null && probenArt !== 'vergleichend'
-      ? calcEG(total, effS, result.isFumble, result.isCrit)
+      ? calcEG(total, effS, result.isFumble, result.isCrit, ohnePunkte, knappMisslungen)
       : null;
 
   return (
@@ -565,7 +579,7 @@ export const RollModal: React.FC<RollModalProps> = ({
               { key: 'safe', label: 'Sicherheit' },
               { key: 'risk', label: 'Risiko' },
             ] as { key: RollType; label: string }[]).map(({ key, label }) => (
-              <Wahlknopf gewaehlt={rollType === key} mittig key={key} onClick={() => setRollType(key)} className="flex-1 text-sm font-bold">
+              <Wahlknopf gewaehlt={rollType === key} mittig key={key} onClick={() => setRollType(key)} disabled={!!wurfZwang && key !== wurfZwang.art} className="flex-1 text-sm font-bold">
                 {label}
               </Wahlknopf>
             ))}
@@ -576,6 +590,7 @@ export const RollModal: React.FC<RollModalProps> = ({
             {rollType === 'risk' && '4W10, niedrigste 2 prüfen (Patzer?), sonst höchste 2 addieren.'}
             {grossmeister && ' Großmeister: +1 W10 (zählt nicht für Patzer, sonst gelten die besten Würfel).'}
           </p>
+          {wurfZwang && <p className="text-xs text-schaden mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : 'Risikowurf'} erlaubt.</p>}
         </div>
 
         {/* Vor dem Wurf: Gunst des reichen Mannes (beiseitegelegte Würfel), Freundschaft der Trabanten (geliehene Punkte) */}
@@ -743,6 +758,15 @@ export const RollModal: React.FC<RollModalProps> = ({
                 <div className="text-xs text-leise font-medium">
                   Differenz: {egResult.differenz >= 0 ? '+' : ''}{egResult.differenz} (Schwierigkeit {effS})
                 </div>
+                {egResult.begrenzt && (
+                  <div className="text-xs text-schrift" data-testid="ohne-punkte">Ohne Fertigkeitspunkte höchstens 0 EG; die EG eines Triumphs zählen trotzdem (GRW S. 18).</div>
+                )}
+                {egResult.knapp && (
+                  <Wahlknopf gewaehlt={knappMisslungen} className="text-xs" data-testid="knapp-als-misserfolg" onClick={() => setKnappMisslungen(!knappMisslungen)}
+                    title="Etwa wenn die Folgen einer knapp misslungenen Probe nicht erstrebenswert sind (GRW S. 17)">
+                    Als misslungene Probe mit −1 EG werten
+                  </Wahlknopf>
+                )}
               </div>
             )}
 

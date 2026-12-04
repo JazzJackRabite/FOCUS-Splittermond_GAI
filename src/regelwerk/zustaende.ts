@@ -121,3 +121,52 @@ export function pausenZustandstext(art: 'verschnaufpause' | 'ruhephase', k: Kata
   const teile = [ab.length ? `baut je ${stufen} Stufe ${liste(ab)} ab` : '', auf.length ? `hebt ${liste(auf)} auf` : ''].filter(Boolean);
   return teile.join(', ');
 }
+
+// ---------------------------------------------------------------- Verlauf und Wurfart (GRW S. 168–169; Felder `strukturiert` des Zustands)
+export interface Zustandsverlauf {
+  name: string;
+  /** Intervall in Ticks */
+  ticks: number;
+  /** fester Verlust an Lebenspunkten je Stufe (Blutend) */
+  lpJeStufe?: number;
+  /** gewürfelter Schaden je Stufe (Brennend) */
+  schadenJeStufe?: string;
+  /** Löschen: Dauer der kontinuierlichen Aktion und aufgehobene Stufen */
+  loeschen?: { ticks: number; stufen: number };
+  quelle: string;
+}
+
+/** Zustände, die nach einem Intervall Schaden anrichten, mit ihren Werten aus dem Paket */
+export function zustandsverlauf(name: string, k: Katalog | null = aktiverKatalog()): Zustandsverlauf | null {
+  const z = zustand(name, k);
+  const s = z?.id ? k?.get(z.id)?.daten.strukturiert : undefined;
+  if (!z || typeof s?.intervall_ticks !== 'number') return null;
+  return { name, ticks: s.intervall_ticks, quelle: z.quelle,
+    ...(typeof s.lp_je_stufe === 'number' ? { lpJeStufe: s.lp_je_stufe } : {}),
+    ...(typeof s.schaden_je_stufe === 'string' ? { schadenJeStufe: s.schaden_je_stufe } : {}),
+    ...(typeof s.loeschen_ticks === 'number' ? { loeschen: { ticks: s.loeschen_ticks, stufen: s.loeschen_stufen ?? 1 } } : {}) };
+}
+
+/** Wurfart, die ein Zustand erzwingt (Angsterfüllt: Sicherheitswurf, Rasend: Risikowurf); null, wenn keiner */
+export function erzwungeneWurfart(zustaende: { key: string }[], k: Katalog | null = aktiverKatalog()): { art: 'safe' | 'risk'; zustand: string } | null {
+  for (const c of zustaende) {
+    const z = zustand(c.key, k);
+    const w = z?.id ? k?.get(z.id)?.daten.strukturiert?.wurfart : undefined;
+    if (w === 'sicherheit') return { art: 'safe', zustand: c.key };
+    if (w === 'risiko') return { art: 'risk', zustand: c.key };
+  }
+  return null;
+}
+
+/** Gemeinsame Obergrenze der Abzüge aus Zustand und Lichtverhältnissen (Geblendet: −12); null, wenn kein solcher Zustand aktiv */
+export function sichtObergrenze(zustaende: { key: string; level?: number }[], k: Katalog | null = aktiverKatalog()): { grenze: number; zustandsMalus: number; zustand: string } | null {
+  for (const c of zustaende) {
+    const z = zustand(c.key, k);
+    const s = z?.id ? k?.get(z.id)?.daten.strukturiert : undefined;
+    const p = z?.wirkung?.probe;
+    if (typeof s?.mit_licht_hoechstens !== 'number' || !p) continue;
+    const stufe = Math.min(c.level ?? 1, p.hoechststufe ?? (c.level ?? 1));
+    return { grenze: s.mit_licht_hoechstens, zustandsMalus: (p.fest ?? 0) + (p.pro_stufe ?? 0) * stufe, zustand: c.key };
+  }
+  return null;
+}

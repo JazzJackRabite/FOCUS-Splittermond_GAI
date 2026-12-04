@@ -7,6 +7,7 @@ import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Knopf, Wahlknopf } from '../../fundament';
 import { patzerFolgenText, patzerZeile, wuerfelAusdruck, wurf2W10, type PatzerErgebnis, type Patzertabelle } from '../../regelwerk/patzer';
+import { gesenkteZeile, type PatzerSenkung } from '../../regelwerk/zaubervorgang';
 
 export type { PatzerErgebnis };
 
@@ -19,9 +20,11 @@ export interface PatzerWurfProps {
   formel?: string;
   ergebnis: PatzerErgebnis | null;
   onErgebnis: (e: PatzerErgebnis) => void;
+  /** Stufen, die Stärken und Meisterschaften abziehen (GRW S. 73, 201) */
+  senkung?: PatzerSenkung;
 }
 
-export const PatzerWurf: React.FC<PatzerWurfProps> = ({ tabelle, titel, summe = (w) => w, formel = '2W10', ergebnis, onErgebnis }) => (
+export const PatzerWurf: React.FC<PatzerWurfProps> = ({ tabelle, titel, summe = (w) => w, formel = '2W10', ergebnis, onErgebnis, senkung }) => (
   <div className="mt-2 p-2.5 text-left rounded-knopf border border-schaden bg-schaden-grund text-xs text-schrift" data-testid="patzertabelle" title={tabelle.quelle}>
     <div className="font-bold flex items-center gap-1.5"><AlertTriangle size={13} /> Verheerender Misserfolg: {titel} ({tabelle.quelle})</div>
     {ergebnis ? (
@@ -53,12 +56,20 @@ export const PatzerWurf: React.FC<PatzerWurfProps> = ({ tabelle, titel, summe = 
       <Knopf className="mt-1.5 text-xs" data-testid="patzer-wuerfeln" onClick={() => {
         const w = wurf2W10();
         const s = summe(w);
-        const z = patzerZeile(tabelle, s);
-        if (!z) return;
+        const roh = patzerZeile(tabelle, s);
+        if (!roh) return;
+        // Stufen abziehen; unter die niedrigste Stufe: die Auswirkungen entfallen
+        const n = senkung?.stufen ?? 0;
+        const z = n ? gesenkteZeile(tabelle.zeilen, roh, n) : roh;
+        const hinweis = n ? ` (${roh.name} −${n} Stufe${n > 1 ? 'n' : ''}: ${senkung!.quellen.join(', ')})` : '';
+        if (!z) {
+          onErgebnis({ wurf: w, summe: s, zeile: { von: 0, bis: null, name: 'Keine Auswirkung', wirkung: `Unter die niedrigste Stufe gesenkt, die Auswirkungen entfallen${hinweis}.` }, ohneFolgen: true });
+          return;
+        }
         const lp = z.folgen?.lp_verlust ? wuerfelAusdruck(z.folgen.lp_verlust) : undefined;
-        onErgebnis({ wurf: w, summe: s, zeile: z, lp, wahl: z.folgen?.zustand_wahl?.[0] });
+        onErgebnis({ wurf: w, summe: s, zeile: hinweis ? { ...z, wirkung: `${z.wirkung}${hinweis}` } : z, lp, wahl: z.folgen?.zustand_wahl?.[0] });
       }}>
-        Auf die Patzertabelle würfeln ({formel})
+        Auf die Patzertabelle würfeln ({formel}){senkung?.stufen ? `, −${senkung.stufen} Stufe${senkung.stufen > 1 ? 'n' : ''} (${senkung.quellen.join(', ')})` : ''}
       </Knopf>
     )}
     <div className="text-[11px] text-leise mt-1">Nicht, wenn die Aktive Abwehr des Gegners den Misserfolg herbeigeführt hat.</div>

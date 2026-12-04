@@ -1630,3 +1630,25 @@ neue Regel „Heilung mit Heilkunde“ mit Buchtext (kernregeln.py). `regelwerk/
 **Ruhephase:** kanalisierte Zauber enden (GRW S. 14; Auslegung, vom Eigentümer bestätigt am 04.12.2026), ihr Fokus ist frei.
 
 Tests: heilkunde.test.tsx (7); pausen- und Zauberwirkungs-Erwartungen angepasst.
+
+## Stand 76 (04.12.2026): Regeln mit festen Werten
+
+Alle Werte kommen als neue Felder `strukturiert` mit Belegsatz aus dem Paket (kernregeln.py, Helfer `_struk`).
+
+**Proben (GRW S. 17).** Ohne Fertigkeitspunkte höchstens 0 EG (Triumph-EG bleiben; gilt für Proben und Angriffe, nicht für
+geliehene Werte). Knapp misslungen: Knopf „Als misslungene Probe mit −1 EG werten“.
+
+**Zaubern (S. 196–201, 73).** Schalter „ohne Geste“/„ohne Formel“ (−6, beide −12). Herausragend gelungen: einen Fokuspunkt
+sparen (erschöpft oder verzehrt). Stabile Magie, Fokuskontrolle und „Nichts passiert“ senken die Zeile der Tabelle
+„Verheerende Zauberauswirkungen“; unter der niedrigsten Zeile entfallen die Auswirkungen. Fehlschlag: verzehrter Fokus erst,
+wenn der freie nicht reicht. `regelwerk/zaubervorgang.ts`.
+
+**Stärken (S. 72–73).** Dämmersicht (Licht 2 Stufen besser, nicht ab Finsternis), Entfernungssinn (Reichweitenabzug −1 EG),
+Natürliche Waffe (waffenlos echter Schaden, Schalter im Angriff), Lastesel (Traglast), Ausdauernd (Erschöpft halbiert,
+Überanstrengung mit doppelter KON), Hitze-/Kälteresistenz (Stufe −1 im Dialog „Umwelt“). `regelwerk/staerkenfelder.ts`.
+
+**Zustände (S. 168).** Blutend und Brennend: Knopf „15 Ticks verstrichen“ (3 LP je Stufe bzw. Stufe × 1W6), Brennend
+zusätzlich „Löschen (10 Ticks): −1 Stufe“. Angsterfüllt erzwingt den Sicherheits-, Rasend den Risikowurf (Proben, Angriffe,
+Zauber). Geblendet und Licht zusammen höchstens −12.
+
+Tests: festeWerte.test.tsx (10); 739 grün ohne Bücher, 801 mit Grimoires und Falldateien; Build.

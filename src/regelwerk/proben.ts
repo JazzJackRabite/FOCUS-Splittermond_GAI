@@ -21,6 +21,10 @@ export interface Probenregeln {
   wuerfel: { standard: number; safe: number; risk: number };
   /** Einstufung nach Erfolgsgraden: von oben nach unten, erste passende Stufe gilt */
   stufen: { egMin: number; egMax: number; nurBeiDifferenz?: 'positiv' | 'negativ'; einstufung: string }[];
+  /** ohne Fertigkeitspunkte höchstens so viele EG (Triumph ausgenommen); null: keine Grenze im Paket */
+  ohnePunkteEgHoechstens: number | null;
+  /** knapp misslungen wahlweise als Misserfolg mit diesen EG; null: nicht im Paket */
+  knappWahlEg: number | null;
   quelle: string;
 }
 
@@ -67,6 +71,8 @@ export function probenregeln(k: Katalog | null = aktiverKatalog()): Probenregeln
       risk: anzahlW10(k?.get(WURF_IDS.risk)?.daten.strukturiert?.wuerfel) ?? 0,
     },
     stufen,
+    ohnePunkteEgHoechstens: typeof eg?.ohne_fertigkeitspunkte_eg_hoechstens === 'number' ? eg.ohne_fertigkeitspunkte_eg_hoechstens : null,
+    knappWahlEg: typeof eg?.knapp_misslungen_wahl_eg === 'number' ? eg.knapp_misslungen_wahl_eg : null,
     quelle: 'GRW S. 17–18',
   };
   if (k) CACHE.set(k, r);
@@ -97,6 +103,25 @@ export function erfolgsgrade(gesamt: number, schwierigkeit: number, patzer = fal
   else if (triumph && gelungen) { eg += r.triumphEg; triumphWirkt = true; }
   const stufe = r.stufen.find((s) => eg >= s.egMin && eg <= s.egMax && (!s.nurBeiDifferenz || (s.nurBeiDifferenz === 'positiv') === gelungen));
   return { differenz, eg, gelungen, einstufung: stufe?.einstufung ?? (gelungen ? 'Gelungen' : 'Misslungen'), patzer, triumph: triumphWirkt };
+}
+
+const einstufen = (r: Probenregeln, eg: number, gelungen: boolean) =>
+  r.stufen.find((s) => eg >= s.egMin && eg <= s.egMax && (!s.nurBeiDifferenz || (s.nurBeiDifferenz === 'positiv') === gelungen))?.einstufung ?? (gelungen ? 'Gelungen' : 'Misslungen');
+
+/** Probe ohne Fertigkeitspunkte (GRW S. 18): höchstens 0 EG; die EG eines Triumphs zählen trotzdem voll */
+export function ohnePunkteBegrenzen(e: ProbenErgebnis, k: Katalog | null = aktiverKatalog()): ProbenErgebnis {
+  const r = probenregeln(k);
+  if (r.ohnePunkteEgHoechstens === null || !e.gelungen) return e;
+  const triumph = e.triumph ? r.triumphEg : 0;
+  const eg = Math.min(e.eg - triumph, r.ohnePunkteEgHoechstens) + triumph;
+  return eg === e.eg ? e : { ...e, eg, einstufung: einstufen(r, eg, true) };
+}
+
+/** Knapp misslungen wahlweise als Misserfolg mit −1 EG (GRW S. 17); null, wenn die Probe nicht knapp misslungen ist */
+export function knappAlsMisserfolg(e: ProbenErgebnis, k: Katalog | null = aktiverKatalog()): ProbenErgebnis | null {
+  const r = probenregeln(k);
+  if (r.knappWahlEg === null || e.gelungen || e.patzer || e.eg !== 0) return null;
+  return { ...e, eg: r.knappWahlEg, einstufung: einstufen(r, r.knappWahlEg, false) };
 }
 
 /** Grenzen für Patzer und Triumph beim Würfeln */

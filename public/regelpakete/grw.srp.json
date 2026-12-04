@@ -5193,6 +5193,20 @@
     "stufe": 1,
     "nur_bei_generierung": false,
     "beschreibung": "Der Abenteurer kommt bei anstrengenden Tätigkeiten nicht so leicht aus der Puste, sei es im Kampf oder auf einem langen Marsch. Bei Zähigkeit-Proben zur Abwehr des Zustands Erschöpft (S. 168) erhält er einen Bonus in Höhe von 3 Punkten. Außerdem werden Abzüge durch den Zustand Erschöpft halbiert. Für die Berechnung von Überanstrengung (S. 175) gilt die KON als verdoppelt.",
+    "strukturiert": {
+     "erschoepft_abzug_faktor": 0.5,
+     "ueberanstrengung_kon_faktor": 2,
+     "belege": [
+      {
+       "id": "grw:staerke:ausdauernd",
+       "text": "Außerdem werden Abzüge durch den Zustand Erschöpft halbiert."
+      },
+      {
+       "id": "grw:staerke:ausdauernd",
+       "text": "Für die Berechnung von Überanstrengung (S. 175) gilt die KON als verdoppelt."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [
      {
       "art": "bonus",
@@ -5290,6 +5304,16 @@
     "stufe": 2,
     "nur_bei_generierung": true,
     "beschreibung": "Die Augen des Abenteurers haben sich an dunkle Umgebungen angepasst. Die vorherrschenden Lichtverhältnisse (S. 169) gelten für ihn als um 2 Stufen verbessert, sofern nicht Finsternis herrscht.",
+    "strukturiert": {
+     "licht_stufen_besser": 2,
+     "nicht_ab_stufe": 5,
+     "belege": [
+      {
+       "id": "grw:staerke:daemmersicht",
+       "text": "Die vorherrschenden Lichtverhältnisse (S. 169) gelten für ihn als um 2 Stufen verbessert, sofern nicht Finsternis herrscht."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 1,
@@ -5364,6 +5388,15 @@
     "stufe": 2,
     "nur_bei_generierung": false,
     "beschreibung": "Der Abenteurer benötigt im Fernkampf immer einen Erfolgsgrad weniger, um weiter entfernte Ziele zu treffen.",
+    "strukturiert": {
+     "reichweite_eg_weniger": 1,
+     "belege": [
+      {
+       "id": "grw:staerke:entfernungssinn",
+       "text": "Der Abenteurer benötigt im Fernkampf immer einen Erfolgsgrad weniger, um weiter entfernte Ziele zu treffen."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -5844,6 +5877,15 @@
     "stufe": 1,
     "nur_bei_generierung": false,
     "beschreibung": "Hohe Temperaturen schränken den Abenteurer kaum ein. Die Hitzestufe (S. 174) gilt für ihn als um 1 Stufe gesenkt. Auf Zähigkeit-Proben zum Widerstand gegen Hitze erhält er einen Bonus in Höhe von 3 Punkten.",
+    "strukturiert": {
+     "hitzestufe_weniger": 1,
+     "belege": [
+      {
+       "id": "grw:staerke:hitzeresistenz",
+       "text": "Die Hitzestufe (S. 174) gilt für ihn als um 1 Stufe gesenkt."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 1,
@@ -6001,6 +6043,15 @@
     "stufe": 1,
     "nur_bei_generierung": false,
     "beschreibung": "Der Abenteurer ist an den Aufenthalt in frostigen Gebieten gewöhnt. Die Kältestufe (S. 175) gilt für ihn als um 1 Stufe gesenkt. Auf Zähigkeit-Proben zum Widerstand gegen Kälte erhält er einen Bonus in Höhe von 3 Punkten.",
+    "strukturiert": {
+     "kaeltestufe_weniger": 1,
+     "belege": [
+      {
+       "id": "grw:staerke:kaelteresistenz",
+       "text": "Die Kältestufe (S. 175) gilt für ihn als um 1 Stufe gesenkt."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 1,
@@ -6213,6 +6264,15 @@
     "stufe": 1,
     "nur_bei_generierung": false,
     "beschreibung": "Für die Berechnung der Last gilt die Stärke als um 1 Punkt erhöht (ergibt 2 Punkte Last extra). Diese Stärke kann bis zu dreimal gewählt werden. Die Verwendung dieser Stärke ist nur bei gleichzeitiger Nutzung der Optionalregel zur Traglast (S. 181) sinnvoll.",
+    "strukturiert": {
+     "traglast_attribut_plus": 1,
+     "belege": [
+      {
+       "id": "grw:staerke:lastesel",
+       "text": "Für die Berechnung der Last gilt die Stärke als um 1 Punkt erhöht (ergibt 2 Punkte Last extra)."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [
      {
       "art": "wert_erhoeht",
@@ -6277,6 +6337,15 @@
     "stufe": 1,
     "nur_bei_generierung": true,
     "beschreibung": "Der Abenteurer verfügt über scharfe Krallen oder spitze Zähne, die er im Kampf einsetzen kann. Im unbewaffneten Nahkampf kann er nach Wahl echten Schaden anstelle von Betäubungsschaden anrichten.",
+    "strukturiert": {
+     "waffenlos_echter_schaden": true,
+     "belege": [
+      {
+       "id": "grw:staerke:natuerliche-waffe",
+       "text": "Im unbewaffneten Nahkampf kann er nach Wahl echten Schaden anstelle von Betäubungsschaden anrichten."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -6613,6 +6682,19 @@
     "stufe": 1,
     "nur_bei_generierung": false,
     "beschreibung": "Die Magie des Abenteurers wirkt auf besonders stabile Art und Weise. Wenn er beim Zaubern einen verheerenden Misserfolg oder einen Patzer würfelt, kann er in der Tabelle für Verheerende Zauberauswirkungen eine Stufe abziehen. Sollte er dadurch unter die niedrigste Stufe fallen, entfallen die Auswirkungen aus der Tabelle.",
+    "strukturiert": {
+     "patzer_stufen_senken": 1,
+     "belege": [
+      {
+       "id": "grw:staerke:stabile-magie",
+       "text": "kann er in der Tabelle für Verheerende Zauberauswirkungen eine Stufe abziehen"
+      },
+      {
+       "id": "grw:staerke:stabile-magie",
+       "text": "Sollte er dadurch unter die niedrigste Stufe fallen, entfallen die Auswirkungen aus der Tabelle."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -16403,6 +16485,19 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Zauberer hat es gelernt, seine Kraft so gezielt einzusetzen, dass das Risiko gefährlicher Fehlschläge reduziert wird. Wenn er beim Zaubern einen verheerenden Misserfolg bzw. einen Patzer würfelt, kann er in der Tabelle für Verheerende Zauberauswirkungen eine Stufe abziehen. Sollte er dadurch unter die niedrigste Stufe fallen, entfallen die Auswirkungen aus der Tabelle.",
+    "strukturiert": {
+     "patzer_stufen_senken": 1,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:allgemeine-magiemeisterschaften:fokuskontrolle",
+       "text": "kann er in der Tabelle für Verheerende Zauberauswirkungen eine Stufe abziehen"
+      },
+      {
+       "id": "grw:meisterschaft:allgemeine-magiemeisterschaften:fokuskontrolle",
+       "text": "Sollte er dadurch unter die niedrigste Stufe fallen, entfallen die Auswirkungen aus der Tabelle."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -16490,6 +16585,19 @@
       "meisterschaft_name": "Fokuskontrolle",
       "gleiche_fertigkeit": true
      }
+    },
+    "strukturiert": {
+     "patzer_stufen_senken": 1,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:allgemeine-magiemeisterschaften:nichts-passiert",
+       "text": "kann er in der Tabelle für Verheerende Zauberauswirkungen eine weitere Stufe abziehen"
+      },
+      {
+       "id": "grw:meisterschaft:allgemeine-magiemeisterschaften:nichts-passiert",
+       "text": "Sollte er dadurch unter die niedrigste Stufe fallen, entfallen die Auswirkungen aus der Tabelle."
+      }
+     ]
     },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
@@ -70190,7 +70298,16 @@
     "beschreibung": "Der Kämpfer ist eingeschüchtert und kann sich bei Proben nur für Sicherheitswürfe entscheiden (selbst wenn er nicht das Merkmal Taktiker hat). Der Zustand wird im Normalfall nach 1 Stunde aufgehoben.",
     "hinweise": [
      "Ergänzt am 02.11.2026 (Zustände als Verweisziel; „Liste der Zustände“)."
-    ]
+    ],
+    "strukturiert": {
+     "wurfart": "sicherheit",
+     "belege": [
+      {
+       "id": "grw:zustand:angsterfuellt",
+       "text": "kann sich bei Proben nur für Sicherheitswürfe entscheiden"
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 02.11.2026 (Zustände als Verweisziel; „Liste der Zustände“)."
@@ -70275,7 +70392,17 @@
      "Ergänzt am 02.11.2026 (Zustände als Verweisziel; „Liste der Zustände“)."
     ],
     "parameter": "[Stufe]",
-    "hat_stufe": true
+    "hat_stufe": true,
+    "strukturiert": {
+     "intervall_ticks": 15,
+     "lp_je_stufe": 3,
+     "belege": [
+      {
+       "id": "grw:zustand:blutend",
+       "text": "verliert der Kämpfer nach jeweils 15 vollen Ticks 3 Lebenspunkte pro Stufe."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 02.11.2026 (Zustände als Verweisziel; „Liste der Zustände“)."
@@ -70303,7 +70430,27 @@
      "Ergänzt am 02.11.2026 (Zustände als Verweisziel; „Liste der Zustände“)."
     ],
     "parameter": "[Stufe]",
-    "hat_stufe": true
+    "hat_stufe": true,
+    "strukturiert": {
+     "intervall_ticks": 15,
+     "schaden_je_stufe": "1W6",
+     "loeschen_ticks": 10,
+     "loeschen_stufen": 1,
+     "belege": [
+      {
+       "id": "grw:zustand:brennend",
+       "text": "Er erleidet nach jeweils 15 vollen Ticks den Schaden"
+      },
+      {
+       "id": "grw:zustand:brennend",
+       "text": "(1W6 Punkte Feuerschaden pro Stufe)"
+      },
+      {
+       "id": "grw:zustand:brennend",
+       "text": "Hierfür kann mit einer kontinuierlichen Aktion von 10 Ticks Dauer eine Stufe des Zustands aufgehoben werden."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 02.11.2026 (Zustände als Verweisziel; „Liste der Zustände“)."
@@ -70383,6 +70530,15 @@
     ],
     "parameter": "[Stufe]",
     "hat_stufe": true,
+    "strukturiert": {
+     "mit_licht_hoechstens": -12,
+     "belege": [
+      {
+       "id": "grw:zustand:geblendet",
+       "text": "Die Summe der Abzüge durch den Zustand und Lichtverhältnisse kann maximal −12 betragen."
+      }
+     ]
+    },
     "zustandswirkung": {
      "probe": {
       "bereiche": [
@@ -70555,7 +70711,16 @@
     "beschreibung": "Das Temperament geht mit dem Kämpfer durch, sodass er jede Zurückhaltung vergisst und nur noch Risikowürfe einsetzen darf (selbst wenn er nicht das Merkmal Taktiker hat). Der Zustand wird im Normalfall nach 60 Ticks aufgehoben.",
     "hinweise": [
      "Ergänzt am 02.11.2026 (Zustände als Verweisziel; „Liste der Zustände“)."
-    ]
+    ],
+    "strukturiert": {
+     "wurfart": "risiko",
+     "belege": [
+      {
+       "id": "grw:zustand:rasend",
+       "text": "nur noch Risikowürfe einsetzen darf"
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 02.11.2026 (Zustände als Verweisziel; „Liste der Zustände“)."
@@ -84745,7 +84910,16 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "magie_regeln"
+    "regelbereich": "magie_regeln",
+    "strukturiert": {
+     "fokus_muss_reichen": true,
+     "belege": [
+      {
+       "id": "grw:regel:magie-regeln:der-zaubervorgang",
+       "text": "prüft, ob er noch genügend Fokus für das Wirken des Zaubers besitzt. Ist dies nicht der Fall, kann der Zauberer diesen Zauber nicht wirken."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -84774,7 +84948,16 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "magie_regeln"
+    "regelbereich": "magie_regeln",
+    "strukturiert": {
+     "herausragend_fokus_sparen": 1,
+     "belege": [
+      {
+       "id": "grw:regel:magie-regeln:die-auswirkungen-einer-zauberprobe-im-ueberblick",
+       "text": "Zusätzlich zu den normalen Auswirkungen kann der Zauberer einen erschöpften oder verzehrten Fokuspunkt einsparen."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -85126,7 +85309,23 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "magie_regeln"
+    "regelbereich": "magie_regeln",
+    "strukturiert": {
+     "geste_formel": {
+      "eine": -6,
+      "beide": -12
+     },
+     "belege": [
+      {
+       "id": "grw:regel:magie-regeln:magie-und-die-umwelt",
+       "text": "Wenn der Zauberer eine Voraussetzung (Geste oder Formel) nicht erfüllen kann oder will, erhält er einen Malus in Höhe von 6 Punkten auf die Probe."
+      },
+      {
+       "id": "grw:regel:magie-regeln:magie-und-die-umwelt",
+       "text": "Kann oder will er beide nicht erfüllen, beträgt der Malus sogar 12 Punkte."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -86574,7 +86773,7 @@
     "kategorie_in_datenbank": "proben_regeln"
    },
    "daten": {
-    "text": "Für den Ausgang einer Probe gibt es nicht nur die Möglichkeiten gelungen oder nicht gelungen – häufig stellt sich auch die Frage, wie gut eine Probe gelungen ist oder wie schlimm der Misserfolg ist. Diese Frage wird mit Hilfe der Erfolgsgrade beantwortet. Jeweils 3 Punkte, die das Probenergebnis über der geforderten Schwierigkeit liegt, ergeben einen Erfolgsgrad. Dieser Erfolgsgrad hat Einfluss auf die Bestimmung der Auswirkungen eines Angriffs, eines Zaubers oder einer sonstigen Fertigkeitsprobe und zeigt an, dass eine Tätigkeit deutlich besser erledigt wurde als notwendig. Auch beim Misslingen der Probe gibt der negative Erfolgsgrad üblicherweise das Ausmaß des Scheiterns an. Erfolgsgrade sind weder nach oben noch nach unten begrenzt. In den Kapiteln zu Fertigkeiten (siehe S. 91), Kampf (siehe S. 157) und Zauberei (siehe S. 193) stehen Angaben, wie die positiven und negativen Erfolgsgrade verwendet werden, um die Auswirkungen einer Probe genauer zu bestimmen. Die folgende Tabelle gibt lediglich einen groben Überblick zur Orientierung.",
+    "text": "Für den Ausgang einer Probe gibt es nicht nur die Möglichkeiten gelungen oder nicht gelungen – häufig stellt sich auch die Frage, wie gut eine Probe gelungen ist oder wie schlimm der Misserfolg ist. Diese Frage wird mit Hilfe der Erfolgsgrade beantwortet. Jeweils 3 Punkte, die das Probenergebnis über der geforderten Schwierigkeit liegt, ergeben einen Erfolgsgrad. Dieser Erfolgsgrad hat Einfluss auf die Bestimmung der Auswirkungen eines Angriffs, eines Zaubers oder einer sonstigen Fertigkeitsprobe und zeigt an, dass eine Tätigkeit deutlich besser erledigt wurde als notwendig. Auch beim Misslingen der Probe gibt der negative Erfolgsgrad üblicherweise das Ausmaß des Scheiterns an. Erfolgsgrade sind weder nach oben noch nach unten begrenzt. In den Kapiteln zu Fertigkeiten (siehe S. 91), Kampf (siehe S. 157) und Zauberei (siehe S. 193) stehen Angaben, wie die positiven und negativen Erfolgsgrade verwendet werden, um die Auswirkungen einer Probe genauer zu bestimmen. Die folgende Tabelle gibt lediglich einen groben Überblick zur Orientierung. Man kann stets wählen, eine knapp misslungene Probe als misslungene Probe mit -1 EG zu werten (etwa wenn der Ressourcenverlust einer knapp misslungenen Probe nicht erstrebenswert ist).",
     "tabellen": [
      {
       "kopf": [
@@ -86702,8 +86901,22 @@
       {
        "id": "grw:regel:proben-regeln:erfolgsgrade-eg",
        "text": "Erfolgsgrade sind weder nach oben noch nach unten begrenzt."
+      },
+      {
+       "id": "grw:regel:proben-regeln:erfolgsgrade-eg",
+       "text": "er wird immer nur maximal 0 Erfolgsgrade erzielen können"
+      },
+      {
+       "id": "grw:regel:proben-regeln:erfolgsgrade-eg",
+       "text": "Eine Ausnahme von dieser Regel sind die zusätzlichen Erfolgsgrade aus einem Triumph"
+      },
+      {
+       "id": "grw:regel:proben-regeln:erfolgsgrade-eg",
+       "text": "Man kann stets wählen, eine knapp misslungene Probe als misslungene Probe mit -1 EG zu werten"
       }
-     ]
+     ],
+     "ohne_fertigkeitspunkte_eg_hoechstens": 0,
+     "knapp_misslungen_wahl_eg": -1
     }
    },
    "hinweise": [

@@ -17,6 +17,7 @@ import { abgeleiteteFuerCharakter, wirkungenFuerCharakter, type CharakterWirkung
 import { reliktWiderstandFuerCharakter } from '../regelwerk/relikte';
 import { grwAlleFertigkeiten, grwAttribute, grwFertigkeitsKategorien, grwFertigkeitsattribute, grwGesundheitsstufen, grwRassen, staerkenBudget, erschaffungsGrenzen } from '../regelwerk/grwListen';
 import { ausruestungsMinderung, traglast, wundabzugMinderung } from '../regelwerk/spielwirkungen';
+import { staerkenFeld } from '../regelwerk/staerkenfelder';
 import { mindestattributeVon, mindestFehlbetrag } from '../regelwerk/ausruestung';
 
 export interface CharacterCalculationResult {
@@ -176,7 +177,9 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
   // Traglast (Optionalregel GRW S. 181): Last je Punkt des Attributs aus dem Paket, Behinderung je weiterem Lastpunkt
   const tl = traglast();
   const tlAttr = Object.entries(grwAttribute()).find(([, n]) => n === tl?.attribut)?.[0];
-  const loadCapacity = tl && tlAttr ? (Number(currentAttributes[tlAttr as keyof typeof currentAttributes]) || 0) * tl.lastJePunkt : Infinity;
+  // Lastesel u. ä.: das Attribut zählt für die Last als um so viele Punkte höher (Feld der Stärke, GRW S. 73)
+  const lastPlus = staerkenFeld(state, 'traglast_attribut_plus').summe;
+  const loadCapacity = tl && tlAttr ? ((Number(currentAttributes[tlAttr as keyof typeof currentAttributes]) || 0) + lastPlus) * tl.lastJePunkt : Infinity;
   const totalLoad = (state.inventory ?? []).reduce(
     (sum, it) => sum + (Number(it.weight) || 0) * (Number(it.quantity) || 1),
     0

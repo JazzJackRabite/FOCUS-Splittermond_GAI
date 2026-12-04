@@ -204,12 +204,15 @@ export function sonderlagen(k: Katalog | null = aktiverKatalog()): Sonderlagen {
 export interface Umgebung { licht?: number; lichtquelle?: string; hindernis?: number; wasser?: 'huefthoch' | 'unter_wasser' }
 
 /** wirksame Lichtstufe: Grundstufe + Sichthindernis, die stärkste Lichtquelle senkt sie (nicht unter Stufe 1) */
-export function wirksameLichtstufe(u: Umgebung, k: Katalog | null = aktiverKatalog()): { stufe: number; name: string; modifikator: number } | null {
+export function wirksameLichtstufe(u: Umgebung, k: Katalog | null = aktiverKatalog(),
+  verbesserung?: { stufen: number; nichtAbStufe: number } | null): { stufe: number; name: string; modifikator: number } | null {
   const l = sonderlagen(k).licht;
   if (!l || !u.licht) return null;
   const q = l.quellen.find((x) => x.name === u.lichtquelle);
   const min = Math.min(...l.stufen.map((s) => s.stufe)), max = Math.max(...l.stufen.map((s) => s.stufe));
-  const n = Math.max(min, Math.min(max, u.licht + (u.hindernis ?? 0) + (q?.stufe_aenderung ?? 0)));
+  let n = Math.max(min, Math.min(max, u.licht + (u.hindernis ?? 0) + (q?.stufe_aenderung ?? 0)));
+  // Dämmersicht u. ä.: Stufen besser, nicht in Finsternis (Feld der Stärke, GRW S. 72)
+  if (verbesserung && n < verbesserung.nichtAbStufe) n = Math.max(min, n - verbesserung.stufen);
   const s = l.stufen.find((x) => x.stufe === n);
   return s ? { stufe: s.stufe, name: s.name, modifikator: s.modifikator } : null;
 }

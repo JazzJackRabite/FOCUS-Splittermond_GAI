@@ -1,3 +1,4 @@
+import { erzwungeneWurfart } from '../../regelwerk/zustaende';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf, useEscape } from '../../fundament';
 import { Mondgabe } from './Mondgabe';
 import { CharacterContext } from '../../context/CharacterContext';
@@ -61,9 +62,10 @@ import { verstaerkungsZustandText, zauberEgRegeln } from '../../regelwerk/zauber
 import { wuerfeln } from '../../utils/wuerfeln';
 import { SituativeBoni, useSituativeBoni, useZauberAnpassungen, ZauberAnpassungen } from './SituativeBoni';
 import { kostenAnwenden, zauberdauerAnpassen } from '../../regelwerk/wirkungen';
-import { wurfgrenzen } from '../../regelwerk/proben';
+import { probenregeln, wurfgrenzen } from '../../regelwerk/proben';
 import { kampfsituationen, positionsModifikator, positionsNamen, positionsQuelle, sonderlagen } from '../../regelwerk/kampflage';
 import { affinitaet, handwerkQuelle } from '../../regelwerk/handwerk';
+import { gesteFormelMalus, herausragendFokusSparen, patzerSenkung } from '../../regelwerk/zaubervorgang';
 
 export interface CastSpellSuccessResult {
   spell: Spell;
@@ -243,6 +245,10 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   // Affinität des Ortes zur Magieschule (GRW S. 198): +1 bis +3 nach Spielleitung, nur positiv
   const aff = affinitaet();
   const [affinitaetMod, setAffinitaetMod] = useState(0);
+  // Geste oder Formel nicht möglich (gefesselt, geknebelt): −6 bzw. −12 (GRW S. 198)
+  const [ohneGeste, setOhneGeste] = useState(false);
+  const [ohneFormel, setOhneFormel] = useState(false);
+  const gfMalus = gesteFormelMalus(ohneGeste, ohneFormel) ?? 0;
   const [spellTargetNote, setSpellTargetNote] = useState<string>('');
   const [showSpellDetails, setShowSpellDetails] = useState<boolean>(false);
   const [manualInputOpen, setManualInputOpen] = useState<boolean>(false);
@@ -267,7 +273,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const [getuemmel, setGetuemmel] = useState(false);
   const [zDeckung, setZDeckung] = useState<'keine' | 'leicht' | 'schwer'>('keine');
   const getuemmelMod = gegenVTD && getuemmel && fernLage.kampfgetuemmel ? -fernLage.kampfgetuemmel.malus : 0;
-  const totalRollModifier = schoolSkillTotal + woundPenalty + totalConditionPenalty + situationalMod + situativ.summe + positionsMod + getuemmelMod + (spell.probeFertigkeit ? 0 : affinitaetMod);
+  const totalRollModifier = schoolSkillTotal + woundPenalty + totalConditionPenalty + situationalMod + situativ.summe + positionsMod + getuemmelMod + (spell.probeFertigkeit ? 0 : affinitaetMod) + (spell.probeFertigkeit ? 0 : gfMalus);
 
   // Step 2: Roll execution & state
   const [hasRolled, setHasRolled] = useState<boolean>(false);
@@ -278,7 +284,10 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const patzertabelle = useMemo(() => (priester ? priesterPatzertabelle() : zauberPatzertabelle()), [priester]);
   const [patzerErgebnis, setPatzerErgebnis] = useState<PatzerErgebnis | null>(null);
   const [isCrit, setIsCrit] = useState<boolean>(false);
-  const [rollType, setRollType] = useState<RollType>('standard');
+  const [rollTypeWahl, setRollType] = useState<RollType>('standard');
+  // Angsterfüllt/Rasend erzwingen die Wurfart (Feld `wurfart` des Zustands, GRW S. 168)
+  const wurfZwang = useMemo(() => erzwungeneWurfart(conditions), [conditions]);
+  const rollType: RollType = wurfZwang?.art ?? rollTypeWahl;
   const [isRolling, setIsRolling] = useState<boolean>(false);
   const [extraSPBonus, setExtraSPBonus] = useState<number>(0);
   const [mondGenutzt, setMondGenutzt] = useState(false);
@@ -339,15 +348,23 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const geistFremd = zaubernder === 'held' && resonanzFuer(hgZ) ? geheimeGaben().find((x) => x.art === 'zauberkosten_umlenken' && x.zeichen !== eigeneGabe?.name) : undefined;
   const [geistWahl, setGeistWahl] = useState<'' | 'lp' | 'verstaerkt' | 'gefaehrte'>('');
   const geistKosten = geistWahl === 'lp' ? (geistGabe?.kosten ?? 0) : geistWahl === 'verstaerkt' ? (geistV?.kosten ?? 0) : geistWahl === 'gefaehrte' ? (geistFremd?.kosten ?? 0) : 0;
+  // Herausragend gelungen: einen erschöpften oder verzehrten Fokuspunkt einsparen (GRW S. 198); mindestens 1 erschöpfter oder kanalisierter Punkt bleibt (S. 196)
+  const herausragendAb = probenregeln().stufen[0]?.egMin ?? Infinity;
+  const herausragend = !!egCalculation?.isSuccess && egCalculation.eg >= herausragendAb && herausragendFokusSparen() > 0;
+  const [hrSparen, setHrSparen] = useState<'' | 'erschoepft' | 'verzehrt'>('');
   const finalCosts = useMemo(() => {
-    const f = rohKosten;
+    const g = rohKosten;
+    const n = herausragend ? herausragendFokusSparen() : 0;
+    const f = n && hrSparen === 'verzehrt' && g.effectiveConsumed > 0 ? { ...g, effectiveConsumed: g.effectiveConsumed - Math.min(n, g.effectiveConsumed), totalFocus: g.totalFocus - Math.min(n, g.effectiveConsumed) }
+      : n && hrSparen === 'erschoepft' && g.effectiveExhausted + g.effectiveChanneled > 1 && g.effectiveExhausted > 0 ? { ...g, effectiveExhausted: g.effectiveExhausted - 1, totalFocus: g.totalFocus - 1 }
+      : g;
     if (geistWahl === 'verstaerkt' && geistV) {
       const k = Math.min(geistV.hoechstens ?? 0, f.effectiveConsumed);
       return { ...f, effectiveConsumed: f.effectiveConsumed - k, effectiveExhausted: f.effectiveExhausted + k };
     }
     if (geistWahl === 'lp' || geistWahl === 'gefaehrte') return { ...f, effectiveExhausted: 0, effectiveChanneled: 0, effectiveConsumed: 0, totalFocus: 0 };
     return f;
-  }, [rohKosten, geistWahl, geistV]);
+  }, [rohKosten, geistWahl, geistV, herausragend, hrSparen]);
 
   const currentHealingInfo = useMemo(() => {
     return calculateSpellHealing(spell.name, allocations, permissibleMods.specificEnhancements);
@@ -454,7 +471,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   };
 
   // Helper to execute rolling
-  const performRoll = (type: RollType = rollType) => {
+  const performRoll = (gewaehlt: RollType = rollType) => {
+    const type: RollType = wurfZwang?.art ?? gewaehlt;
     if (isRolling) return;
     setRollType(type);
     setIsRolling(true);
@@ -1077,6 +1095,13 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                     ))}
                   </div>
                 )}
+                {!spell.probeFertigkeit && gesteFormelMalus(false, false) !== null && (
+                  <div className="flex items-center gap-1 text-xs" data-testid="zauber-geste-formel" title="Kann oder will der Zauberer Geste oder Formel nicht ausführen (GRW S. 198)">
+                    <Wahlknopf gewaehlt={ohneGeste} className="text-xs" onClick={() => setOhneGeste(!ohneGeste)}>ohne Geste</Wahlknopf>
+                    <Wahlknopf gewaehlt={ohneFormel} className="text-xs" onClick={() => setOhneFormel(!ohneFormel)}>ohne Formel</Wahlknopf>
+                    {gfMalus !== 0 && <span className="text-schrift">{gfMalus}</span>}
+                  </div>
+                )}
                 <span className="font-bold text-sm text-schrift pl-1">
                   = {totalRollModifier >= 0 ? `+${totalRollModifier}` : totalRollModifier}
                 </span>
@@ -1097,11 +1122,12 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       { key: 'safe', label: 'Sicherheit' },
                       { key: 'risk', label: 'Risiko' },
                     ] as { key: RollType; label: string }[]).map(({ key, label }) => (
-                      <Wahlknopf gewaehlt={rollType === key} mittig key={key} onClick={() => setRollType(key)} disabled={isRolling} className="flex-1 text-sm font-bold">
+                      <Wahlknopf gewaehlt={rollType === key} mittig key={key} onClick={() => setRollType(key)} disabled={isRolling || (!!wurfZwang && key !== wurfZwang.art)} className="flex-1 text-sm font-bold">
                         {label}
                       </Wahlknopf>
                     ))}
                   </div>
+                  {wurfZwang && <p className="text-xs text-schaden mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : 'Risikowurf'} erlaubt.</p>}
                 </div>
 
                 {/* Roll button */}
@@ -1286,7 +1312,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                             <PatzerWurf tabelle={patzertabelle} titel={priester ? 'verheerende Zauberauswirkungen für Priester' : 'verheerende Zauberauswirkungen'}
                               summe={(w) => zauberPatzerSumme(w, -egCalculation.negativeEG, baseCost.total)}
                               formel={`2W10 + ${egCalculation.negativeEG} EG × ${baseCost.total} FO`}
-                              ergebnis={patzerErgebnis} onErgebnis={setPatzerErgebnis} />
+                              ergebnis={patzerErgebnis} onErgebnis={setPatzerErgebnis}
+                              senkung={charCtx ? patzerSenkung(charCtx.state, spell.school) : undefined} />
                             <p className="text-[11px] text-leise">Die Folgen gelten zusätzlich zum Fokusverlust.</p>
                           </>
                         )}
@@ -1386,6 +1413,15 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                   </div>
                 </div>
 
+                {herausragend && (
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="herausragend-fokus">
+                    <span className="text-schrift">Herausragend: {herausragendFokusSparen()} Fokuspunkt sparen (GRW S. 198):</span>
+                    <Wahlknopf gewaehlt={hrSparen === 'erschoepft'} className="text-xs" disabled={rohKosten.effectiveExhausted < 1 || rohKosten.effectiveExhausted + rohKosten.effectiveChanneled <= 1}
+                      onClick={() => setHrSparen(hrSparen === 'erschoepft' ? '' : 'erschoepft')}>erschöpft</Wahlknopf>
+                    <Wahlknopf gewaehlt={hrSparen === 'verzehrt'} className="text-xs" disabled={rohKosten.effectiveConsumed < 1}
+                      onClick={() => setHrSparen(hrSparen === 'verzehrt' ? '' : 'verzehrt')}>verzehrt</Wahlknopf>
+                  </div>
+                )}
                 {/* 1. Fokus einsparen (Erschöpfter Fokus) */}
                 {permissibleMods.allowsExhaustedFocus && baseCost.exhausted > 0 && (
                   <div className="flex items-center justify-between p-2.5 bg-erhoeht rounded-karte border border-rahmen">
