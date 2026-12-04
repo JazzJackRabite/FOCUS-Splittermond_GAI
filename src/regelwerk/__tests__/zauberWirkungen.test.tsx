@@ -61,7 +61,7 @@ describe('Magieschule', () => {
     expect(f).toContain('Auge des Zauberers:dauer');
     expect(f.some(x => x.startsWith('Eiliger Schutz'))).toBe(false);
     const s = zauberAnpassungen(K, liste, 'Schutzmagie', false).map(a => `${a.quelle}:${a.art}`);
-    expect(s).toEqual(['Eiliger Schutz:dauer']);
+    expect(s).toEqual(['Eiliger Schutz:ausloesung']); // Auslösezeit −2 Ticks (Wirkungsprüfung 04.12.2026)
   });
   it('Sparsamer Zauberer gilt laut Paket immer und ist vorausgewählt, Auge des Zauberers nicht (GRW S. 201)', () => {
     const a = zauberAnpassungen(K, liste, 'Feuermagie', false);

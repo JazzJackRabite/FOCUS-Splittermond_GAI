@@ -38,12 +38,12 @@ describe('Spielstand bei Pausen und Heilung', () => {
     expect(s.playState.conditions).toEqual([z('Erschöpft', 1)]);
   });
 
-  it('Ruhephase: kanalisierter Schaden, kanalisierter Fokus und kanalisierte Zauber bleiben', () => {
+  it('Ruhephase: kanalisierter Schaden bleibt; kanalisierte Zauber enden (GRW S. 14, Auslegung 04.12.2026), ihr Fokus ist frei', () => {
     const s = baseCharacterReducer(start(slots('consumed', 'exhausted', 'channeled', 'empty')), { type: 'PLAY_REST_HEAL', payload: { konAmount: 1, wilAmount: 1 } } as never);
     expect(s.playState.healthSlots.filter(x => x.type === 'channeled')).toHaveLength(1);
     expect(s.playState.healthSlots.filter(x => x.type === 'exhausted')).toHaveLength(0);
-    expect(s.playState.focus).toEqual({ exhausted: 0, channeled: 3, consumed: 2 }); // WIL 1 × 2 = 2 verzehrte Punkte zurück
-    expect(s.playState.channeledSpells).toHaveLength(1);
+    expect(s.playState.focus).toEqual({ exhausted: 0, channeled: 0, consumed: 2 }); // WIL 1 × 2 = 2 verzehrte Punkte zurück
+    expect(s.playState.channeledSpells).toHaveLength(0);
     expect(s.playState.conditions).toEqual([]);
   });
 

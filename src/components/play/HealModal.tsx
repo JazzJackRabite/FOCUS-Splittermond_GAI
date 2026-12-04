@@ -5,6 +5,7 @@ import { Heart, X, Plus, Minus, Check, Sparkles, Activity } from 'lucide-react';
 import type { HealthSlot, StatusCondition } from '../../types';
 import { heilkundeAuswirkungen, heiltraenke, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
 import { useHausregeln } from '../../fundament/hausregeln';
+import { HeilkundeProbe, type HeilkundeAnwendung } from './HeilkundeProbe';
 
 export interface HealModalProps {
   onClose: () => void;
@@ -17,6 +18,8 @@ export interface HealModalProps {
   begleiter?: string;
   /** Heiltränke im Gepäck (ID des Alchemikums → Anzahl); ein benutzter Trank wird abgezogen */
   vorrat?: Record<string, number>;
+  /** Heilkunde mit Probe (GRW S. 139–140); ohne: Heilkunde wie die übrigen Methoden mit Punkten */
+  heilkunde?: { verbraucht: { schaden?: boolean; zustaende?: string[] }; meisterschaften: string[]; mitUrsache?: Record<string, string>; onAnwenden: (a: HeilkundeAnwendung) => void };
   onApplyHeal: (result: {
     consumedHealed: number;
     exhaustedHealed: number;
@@ -48,6 +51,7 @@ export const HealModal: React.FC<HealModalProps> = ({
   stufen: stufenProp,
   begleiter,
   vorrat,
+  heilkunde: heilkundeProps,
   onClose,
   maxLP,
   currentHealthSlots,
@@ -292,6 +296,12 @@ export const HealModal: React.FC<HealModalProps> = ({
             </p>
           </div>
 
+          {method === 'heilkunde' && heilkundeProps && (
+            <HeilkundeProbe conditions={activeConditions} wundabzug={woundPreview.curPenalty} ohneLp={consumedCount >= maxLP * stufen.length}
+              meisterschaften={heilkundeProps.meisterschaften} verbraucht={heilkundeProps.verbraucht} anderesWesen={!!begleiter} mitUrsache={heilkundeProps.mitUrsache}
+              onAnwenden={(a) => { heilkundeProps.onAnwenden(a); onClose(); }} />
+          )}
+          {!(method === 'heilkunde' && heilkundeProps) && (<>
           {/* 2. Heilmenge (Punkte) */}
           <div className="bg-seite border border-rahmen rounded-knopf p-3 sm:p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
@@ -520,6 +530,7 @@ export const HealModal: React.FC<HealModalProps> = ({
             </div>
           </div>
 
+          </>)}
           {/* 6. Quelle / Notiz */}
           <div>
             <label className="block text-[11px] font-bold text-leise uppercase tracking-wide mb-1">
@@ -544,7 +555,7 @@ export const HealModal: React.FC<HealModalProps> = ({
             Abbrechen
           </Knopf>
 
-          <Knopf art="erholung"
+          {!(method === 'heilkunde' && heilkundeProps) && <Knopf art="erholung"
             onClick={() => handleSubmit()}
             disabled={totalActualHealed === 0 && conditionsToRemove.size === 0 && freigeben === 0}
             className="text-xs sm:text-sm gap-1.5 disabled:cursor-not-allowed"
@@ -557,7 +568,7 @@ export const HealModal: React.FC<HealModalProps> = ({
                 ? `${conditionsToRemove.size} Zustand/Zustände beenden`
                 : 'Heilung anwenden'}
             </span>
-          </Knopf>
+          </Knopf>}
         </div>
       </Dialogfenster>
     </Dialoghintergrund>

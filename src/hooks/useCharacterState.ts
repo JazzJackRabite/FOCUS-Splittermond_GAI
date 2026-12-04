@@ -977,7 +977,8 @@ export function baseCharacterReducer(
       // Heal the last lpHealAmount (or konAmount*2) consumed slots (from the right / back)
       // Segen der Mondkraft: in dieser Ruhephase mehrfach regenerieren (Anzahl aus dem Paket, beim Einsatz gesetzt)
       const regenerationen = Math.max(1, state.playState.segenRegenerationen ?? 1);
-      const healAmount = (lpHealAmount !== undefined ? lpHealAmount : Math.max(1, konAmount * 2)) * regenerationen;
+      // Heilkunde: versorgte Wunden erhöhen die Heilung dieser Ruhephase (GRW S. 139)
+      const healAmount = (lpHealAmount !== undefined ? lpHealAmount : Math.max(1, konAmount * 2)) * regenerationen + (state.playState.heilkunde?.ruhephaseBonus ?? 0);
       const toHeal = heilungGesperrt ? 0 : Math.min(healAmount, consumedIndices.length);
       for (let j = consumedIndices.length - 1; j >= consumedIndices.length - toHeal; j--) {
         slots[consumedIndices[j]] = { type: 'empty' };
@@ -985,7 +986,8 @@ export function baseCharacterReducer(
       // Step 3: Re-sort using normalizeHealthSlots (consumed vorne, dann empty)
       const finalSlots = normalizeHealthSlots(slots);
       // Step 4: Fokus: allen erschöpften regenerieren, verzehrten um foHealAmount (bzw. WIL × 2). Kanalisierter Fokus
-      // regeneriert auch in der Ruhephase nicht, kanalisierte Zauber laufen weiter (GRW S. 195–196)
+      // regeneriert in der Ruhephase nicht. Kanalisierte Zauber enden mit der Ruhephase (GRW S. 14; Auslegung, vom Eigentümer
+      // bestätigt am 04.12.2026); ihr Fokus wird erschöpft und regeneriert sofort mit.
       const focusHeal = foHealAmount !== undefined ? foHealAmount : Math.max(1, wilAmount * 2);
       const newConsumedFocus = Math.max(0, state.playState.focus.consumed - focusHeal);
       // Step 5: Zustände nach der Ruhephase laut Paket (pause_ende)
@@ -995,9 +997,13 @@ export function baseCharacterReducer(
         playState: {
           ...state.playState,
           healthSlots: finalSlots,
-          focus: { ...state.playState.focus, exhausted: 0, consumed: newConsumedFocus },
+          focus: { ...state.playState.focus, exhausted: 0, channeled: 0, consumed: newConsumedFocus },
+          channeledSpells: [],
           conditions: newConditions,
           dyingLevel: heilungGesperrt ? state.playState.dyingLevel : 0,
+          heilkunde: undefined,
+          vergiftungen: state.playState.vergiftungen?.map(({ heilkunde: _h, ...v }) => v),
+          krankheiten: state.playState.krankheiten?.map(({ heilkunde: _h, auskurierenBonus: _b, ...x }) => x),
           ruhephasenTag: (state.playState.ruhephasenTag ?? 0) + 1,
           zauberGesperrtBis: state.playState.zauberGesperrtBis === 'Ruhephase' ? undefined : state.playState.zauberGesperrtBis,
           segenRegenerationen: undefined,
@@ -1005,8 +1011,13 @@ export function baseCharacterReducer(
       };
     }
 
-    case 'PLAY_NEUER_TAG':
-      return { ...state, playState: { ...state.playState, ruhephasenTag: 0 } };
+    case 'PLAY_NEUER_TAG': {
+      // neuer Tag: Heilkunde-Proben wieder erlaubt (eine je Tag, GRW S. 139–141); der Bonus für die Ruhephase bleibt
+      const hk = state.playState.heilkunde?.ruhephaseBonus ? { ruhephaseBonus: state.playState.heilkunde.ruhephaseBonus } : undefined;
+      return { ...state, playState: { ...state.playState, ruhephasenTag: 0, heilkunde: hk,
+        vergiftungen: state.playState.vergiftungen?.map(({ heilkunde: _h, ...v }) => v),
+        krankheiten: state.playState.krankheiten?.map(({ heilkunde: _h, ...x }) => x) } };
+    }
 
     case 'PLAY_SET_DYING_LEVEL': {
       const newLevel = action.payload;

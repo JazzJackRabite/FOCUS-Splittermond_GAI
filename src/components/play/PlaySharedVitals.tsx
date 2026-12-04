@@ -28,6 +28,10 @@ import { AussenSchaden } from './AussenSchaden';
 import { Umgebung } from './Umgebung';
 import { sonderlagen, unterbrechenSchwierigkeit } from '../../regelwerk/kampflage';
 import { HealModal } from './HealModal';
+import type { HeilkundeAnwendung } from './HeilkundeProbe';
+import { sterbeIntervall, sterbendName } from '../../regelwerk/heilkunde';
+import { regelIdsErmitteln } from '../../regelwerk/ids';
+import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { FocusCostModal } from './FocusCostModal';
 import { FocusRegenModal } from './FocusRegenModal';
 import { getActiveSpellModifiers, zauberHoechstbonus } from '../../utils/magicRules';
@@ -214,8 +218,9 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
 
   // Zustände wirken auf die abgeleiteten Werte (Zahlen aus den Paketeinträgen, regelwerk/zustandswerte.ts)
   const zw = useMemo(() => zustandswerte(conditions), [conditions]);
-  const effectiveGSW = mitZustaenden('GSW', derived.GSW + activeSpellMods.gswBonus, zw);
-  const effectiveINI = mitZustaenden('INI', derived.INI, zw);
+  // Wundabzüge gelten auch für Initiative und Geschwindigkeit (GRW S. 157, 172): GSW sinkt, INI steigt (kleiner ist besser)
+  const effectiveGSW = Math.max(0, mitZustaenden('GSW', derived.GSW + activeSpellMods.gswBonus, zw) + effectiveWoundPenalty);
+  const effectiveINI = mitZustaenden('INI', derived.INI, zw) - effectiveWoundPenalty;
   // Splittergabe Widerstand gegen eine Probe (GRW S. 81), solange sie gilt
   const spW = (w: 'VTD' | 'KW' | 'GW') => (playState.widerstandBonus?.wert === w ? playState.widerstandBonus.punkte : 0);
   const effectiveVTD = mitZustaenden('VTD', derived.VTD + activeSpellMods.vtdBonus, zw) + spW('VTD');
@@ -226,6 +231,25 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
     <span className="text-[11px] text-schrift font-bold ml-1 px-1 rounded-knopf border border-gold" data-testid={`widerstand-sp-${w}`}
       title="Splittergabe Widerstand gegen eine Probe (GRW S. 81)">+{spW(w)} SP</span>
   );
+
+  // Heilkunde (GRW S. 139–140): Schaden bei Misslingen, Tagesgrenze, Bonus für die Ruhephase, Zustand senken, Lebenspunkte sofort
+  const heilkundeAnwenden = (a: HeilkundeAnwendung) => {
+    const hk = playState.heilkunde ?? {};
+    const neu = { ...hk };
+    if (a.zaehlt) {
+      if (a.art === 'schaden') neu.schaden = true;
+      else if (a.zustand) neu.zustaende = [...(hk.zustaende ?? []), a.zustand.key];
+    }
+    if (a.ruhephaseBonus) neu.ruhephaseBonus = (hk.ruhephaseBonus ?? 0) + a.ruhephaseBonus;
+    let conds = conditions;
+    if (a.zustand && a.stufeNeu !== undefined) {
+      conds = a.stufeNeu <= 0 ? conditions.filter((c) => c.id !== a.zustand!.id) : conditions.map((c) => (c.id === a.zustand!.id ? { ...c, level: a.stufeNeu } : c));
+    }
+    session.logAndDispatch({ type: 'PLAY_FELDER', payload: { heilkunde: neu, conditions: conds } },
+      { category: 'heal', title: `Heilkunde: ${a.art === 'schaden' ? 'Schaden versorgen' : a.zustand?.key ?? ''}`, description: `${a.text} (GRW S. 139–140)`, badge: { text: 'Heilkunde', variant: a.schaden ? 'danger' : 'success' } });
+    if (a.lpSofort) dispatch({ type: 'PLAY_UNDO_DAMAGE', payload: { kind: 'consumed', amount: a.lpSofort, maxLP } });
+    if (a.schaden) dispatch({ type: 'PLAY_TAKE_DAMAGE', payload: { kind: 'consumed', amount: a.schaden, maxLP } });
+  };
 
   const formatConditionLabel = (c: StatusCondition) => {
     let lbl = c.key;
@@ -530,6 +554,23 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           Keine aktiven Zustände
         </div>
       )}
+      {(() => {
+        // Sterbend: nach dem Intervall der Stufe geht eine volle Gesundheitsstufe verloren (GRW S. 169)
+        const name = sterbendName();
+        const st = name ? conditions.find((c) => c.key === name) : undefined;
+        const iv = st ? sterbeIntervall(st.level ?? 1) : null;
+        if (!st || !iv) return null;
+        return (
+          <div className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="sterbend-intervall">
+            <span className="text-leise">{name} {st.level ?? 1}: alle {iv.text} eine Gesundheitsstufe (GRW S. 169)</span>
+            <Knopf eng art="gefahr" className="text-xs" data-testid="sterbend-intervall-knopf"
+              onClick={() => session.logAndDispatch({ type: 'PLAY_TAKE_DAMAGE', payload: { kind: 'consumed', amount: maxLP, maxLP } },
+                { category: 'damage', title: `${name}: Intervall verstrichen`, description: `−${maxLP} LP (eine Gesundheitsstufe, GRW S. 169)`, badge: { text: `−${maxLP} LP`, variant: 'danger' } })}>
+              {iv.text} verstrichen: −1 Gesundheitsstufe
+            </Knopf>
+          </div>
+        );
+      })()}
       {(() => {
         const u = sonderlagen().umklammerung;
         const ringend = u ? conditions.find((c) => c.key === u.zustand) : undefined;
@@ -1496,6 +1537,13 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           maxLP={maxLP}
           currentHealthSlots={healthSlots}
           activeConditions={conditions}
+          heilkunde={{
+            verbraucht: { schaden: playState.heilkunde?.schaden, zustaende: playState.heilkunde?.zustaende },
+            meisterschaften: (() => { const k = aktiverKatalog(); return k ? Object.values(regelIdsErmitteln(k, state).meisterschaften) : []; })(),
+            mitUrsache: Object.fromEntries([...(playState.vergiftungen ?? []).flatMap((v) => v.anteile.map((a) => [a.id, v.name])),
+              ...(playState.krankheiten ?? []).flatMap((x) => x.anteile.map((a) => [a.id, x.name]))]),
+            onAnwenden: (a: HeilkundeAnwendung) => heilkundeAnwenden(a),
+          }}
           vorrat={Object.fromEntries(heiltraenke().map((t) => [t.id, (state.inventory ?? []).filter((i) => i.name === t.name).reduce((n, i) => n + (i.quantity ?? 1), 0)]))}
           onApplyHeal={({ consumedHealed, exhaustedHealed, channeledHealed, kanalisiertFreigegeben = 0, conditionsToRemove, note, healMethod, trankId }) => {
             const totalHealed = consumedHealed + exhaustedHealed + channeledHealed;

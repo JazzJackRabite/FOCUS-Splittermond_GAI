@@ -148,9 +148,11 @@ export interface PlayState {
   /** laufende erweiterte Proben (GRW S. 19–21): Fortschrittspunkte über mehrere Proben */
   erweiterteProben?: ErweiterteProbe[];
   /** wirkende Gifte (GRW S. 175–176): eingetragene Zustandsstufen, damit ein Gegengift sie aufheben kann */
-  vergiftungen?: { id: string; name: string; grad: number; dauer?: string; anteile: { id: string; stufe?: number }[] }[];
+  vergiftungen?: { id: string; name: string; grad: number; dauer?: string; anteile: { id: string; stufe?: number }[]; heilkunde?: boolean }[];
   /** Krankheiten (GRW S. 176–178): Phase (null = noch nicht ausgebrochen), Ruhephasen im Intervall, Wirkungen der Phase */
-  krankheiten?: { id: string; name: string; phase: number | null; ruhephasen: number; anteile: { id: string; stufe?: number }[]; lpKanalisiert: number }[];
+  krankheiten?: { id: string; name: string; phase: number | null; ruhephasen: number; anteile: { id: string; stufe?: number }[]; lpKanalisiert: number; heilkunde?: boolean; auskurierenBonus?: number }[];
+  /** Heilkunde (GRW S. 139–141): heute schon behandelt (Schaden, Zustände nach Name) und Bonus für die nächste Ruhephase */
+  heilkunde?: { schaden?: boolean; zustaende?: string[]; ruhephaseBonus?: number };
   /** Umgebung (GRW S. 169–170): Lichtstufe, Lichtquelle, Sichthindernis, Wasser */
   umgebung?: { licht?: number; lichtquelle?: string; hindernis?: number; wasser?: 'huefthoch' | 'unter_wasser' };
 }
@@ -462,7 +464,7 @@ export type CharacterAction =
   | { type: 'PLAY_SET_SPLITTER'; payload: number }
   | { type: 'PLAY_ADD_CONDITION'; payload: StatusCondition }
   /** Einzelne Felder des Spielzustands setzen (Zaubersperre, Widerstand, beiseitegelegte Würfel …) */
-  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung'>> }
+  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung' | 'heilkunde'>> }
   | { type: 'PLAY_REMOVE_CONDITION'; payload: { id: string } }
   | { type: 'PLAY_DIVINE_MERCY'; payload: { maxLP: number } }
   | { type: 'PLAY_ADD_TEMP_HP'; payload: { amount: number } }

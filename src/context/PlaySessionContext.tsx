@@ -870,7 +870,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     const sperrt = ohneNatuerlicheHeilung(conditions);
     const stunSlotsCount = sperrt.length > 0 ? 0 : healthSlots.filter((s) => s.type === 'exhausted').length;
     const consumedSlotsCount = healthSlots.filter((s) => s.type === 'consumed').length;
-    const actualConsumedHealed = sperrt.length > 0 ? 0 : Math.min(konAmount, consumedSlotsCount);
+    const actualConsumedHealed = sperrt.length > 0 ? 0 : Math.min(konAmount + (playState.heilkunde?.ruhephaseBonus ?? 0), consumedSlotsCount);
 
     const exhaustedChanneledFocus = focus.exhausted;
     const actualConsumedFocusHealed = Math.min(wilAmount, focus.consumed);
@@ -902,7 +902,8 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
         value: exhaustedChanneledFocus > 0 ? `+${exhaustedChanneledFocus} FO (komplett)` : '0 FO',
         type: 'fo',
       },
-      ...(focus.channeled > 0 ? [{ label: 'Kanalisierter Fokus', value: `${focus.channeled} FO bleiben, solange die Zauber wirken (GRW S. 196)`, type: 'fo' as const }] : []),
+      ...((playState.channeledSpells ?? []).length > 0 ? [{ label: 'Kanalisierte Zauber enden', value: `${(playState.channeledSpells ?? []).map((z) => z.name).join(', ')}: ${focus.channeled} FO frei (GRW S. 14)`, type: 'fo' as const }] : []),
+      ...((playState.heilkunde?.ruhephaseBonus ?? 0) > 0 && sperrt.length === 0 ? [{ label: 'Heilkunde', value: `+${playState.heilkunde!.ruhephaseBonus} LP durch versorgte Wunden (GRW S. 139)`, type: 'hp' as const }] : []),
       {
         label: 'Verzehrter Fokus geheilt (WIL)',
         value: actualConsumedFocusHealed > 0

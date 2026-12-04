@@ -1599,3 +1599,34 @@ Anzeigenamen aus dem Paket).
 Einträge unterscheidbar sind. Ein hergestellter Gegenstand trägt die verbesserten Werte, Preis und Verfügbarkeit auch in der
 Beschreibungszeile (`beschreibungAngleichen`). Bestätigte Auslegungen: Resonanz ab eigenem Heldengrad 3; Gegengift „bis
 Giftgrad n“ hebt die Giftzustände sofort auf.
+
+## Stand 75 (04.12.2026): Gegenprüfung des GRW, Wirkungen gesichtet, Heilkunde, Sterbend, Wundabzüge
+
+**Gegenprüfung.** Acht unabhängige Prüfer haben das GRW gelesen (1060 Regelkandidaten), weitere jeden Kandidaten dem Editor
+zugeordnet: 181 Lücken, gebündelt als 43 neue Zeilen der Prüfliste; Heilkunde, Sterben und Wundabzüge standen zu Unrecht auf
+„ja“. Datenstichprobe (50 Einträge gegen den Buchtext): alle Grundwerte richtig, 6 erkannte Wirkungen ungenau. Ergebnisse auf D:
+unter `Pruefsuite/gegenpruefung_2026-12-04` (ohne Buchtext).
+
+**Wirkungen gesichtet.** Alle 358 GRW-Einträge mit erkannten Wirkungen (Meisterschaften, Zauber, Stärken) gegen ihren Satz
+geprüft; 165 Sätze über `wirkungen_erfassung.json` korrigiert (falsche Fertigkeiten, „bedingt“ ohne Beschriftung, Auren als
+„beim Zaubern“, fehlende Obergrenzen, Werte statt Probenboni, SR-Ignorieren der Schadenszauber). Die Erfassung kennt jetzt die
+Felder `bedingung` und `alle_proben`. Vier Sollwerte der Prüfmenge angepasst. Beispiele: Kühler Kopf hebt Malus aus Umständen
+auf (kein Bonus auf alles), Zweite Identität nur Redegewandtheit, Tierfreund alle Proben mit Tieren, Eiliger Schutz senkt die
+Auslösezeit.
+
+**Heilkunde (GRW S. 139–141).** Im Heildialog eine Probe: Schaden versorgen gegen 20 + Wundabzug (Bonus 1 + EG für die
+nächste Ruhephase, herausragend 1 LP sofort), Blutend/Sterbend/Verwundet gegen 20 + höchste Stufe (Stufe −1, +1 je 2 EG;
+Lebensretter bzw. Wundarzt +1 je EG; Sterbend ohne LP: 1 LP; herausragend 1W6 LP), Zustände mit wirkendem Gift oder Krankheit
+gesperrt, Fehlschläge richten Schaden an, knapp misslungen zählt nicht; eine Probe je Tag und Patient bzw. Zustand (Ruhephase
+oder „Neuer Tag“ setzt zurück). Gift (20 + 2 × Grad) und Krankheit (20 + 2 × Grad, Auskurieren außer der Reihe mit Bonus, ohne
+Verschlechterung; herausragend Phase −1) im Dialog „Umwelt, Gift, Krankheit“. Andere Wesen +5/+10 bei Begleitern. Daten:
+neue Regel „Heilung mit Heilkunde“ mit Buchtext (kernregeln.py). `regelwerk/heilkunde.ts`, `components/play/HeilkundeProbe.tsx`.
+
+**Sterbend (S. 169).** Knopf „Intervall verstrichen: −1 Gesundheitsstufe“ mit dem Intervall der Stufe (1 Tag, 1 Stunde,
+15 Ticks; Paketfeld `intervall`).
+
+**Wundabzüge (S. 157, 172)** wirken im Spielmodus auch auf Geschwindigkeit und Initiative.
+
+**Ruhephase:** kanalisierte Zauber enden (GRW S. 14; Auslegung, vom Eigentümer bestätigt am 04.12.2026), ihr Fokus ist frei.
+
+Tests: heilkunde.test.tsx (7); pausen- und Zauberwirkungs-Erwartungen angepasst.

@@ -12,6 +12,7 @@ import { wuerfeln } from '../../utils/wuerfeln';
 import { wuerfelAusdruck } from '../../regelwerk/patzer';
 import { erfolgsgrade, type ProbenErgebnis } from '../../regelwerk/proben';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
+import { giftSchwierigkeit, heilkundeFolge, heilkundeRegeln, krankheitBehandelt, krankheitSchwierigkeit } from '../../regelwerk/heilkunde';
 import { alleZustaende } from '../../regelwerk/zustaende';
 import {
   auskurieren, fallStufe, gegengifte, gifte, giftProbe, infektion, krankheitsRegeln, probenMinderung, quellenStufe, schadensquellen,
@@ -139,6 +140,26 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
       { title: mit ? `${mit}: ${v.name} aufgehoben` : `${v.name} abgeklungen`, description: mit ? 'GRW S. 191' : undefined });
   };
   const heilmittel = zustandsHeilmittel();
+  // Heilkunde gegen Gift und Krankheit (GRW S. 140–141): eine Probe je Vergiftung bzw. Krankheit und Tag
+  const hkr = heilkundeRegeln();
+  const [hkOffen, setHkOffen] = useState<string | null>(null);
+  const [hkProbe, setHkProbe] = useState<ProbenErgebnis | null>(null);
+  const hkFehlschlag = (folge: { schaden: number }, nach: CharacterAction[]) => (folge.schaden ? [...nach, { type: 'PLAY_TAKE_DAMAGE', payload: { kind: 'consumed', amount: folge.schaden, maxLP } } as CharacterAction] : nach);
+  const giftHeilkunde = (id: string) => {
+    const v = (ps.vergiftungen ?? []).find((x) => x.id === id);
+    const f = hkProbe && heilkundeFolge(hkProbe);
+    if (!v || !hkProbe || !f) return;
+    if (f.gelungen) {
+      const rest = (ps.vergiftungen ?? []).filter((x) => x.id !== id);
+      const nach: CharacterAction[] = f.herausragend && hkr ? [{ type: 'PLAY_UNDO_DAMAGE', payload: { kind: 'consumed', amount: hkr.gift.herausragend_lp, maxLP } }] : [];
+      felder({ conditions: zustaendeEntfernen(ps.conditions ?? [], v.anteile), vergiftungen: rest.length ? rest : undefined },
+        { title: `Heilkunde: ${v.name} aufgehoben`, description: `Bonus +${Math.max(0, hkProbe.eg)} auf die Behandlung eines Zustands aus diesem Gift${f.herausragend ? ', 1 LP sofort' : ''} (GRW S. 140)` }, nach);
+    } else {
+      felder({ vergiftungen: (ps.vergiftungen ?? []).map((x) => (x.id === id && f.zaehlt ? { ...x, heilkunde: true } : x)) },
+        { title: `Heilkunde gegen ${v.name} misslungen`, description: f.schaden ? `${f.schaden} Schaden (GRW S. 140)` : 'zählt nicht für die Tagesgrenze (GRW S. 140)' }, hkFehlschlag(f, []));
+    }
+    setHkOffen(null); setHkProbe(null);
+  };
 
   // ---------------------------------------------------------------- Krankheiten
   const kr = krankheitsRegeln();
@@ -151,7 +172,7 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
   const krListe = ps.krankheiten ?? [];
   const krDef = (name: string): Krankheit | undefined => kr?.krankheiten.find((k) => k.name === name);
   /** Phase setzen: alte Wirkungen weg, neue Wirkungen (Zustand Krank, Zustände, kanalisierte LP) eintragen; Phase 0 = genesen */
-  const phaseSetzen = (id: string, neuePhase: number) => {
+  const phaseSetzen = (id: string, neuePhase: number, extra: Partial<NonNullable<PlayState['krankheiten']>[number]> = {}) => {
     const eintrag = krListe.find((x) => x.id === id);
     const def = eintrag && krDef(eintrag.name);
     if (!eintrag || !def) return;
@@ -170,7 +191,7 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
     conds = r.conds;
     const lp = p.lp_kanalisiert ?? 0;
     if (lp > 0) nach.push({ type: 'PLAY_TAKE_DAMAGE', payload: { kind: 'channeled', amount: lp, maxLP } });
-    felder({ conditions: conds, krankheiten: krListe.map((x) => (x.id === id ? { ...x, phase, ruhephasen: 0, anteile: r.anteile, lpKanalisiert: lp } : x)) },
+    felder({ conditions: conds, krankheiten: krListe.map((x) => (x.id === id ? { ...x, phase, ruhephasen: 0, anteile: r.anteile, lpKanalisiert: lp, ...extra } : x)) },
       { title: `${def.name}: Phase ${phase}`, description: `${p.text}${p.kw_aenderung ? ` (KW ${p.kw_aenderung})` : ''}`, badge: 'Krank' }, nach);
   };
 
@@ -318,6 +339,15 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
                     <Knopf key={g.id} eng className="text-xs" data-testid="gegengift" title={`wirkt bis Giftgrad ${g.bisGrad} (GRW S. 191)`} onClick={() => giftAufheben(v.id, g.name)}>{g.name}</Knopf>
                   ))}
                   <Knopf eng className="text-xs" onClick={() => giftAufheben(v.id)}>abgeklungen</Knopf>
+                  {hkr && (v.heilkunde
+                    ? <span className="text-xs text-leise">Heilkunde heute schon versucht</span>
+                    : <Knopf eng className="text-xs" data-testid="gift-heilkunde" onClick={() => { setHkOffen(hkOffen === v.id ? null : v.id); setHkProbe(null); }}>Heilkunde</Knopf>)}
+                  {hkr && hkOffen === v.id && (
+                    <div className="w-full flex flex-wrap items-center gap-2">
+                      <Probe key={`hk-${v.id}`} fertigkeit={hkr.fertigkeit} schwierigkeit={giftSchwierigkeit(v.grad) ?? 0} onErgebnis={setHkProbe} testid="gift-heilkunde" />
+                      {hkProbe && <Knopf eng className="text-xs" data-testid="gift-heilkunde-anwenden" onClick={() => giftHeilkunde(v.id)}>Ergebnis übernehmen</Knopf>}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -376,6 +406,49 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
                           <span>Ruhephasen im Intervall: {x.ruhephasen}/{def.intervall_ruhephasen}</span>
                           <Knopf eng className="text-xs" data-testid="krankheit-ruhephase" onClick={() => felder({ krankheiten: krListe.map((y) => (y.id === x.id ? { ...y, ruhephasen: y.ruhephasen + 1 } : y)) }, { title: `${x.name}: Ruhephase ${x.ruhephasen + 1}/${def.intervall_ruhephasen}` })}>+1 Ruhephase</Knopf>
                         </div>
+                        {hkr && !x.auskurierenBonus && (x.heilkunde
+                          ? <div className="text-xs text-leise">Heilkunde heute schon versucht</div>
+                          : (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Knopf eng className="text-xs" data-testid="krankheit-heilkunde" onClick={() => { setHkOffen(hkOffen === x.id ? null : x.id); setHkProbe(null); }}>Heilkunde</Knopf>
+                              {hkOffen === x.id && <Probe key={`hk-${x.id}`} fertigkeit={hkr.fertigkeit} schwierigkeit={krankheitSchwierigkeit(def.grad) ?? 0} onErgebnis={setHkProbe} testid="krankheit-heilkunde" />}
+                              {hkOffen === x.id && hkProbe && (() => {
+                                const f = heilkundeFolge(hkProbe);
+                                const b = krankheitBehandelt(hkProbe);
+                                if (!f) return null;
+                                return (
+                                  <Knopf eng className="text-xs" data-testid="krankheit-heilkunde-anwenden" onClick={() => {
+                                    if (b && b.phaseSenken) {
+                                      phaseSetzen(x.id, (x.phase ?? 0) - b.phaseSenken, { heilkunde: true, auskurierenBonus: b.auskurierenBonus });
+                                    } else if (b) {
+                                      felder({ krankheiten: krListe.map((y) => (y.id === x.id ? { ...y, heilkunde: true, auskurierenBonus: b.auskurierenBonus } : y)) },
+                                        { title: `Heilkunde: ${x.name} behandelt`, description: `Auskurieren sofort mit +${b.auskurierenBonus} (GRW S. 141)` });
+                                    } else {
+                                      felder({ krankheiten: krListe.map((y) => (y.id === x.id && f.zaehlt ? { ...y, heilkunde: true } : y)) },
+                                        { title: `Heilkunde gegen ${x.name} misslungen`, description: f.schaden ? `${f.schaden} Schaden (GRW S. 141)` : 'zählt nicht für die Tagesgrenze' }, hkFehlschlag(f, []));
+                                    }
+                                    setHkOffen(null); setHkProbe(null);
+                                  }}>Ergebnis übernehmen</Knopf>
+                                );
+                              })()}
+                            </div>
+                          ))}
+                        {(x.auskurierenBonus ?? 0) > 0 && (
+                          <div className="space-y-1" data-testid="auskurieren-heilkunde">
+                            <div className="text-xs">Auskurieren außer der Reihe (Heilkunde, +{x.auskurierenBonus}; die Phase wird nicht schlimmer):</div>
+                            <Probe key={`ak-${x.id}`} fertigkeit={def.auskurieren.fertigkeit} schwierigkeit={def.auskurieren.schwierigkeit - (x.auskurierenBonus ?? 0)} onErgebnis={setKurProbe} testid="auskurieren-hk" />
+                            {kurProbe && (() => {
+                              const d = Math.min(0, auskurieren(kurProbe) ?? 0);
+                              return (
+                                <Knopf eng className="text-xs" data-testid="auskurieren-hk-anwenden" onClick={() => {
+                                  if (d) phaseSetzen(x.id, (x.phase ?? 0) + d, { auskurierenBonus: undefined });
+                                  else felder({ krankheiten: krListe.map((y) => (y.id === x.id ? { ...y, auskurierenBonus: undefined } : y)) }, { title: `${x.name}: Auskurieren außer der Reihe ohne Veränderung` });
+                                  setKurProbe(null);
+                                }}>{d === 0 ? 'Keine Veränderung' : `${-d} Phase(n) besser`} übernehmen</Knopf>
+                              );
+                            })()}
+                          </div>
+                        )}
                         {x.ruhephasen >= def.intervall_ruhephasen && (
                           <div className="space-y-1">
                             <Probe key={`${x.id}-${x.phase}`} fertigkeit={def.auskurieren.fertigkeit} schwierigkeit={def.auskurieren.schwierigkeit} onErgebnis={setKurProbe} testid="auskurieren" />

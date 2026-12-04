@@ -19,7 +19,7 @@
  },
  "abhaengigkeiten": [],
  "statistik": {
-  "eintraege": 1552,
+  "eintraege": 1553,
   "nach_typ": {
    "abstammung": 17,
    "alchemikum": 14,
@@ -43,7 +43,7 @@
    "objektzustand": 3,
    "qualitaetspreis": 9,
    "rasse": 5,
-   "regel": 242,
+   "regel": 243,
    "ressource": 10,
    "ruestung": 10,
    "schild": 5,
@@ -58,7 +58,7 @@
    "zustand": 17
   },
   "nach_aktion": {
-   "neu": 1552
+   "neu": 1553
   }
  },
  "eintraege": [
@@ -5542,17 +5542,16 @@
       "gruppe": "A"
      },
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 2,
-      "bezug": "GW",
-      "auf": "seinen Geistigen Widerstand gegen Magie",
       "traeger": "selbst",
-      "bedingung": "gegen Magie, die von Wesen des Typus Feenwesen gewirkt wird",
-      "fertigkeit_refs": [],
+      "bedingung": "gegen Magie von Feenwesen",
       "beleg": "Der Abenteurer erhält außerdem einen Bonus in Höhe von 2 Punkten auf seinen Geistigen Widerstand gegen Magie, die von Wesen des Typus Feenwesen gewirkt wird.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "GW",
+      "einheit": "punkte",
       "gilt": "bedingt",
-      "gruppe": "A",
-      "gegen_typus": "Feenwesen"
+      "gruppe": "A"
      }
     ],
     "wirkung_erkannt": true
@@ -6560,10 +6559,11 @@
      {
       "art": "bonus",
       "wert": 2,
-      "bezug": "proben",
-      "auf": "alle damit verbundenen Proben",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Proben in einem Sozialen Konflikt",
+      "beleg": "Wird er in einen Sozialen Konflikt verwickelt, erhält er einen Bonus in Höhe von 2 Punkten auf alle damit verbundenen Proben.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:anfuehren",
@@ -6586,7 +6586,6 @@
         "text": "Redegewandtheit"
        }
       ],
-      "beleg": "Wird er in einen Sozialen Konflikt verwickelt, erhält er einen Bonus in Höhe von 2 Punkten auf alle damit verbundenen Proben.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -6642,16 +6641,12 @@
      {
       "art": "bonus",
       "wert": 1,
-      "bezug": "proben",
-      "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:tierfuehrung",
-        "text": "Tierführung"
-       }
-      ],
       "traeger": "selbst",
-      "bedingung": "Jede Probe im Umgang mit Wesen des Typus Tier",
+      "bedingung": "Probe im Umgang mit Tieren",
       "beleg": "Jede Probe im Umgang mit Wesen des Typus Tier erhält einen Bonus in Höhe von 1 Punkt.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -6850,36 +6845,37 @@
     ],
     "wirkungen_strukturiert": [
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 2,
+      "traeger": "selbst",
+      "bedingung": "wenn er sein gewähltes Ziel direkt verfolgt",
+      "beleg": "Immer, wenn der Abenteurer dieses Ziel direkt verfolgt, erhält er einen Bonus in Höhe von 2 Punkten auf Körperlichen Widerstand und Geistigen Widerstand, auf Entschlossenheit und Zähigkeit.",
+      "quelle_wirkung": "erfassung",
       "bezug": "KW",
-      "auf": "Körperlichen Widerstand",
-      "traeger": "selbst",
-      "bedingung": null,
-      "fertigkeit_refs": [],
-      "beleg": "Immer, wenn der Abenteurer dieses Ziel direkt verfolgt, erhält er einen Bonus in Höhe von 2 Punkten auf Körperlichen Widerstand und Geistigen Widerstand, auf Entschlossenheit und Zähigkeit.",
+      "einheit": "punkte",
       "gilt": "bedingt",
       "gruppe": "A"
      },
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 2,
+      "traeger": "selbst",
+      "bedingung": "wenn er sein gewähltes Ziel direkt verfolgt",
+      "beleg": "Immer, wenn der Abenteurer dieses Ziel direkt verfolgt, erhält er einen Bonus in Höhe von 2 Punkten auf Körperlichen Widerstand und Geistigen Widerstand, auf Entschlossenheit und Zähigkeit.",
+      "quelle_wirkung": "erfassung",
       "bezug": "GW",
-      "auf": "Geistigen Widerstand",
-      "traeger": "selbst",
-      "bedingung": null,
-      "fertigkeit_refs": [],
-      "beleg": "Immer, wenn der Abenteurer dieses Ziel direkt verfolgt, erhält er einen Bonus in Höhe von 2 Punkten auf Körperlichen Widerstand und Geistigen Widerstand, auf Entschlossenheit und Zähigkeit.",
+      "einheit": "punkte",
       "gilt": "bedingt",
       "gruppe": "A"
      },
      {
       "art": "bonus",
       "wert": 2,
-      "bezug": "fertigkeit",
-      "auf": "Entschlossenheit",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "wenn er sein gewähltes Ziel direkt verfolgt",
+      "beleg": "Immer, wenn der Abenteurer dieses Ziel direkt verfolgt, erhält er einen Bonus in Höhe von 2 Punkten auf Körperlichen Widerstand und Geistigen Widerstand, auf Entschlossenheit und Zähigkeit.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:entschlossenheit",
@@ -6890,7 +6886,6 @@
         "text": "Zähigkeit"
        }
       ],
-      "beleg": "Immer, wenn der Abenteurer dieses Ziel direkt verfolgt, erhält er einen Bonus in Höhe von 2 Punkten auf Körperlichen Widerstand und Geistigen Widerstand, auf Entschlossenheit und Zähigkeit.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -15412,10 +15407,11 @@
       "art": "wert_erhoeht",
       "wert": 1,
       "traeger": "selbst",
-      "bedingung": "Trägt der Abenteurer Rüstungen",
+      "bedingung": "mit Rüstung/Schild/Parierwaffe, nur wenn Ausweichen-Bonus noch greift",
       "beleg": "Trägt der Abenteurer Rüstungen, Schilde oder Parierwaffen und erhält dennoch einen Verteidigung-Bonus aus den Meisterschaften Ausweichen I oder Ausweichen II, erhöht sich dieser Bonus um insgesamt 1 Punkt.",
       "quelle_wirkung": "erfassung",
       "bezug": "VTD",
+      "einheit": "punkte",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -15590,10 +15586,6 @@
      {
       "satz_nr": 1,
       "grund": "verweis"
-     },
-     {
-      "satz_nr": 2,
-      "grund": "verweis"
      }
     ],
     "wirkungen_strukturiert": [
@@ -15605,6 +15597,18 @@
       "traeger": "selbst",
       "bedingung": "wenn er weder Rüstungen noch Schilde oder Parierwaffen trägt, er sich des Angriffs bewusst ist und ihm ausreichend Platz zur Verfügung steht",
       "beleg": "Die Verteidigung des Abenteurers erhöht sich um 2 Punkte, wenn er weder Rüstungen noch Schilde oder Parierwaffen trägt, er sich des Angriffs bewusst ist und ihm ausreichend Platz zur Verfügung steht.",
+      "gilt": "bedingt",
+      "gruppe": "A"
+     },
+     {
+      "art": "wert_erhoeht",
+      "wert": 1,
+      "traeger": "selbst",
+      "bedingung": "statt +2: Ausrüstung Behinderung höchstens 1, Tick-Zuschlag 0",
+      "beleg": "Trägt er Ausrüstung mit einer Gesamt-Behinderung von maximal 1 und einem Tick-Zuschlag von 0, reduziert sich der Bonus auf 1 Punkt.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "VTD",
+      "einheit": "punkte",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -15648,10 +15652,6 @@
      {
       "satz_nr": 1,
       "grund": "verweis"
-     },
-     {
-      "satz_nr": 2,
-      "grund": "verweis"
      }
     ],
     "wirkungen_strukturiert": [
@@ -15663,6 +15663,18 @@
       "traeger": "selbst",
       "bedingung": "wenn er weder Rüstungen noch Schilde oder Parierwaffen trägt, er sich des Angriffs bewusst ist und ihm ausreichend Platz zur Verfügung steht",
       "beleg": "Die Verteidigung des Abenteurers erhöht sich um 4 Punkte, wenn er weder Rüstungen noch Schilde oder Parierwaffen trägt, er sich des Angriffs bewusst ist und ihm ausreichend Platz zur Verfügung steht.",
+      "gilt": "bedingt",
+      "gruppe": "A"
+     },
+     {
+      "art": "wert_erhoeht",
+      "wert": 2,
+      "traeger": "selbst",
+      "bedingung": "statt +4: Ausrüstung Behinderung 0, Tick-Zuschlag 0",
+      "beleg": "Trägt er Ausrüstung mit einer Gesamt-Behinderung von maximal 0 und einem Tick-Zuschlag von 0, reduziert sich der Bonus auf 2 Punkte.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "VTD",
+      "einheit": "punkte",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -15989,14 +16001,14 @@
     },
     "wirkungen_strukturiert": [
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 3,
-      "bezug": "KW",
-      "auf": "seinen Körperlichen Widerstand gegen Gifte",
       "traeger": "selbst",
       "bedingung": "gegen Gifte",
-      "fertigkeit_refs": [],
       "beleg": "Er erhält einen Bonus in Höhe von 3 Punkten auf seinen Körperlichen Widerstand gegen Gifte.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "KW",
+      "einheit": "punkte",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -16258,6 +16270,10 @@
      {
       "art": "malus",
       "wert": 3,
+      "traeger": "selbst",
+      "bedingung": "freiwillig beim Herstellen: halbiert die Zeit aller Proben",
+      "beleg": "Wenn er Alchemika herstellt, kann er einen Malus in Höhe von 3 Punkten in Kauf nehmen, um die benötigte Zeit aller Proben zu halbieren.",
+      "quelle_wirkung": "erfassung",
       "bezug": "proben",
       "fertigkeit_refs": [
        {
@@ -16265,9 +16281,6 @@
         "text": "Alchemie"
        }
       ],
-      "traeger": "selbst",
-      "bedingung": "Wenn er Alchemika herstellt",
-      "beleg": "Wenn er Alchemika herstellt, kann er einen Malus in Höhe von 3 Punkten in Kauf nehmen, um die benötigte Zeit aller Proben zu halbieren.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -16345,7 +16358,7 @@
       "art": "wert_erhoeht",
       "wert": 5,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Berührungszauber der Schule auf bis zu 5 m",
       "beleg": "Dies verlängert die Zauberdauer um 5 Ticks und verursacht zusätzliche Fokuskosten in Höhe von (K)4V2 Punkten.",
       "quelle_wirkung": "erfassung",
       "bezug": "zauberdauer",
@@ -16357,7 +16370,7 @@
       "art": "kosten_erhoeht",
       "wert": "(K)4V2",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Berührungszauber der Schule auf bis zu 5 m",
       "beleg": "Dies verlängert die Zauberdauer um 5 Ticks und verursacht zusätzliche Fokuskosten in Höhe von (K)4V2 Punkten.",
       "quelle_wirkung": "erfassung",
       "bezug": "zauberkosten",
@@ -16515,10 +16528,11 @@
       "art": "kosten_gesenkt",
       "wert": 1,
       "traeger": "selbst",
-      "bedingung": "für Zauber der jeweiligen Schule immer",
+      "bedingung": "Zauber der Schule; Kosten mindestens 1 Punkt",
       "beleg": "Der Zauberer erschöpft oder kanalisiert für Zauber der jeweiligen Schule immer 1 Punkt weniger als angegeben.",
       "quelle_wirkung": "erfassung",
       "bezug": "zauberkosten",
+      "einheit": "punkte",
       "gilt": "immer",
       "gruppe": "B"
      }
@@ -16800,10 +16814,22 @@
     "beschreibung": "Der Abenteurer hat gelernt, alltägliche Gegenstände als Waffen einzusetzen. Waffen mit dem Merkmal Improvisiert richten bei Einsatz der entsprechenden Nahkampffertigkeit zwei zusätzliche Punkte Schaden an. Zusätzlich ist ihre Waffengeschwindigkeit um 2 Punkte verbessert.",
     "wirkungen_strukturiert": [
      {
+      "art": "zusatzschaden",
+      "wert": 2,
+      "traeger": "selbst",
+      "bedingung": "mit Waffen mit Merkmal Improvisiert",
+      "beleg": "Waffen mit dem Merkmal Improvisiert richten bei Einsatz der entsprechenden Nahkampffertigkeit zwei zusätzliche Punkte Schaden an.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "nahkampfangriff",
+      "einheit": "punkte",
+      "gilt": "bedingt",
+      "gruppe": "A"
+     },
+     {
       "art": "wert_gesenkt",
       "wert": 2,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "mit Waffen mit Merkmal Improvisiert",
       "beleg": "Zusätzlich ist ihre Waffengeschwindigkeit um 2 Punkte verbessert.",
       "quelle_wirkung": "erfassung",
       "bezug": "wgs",
@@ -16868,7 +16894,7 @@
       "art": "wert_gesenkt",
       "wert": 1,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Waffen der Meisterschaftsfertigkeit; WGS mindestens 3 Ticks",
       "beleg": "Die Waffengeschwindigkeit aller Waffen und natürlichen Angriffsarten der Nahkampffertigkeit, in der diese Meisterschaft erlernt wurde, zählt für den Abenteurer als um einen Tick gesenkt (Minimum von 3 Ticks).",
       "quelle_wirkung": "erfassung",
       "bezug": "wgs",
@@ -17069,12 +17095,23 @@
      },
      {
       "art": "malus",
-      "wert": 5,
+      "wert": 0,
       "traeger": "ziel",
-      "bedingung": null,
+      "bedingung": "Probe gegen Umreißen, je eingesetztem Erfolgsgrad",
       "beleg": "Der Angreifer kann weitere Erfolgsgrade nutzen, um dem Opfer einen Malus in Höhe von jeweils 5 Punkten auf die Probe zu erteilen.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
+      "pro_eg": 5,
+      "fertigkeit_refs": [
+       {
+        "id": "grw:fertigkeit:akrobatik",
+        "text": "Akrobatik"
+       },
+       {
+        "id": "grw:fertigkeit:athletik",
+        "text": "Athletik"
+       }
+      ],
       "gilt": "beim Manöver",
       "gruppe": "A"
      }
@@ -17122,11 +17159,11 @@
      {
       "art": "malus",
       "wert": 3,
-      "bezug": "aktive_abwehr",
-      "fertigkeit_refs": [],
       "traeger": "selbst",
-      "bedingung": "Die Probe zur Aktiven Abwehr erleidet einen",
+      "bedingung": "Aktive Abwehr für andere Person (höchstens 2 m)",
       "beleg": "Die Probe zur Aktiven Abwehr erleidet einen Malus in Höhe von 3 Punkten.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "aktive_abwehr",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -17287,10 +17324,11 @@
       "art": "bonus",
       "wert": 1,
       "traeger": "selbst_und_verbuendete",
-      "bedingung": null,
+      "bedingung": "Zuhörer nach gelungener Rede, 1 Stunde (+1 je EG)",
       "beleg": "Gelingt die Probe, erhalten alle Zuhörer einen Bonus in Höhe von 1 Punkt auf Proben in der nächsten Stunde.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -17363,17 +17401,12 @@
       "art": "malus",
       "wert": 1,
       "traeger": "gegner",
-      "bedingung": "Maßnahmen gegen die Moral oder das Selbstvertrauen von Verbündeten",
+      "bedingung": "Maßnahmen gegen Moral der Verbündeten, für 20 Ticks",
       "beleg": "Maßnahmen gegen die Moral oder das Selbstvertrauen von Verbündeten erhalten für 20 Ticks einen Malus in Höhe von 1 Punkt.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
-      "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:anfuehren",
-        "text": "Anführen"
-       }
-      ],
       "gruppe": "A"
      }
     ],
@@ -17427,14 +17460,13 @@
      {
       "art": "bonus",
       "wert": 1,
-      "bezug": "angriff",
-      "auf": "ihren Angriff",
       "traeger": "andere",
-      "bedingung": null,
-      "fertigkeit_refs": [],
+      "bedingung": "Schlachtplan: höchstens doppelte AUS Verbündete, sinkt alle 10 Ticks",
       "beleg": "Alle Verbündeten, die ihn hören (maximal seine doppelte Ausstrahlung), erhalten einen Bonus in Höhe von 1 Punkt (+1 pro Erfolgsgrad) auf ihren Angriff.",
-      "gilt": "bedingt",
+      "quelle_wirkung": "erfassung",
+      "bezug": "angriff",
       "pro_eg": 1,
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -17486,16 +17518,16 @@
     ],
     "wirkungen_strukturiert": [
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 1,
-      "bezug": "VTD",
-      "auf": "ihre Verteidigung",
       "traeger": "andere",
-      "bedingung": null,
-      "fertigkeit_refs": [],
+      "bedingung": "Schlachtplan: höchstens doppelte AUS Verbündete, sinkt alle 10 Ticks",
       "beleg": "Alle Verbündeten, die ihn hören (maximal seine doppelte Ausstrahlung), erhalten einen Bonus in Höhe von 1 Punkt (+1 pro Erfolgsgrad) auf ihre Verteidigung.",
-      "gilt": "bedingt",
+      "quelle_wirkung": "erfassung",
+      "bezug": "VTD",
       "pro_eg": 1,
+      "einheit": "punkte",
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -17569,12 +17601,11 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "widerstaende",
-      "auf": "seinen passenden Widerstandswert gegen diesen",
       "traeger": "selbst",
-      "bedingung": "gegen diesen",
-      "fertigkeit_refs": [],
+      "bedingung": "gegen identifizierten Zauber, der gegen ihn gewirkt wird",
       "beleg": "Wenn er einen Zauber, der gegen ihn gewirkt wird, erfolgreich identifiziert, erhält er einen Bonus in Höhe von 3 Punkten auf seinen passenden Widerstandswert gegen diesen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "widerstaende",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -18240,10 +18271,17 @@
      {
       "art": "kosten_gesenkt",
       "wert": 2,
-      "bezug": "zauberkosten",
       "traeger": "selbst",
-      "bedingung": "für das Wirken von Bannzaubern des Typus Zauber brechen sind",
+      "bedingung": "Typus Zauber brechen; nur erschöpfter Fokus, mindestens 1",
       "beleg": "Seine erschöpften Fokuspunkten für das Wirken von Bannzaubern des Typus Zauber brechen sind um 2 Punkte verringert (Minimum 1).",
+      "quelle_wirkung": "erfassung",
+      "bezug": "zauberkosten",
+      "fertigkeit_refs": [
+       {
+        "id": "grw:fertigkeit:bannmagie",
+        "text": "Bannmagie"
+       }
+      ],
       "gilt": "immer",
       "gruppe": "B",
       "zauber_typus": "Zauber brechen"
@@ -18411,6 +18449,12 @@
       "quelle_wirkung": "erfassung",
       "bezug": "ausloesezeit",
       "einheit": "ticks",
+      "fertigkeit_refs": [
+       {
+        "id": "grw:fertigkeit:bannmagie",
+        "text": "Bannmagie"
+       }
+      ],
       "gilt": "immer",
       "gruppe": "B"
      }
@@ -18599,10 +18643,16 @@
       "art": "kosten_erhoeht",
       "wert": "K3V3",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Zauber als Schläfer mit Auslöser versenken",
       "beleg": "Die Kosten steigen allerdings um +K3V3.",
       "quelle_wirkung": "erfassung",
       "bezug": "zauberkosten",
+      "fertigkeit_refs": [
+       {
+        "id": "grw:fertigkeit:beherrschungsmagie",
+        "text": "Beherrschungsmagie"
+       }
+      ],
       "gilt": "bedingt",
       "gruppe": "B"
      }
@@ -18726,8 +18776,10 @@
       "art": "zusatzschaden",
       "wert": 4,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Telekinetischer Schub (2 Fokus erschöpft), einmal pro Geschoss",
       "beleg": "Das Geschoss richtet 4 Punkte Bonusschaden an.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "fernkampfangriff",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -18835,14 +18887,13 @@
      {
       "art": "bonus",
       "wert": 1,
-      "bezug": "widerstaende",
-      "auf": "entsprechende Widerstandswerte oder dürfen",
       "traeger": "andere",
-      "bedingung": "wenn sie bereits betroffen sind, eine Probe auf Zähigkeit oder Entschlossenheit gegen die Schwierigkeit der ursprünglichen Ursache ablegen",
-      "fertigkeit_refs": [],
+      "bedingung": "Verbündete hören Bannlied; gegen Musik- oder Geräuscheffekte",
       "beleg": "Verbündete, die den Künstler hören, erhalten einen Bonus in Höhe von 1 Punkt (+1 pro Erfolgsgrad) auf entsprechende Widerstandswerte oder dürfen, wenn sie bereits betroffen sind, eine Probe auf Zähigkeit oder Entschlossenheit gegen die Schwierigkeit der ursprünglichen Ursache ablegen.",
-      "gilt": "bedingt",
+      "quelle_wirkung": "erfassung",
+      "bezug": "widerstaende",
       "pro_eg": 1,
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -18984,10 +19035,10 @@
       "art": "malus",
       "wert": 1,
       "traeger": "andere",
-      "bedingung": null,
+      "bedingung": "Zuschauer, für die Dauer der Darbietung",
       "beleg": "Die Zuschauer erhalten für die Dauer der Darbietung einen Malus auf alle Wahrnehmung-Proben von 1 Punkt (+1 pro Erfolgsgrad).",
       "quelle_wirkung": "erfassung",
-      "bezug": "fertigkeit",
+      "bezug": "proben",
       "pro_eg": 1,
       "fertigkeit_refs": [
        {
@@ -19097,17 +19148,21 @@
      {
       "art": "bonus",
       "wert": 1,
-      "bezug": "proben",
-      "auf": "seine Proben",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Als Heiler, Patient bei Bewusstsein",
+      "beleg": "Ist er selbst der Heiler, erhält er einen Bonus in Höhe von 1 Punkt auf seine Proben.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:heilkunde",
         "text": "Heilkunde"
+       },
+       {
+        "id": "grw:fertigkeit:heilungsmagie",
+        "text": "Heilungsmagie"
        }
       ],
-      "beleg": "Ist er selbst der Heiler, erhält er einen Bonus in Höhe von 1 Punkt auf seine Proben.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -19470,18 +19525,13 @@
       "art": "malus",
       "wert": 1,
       "traeger": "ziel",
-      "bedingung": "gegen den Abenteurer gerichteten Proben in der Szene",
+      "bedingung": "Nach Erfolg; Proben nicht gegen den Abenteurer, für die Szene",
       "beleg": "Bei Erfolg verliert das Ziel die Beherrschung und erleidet einen Malus in Höhe von 1 Punkt (+1 pro Erfolgsgrad) auf alle nicht direkt gegen den Abenteurer gerichteten Proben in der Szene.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
       "pro_eg": 1,
+      "alle_proben": true,
       "gilt": "bedingt",
-      "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:diplomatie",
-        "text": "Diplomatie"
-       }
-      ],
       "gruppe": "A"
      }
     ],
@@ -20048,21 +20098,20 @@
      {
       "art": "bonus",
       "wert": 1,
-      "bezug": "angriff",
-      "auf": "Angriffe",
       "traeger": "selbst",
-      "bedingung": null,
-      "fertigkeit_refs": [],
+      "bedingung": "Gegen durchschauten Gegner, Rest des Kampfes",
       "beleg": "Ist er erfolgreich, erhält er gegen diesen Gegner für den Rest des Kampfes einen Bonus in Höhe von 1 Punkt (+1 pro Erfolgsgrad) auf Angriffe.",
-      "gilt": "bedingt",
+      "quelle_wirkung": "erfassung",
+      "bezug": "angriff",
       "pro_eg": 1,
+      "gilt": "bedingt",
       "gruppe": "A"
      },
      {
       "art": "malus",
       "wert": 1,
       "traeger": "gegner",
-      "bedingung": null,
+      "bedingung": "Statt Bonus: durchschauter Gegner bei Angriffen auf ihn",
       "beleg": "Alternativ erhält der Gegner einen entsprechenden Malus auf seine Angriffe auf den Abenteurer.",
       "quelle_wirkung": "erfassung",
       "bezug": "angriff",
@@ -20140,11 +20189,11 @@
      {
       "art": "bonus",
       "wert": 2,
-      "bezug": "zauber",
-      "fertigkeit_refs": [],
       "traeger": "selbst",
-      "bedingung": "Alle Proben des Abenteurers auf Zauber der Typen Mental, Gedanken oder Moral",
+      "bedingung": "Zauber der Typen Mental, Gedanken oder Moral",
       "beleg": "Alle Proben des Abenteurers auf Zauber der Typen Mental, Gedanken oder Moral erhalten einen Bonus in Höhe von 2 Punkten.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "zauber",
       "gilt": "bedingt",
       "gruppe": "B"
      }
@@ -20436,12 +20485,12 @@
       "art": "bonus",
       "wert": 1,
       "traeger": "selbst",
-      "bedingung": "der durch äußere Umstände wie Wetter, Sicht oder andere Störungen zustande käme, bei seinen Fertigkeitsproben ignorieren",
+      "bedingung": "hebt bis zu 1 Punkt(e) Malus aus äußeren Umständen auf",
       "beleg": "Er kann 1 Punkt Malus, der durch äußere Umstände wie Wetter, Sicht oder andere Störungen zustande käme, bei seinen Fertigkeitsproben ignorieren.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
-      "gilt": "bedingt",
       "alle_proben": true,
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -20482,12 +20531,12 @@
       "art": "bonus",
       "wert": 3,
       "traeger": "selbst",
-      "bedingung": "die durch äußere Umstände wie Wetter, Sicht oder andere Störungen zustande kommen, bei seinen Fertigkeitsproben ignorieren",
+      "bedingung": "hebt bis zu 3 Punkt(e) Malus aus äußeren Umständen auf",
       "beleg": "Der Abenteurer kann bis zu 3 Punkte Malus, die durch äußere Umstände wie Wetter, Sicht oder andere Störungen zustande kommen, bei seinen Fertigkeitsproben ignorieren.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
-      "gilt": "bedingt",
       "alle_proben": true,
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -20618,7 +20667,7 @@
       "art": "bonus",
       "wert": 3,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Splitterpunkt ausgegeben, für 30 Ticks (Fertigkeiten mit WIL)",
       "beleg": "Er erhält für 30 Ticks einen Bonus in Höhe von 3 Punkten auf alle Fertigkeiten, in die seine WIL eingeht.",
       "quelle_wirkung": "erfassung",
       "bezug": "attributproben:Willenskraft",
@@ -20627,15 +20676,16 @@
      },
      {
       "art": "zustand",
+      "wert": null,
+      "traeger": "selbst",
+      "bedingung": "Nach Ablauf der 30 Ticks, für eine Stunde",
+      "beleg": "Nach Ablauf dieser Zeit erhält er aber für eine Stunde den Zustand Erschöpft I.",
+      "quelle_wirkung": "erfassung",
+      "stufe": 1,
       "zustand_ref": {
        "id": "grw:zustand:erschoepft",
        "text": "Erschöpft"
       },
-      "stufe": 1,
-      "dauer_ticks": null,
-      "traeger": "selbst",
-      "bedingung": null,
-      "beleg": "Nach Ablauf dieser Zeit erhält er aber für eine Stunde den Zustand Erschöpft I.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -20842,18 +20892,13 @@
      {
       "art": "malus",
       "wert": 3,
-      "traeger": "gegner",
-      "bedingung": "Gedankenlesen) angewendet wurde, erleiden einen",
+      "traeger": "andere",
+      "bedingung": "Proben, seine angewandte Erkenntnismagie zu bemerken",
       "beleg": "Gedankenlesen) angewendet wurde, erleiden einen Malus in Höhe von 3 Punkten.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
-      "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:erkenntnismagie",
-        "text": "Erkenntnismagie"
-       }
-      ],
       "gruppe": "A"
      }
     ],
@@ -20884,19 +20929,14 @@
     "beschreibung": "Der Zauberer erhält einen Bonus in Höhe von 2 Punkten auf seinen Geistigen Widerstand gegen Erkenntnismagie.",
     "wirkungen_strukturiert": [
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 2,
-      "bezug": "GW",
-      "auf": "seinen Geistigen Widerstand gegen Erkenntnismagie",
       "traeger": "selbst",
       "bedingung": "gegen Erkenntnismagie",
-      "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:erkenntnismagie",
-        "text": "Erkenntnismagie"
-       }
-      ],
       "beleg": "Der Zauberer erhält einen Bonus in Höhe von 2 Punkten auf seinen Geistigen Widerstand gegen Erkenntnismagie.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "GW",
+      "einheit": "punkte",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -20928,24 +20968,26 @@
     "beschreibung": "Die Verteidigung und der körperliche Widerstand des Abenteurers erhalten einen Bonus in Höhe von 2 Punkten gegen Versuche, ihn zu Fall zu bringen oder ihn gegen seinen Willen zu bewegen.",
     "wirkungen_strukturiert": [
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 2,
       "traeger": "selbst",
-      "bedingung": "Die Verteidigung und der körperliche Widerstand des Abenteurers",
+      "bedingung": "gegen Zu-Fall-Bringen oder Bewegen gegen seinen Willen",
       "beleg": "Die Verteidigung und der körperliche Widerstand des Abenteurers erhalten einen Bonus in Höhe von 2 Punkten gegen Versuche, ihn zu Fall zu bringen oder ihn gegen seinen Willen zu bewegen.",
       "quelle_wirkung": "erfassung",
       "bezug": "VTD",
+      "einheit": "punkte",
       "gilt": "bedingt",
       "gruppe": "A"
      },
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 2,
       "traeger": "selbst",
-      "bedingung": "Die Verteidigung und der körperliche Widerstand des Abenteurers",
+      "bedingung": "gegen Zu-Fall-Bringen oder Bewegen gegen seinen Willen",
       "beleg": "Die Verteidigung und der körperliche Widerstand des Abenteurers erhalten einen Bonus in Höhe von 2 Punkten gegen Versuche, ihn zu Fall zu bringen oder ihn gegen seinen Willen zu bewegen.",
       "quelle_wirkung": "erfassung",
       "bezug": "KW",
+      "einheit": "punkte",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -21152,24 +21194,21 @@
      {
       "art": "bonus",
       "wert": 1,
-      "bezug": "angriff",
-      "auf": "Angriffe",
       "traeger": "selbst",
-      "bedingung": "solange er und sein Gegner sich auf felsigem oder steinigem Boden (egal ob natürlich oder künstlich) befinden",
-      "fertigkeit_refs": [],
+      "bedingung": "er und Gegner auf felsigem oder steinigem Boden",
       "beleg": "Der Abenteurer erhält einen Bonus in Höhe von 1 Punkt auf Angriffe und Schaden, solange er und sein Gegner sich auf felsigem oder steinigem Boden (egal ob natürlich oder künstlich) befinden.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "angriff",
       "gilt": "bedingt",
       "gruppe": "A"
      },
      {
-      "art": "bonus",
+      "art": "zusatzschaden",
       "wert": 1,
-      "bezug": "schaden",
-      "auf": "Schaden",
       "traeger": "selbst",
-      "bedingung": "solange er und sein Gegner sich auf felsigem oder steinigem Boden (egal ob natürlich oder künstlich) befinden",
-      "fertigkeit_refs": [],
+      "bedingung": "er und Gegner auf felsigem oder steinigem Boden",
       "beleg": "Der Abenteurer erhält einen Bonus in Höhe von 1 Punkt auf Angriffe und Schaden, solange er und sein Gegner sich auf felsigem oder steinigem Boden (egal ob natürlich oder künstlich) befinden.",
+      "quelle_wirkung": "erfassung",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -21203,18 +21242,29 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "fertigkeit",
-      "auf": "Felszauber der Typen Beschwörung",
       "traeger": "selbst",
-      "bedingung": "zur Interaktion mit Kreaturen des Typus Felswesen",
+      "bedingung": "Felszauber der Typen Beschwörung oder Wesen bannen",
+      "beleg": "Der Abenteurer erhält einen Bonus in Höhe von 3 Punkten auf Felszauber der Typen Beschwörung und Wesen bannen sowie auf Proben zur Interaktion mit Kreaturen des Typus Felswesen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:felsmagie",
-        "text": "Felsmagie",
-        "als": "Zauber der Schule"
+        "text": "Felsmagie"
        }
       ],
+      "gilt": "bedingt",
+      "gruppe": "A"
+     },
+     {
+      "art": "bonus",
+      "wert": 3,
+      "traeger": "selbst",
+      "bedingung": "Interaktion mit Felswesen",
       "beleg": "Der Abenteurer erhält einen Bonus in Höhe von 3 Punkten auf Felszauber der Typen Beschwörung und Wesen bannen sowie auf Proben zur Interaktion mit Kreaturen des Typus Felswesen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -21302,17 +21352,12 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "proben",
-      "auf": "alle Proben",
       "traeger": "selbst",
-      "bedingung": "um zu verhindern, selber in Brand zu geraten",
-      "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:ueberleben",
-        "text": "Überleben"
-       }
-      ],
+      "bedingung": "Feuer profan entzünden/löschen oder Inbrandgeraten verhindern",
       "beleg": "Der Zauberer erhält einen Bonus in Höhe von 3 Punkten auf alle Proben, um ein Feuer auf profanem Weg zu entzünden und zu löschen oder um zu verhindern, selber in Brand zu geraten.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -21539,18 +21584,29 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "fertigkeit",
-      "auf": "Feuerzauber der Typen Beschwörung",
       "traeger": "selbst",
-      "bedingung": "des Typus Feuerwesen",
+      "bedingung": "Feuerzauber der Typen Beschwörung oder Wesen bannen",
+      "beleg": "Der Zauberer erhält einen Bonus in Höhe von 3 Punkten auf Feuerzauber der Typen Beschwörung und Wesen bannen sowie auf die Interaktion mit Kreaturen des Typus Feuerwesen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:feuermagie",
-        "text": "Feuermagie",
-        "als": "Zauber der Schule"
+        "text": "Feuermagie"
        }
       ],
+      "gilt": "bedingt",
+      "gruppe": "A"
+     },
+     {
+      "art": "bonus",
+      "wert": 3,
+      "traeger": "selbst",
+      "bedingung": "Interaktion mit Feuerwesen",
       "beleg": "Der Zauberer erhält einen Bonus in Höhe von 3 Punkten auf Feuerzauber der Typen Beschwörung und Wesen bannen sowie auf die Interaktion mit Kreaturen des Typus Feuerwesen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -21592,7 +21648,7 @@
       "art": "sr_ignorieren",
       "wert": 4,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "bei eigenen Feuerzaubern, höchstens 4 Punkte",
       "beleg": "Feuerzauber des Zauberers ignorieren bis zu 4 Punkte Schadensreduktion der Ziele.",
       "quelle_wirkung": "erfassung",
       "gilt": "bedingt",
@@ -21901,7 +21957,7 @@
       "art": "wert_erhoeht",
       "wert": 2,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Zaubergesten werden getarnt",
       "beleg": "Es dauert 2 Ticks länger, den Zauber vorzubereiten.",
       "quelle_wirkung": "erfassung",
       "bezug": "zauberdauer",
@@ -21912,18 +21968,18 @@
      {
       "art": "malus",
       "wert": 3,
-      "traeger": "gegner",
-      "bedingung": "während der Wirkung zu identifizieren (S. 150), erhält den Malus für fehlende Gesten von 3 Punkten",
+      "traeger": "andere",
+      "bedingung": "Identifizieren eines Zaubers mit getarnten Gesten",
       "beleg": "Ein Versuch, den Zauber während der Wirkung zu identifizieren (S. 150), erhält den Malus für fehlende Gesten von 3 Punkten.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
-      "gilt": "bedingt",
       "fertigkeit_refs": [
        {
-        "id": "grw:fertigkeit:fingerfertigkeit",
-        "text": "Fingerfertigkeit"
+        "id": "grw:fertigkeit:arkane-kunde",
+        "text": "Arkane Kunde"
        }
       ],
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -22059,13 +22115,13 @@
       "art": "bonus",
       "wert": 1,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "nach Geschichte-Probe (20), einmal pro Sitzung, nächste passende Probe",
       "beleg": "Er erhält einen Bonus in Höhe von 1 (+1 pro EG) auf eine anschließende passende Fertigkeitsprobe.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
       "pro_eg": 1,
-      "gilt": "bedingt",
       "alle_proben": true,
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -22347,17 +22403,12 @@
       "art": "malus",
       "wert": 2,
       "traeger": "ziel",
-      "bedingung": null,
+      "bedingung": "umklammerter Gegner, auf alle Aktionen",
       "beleg": "Auch erhalten die Aktionen des Gegners einen zusätzlichen Malus in Höhe von 2 Punkten.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
-      "gilt": "bedingt",
-      "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:handgemenge",
-        "text": "Handgemenge"
-       }
-      ],
+      "alle_proben": true,
+      "gilt": "beim Manöver",
       "gruppe": "A"
      }
     ],
@@ -22549,10 +22600,11 @@
       "art": "bonus",
       "wert": 2,
       "traeger": "selbst_und_verbuendete",
-      "bedingung": "gegen denselben Gegner (egal von wem) einen Bonus in Höhe von 2 Punkten",
+      "bedingung": "nächster Angriff gegen dasselbe Ziel, +1 je weiteren EG",
       "beleg": "Dafür erhält der nächste Angriff gegen denselben Gegner (egal von wem) einen Bonus in Höhe von 2 Punkten.",
       "quelle_wirkung": "erfassung",
       "bezug": "angriff",
+      "pro_eg": 1,
       "gilt": "beim Manöver",
       "gruppe": "A"
      }
@@ -23515,17 +23567,17 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "proben",
-      "auf": "seine Probe",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "allein bei einem Hinterhalt",
+      "beleg": "Ist er bei einem Hinterhalt alleine, erhält er einen Bonus in Höhe von 3 Punkten auf seine Probe.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:heimlichkeit",
         "text": "Heimlichkeit"
        }
       ],
-      "beleg": "Ist er bei einem Hinterhalt alleine, erhält er einen Bonus in Höhe von 3 Punkten auf seine Probe.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -23625,8 +23677,9 @@
       "art": "zusatzschaden",
       "wert": 6,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "überraschter Gegner, einhändige Waffe oder Fernkampf bis 10 m",
       "beleg": "In diesem Fall richtet er 6 Punkte zusätzlichen Schaden an.",
+      "quelle_wirkung": "erfassung",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -23668,7 +23721,7 @@
       "art": "zusatzschaden",
       "wert": 10,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "überraschter Gegner, einhändige Waffe oder Fernkampf bis 20 m",
       "beleg": "Siehe Überraschungsangriff I, allerdings erhöht sich der Bonusschaden auf 10 und ein Fernkampfangriff ist auf 20 m Reichweite möglich.",
       "quelle_wirkung": "erfassung",
       "gilt": "bedingt",
@@ -23737,18 +23790,13 @@
      {
       "art": "malus",
       "wert": 3,
-      "traeger": "gegner",
+      "traeger": "andere",
       "bedingung": "Proben, um sich an ihn zu erinnern",
       "beleg": "Proben, um sich an ihn zu erinnern, erhalten zudem einen Malus in Höhe von 3 Punkten.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
-      "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:heimlichkeit",
-        "text": "Heimlichkeit"
-       }
-      ],
       "gruppe": "A"
      }
     ],
@@ -23779,10 +23827,10 @@
     "beschreibung": "Bevor der Abenteurer einen Risikowurf für einen Nahkampfangriff mit einer Hiebwaffe benutzt, kann er sich entscheiden, bis zu seiner nächsten Aktion einen Malus in Höhe von 4 Punkten auf die Verteidigung hinzunehmen, um einen Bonus in Höhe seiner halben Stärke zum Schaden zu addieren.",
     "wirkungen_strukturiert": [
      {
-      "art": "malus",
+      "art": "wert_gesenkt",
       "wert": 4,
       "traeger": "selbst",
-      "bedingung": "zum Schaden zu addieren",
+      "bedingung": "Berserker gewählt, bis zur nächsten Aktion",
       "beleg": "Bevor der Abenteurer einen Risikowurf für einen Nahkampfangriff mit einer Hiebwaffe benutzt, kann er sich entscheiden, bis zu seiner nächsten Aktion einen Malus in Höhe von 4 Punkten auf die Verteidigung hinzunehmen, um einen Bonus in Höhe seiner halben Stärke zum Schaden zu addieren.",
       "quelle_wirkung": "erfassung",
       "bezug": "VTD",
@@ -23793,7 +23841,7 @@
       "art": "zusatzschaden",
       "wert": "STÄ/2",
       "traeger": "selbst",
-      "bedingung": "zum Schaden zu addieren",
+      "bedingung": "Berserker gewählt: Nahkampf mit Hiebwaffe und Risikowurf",
       "beleg": "Bevor der Abenteurer einen Risikowurf für einen Nahkampfangriff mit einer Hiebwaffe benutzt, kann er sich entscheiden, bis zu seiner nächsten Aktion einen Malus in Höhe von 4 Punkten auf die Verteidigung hinzunehmen, um einen Bonus in Höhe seiner halben Stärke zum Schaden zu addieren.",
       "quelle_wirkung": "erfassung",
       "gilt": "bedingt",
@@ -23938,7 +23986,7 @@
       "art": "zusatzschaden",
       "wert": "1W6",
       "traeger": "selbst",
-      "bedingung": "die er nachträglich aufwendet, kann er den Schaden um weitere 1W6 Schaden erhöhen",
+      "bedingung": "nach Hammerschlag, je 1 Tick und 1 EG, höchstens zweimal",
       "beleg": "Für jeweils einen Tick und einen weiteren Erfolgsgrad, die er nachträglich aufwendet, kann er den Schaden um weitere 1W6 Schaden erhöhen.",
       "quelle_wirkung": "erfassung",
       "gilt": "bedingt",
@@ -23982,8 +24030,9 @@
       "art": "zusatzschaden",
       "wert": 2,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Manöver Rundumschlag mit Hiebwaffe, je Ziel",
       "beleg": "Wenn ein Kenner dieser Meisterschaft mit dem Manöver Rundumschlag mit einer Hiebwaffe trifft, erleidet jedes Ziel 2 Punkte Schaden mehr.",
+      "quelle_wirkung": "erfassung",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -24146,18 +24195,13 @@
      {
       "art": "malus",
       "wert": 6,
-      "traeger": "gegner",
-      "bedingung": "die Illusionen zu durchschauen (etwa durch den Zauber Wahrer Blick, eine gezielte Untersuchung oder Ausnahmen wie bei Falsches Gesicht) erhalten einen Malus in Höhe von insgesamt 6 Punkten",
+      "traeger": "andere",
+      "bedingung": "Proben, seine Illusionen zu durchschauen",
       "beleg": "Alle Proben, die Illusionen zu durchschauen (etwa durch den Zauber Wahrer Blick, eine gezielte Untersuchung oder Ausnahmen wie bei Falsches Gesicht) erhalten einen Malus in Höhe von insgesamt 6 Punkten.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
-      "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:illusionsmagie",
-        "text": "Illusionsmagie"
-       }
-      ],
       "gruppe": "A"
      }
     ],
@@ -24291,20 +24335,17 @@
      {
       "art": "bonus",
       "wert": 2,
+      "traeger": "selbst",
+      "bedingung": "beim Verkleiden oder Lügen",
+      "beleg": "Der Zauberer hat so tiefen Einblick in Betrügereien erhalten, dass er auf Proben zum Verkleiden und zum Lügen einen Bonus in Höhe von 2 Punkten erhält.",
+      "quelle_wirkung": "erfassung",
       "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:redegewandtheit",
         "text": "Redegewandtheit"
-       },
-       {
-        "id": "grw:fertigkeit:heimlichkeit",
-        "text": "Heimlichkeit"
        }
       ],
-      "traeger": "selbst",
-      "bedingung": "Der Zauberer hat so tiefen Einblick in Betrügereien",
-      "beleg": "Der Zauberer hat so tiefen Einblick in Betrügereien erhalten, dass er auf Proben zum Verkleiden und zum Lügen einen Bonus in Höhe von 2 Punkten erhält.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -24785,7 +24826,7 @@
       "art": "zusatzschaden",
       "wert": 1,
       "traeger": "selbst",
-      "bedingung": "des Typus Schaden erhalten einen Schadensbonus in Höhe von 1 Punkt",
+      "bedingung": "nur Kampfzauber des Typus Schaden",
       "beleg": "Alle Kampfzauber des Typus Schaden erhalten einen Schadensbonus in Höhe von 1 Punkt.",
       "quelle_wirkung": "erfassung",
       "gilt": "bedingt",
@@ -24918,13 +24959,14 @@
     "beschreibung": "Bevor der Abenteurer einen Risikowurf für einen Nahkampfangriff mit einer Kettenwaffe benutzt, kann er sich entscheiden, bis zu seiner nächsten Aktion einen Malus in Höhe von 4 Punkten auf die Verteidigung hinzunehmen, um einen Bonus in Höhe seiner halben Stärke zum Schaden zu addieren.",
     "wirkungen_strukturiert": [
      {
-      "art": "malus",
+      "art": "wert_gesenkt",
       "wert": 4,
       "traeger": "selbst",
-      "bedingung": "zum Schaden zu addieren",
+      "bedingung": "Berserker gewählt: vor Risikowurf mit Kettenwaffe, bis zur nächsten Aktion",
       "beleg": "Bevor der Abenteurer einen Risikowurf für einen Nahkampfangriff mit einer Kettenwaffe benutzt, kann er sich entscheiden, bis zu seiner nächsten Aktion einen Malus in Höhe von 4 Punkten auf die Verteidigung hinzunehmen, um einen Bonus in Höhe seiner halben Stärke zum Schaden zu addieren.",
       "quelle_wirkung": "erfassung",
       "bezug": "VTD",
+      "einheit": "punkte",
       "gilt": "bedingt",
       "gruppe": "A"
      },
@@ -24932,7 +24974,7 @@
       "art": "zusatzschaden",
       "wert": "STÄ/2",
       "traeger": "selbst",
-      "bedingung": "zum Schaden zu addieren",
+      "bedingung": "Berserker gewählt: Nahkampfangriff mit Kettenwaffe und Risikowurf",
       "beleg": "Bevor der Abenteurer einen Risikowurf für einen Nahkampfangriff mit einer Kettenwaffe benutzt, kann er sich entscheiden, bis zu seiner nächsten Aktion einen Malus in Höhe von 4 Punkten auf die Verteidigung hinzunehmen, um einen Bonus in Höhe seiner halben Stärke zum Schaden zu addieren.",
       "quelle_wirkung": "erfassung",
       "gilt": "bedingt",
@@ -25142,12 +25184,6 @@
     "schwelle": 1,
     "manoever": true,
     "beschreibung": "Zusätzlich zu seinem regulären Nahkampfangriff bringt der Kämpfer sich mit diesem Manöver in eine vorteilhafte Defensivposition. Für den nächsten Angriff gegen seine Verteidigung in diesem Kampf ist diese um 2 Punkte erhöht. Zudem kann er weitere Erfolgsgrade nutzen, um seine Verteidigung je eingesetztem Erfolgsgrad um einen weiteren Punkt zu erhöhen.",
-    "wirkungen_text_bleibt": [
-     {
-      "satz_nr": 2,
-      "grund": "verweis"
-     }
-    ],
     "wirkungen_strukturiert": [
      {
       "art": "wert_erhoeht",
@@ -25157,6 +25193,19 @@
       "traeger": "selbst",
       "bedingung": null,
       "beleg": "Für den nächsten Angriff gegen seine Verteidigung in diesem Kampf ist diese um 2 Punkte erhöht.",
+      "gilt": "beim Manöver",
+      "gruppe": "A"
+     },
+     {
+      "art": "wert_erhoeht",
+      "wert": 0,
+      "traeger": "selbst",
+      "bedingung": "je zusätzlich eingesetztem Erfolgsgrad, nur gegen nächsten Angriff",
+      "beleg": "Zudem kann er weitere Erfolgsgrade nutzen, um seine Verteidigung je eingesetztem Erfolgsgrad um einen weiteren Punkt zu erhöhen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "VTD",
+      "pro_eg": 1,
+      "einheit": "punkte",
       "gilt": "beim Manöver",
       "gruppe": "A"
      }
@@ -25362,12 +25411,12 @@
      {
       "art": "malus",
       "wert": 3,
-      "bezug": "nahkampfangriff",
-      "fertigkeit_refs": [],
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "nur zweiter sofortiger Angriff nach gelungenem Klingenwirbel",
       "beleg": "Dafür kann er einen zweiten sofortigen Nahkampfangriff mit derselben Waffe und einem Malus in Höhe von 3 Punkten ausführen.",
-      "gilt": "beim Manöver",
+      "quelle_wirkung": "erfassung",
+      "bezug": "nahkampfangriff",
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -25462,12 +25511,6 @@
     "schwelle": 1,
     "manoever": true,
     "beschreibung": "Zusätzlich zu seinem regulären Nahkampfangriff bringt der Kämpfer sich mit diesem Manöver in eine vorteilhafte defensive Position. Für den nächsten Angriff gegen seine Verteidigung in diesem Kampf ist diese um 2 Punkte erhöht. Zudem kann er weitere Erfolgsgrade nutzen, um seine Verteidigung pro eingesetztem Erfolgsgrad um einen weiteren Punkt zu erhöhen.",
-    "wirkungen_text_bleibt": [
-     {
-      "satz_nr": 2,
-      "grund": "verweis"
-     }
-    ],
     "wirkungen_strukturiert": [
      {
       "art": "wert_erhoeht",
@@ -25477,6 +25520,19 @@
       "traeger": "selbst",
       "bedingung": null,
       "beleg": "Für den nächsten Angriff gegen seine Verteidigung in diesem Kampf ist diese um 2 Punkte erhöht.",
+      "gilt": "beim Manöver",
+      "gruppe": "A"
+     },
+     {
+      "art": "wert_erhoeht",
+      "wert": 0,
+      "traeger": "selbst",
+      "bedingung": "je zusätzlich eingesetztem Erfolgsgrad, nur gegen nächsten Angriff",
+      "beleg": "Zudem kann er weitere Erfolgsgrade nutzen, um seine Verteidigung pro eingesetztem Erfolgsgrad um einen weiteren Punkt zu erhöhen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "VTD",
+      "pro_eg": 1,
+      "einheit": "punkte",
       "gilt": "beim Manöver",
       "gruppe": "A"
      }
@@ -25514,22 +25570,28 @@
     "schwelle": 1,
     "manoever": true,
     "beschreibung": "Dieser Nahkampfangriff geht gegen den Geistigen Widerstand und richtet bei Erfolg nur halben Schaden an. Dafür erhält der nächste Angriff gegen denselben Gegner (egal von wem) einen Bonus in Höhe von 2 Punkten. Der Angreifer kann weitere Erfolgsgrade einsetzen, um diesen Bonus um 1 je Erfolgsgrad zu erhöhen. Ein Kämpfer kann nur Ziel einer Verwirrung zur gleichen Zeit sein.",
-    "wirkungen_text_bleibt": [
-     {
-      "satz_nr": 2,
-      "grund": "verweis"
-     }
-    ],
     "wirkungen_strukturiert": [
      {
       "art": "bonus",
       "wert": 2,
       "traeger": "selbst_und_verbuendete",
-      "bedingung": "gegen denselben Gegner (egal von wem) einen Bonus in Höhe von 2 Punkten",
+      "bedingung": "nächster Angriff gegen den verwirrten Gegner, egal von wem",
       "beleg": "Dafür erhält der nächste Angriff gegen denselben Gegner (egal von wem) einen Bonus in Höhe von 2 Punkten.",
       "quelle_wirkung": "erfassung",
       "bezug": "angriff",
-      "gilt": "beim Manöver",
+      "gilt": "bedingt",
+      "gruppe": "A"
+     },
+     {
+      "art": "bonus",
+      "wert": 0,
+      "traeger": "selbst_und_verbuendete",
+      "bedingung": "je eingesetztem EG des Verwirrung-Angriffs, nächster Angriff auf Gegner",
+      "beleg": "Der Angreifer kann weitere Erfolgsgrade einsetzen, um diesen Bonus um 1 je Erfolgsgrad zu erhöhen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "angriff",
+      "pro_eg": 1,
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -25766,13 +25828,13 @@
       "art": "bonus",
       "wert": 1,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "nach gelungener Länderkunde-Probe (20), einmal pro Spielsitzung, eine passende Probe",
       "beleg": "Er erhält einen Bonus in Höhe von 1 (+1 pro EG) auf eine anschließende passende Fertigkeitsprobe.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
       "pro_eg": 1,
-      "gilt": "bedingt",
       "alle_proben": true,
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -25916,18 +25978,23 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "widerstaende",
-      "auf": "alle Widerstandswerte gegen Schattenzauber",
       "traeger": "selbst",
-      "bedingung": "gegen Schattenzauber und Angriffe von Kreaturen der Typen Wesen der Finsternis oder Untoter",
-      "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:schattenmagie",
-        "text": "Schattenmagie",
-        "als": "Zauber der Schule"
-       }
-      ],
+      "bedingung": "gegen Schattenzauber oder Angriffe von Wesen der Finsternis/Untoten",
       "beleg": "Er erhält einen Bonus in Höhe von 3 Punkten auf alle Widerstandswerte gegen Schattenzauber und Angriffe von Kreaturen der Typen Wesen der Finsternis oder Untoter.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "widerstaende",
+      "gilt": "bedingt",
+      "gruppe": "A"
+     },
+     {
+      "art": "wert_erhoeht",
+      "wert": 3,
+      "traeger": "selbst",
+      "bedingung": "gegen Schattenzauber oder Angriffe von Wesen der Finsternis/Untoten",
+      "beleg": "Er erhält einen Bonus in Höhe von 3 Punkten auf alle Widerstandswerte gegen Schattenzauber und Angriffe von Kreaturen der Typen Wesen der Finsternis oder Untoter.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "VTD",
+      "einheit": "punkte",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -25961,12 +26028,11 @@
      {
       "art": "bonus",
       "wert": 2,
-      "bezug": "zauber",
-      "auf": "alle Zauber",
       "traeger": "selbst",
-      "bedingung": "wenn sie gegen einen Widerstandswert von Kreaturen der Typen Wesen der Finsternis oder Untoter gehen",
-      "fertigkeit_refs": [],
+      "bedingung": "Zauber gegen Widerstand von Wesen der Finsternis oder Untoten",
       "beleg": "Er erhält einen Bonus in Höhe von 2 Punkten auf alle Zauber, wenn sie gegen einen Widerstandswert von Kreaturen der Typen Wesen der Finsternis oder Untoter gehen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "zauber",
       "gilt": "bedingt",
       "gruppe": "B"
      }
@@ -26052,8 +26118,9 @@
       "art": "zusatzschaden",
       "wert": 2,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "gegen Wesen der Finsternis oder Untote",
       "beleg": "Der Zauberer richtet gegen Kreaturen der Typen Wesen der Finsternis oder Untoter 2 Punkte Bonusschaden an.",
+      "quelle_wirkung": "erfassung",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -26152,12 +26219,11 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "angriff",
-      "auf": "Angriffe",
       "traeger": "selbst",
-      "bedingung": "Gegen diese",
-      "fertigkeit_refs": [],
+      "bedingung": "gegen die gewählte Art intelligenter Kreaturen",
       "beleg": "Gegen diese erhält er einen Bonus in Höhe von 3 Punkten auf Angriffe.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "angriff",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -26527,17 +26593,17 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "fertigkeit",
-      "auf": "alle Wahrnehmung-Proben in der Natur",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "in der Natur",
+      "beleg": "Er erhält einen Bonus in Höhe von 3 Punkten auf alle Wahrnehmung-Proben in der Natur.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:wahrnehmung",
         "text": "Wahrnehmung"
        }
       ],
-      "beleg": "Er erhält einen Bonus in Höhe von 3 Punkten auf alle Wahrnehmung-Proben in der Natur.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -26571,10 +26637,11 @@
      {
       "art": "bonus",
       "wert": 1,
-      "bezug": "fertigkeit",
-      "auf": "alle Naturkunde-",
       "traeger": "selbst",
       "bedingung": null,
+      "beleg": "Er erhält einen Bonus in Höhe von 1 Punkt auf alle Naturkunde- und Tierführung-Proben.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:naturkunde",
@@ -26585,8 +26652,7 @@
         "text": "Tierführung"
        }
       ],
-      "beleg": "Er erhält einen Bonus in Höhe von 1 Punkt auf alle Naturkunde- und Tierführung-Proben.",
-      "gilt": "bedingt",
+      "gilt": "immer",
       "gruppe": "A"
      }
     ],
@@ -26622,20 +26688,14 @@
       "text": "Vertrautenband"
      }
     },
-    "wirkungen_strukturiert": [
+    "wirkungen_text_bleibt": [
      {
-      "art": "kosten_erhoeht",
-      "wert": "2 je GK über 6",
-      "traeger": "selbst",
-      "bedingung": "Bei Wesen mit mehr als Größenklasse 6 steigen die Kosten an erschöpftem Fokus um 2 pro Punkt über Größenklasse 6",
-      "beleg": "Bei Wesen mit mehr als Größenklasse 6 steigen die Kosten an erschöpftem Fokus um 2 pro Punkt über Größenklasse 6.",
-      "quelle_wirkung": "erfassung",
-      "bezug": "zauberkosten",
-      "gilt": "bedingt",
-      "gruppe": "B"
+      "satz_nr": 1,
+      "grund": "umstand"
      }
     ],
-    "wirkung_erkannt": true,
+    "wirkungen_strukturiert": [],
+    "wirkung_erkannt": false,
     "vertrautenmagie": true
    }
   },
@@ -26809,18 +26869,13 @@
       "art": "malus",
       "wert": 1,
       "traeger": "ziel",
-      "bedingung": "gegen den Abenteurer gerichteten Proben in der Szene",
+      "bedingung": "Szene lang, nicht für Proben direkt gegen den Abenteurer",
       "beleg": "Bei einem Erfolg verliert das Ziel die Beherrschung und erleidet einen Malus in Höhe von 1 Punkt (+1 pro Erfolgsgrad) auf alle nicht direkt gegen den Abenteurer gerichteten Proben in der Szene.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
       "pro_eg": 1,
+      "alle_proben": true,
       "gilt": "bedingt",
-      "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:redegewandtheit",
-        "text": "Redegewandtheit"
-       }
-      ],
       "gruppe": "A"
      }
     ],
@@ -26982,17 +27037,12 @@
      {
       "art": "bonus",
       "wert": 5,
-      "bezug": "proben",
-      "auf": "alle Proben erhält",
       "traeger": "selbst",
-      "bedingung": null,
-      "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:redegewandtheit",
-        "text": "Redegewandtheit"
-       }
-      ],
+      "bedingung": "um andere von der Tarnidentität zu überzeugen",
       "beleg": "Der Abenteurer besitzt eine Identität, die er so gut beherrscht, dass er einen Bonus in Höhe von 5 Punkten auf alle Proben erhält, andere von seiner Identität zu überzeugen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -27161,17 +27211,23 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "widerstaende",
-      "auf": "alle Widerstandswerte gegen Lichtmagie",
       "traeger": "selbst",
       "bedingung": "gegen Lichtmagie",
-      "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:lichtmagie",
-        "text": "Lichtmagie"
-       }
-      ],
       "beleg": "Er erhält einen Bonus in Höhe von 3 Punkten auf alle Widerstandswerte gegen Lichtmagie.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "widerstaende",
+      "gilt": "bedingt",
+      "gruppe": "A"
+     },
+     {
+      "art": "wert_erhoeht",
+      "wert": 3,
+      "traeger": "selbst",
+      "bedingung": "gegen Lichtmagie",
+      "beleg": "Er erhält einen Bonus in Höhe von 3 Punkten auf alle Widerstandswerte gegen Lichtmagie.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "VTD",
+      "einheit": "punkte",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -27309,17 +27365,17 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "proben",
-      "auf": "Proben",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "um Überraschungen oder Hinterhalte zu erkennen",
+      "beleg": "Der Zauberer erhält einen Bonus in Höhe von 3 Punkten auf Proben, um Überraschungen oder Hinterhalte zu erkennen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:wahrnehmung",
         "text": "Wahrnehmung"
        }
       ],
-      "beleg": "Der Zauberer erhält einen Bonus in Höhe von 3 Punkten auf Proben, um Überraschungen oder Hinterhalte zu erkennen.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -27367,13 +27423,13 @@
       "art": "bonus",
       "wert": 1,
       "traeger": "selbst",
-      "bedingung": "Nach einer erfolgreichen Probe auf Schicksalsmagie (Schwierigkeit 20)",
+      "bedingung": "Weissagung gelungen: einmalig, nachträglich, binnen 24 Stunden",
       "beleg": "Nach einer erfolgreichen Probe auf Schicksalsmagie (Schwierigkeit 20) erhält er einen Bonus in Höhe von 1 Punkt (+1 pro Erfolgsgrad), den er in den nächsten 24 Stunden für einen einzigen Wurf nachträglich einsetzen kann.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
       "pro_eg": 1,
-      "gilt": "bedingt",
       "alle_proben": true,
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -27407,12 +27463,11 @@
       "art": "bonus",
       "wert": 1,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Fallen suchen in Raum nach gelungener Probe beim Betreten",
       "beleg": "Sucht er später in diesem Raum nach Fallen, erhält er einen Bonus in Höhe von 1 Punkt (+1 pro Erfolgsgrad) auf das Entdecken.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
       "pro_eg": 1,
-      "gilt": "bedingt",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:schloesser-und-fallen",
@@ -27423,6 +27478,7 @@
         "text": "Wahrnehmung"
        }
       ],
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -27570,11 +27626,10 @@
       "art": "bonus",
       "wert": 3,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "magische Fallen entdecken oder entschärfen",
       "beleg": "Er erhält einen Bonus in Höhe von 3 Punkten auf das Entdecken und Entschärfen von magischen Fallen.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
-      "gilt": "bedingt",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:schloesser-und-fallen",
@@ -27585,6 +27640,7 @@
         "text": "Wahrnehmung"
        }
       ],
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -27623,6 +27679,10 @@
      {
       "art": "bonus",
       "wert": 3,
+      "traeger": "selbst",
+      "bedingung": "Schloss gewaltsam öffnen, höchstens gute Schlösser, zerstört es",
+      "beleg": "Er kann ein Schloss gewaltsam mit einem Bonus in Höhe von 3 Punkten öffnen.",
+      "quelle_wirkung": "erfassung",
       "bezug": "proben",
       "fertigkeit_refs": [
        {
@@ -27634,9 +27694,6 @@
         "text": "Schlösser und Fallen"
        }
       ],
-      "traeger": "selbst",
-      "bedingung": null,
-      "beleg": "Er kann ein Schloss gewaltsam mit einem Bonus in Höhe von 3 Punkten öffnen.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -27839,8 +27896,9 @@
       "art": "sr_ignorieren",
       "wert": 3,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Fernkampf mit Schusswaffe; insgesamt 3, nicht zusätzlich zu Stufe I",
       "beleg": "Die präzisen Schusswaffen-Fernkampfangriffe des Abenteurers erlauben es ihm, bis zu insgesamt 3 Punkte Schadensreduktion beim Gegner zu ignorieren.",
+      "quelle_wirkung": "erfassung",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -28112,10 +28170,10 @@
       "art": "wert_gesenkt",
       "wert": 2,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Schutzzauber, 1 Fokuspunkt verzehrt; mindestens 1 Tick Auslösezeit",
       "beleg": "Er kann 1 Fokuspunkt verzehren, um die Auslösezeit um 2 Ticks zu reduzieren (bis zu einem Minimum von 1 Tick).",
       "quelle_wirkung": "erfassung",
-      "bezug": "zauberdauer",
+      "bezug": "ausloesezeit",
       "einheit": "ticks",
       "gilt": "bedingt",
       "gruppe": "B"
@@ -28684,10 +28742,11 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "proben",
-      "auf": "alle Proben zur Orientierung",
       "traeger": "selbst",
-      "bedingung": "zur Orientierung",
+      "bedingung": "Orientierung, wenn die Sterne sichtbar sind",
+      "beleg": "Der Abenteurer erhält, sofern die Sterne sichtbar sind, einen Bonus in Höhe von 3 Punkten auf alle Proben zur Orientierung.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:ueberleben",
@@ -28698,7 +28757,6 @@
         "text": "Seefahrt"
        }
       ],
-      "beleg": "Der Abenteurer erhält, sofern die Sterne sichtbar sind, einen Bonus in Höhe von 3 Punkten auf alle Proben zur Orientierung.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -28740,7 +28798,7 @@
       "art": "bonus",
       "wert": 1,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "an Bord eines Wasserfahrzeugs auf hoher See",
       "beleg": "An Bord von Wasserfahrzeugen auf hoher See erhält der Abenteurer einen Bonus in Höhe von 1 Punkt auf Angriffe und Proben auf Akrobatik, Anführen, Diplomatie und Entschlossenheit.",
       "quelle_wirkung": "erfassung",
       "bezug": "angriff",
@@ -28751,10 +28809,10 @@
       "art": "bonus",
       "wert": 1,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "an Bord eines Wasserfahrzeugs auf hoher See",
       "beleg": "An Bord von Wasserfahrzeugen auf hoher See erhält der Abenteurer einen Bonus in Höhe von 1 Punkt auf Angriffe und Proben auf Akrobatik, Anführen, Diplomatie und Entschlossenheit.",
       "quelle_wirkung": "erfassung",
-      "bezug": "fertigkeit",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:akrobatik",
@@ -29044,9 +29102,20 @@
     "wirkungen_strukturiert": [
      {
       "art": "kosten_gesenkt",
-      "wert": "3V1 oder K2V1",
+      "wert": "3V1",
       "traeger": "selbst",
-      "bedingung": "Wenn er entsprechende Zeichen auf ein Objekt oder eine Person aufträgt",
+      "bedingung": "Zeichen aufgetragen, erschöpfte Kosten; mindestens 1 Fokuspunkt",
+      "beleg": "Wenn er entsprechende Zeichen auf ein Objekt oder eine Person aufträgt, sinken die Kosten an erschöpften Fokuspunkten für passende Stärkungszauber um 3V1 oder die Kosten an kanalisierten Fokuspunkten um K2V1.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "zauberkosten",
+      "gilt": "bedingt",
+      "gruppe": "B"
+     },
+     {
+      "art": "kosten_gesenkt",
+      "wert": "K2V1",
+      "traeger": "selbst",
+      "bedingung": "Zeichen aufgetragen, kanalisierte Kosten; mindestens 1 Fokuspunkt",
       "beleg": "Wenn er entsprechende Zeichen auf ein Objekt oder eine Person aufträgt, sinken die Kosten an erschöpften Fokuspunkten für passende Stärkungszauber um 3V1 oder die Kosten an kanalisierten Fokuspunkten um K2V1.",
       "quelle_wirkung": "erfassung",
       "bezug": "zauberkosten",
@@ -29056,11 +29125,12 @@
      {
       "art": "wert_erhoeht",
       "wert": 2,
+      "traeger": "selbst",
+      "bedingung": "wenn magische Zeichen aufgetragen werden",
+      "beleg": "Die Zauberdauer des Zaubers erhöht sich um 2 Minuten.",
+      "quelle_wirkung": "erfassung",
       "bezug": "zauberdauer",
       "einheit": "minuten",
-      "traeger": "selbst",
-      "bedingung": null,
-      "beleg": "Die Zauberdauer des Zaubers erhöht sich um 2 Minuten.",
       "gilt": "bedingt",
       "gruppe": "B"
      }
@@ -29095,12 +29165,18 @@
       "art": "malus",
       "wert": "WIL",
       "traeger": "gegner",
-      "bedingung": "gegen seine entsprechenden Stärkungszauber erhalten einen Malus in Höhe seiner Willenskraft",
+      "bedingung": "Bannzauber gegen so geschützten Stärkungszauber (Fokuspunkt verzehrt)",
       "beleg": "Bannzauber gegen seine entsprechenden Stärkungszauber erhalten einen Malus in Höhe seiner Willenskraft.",
       "quelle_wirkung": "erfassung",
-      "bezug": "zauber",
+      "bezug": "proben",
+      "fertigkeit_refs": [
+       {
+        "id": "grw:fertigkeit:bannmagie",
+        "text": "Bannmagie"
+       }
+      ],
       "gilt": "bedingt",
-      "gruppe": "B"
+      "gruppe": "A"
      }
     ],
     "wirkung_erkannt": true
@@ -29300,12 +29376,12 @@
      {
       "art": "malus",
       "wert": 3,
-      "bezug": "nahkampfangriff",
-      "fertigkeit_refs": [],
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "zweiter sofortiger Angriff nach gelungenem Klingenwirbel",
       "beleg": "Dafür kann er einen zweiten sofortigen Nahkampfangriff ohne eigene Tickkosten mit derselben Waffe und einem Malus in Höhe von 3 Punkten ausführen.",
-      "gilt": "beim Manöver",
+      "quelle_wirkung": "erfassung",
+      "bezug": "nahkampfangriff",
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -29781,10 +29857,11 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "fertigkeit",
-      "auf": "Fingerfertigkeit-",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "in einer Stadt mit gewähltem Schwerpunkt",
+      "beleg": "In allen Städten, in denen der Abenteurer einen Schwerpunkt gewählt hat, erhält er einen Bonus in Höhe von 3 Punkten auf Fingerfertigkeit- und Heimlichkeit-Proben.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:fingerfertigkeit",
@@ -29795,7 +29872,6 @@
         "text": "Heimlichkeit"
        }
       ],
-      "beleg": "In allen Städten, in denen der Abenteurer einen Schwerpunkt gewählt hat, erhält er einen Bonus in Höhe von 3 Punkten auf Fingerfertigkeit- und Heimlichkeit-Proben.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -29976,6 +30052,10 @@
      {
       "satz_nr": 0,
       "grund": "aktion"
+     },
+     {
+      "satz_nr": 2,
+      "grund": "verweis"
      }
     ],
     "wirkungen_strukturiert": [
@@ -29995,17 +30075,6 @@
       "beleg": "Gelingt dies, erhält er einen Bonus in Höhe von 1 Punkt (+1 pro Erfolgsgrad) auf Proben zur Besänftigung des Tieres.",
       "gilt": "bedingt",
       "pro_eg": 1,
-      "gruppe": "A"
-     },
-     {
-      "art": "malus",
-      "wert": "wie der Bonus",
-      "traeger": "gegner",
-      "bedingung": "gegen den Abenteurer",
-      "beleg": "Das Tier erhält gleichzeitig dieselben Punkte als Malus auf Angriffe gegen den Abenteurer.",
-      "quelle_wirkung": "erfassung",
-      "bezug": "angriff",
-      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -30098,17 +30167,21 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "proben",
-      "auf": "Proben",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Gift, Krankheit oder schädliche Magie diagnostizieren",
+      "beleg": "Er erhält einen Bonus in Höhe von 3 Punkten auf Proben, um Vergiftungen, Erkrankungen oder das Wirken schädlicher Magie zu diagnostizieren.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:heilkunde",
         "text": "Heilkunde"
+       },
+       {
+        "id": "grw:fertigkeit:arkane-kunde",
+        "text": "Arkane Kunde"
        }
       ],
-      "beleg": "Er erhält einen Bonus in Höhe von 3 Punkten auf Proben, um Vergiftungen, Erkrankungen oder das Wirken schädlicher Magie zu diagnostizieren.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -30375,17 +30448,12 @@
      {
       "art": "bonus",
       "wert": 2,
-      "bezug": "proben",
-      "auf": "alle passenden Proben in diesem Gelände",
       "traeger": "selbst",
-      "bedingung": null,
-      "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:ueberleben",
-        "text": "Überleben"
-       }
-      ],
+      "bedingung": "passende Probe im gewählten Geländetyp",
       "beleg": "Er erhält einen Bonus in Höhe von 2 Punkten auf alle passenden Proben in diesem Gelände.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -30582,17 +30650,17 @@
       "art": "malus",
       "wert": 3,
       "traeger": "gegner",
-      "bedingung": "Wenn der Abenteurer einen Lagerplatz bereitet",
+      "bedingung": "Probe, das vom Abenteurer bereitete Lager zu entdecken",
       "beleg": "Wenn der Abenteurer einen Lagerplatz bereitet, erhält jede Probe, um das Lager zu entdecken, automatisch einen Malus in Höhe von 3 Punkten.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
-      "gilt": "bedingt",
       "fertigkeit_refs": [
        {
-        "id": "grw:fertigkeit:ueberleben",
-        "text": "Überleben"
+        "id": "grw:fertigkeit:wahrnehmung",
+        "text": "Wahrnehmung"
        }
       ],
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -30690,17 +30758,17 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "fertigkeit",
+      "traeger": "selbst",
+      "bedingung": "Verwandlungszauber bannen",
+      "beleg": "Alle Proben des Zauberers, um einen Verwandlungszauber zu bannen, erhalten einen Bonus in Höhe von 3 Punkten.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
-        "id": "grw:fertigkeit:verwandlungsmagie",
-        "text": "Verwandlungsmagie",
-        "als": "Zauber der Schule"
+        "id": "grw:fertigkeit:bannmagie",
+        "text": "Bannmagie"
        }
       ],
-      "traeger": "selbst",
-      "bedingung": "Alle Proben des Zauberers, um einen Verwandlungszauber zu bannen",
-      "beleg": "Alle Proben des Zauberers, um einen Verwandlungszauber zu bannen, erhalten einen Bonus in Höhe von 3 Punkten.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -30734,13 +30802,19 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "zauber",
-      "fertigkeit_refs": [],
       "traeger": "selbst",
-      "bedingung": "Immer, wenn er sich selbst mit einem geeigneten Zauber (also etwa dem Zauber Kleintierform) in diese Gestalt verwandelt (oder andere in diese Gestalt verwandelt)",
+      "bedingung": "Verwandlung in die gewählte Gestalt",
       "beleg": "Immer, wenn er sich selbst mit einem geeigneten Zauber (also etwa dem Zauber Kleintierform) in diese Gestalt verwandelt (oder andere in diese Gestalt verwandelt), erhält er einen Bonus in Höhe von 3 Punkten.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
+      "fertigkeit_refs": [
+       {
+        "id": "grw:fertigkeit:verwandlungsmagie",
+        "text": "Verwandlungsmagie"
+       }
+      ],
       "gilt": "bedingt",
-      "gruppe": "B"
+      "gruppe": "A"
      }
     ],
     "wirkung_erkannt": true,
@@ -30999,17 +31073,17 @@
       "art": "malus",
       "wert": 3,
       "traeger": "gegner",
-      "bedingung": "Wird versucht, eine vom Zauberer durchgeführte Verwandlung zu identifizieren, erleidet der Versuch einen",
+      "bedingung": "Identifizieren einer Verwandlung des Zauberers",
       "beleg": "Wird versucht, eine vom Zauberer durchgeführte Verwandlung zu identifizieren, erleidet der Versuch einen Malus in Höhe von 3 Punkten.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
-      "gilt": "bedingt",
       "fertigkeit_refs": [
        {
-        "id": "grw:fertigkeit:verwandlungsmagie",
-        "text": "Verwandlungsmagie"
+        "id": "grw:fertigkeit:arkane-kunde",
+        "text": "Arkane Kunde"
        }
       ],
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -31174,10 +31248,10 @@
       "art": "bonus",
       "wert": 3,
       "traeger": "selbst",
-      "bedingung": "zum Erkennen von Gift im Essen, sondern auf alle Proben zum Zubereiten von Nahrung",
+      "bedingung": "Gift im Essen erkennen",
       "beleg": "Dies gibt ihm nicht nur einen Bonus in Höhe von 3 Punkten auf Wahrnehmung-Proben zum Erkennen von Gift im Essen, sondern auf alle Proben zum Zubereiten von Nahrung.",
       "quelle_wirkung": "erfassung",
-      "bezug": "fertigkeit",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:wahrnehmung",
@@ -31191,21 +31265,17 @@
       "art": "bonus",
       "wert": 3,
       "traeger": "selbst",
-      "bedingung": "zum Erkennen von Gift im Essen, sondern auf alle Proben zum Zubereiten von Nahrung",
+      "bedingung": "Nahrung zubereiten",
       "beleg": "Dies gibt ihm nicht nur einen Bonus in Höhe von 3 Punkten auf Wahrnehmung-Proben zum Erkennen von Gift im Essen, sondern auf alle Proben zum Zubereiten von Nahrung.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
-      "gilt": "bedingt",
       "fertigkeit_refs": [
-       {
-        "id": "grw:fertigkeit:wahrnehmung",
-        "text": "Wahrnehmung"
-       },
        {
         "id": "grw:fertigkeit:handwerk",
         "text": "Handwerk"
        }
       ],
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -31264,17 +31334,17 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "fertigkeit",
-      "auf": "Wahrnehmung-Proben",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "in der gewählten Umgebung",
+      "beleg": "In einer solchen Umgebung erhält er einen Bonus in Höhe von 3 Punkten auf Wahrnehmung-Proben, da er genau weiß, worauf er achten muss.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:wahrnehmung",
         "text": "Wahrnehmung"
        }
       ],
-      "beleg": "In einer solchen Umgebung erhält er einen Bonus in Höhe von 3 Punkten auf Wahrnehmung-Proben, da er genau weiß, worauf er achten muss.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -31390,18 +31460,17 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "fertigkeit",
-      "auf": "Wasserzauber der Typen Beschwörung",
       "traeger": "selbst",
-      "bedingung": "des Typus Wasserwesen",
+      "bedingung": "Wasserzauber vom Typ Beschwörung oder Wesen bannen",
+      "beleg": "Der Abenteurer erhält einen Bonus in Höhe von 3 Punkten auf Wasserzauber der Typen Beschwörung und Wesen bannen sowie auf die Interaktion mit Kreaturen des Typus Wasserwesen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:wassermagie",
-        "text": "Wassermagie",
-        "als": "Zauber der Schule"
+        "text": "Wassermagie"
        }
       ],
-      "beleg": "Der Abenteurer erhält einen Bonus in Höhe von 3 Punkten auf Wasserzauber der Typen Beschwörung und Wesen bannen sowie auf die Interaktion mit Kreaturen des Typus Wasserwesen.",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -31466,7 +31535,7 @@
     "beschreibung": "Der Zauberer erhält einen Bonus in Höhe von 2 Punkten auf seine Geschwindigkeit beim Schwimmen.",
     "wirkungen_strukturiert": [
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 2,
       "traeger": "selbst",
       "bedingung": "beim Schwimmen",
@@ -31673,18 +31742,29 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "fertigkeit",
-      "auf": "Windzauber der Typen Beschwörung",
       "traeger": "selbst",
-      "bedingung": "des Typus Windwesen",
+      "bedingung": "Windzauber der Typen Beschwörung oder Wesen bannen",
+      "beleg": "Der Abenteurer erhält einen Bonus in Höhe von 3 Punkten auf Windzauber der Typen Beschwörung und Wesen bannen sowie auf die Interaktion mit Kreaturen des Typus Windwesen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:windmagie",
-        "text": "Windmagie",
-        "als": "Zauber der Schule"
+        "text": "Windmagie"
        }
       ],
+      "gilt": "bedingt",
+      "gruppe": "A"
+     },
+     {
+      "art": "bonus",
+      "wert": 3,
+      "traeger": "selbst",
+      "bedingung": "Interaktion mit Windwesen",
       "beleg": "Der Abenteurer erhält einen Bonus in Höhe von 3 Punkten auf Windzauber der Typen Beschwörung und Wesen bannen sowie auf die Interaktion mit Kreaturen des Typus Windwesen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -31863,9 +31943,11 @@
      {
       "art": "schaden_gesenkt",
       "wert": 2,
-      "schadensart": "Schaden",
       "traeger": "selbst",
+      "bedingung": null,
       "beleg": "Jeglicher entsprechender Schaden (Elektrizitätsschaden, Windschaden, Stürme) wird um 2 Punkte reduziert.",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Elektrizitäts-, Wind- und Sturmschaden",
       "gilt": "immer",
       "gruppe": "A"
      }
@@ -31906,9 +31988,11 @@
      {
       "art": "schaden_gesenkt",
       "wert": 4,
-      "schadensart": "Schaden",
       "traeger": "selbst",
+      "bedingung": null,
       "beleg": "Jeglicher entsprechender Schaden (Elektrizitätsschaden, Windschaden, Stürme) wird um insgesamt 4 Punkte reduziert.",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Elektrizitäts-, Wind- und Sturmschaden",
       "gilt": "immer",
       "gruppe": "A"
      }
@@ -31949,9 +32033,11 @@
      {
       "art": "schaden_gesenkt",
       "wert": 6,
-      "schadensart": "Schaden",
       "traeger": "selbst",
+      "bedingung": null,
       "beleg": "Jeglicher entsprechender Schaden (Elektrizitätsschaden, Windschaden, Stürme) wird um insgesamt 6 Punkte reduziert.",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Elektrizitäts-, Wind- und Sturmschaden",
       "gilt": "immer",
       "gruppe": "A"
      }
@@ -32077,10 +32163,20 @@
     "beschreibung": "Der Abenteurer hat gelernt, alltägliche Gegenstände als Wurfwaffen einzusetzen. Entsprechende Waffen mit dem Merkmal Improvisiert richten zwei zusätzliche Punkte Schaden an. Zusätzlich ist ihre Waffengeschwindigkeit 2 Punkte verbessert.",
     "wirkungen_strukturiert": [
      {
+      "art": "zusatzschaden",
+      "wert": 2,
+      "traeger": "selbst",
+      "bedingung": "Wurf mit improvisierter Waffe",
+      "beleg": "Entsprechende Waffen mit dem Merkmal Improvisiert richten zwei zusätzliche Punkte Schaden an.",
+      "quelle_wirkung": "erfassung",
+      "gilt": "bedingt",
+      "gruppe": "A"
+     },
+     {
       "art": "wert_gesenkt",
       "wert": 2,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Wurf mit improvisierter Waffe",
       "beleg": "Zusätzlich ist ihre Waffengeschwindigkeit 2 Punkte verbessert.",
       "quelle_wirkung": "erfassung",
       "bezug": "wgs",
@@ -33379,49 +33475,45 @@
      {
       "art": "bonus",
       "wert": 2,
+      "traeger": "selbst_und_verbuendete",
+      "bedingung": "die Verteidigung sowie alle durchgeführten Angriffe",
+      "beleg": "Der Zauberer und bis zu drei weitere beim Auslösen des Zaubers festgelegte Wesen seiner Wahl erhalten jeweils einen Bonus in Höhe von 2 Punkten auf den Geistigen Widerstand, den Körperlichen Widerstand, die Verteidigung sowie alle durchgeführten Angriffe.",
+      "quelle_wirkung": "erfassung",
       "bezug": "GW",
-      "auf": "den Geistigen Widerstand",
-      "traeger": "selbst_und_verbuendete",
-      "bedingung": "die Verteidigung sowie alle durchgeführten Angriffe",
-      "fertigkeit_refs": [],
-      "beleg": "Der Zauberer und bis zu drei weitere beim Auslösen des Zaubers festgelegte Wesen seiner Wahl erhalten jeweils einen Bonus in Höhe von 2 Punkten auf den Geistigen Widerstand, den Körperlichen Widerstand, die Verteidigung sowie alle durchgeführten Angriffe.",
-      "gilt": "bedingt",
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      },
      {
       "art": "bonus",
       "wert": 2,
+      "traeger": "selbst_und_verbuendete",
+      "bedingung": "die Verteidigung sowie alle durchgeführten Angriffe",
+      "beleg": "Der Zauberer und bis zu drei weitere beim Auslösen des Zaubers festgelegte Wesen seiner Wahl erhalten jeweils einen Bonus in Höhe von 2 Punkten auf den Geistigen Widerstand, den Körperlichen Widerstand, die Verteidigung sowie alle durchgeführten Angriffe.",
+      "quelle_wirkung": "erfassung",
       "bezug": "KW",
-      "auf": "den Körperlichen Widerstand",
-      "traeger": "selbst_und_verbuendete",
-      "bedingung": "die Verteidigung sowie alle durchgeführten Angriffe",
-      "fertigkeit_refs": [],
-      "beleg": "Der Zauberer und bis zu drei weitere beim Auslösen des Zaubers festgelegte Wesen seiner Wahl erhalten jeweils einen Bonus in Höhe von 2 Punkten auf den Geistigen Widerstand, den Körperlichen Widerstand, die Verteidigung sowie alle durchgeführten Angriffe.",
-      "gilt": "bedingt",
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      },
      {
       "art": "bonus",
       "wert": 2,
+      "traeger": "selbst_und_verbuendete",
+      "bedingung": "die Verteidigung sowie alle durchgeführten Angriffe",
+      "beleg": "Der Zauberer und bis zu drei weitere beim Auslösen des Zaubers festgelegte Wesen seiner Wahl erhalten jeweils einen Bonus in Höhe von 2 Punkten auf den Geistigen Widerstand, den Körperlichen Widerstand, die Verteidigung sowie alle durchgeführten Angriffe.",
+      "quelle_wirkung": "erfassung",
       "bezug": "VTD",
-      "auf": "die Verteidigung",
-      "traeger": "selbst_und_verbuendete",
-      "bedingung": "die Verteidigung sowie alle durchgeführten Angriffe",
-      "fertigkeit_refs": [],
-      "beleg": "Der Zauberer und bis zu drei weitere beim Auslösen des Zaubers festgelegte Wesen seiner Wahl erhalten jeweils einen Bonus in Höhe von 2 Punkten auf den Geistigen Widerstand, den Körperlichen Widerstand, die Verteidigung sowie alle durchgeführten Angriffe.",
-      "gilt": "bedingt",
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      },
      {
       "art": "bonus",
       "wert": 2,
-      "bezug": "angriff",
-      "auf": "alle durchgeführten Angriffe",
       "traeger": "selbst_und_verbuendete",
       "bedingung": "die Verteidigung sowie alle durchgeführten Angriffe",
-      "fertigkeit_refs": [],
       "beleg": "Der Zauberer und bis zu drei weitere beim Auslösen des Zaubers festgelegte Wesen seiner Wahl erhalten jeweils einen Bonus in Höhe von 2 Punkten auf den Geistigen Widerstand, den Körperlichen Widerstand, die Verteidigung sowie alle durchgeführten Angriffe.",
-      "gilt": "bedingt",
+      "quelle_wirkung": "erfassung",
+      "bezug": "angriff",
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      },
      {
@@ -33435,7 +33527,7 @@
        "id": "grw:zustand:angsterfuellt",
        "text": "Angsterfüllt"
       },
-      "gilt": "bedingt",
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      },
      {
@@ -33449,7 +33541,7 @@
        "id": "grw:zustand:panisch",
        "text": "Panisch"
       },
-      "gilt": "bedingt",
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      }
     ],
@@ -34167,13 +34259,16 @@
     "wirkungen_strukturiert": [
      {
       "art": "immunitaet",
+      "wert": null,
+      "traeger": "selbst",
+      "bedingung": "Blendung durch natürliches Licht oder Lichtmagie",
+      "beleg": "Der Zauberer ist immun gegen den Zustand Geblendet, wenn dieser aus der Einwirkung von natürlichem Licht oder Lichtmagie resultiert.",
+      "quelle_wirkung": "erfassung",
       "zustand_ref": {
        "id": "grw:zustand:geblendet",
        "text": "Geblendet"
       },
-      "traeger": "selbst",
-      "beleg": "Der Zauberer ist immun gegen den Zustand Geblendet, wenn dieser aus der Einwirkung von natürlichem Licht oder Lichtmagie resultiert.",
-      "gilt": "solange der Zauber wirkt",
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -34456,10 +34551,16 @@
       "art": "malus",
       "wert": 12,
       "traeger": "gegner",
-      "bedingung": "Wenn er sich nicht bewegt",
+      "bedingung": "Entdeckung, wenn er sich nicht bewegt (statt 4)",
       "beleg": "Wenn er sich nicht bewegt, beträgt der Malus sogar 12 Punkte.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
+      "fertigkeit_refs": [
+       {
+        "id": "grw:fertigkeit:wahrnehmung",
+        "text": "Wahrnehmung"
+       }
+      ],
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -34892,14 +34993,14 @@
     },
     "wirkungen_strukturiert": [
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 5,
       "traeger": "selbst",
       "bedingung": "bei ausreichender Dauer Brandschaden 3 an, während er selbst immun gegen Hitze- und Feuerschaden ist",
       "beleg": "Er erhält einen Bonus in Höhe von 5 Punkten auf seine Schadensreduktion und seine Berührungen richten bei ausreichender Dauer Brandschaden 3 an, während er selbst immun gegen Hitze- und Feuerschaden ist.",
       "quelle_wirkung": "erfassung",
       "bezug": "SR",
-      "gilt": "bedingt",
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      },
      {
@@ -34910,7 +35011,7 @@
       "beleg": "Er erhält einen Bonus in Höhe von 5 Punkten auf seine Schadensreduktion und seine Berührungen richten bei ausreichender Dauer Brandschaden 3 an, während er selbst immun gegen Hitze- und Feuerschaden ist.",
       "quelle_wirkung": "erfassung",
       "schadensart": "Hitze- und Feuerschaden",
-      "gilt": "bedingt",
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      }
     ],
@@ -35532,20 +35633,14 @@
       }
      ]
     },
-    "wirkungen_strukturiert": [
+    "wirkungen_text_bleibt": [
      {
-      "art": "malus",
-      "wert": 4,
-      "traeger": "gegner",
-      "bedingung": "Ihn betreffende Zauber der Typen Geisterwesen oder Nekromantie",
-      "beleg": "Ihn betreffende Zauber der Typen Geisterwesen oder Nekromantie erhalten einen Malus in Höhe von 4 Punkten.",
-      "quelle_wirkung": "erfassung",
-      "bezug": "zauber",
-      "gilt": "bedingt",
-      "gruppe": "B"
+      "satz_nr": 1,
+      "grund": "gegenstand"
      }
     ],
-    "wirkung_erkannt": true
+    "wirkungen_strukturiert": [],
+    "wirkung_erkannt": false
    }
   },
   {
@@ -35610,23 +35705,14 @@
       }
      ]
     },
-    "wirkungen_strukturiert": [
+    "wirkungen_text_bleibt": [
      {
-      "art": "zustand",
-      "zustand_ref": {
-       "id": "grw:zustand:brennend",
-       "text": "Brennend"
-      },
-      "stufe": 1,
-      "dauer_ticks": 30,
-      "traeger": "ziel",
-      "bedingung": null,
-      "beleg": "Ein unbelebtes und auf natürlichem Wege brennbares Objekt erhält für 30 Ticks den Zustand Brennend 1.",
-      "gilt": "beim Zaubern",
-      "gruppe": "A"
+      "satz_nr": 0,
+      "grund": "gegenstand"
      }
     ],
-    "wirkung_erkannt": true
+    "wirkungen_strukturiert": [],
+    "wirkung_erkannt": false
    }
   },
   {
@@ -36058,12 +36144,18 @@
       "art": "malus",
       "wert": 10,
       "traeger": "gegner",
-      "bedingung": "Die Gedanken des Zauberers werden um einen zufälligen Strom aus Bildern und Erinnerungen ergänzt, wodurch Erkenntniszauber vom Typus Gedanken einen",
+      "bedingung": "Gedanken-Erkenntniszauber gegen den GW des Zauberers",
       "beleg": "Die Gedanken des Zauberers werden um einen zufälligen Strom aus Bildern und Erinnerungen ergänzt, wodurch Erkenntniszauber vom Typus Gedanken einen Malus in Höhe von 10 Punkten erhalten, wenn sie gegen den Geistigen Widerstand des Zauberers gerichtet sind.",
       "quelle_wirkung": "erfassung",
-      "bezug": "zauber",
+      "bezug": "proben",
+      "fertigkeit_refs": [
+       {
+        "id": "grw:fertigkeit:erkenntnismagie",
+        "text": "Erkenntnismagie"
+       }
+      ],
       "gilt": "bedingt",
-      "gruppe": "B"
+      "gruppe": "A"
      }
     ],
     "wirkung_erkannt": true
@@ -37595,16 +37687,17 @@
     "wirkungen_strukturiert": [
      {
       "art": "zustand",
+      "wert": null,
+      "traeger": "andere",
+      "bedingung": "Wesen länger als 15 Ticks innerhalb 2 m; 15 Ticks",
+      "beleg": "Während er selbst nicht davon beeinträchtigt wird, erleidet jedes Wesen, das sich ihm für länger als 15 Ticks auf 2 Meter nähert, für 15 Ticks den Zustand Brennend 2.",
+      "quelle_wirkung": "erfassung",
+      "stufe": 2,
       "zustand_ref": {
        "id": "grw:zustand:brennend",
        "text": "Brennend"
       },
-      "stufe": 2,
-      "dauer_ticks": 15,
-      "traeger": "ziel",
-      "bedingung": null,
-      "beleg": "Während er selbst nicht davon beeinträchtigt wird, erleidet jedes Wesen, das sich ihm für länger als 15 Ticks auf 2 Meter nähert, für 15 Ticks den Zustand Brennend 2.",
-      "gilt": "beim Zaubern",
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -37679,12 +37772,12 @@
      {
       "art": "schaden",
       "wert": "8W6",
-      "bezug": "zauberschaden",
-      "schadensart": "Feuerschaden",
-      "traeger": "ziel",
-      "bedingung": null,
+      "traeger": "andere",
+      "bedingung": "beim Durchqueren der Flammenwand",
       "beleg": "Bewegen sich Wesen oder Objekte durch sie hindurch, erhalten sie 8W6 Punkte Feuerschaden.",
-      "gilt": "beim Zaubern",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Feuerschaden",
+      "gilt": "bedingt",
       "gruppe": "B"
      }
     ],
@@ -38665,12 +38758,12 @@
       "art": "malus",
       "wert": 8,
       "traeger": "ziel",
-      "bedingung": null,
+      "bedingung": "Nur auf gerade laufenden Zaubervorgang des Ziels",
       "beleg": "Führt das Ziel gerade einen Zaubervorgang durch, erhält es einen Malus in Höhe von 8 Punkten auf seine Probe.",
       "quelle_wirkung": "erfassung",
-      "bezug": "proben",
+      "bezug": "zauber",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "B"
      }
     ],
     "wirkung_erkannt": true
@@ -39419,10 +39512,11 @@
       "art": "zusatzschaden",
       "wert": 2,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Mit verzaubertem Geschoss, höchstens fünf Geschosse",
       "beleg": "Der Schaden von bis zu fünf Geschossen erhöht sich um jeweils 2 Punkte.",
       "quelle_wirkung": "erfassung",
-      "gilt": "solange der Zauber wirkt",
+      "einheit": "punkte",
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -39431,6 +39525,7 @@
      "werte": [
       {
        "wert": 2,
+       "lage": true,
        "bezug": "zusatzschaden",
        "ziel": "waffe",
        "verstaerkt": 3
@@ -39864,7 +39959,7 @@
       "art": "zustand",
       "wert": null,
       "traeger": "gegner",
-      "bedingung": null,
+      "bedingung": "Angreifer im Nahkampf, höchstens 1-mal gleichzeitig",
       "beleg": "Wird er im Nahkampf attackiert, erhalten die Angreifer den Zustand Geblendet 1 (max. 1 mal gleichzeitig).",
       "quelle_wirkung": "erfassung",
       "stufe": 1,
@@ -39943,12 +40038,13 @@
      {
       "art": "bonus",
       "wert": 1,
-      "bezug": "proben",
-      "fertigkeit_refs": [],
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Nur der nächste Wurf",
       "beleg": "Der Zauberer erhält für seinen nächsten Wurf einen Bonus in Höhe von 1 Punkt.",
-      "gilt": "solange der Zauber wirkt",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
+      "alle_proben": true,
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -40022,11 +40118,11 @@
      {
       "art": "malus",
       "wert": 4,
-      "bezug": "zauber",
-      "fertigkeit_refs": [],
       "traeger": "gegner",
-      "bedingung": "Alle gegen das Ziel gerichteten Zauber",
+      "bedingung": "Zauber, die gegen das geschützte Ziel gerichtet sind",
       "beleg": "Alle gegen das Ziel gerichteten Zauber erhalten einen Malus in Höhe von 4 Punkten.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "zauber",
       "gilt": "bedingt",
       "gruppe": "B"
      }
@@ -40841,12 +40937,12 @@
      {
       "art": "schaden",
       "wert": "2W6",
-      "bezug": "zauberschaden",
-      "schadensart": "Kälteschaden",
-      "traeger": "ziel",
-      "bedingung": null,
+      "traeger": "andere",
+      "bedingung": "Je 15 volle Ticks innerhalb 2 m um den Zauberer",
       "beleg": "Während er selbst nicht davon beeinträchtigt wird, erleidet jedes Wesen nach jeweils 15 vollen Ticks Aufenthalt in einem Abstand von maximal 2 m Kälteschaden in Höhe von 2W6 Punkten.",
-      "gilt": "beim Zaubern",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Kälteschaden",
+      "gilt": "bedingt",
       "gruppe": "B"
      }
     ],
@@ -41256,7 +41352,7 @@
       "art": "malus",
       "wert": 1,
       "traeger": "gegner",
-      "bedingung": "Gegen das Ziel gerichtete Zauber",
+      "bedingung": "Zauber, die gegen das geschützte Ziel gerichtet sind",
       "beleg": "Gegen das Ziel gerichtete Zauber erhalten einen Malus in Höhe von 1 Punkt.",
       "quelle_wirkung": "erfassung",
       "bezug": "zauber",
@@ -41653,7 +41749,7 @@
       "art": "zustand",
       "wert": null,
       "traeger": "andere",
-      "bedingung": "das bei allen Wesen in 5 Metern Umkreis den Zustand Benommen 2 für 30 Ticks verursacht",
+      "bedingung": "Alle Wesen im Umkreis 5 m, für 30 Ticks",
       "beleg": "Ein lautes und schrilles illusionäres Geräusch geht vom Zauberer aus, das bei allen Wesen in 5 Metern Umkreis den Zustand Benommen 2 für 30 Ticks verursacht.",
       "quelle_wirkung": "erfassung",
       "stufe": 2,
@@ -42205,15 +42301,14 @@
       "bedingung": null,
       "beleg": "Der Zauberer entzieht einem Opfer 3W6+5 Lebenspunkte und überträgt sie auf ein Wesen seiner Wahl.",
       "quelle_wirkung": "erfassung",
-      "bezug": "zauberschaden",
       "gilt": "beim Zaubern",
       "gruppe": "B"
      },
      {
       "art": "heilung",
       "wert": "3W6+5",
-      "traeger": "andere",
-      "bedingung": null,
+      "traeger": "selbst_und_verbuendete",
+      "bedingung": "Wesen der Wahl, nicht über natürliches LP-Maximum",
       "beleg": "Der Zauberer entzieht einem Opfer 3W6+5 Lebenspunkte und überträgt sie auf ein Wesen seiner Wahl.",
       "quelle_wirkung": "erfassung",
       "bezug": "LP",
@@ -42301,14 +42396,15 @@
     ],
     "wirkungen_strukturiert": [
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 4,
       "traeger": "selbst",
       "bedingung": "gegen den Zustand Geblendet, während alle Wesen, die ihn im Nahkampf attackieren, den Zustand Geblendet 1 erhalten",
       "beleg": "Er erhält einen Bonus in Höhe von 4 Punkten auf seine Schadensreduktion und ist immun gegen den Zustand Geblendet, während alle Wesen, die ihn im Nahkampf attackieren, den Zustand Geblendet 1 erhalten.",
       "quelle_wirkung": "erfassung",
       "bezug": "SR",
-      "gilt": "bedingt",
+      "einheit": "punkte",
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      },
      {
@@ -42322,14 +42418,14 @@
        "id": "grw:zustand:geblendet",
        "text": "Geblendet"
       },
-      "gilt": "bedingt",
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      },
      {
       "art": "zustand",
       "wert": null,
       "traeger": "gegner",
-      "bedingung": "gegen den Zustand Geblendet, während alle Wesen, die ihn im Nahkampf attackieren, den Zustand Geblendet 1 erhalten",
+      "bedingung": "Wesen, die den Zauberer im Nahkampf angreifen",
       "beleg": "Er erhält einen Bonus in Höhe von 4 Punkten auf seine Schadensreduktion und ist immun gegen den Zustand Geblendet, während alle Wesen, die ihn im Nahkampf attackieren, den Zustand Geblendet 1 erhalten.",
       "quelle_wirkung": "erfassung",
       "stufe": 1,
@@ -43123,18 +43219,18 @@
      {
       "art": "bonus",
       "wert": 2,
-      "bezug": "fertigkeit",
-      "auf": "passende Darbietung-Proben geben",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Darbietung, zu der die Lichter passen",
+      "beleg": "Diese können beispielsweise Wesen ablenken oder ihm einen Bonus in Höhe von 2 Punkten auf passende Darbietung-Proben geben.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:darbietung",
         "text": "Darbietung"
        }
       ],
-      "beleg": "Diese können beispielsweise Wesen ablenken oder ihm einen Bonus in Höhe von 2 Punkten auf passende Darbietung-Proben geben.",
-      "gilt": "solange der Zauber wirkt",
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -43143,6 +43239,7 @@
      "werte": [
       {
        "wert": 2,
+       "lage": true,
        "bezug": "fertigkeit",
        "fertigkeiten": [
         "grw:fertigkeit:darbietung"
@@ -43311,6 +43408,16 @@
       "gruppe": "B"
      },
      {
+      "art": "sr_ignorieren",
+      "wert": "alle",
+      "traeger": "ziel",
+      "bedingung": "gegen diesen Zauber nicht",
+      "beleg": "Schadensreduktion wirkt gegen diesen Zauber nicht.",
+      "quelle_wirkung": "erfassung",
+      "gilt": "beim Zaubern",
+      "gruppe": "A"
+     },
+     {
       "art": "zustand",
       "zustand_ref": {
        "id": "grw:zustand:erschoepft",
@@ -43396,34 +43503,22 @@
      {
       "art": "bonus",
       "wert": 1,
-      "bezug": "fertigkeit",
-      "auf": "eine eventuelle Arkane Kunde-Probe",
-      "traeger": "selbst",
-      "bedingung": null,
+      "traeger": "ziel",
+      "bedingung": "Beim Untersuchen eines Objekts oder Orts",
+      "beleg": "Möchte es anschließend ein Objekt oder einen Ort untersuchen, erhält es einen Bonus in Höhe von 1 Punkt auf eine eventuelle Arkane Kunde-Probe.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:arkane-kunde",
         "text": "Arkane Kunde"
        }
       ],
-      "beleg": "Möchte es anschließend ein Objekt oder einen Ort untersuchen, erhält es einen Bonus in Höhe von 1 Punkt auf eine eventuelle Arkane Kunde-Probe.",
-      "gilt": "solange der Zauber wirkt",
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
-    "wirkung_erkannt": true,
-    "spielwerte": {
-     "werte": [
-      {
-       "wert": 1,
-       "bezug": "fertigkeit",
-       "fertigkeiten": [
-        "grw:fertigkeit:arkane-kunde"
-       ],
-       "verstaerkt": 2
-      }
-     ]
-    }
+    "wirkung_erkannt": true
    }
   },
   {
@@ -43697,7 +43792,7 @@
       "beleg": "Dem Geist des Ziels fällt es schwerer, seinen Körper zu Bewegungen anzuregen, wodurch alle auf Beweglichkeit beruhenden Proben einen Malus in Höhe von 2 Punkten erhalten.",
       "quelle_wirkung": "erfassung",
       "bezug": "attributproben:Beweglichkeit",
-      "gilt": "bedingt",
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      }
     ],
@@ -43934,12 +44029,12 @@
      {
       "art": "bonus",
       "wert": 2,
-      "bezug": "proben",
-      "auf": "alle Proben zur Orientierung erhält",
       "traeger": "selbst",
-      "bedingung": "zur Orientierung erhält",
-      "fertigkeit_refs": [],
+      "bedingung": "Proben zur Orientierung",
       "beleg": "Der Zauberer erkennt intuitiv die Himmelsrichtungen, wodurch er einen Bonus in Höhe von 2 Punkten auf alle Proben zur Orientierung erhält.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -44121,6 +44216,16 @@
       "beleg": "Das Ziel wird von einem unsichtbaren magischen Angriff getroffen und erleidet 1W6+1 Punkte Schaden.",
       "gilt": "beim Zaubern",
       "gruppe": "B"
+     },
+     {
+      "art": "sr_ignorieren",
+      "wert": "alle",
+      "traeger": "ziel",
+      "bedingung": "gegen diesen Zauber nicht",
+      "beleg": "Schadensreduktion wirkt gegen diesen Zauber nicht.",
+      "quelle_wirkung": "erfassung",
+      "gilt": "beim Zaubern",
+      "gruppe": "A"
      }
     ],
     "wirkung_erkannt": true
@@ -44406,10 +44511,21 @@
       "art": "malus",
       "wert": 4,
       "traeger": "andere",
-      "bedingung": "Kampfhandlungen mit Metallwaffen",
+      "bedingung": "Mit Metallwaffe im Wirkungsbereich",
       "beleg": "Kampfhandlungen mit Metallwaffen erhalten einen Malus in Höhe von 4 Punkten, zudem verdoppelt sich die Behinderung von Metallrüstungen.",
       "quelle_wirkung": "erfassung",
-      "bezug": "proben",
+      "bezug": "angriff",
+      "gilt": "bedingt",
+      "gruppe": "A"
+     },
+     {
+      "art": "malus",
+      "wert": 4,
+      "traeger": "andere",
+      "bedingung": "Mit Metallwaffe im Wirkungsbereich",
+      "beleg": "Kampfhandlungen mit Metallwaffen erhalten einen Malus in Höhe von 4 Punkten, zudem verdoppelt sich die Behinderung von Metallrüstungen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "aktive_abwehr",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -45305,12 +45421,13 @@
      {
       "art": "malus",
       "wert": 2,
-      "bezug": "proben",
-      "fertigkeit_refs": [],
       "traeger": "ziel",
-      "bedingung": null,
+      "bedingung": "Nur der nächste Wurf",
       "beleg": "Das Ziel erhält für seinen nächsten Wurf einen Malus in Höhe von 2 Punkten.",
-      "gilt": "solange der Zauber wirkt",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
+      "alle_proben": true,
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -45773,26 +45890,26 @@
     },
     "wirkungen_strukturiert": [
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 1,
-      "bezug": "VTD",
-      "auf": "seine Verteidigung",
       "traeger": "selbst",
       "bedingung": null,
-      "fertigkeit_refs": [],
       "beleg": "Er erhält einen Bonus in Höhe von jeweils 1 Punkt auf seine Verteidigung und seine Schadensreduktion.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "VTD",
+      "einheit": "punkte",
       "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      },
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 1,
-      "bezug": "SR",
-      "auf": "seine Schadensreduktion",
       "traeger": "selbst",
       "bedingung": null,
-      "fertigkeit_refs": [],
       "beleg": "Er erhält einen Bonus in Höhe von jeweils 1 Punkt auf seine Verteidigung und seine Schadensreduktion.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "SR",
+      "einheit": "punkte",
       "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      }
@@ -45989,6 +46106,17 @@
       "beleg": "Der Zauberer schießt einen Säurestrahl auf das Ziel ab, der 3W6+3 Punkte Säureschaden verursacht.",
       "gilt": "beim Zaubern",
       "gruppe": "B"
+     },
+     {
+      "art": "sr_ignorieren",
+      "wert": 3,
+      "traeger": "ziel",
+      "bedingung": null,
+      "beleg": "Der Schaden des Zaubers hat die Waffenmerkmale Scharf 3 und Durchdringung 3 (S. 186).",
+      "quelle_wirkung": "erfassung",
+      "einheit": "punkte",
+      "gilt": "beim Zaubern",
+      "gruppe": "A"
      }
     ],
     "wirkung_erkannt": true
@@ -46140,13 +46268,23 @@
      {
       "art": "schaden",
       "wert": "2W6+3",
-      "bezug": "zauberschaden",
-      "schadensart": "Schaden",
       "traeger": "ziel",
-      "bedingung": null,
+      "bedingung": "Bis zu drei Wesen im Umkreis 5 m",
       "beleg": "Eine Welle magischer Macht verursacht bei bis zu drei vom Zauberer beim Auslösen festgelegten Wesen seiner Wahl in 5 m Umkreis 2W6+3 Punkte Schaden, der Schadensreduktion ignoriert.",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Schaden",
       "gilt": "beim Zaubern",
       "gruppe": "B"
+     },
+     {
+      "art": "sr_ignorieren",
+      "wert": "alle",
+      "traeger": "ziel",
+      "bedingung": "bei bis zu drei vom Zauberer beim Auslösen festgelegten Wesen seiner Wahl in 5 m Umkreis 2W6+3 Punkte Schaden, der Schadensreduktion ignoriert",
+      "beleg": "Eine Welle magischer Macht verursacht bei bis zu drei vom Zauberer beim Auslösen festgelegten Wesen seiner Wahl in 5 m Umkreis 2W6+3 Punkte Schaden, der Schadensreduktion ignoriert.",
+      "quelle_wirkung": "erfassung",
+      "gilt": "beim Zaubern",
+      "gruppe": "A"
      }
     ],
     "wirkung_erkannt": true
@@ -46232,13 +46370,23 @@
      {
       "art": "schaden",
       "wert": "3W6+3",
-      "bezug": "zauberschaden",
-      "schadensart": "Schaden",
       "traeger": "ziel",
-      "bedingung": null,
+      "bedingung": "Bis zu fünf Wesen im Umkreis 5 m",
       "beleg": "Eine Welle magischer Macht verursacht bei bis zu fünf vom Zauberer beim Auslösen festgelegten Wesen seiner Wahl in 5 m Umkreis 3W6+3 Punkte Schaden, der Schadensreduktion ignoriert.",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Schaden",
       "gilt": "beim Zaubern",
       "gruppe": "B"
+     },
+     {
+      "art": "sr_ignorieren",
+      "wert": "alle",
+      "traeger": "ziel",
+      "bedingung": "bei bis zu fünf vom Zauberer beim Auslösen festgelegten Wesen seiner Wahl in 5 m Umkreis 3W6+3 Punkte Schaden, der Schadensreduktion ignoriert",
+      "beleg": "Eine Welle magischer Macht verursacht bei bis zu fünf vom Zauberer beim Auslösen festgelegten Wesen seiner Wahl in 5 m Umkreis 3W6+3 Punkte Schaden, der Schadensreduktion ignoriert.",
+      "quelle_wirkung": "erfassung",
+      "gilt": "beim Zaubern",
+      "gruppe": "A"
      },
      {
       "art": "zustand",
@@ -46336,10 +46484,9 @@
       "art": "schaden",
       "wert": "2W6",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Wenn die Schattengestalt getötet wird",
       "beleg": "Wird es getötet, erleidet der Zauberer 2W6 Punkte Schaden.",
       "quelle_wirkung": "erfassung",
-      "bezug": "zauberschaden",
       "gilt": "bedingt",
       "gruppe": "B"
      }
@@ -46495,32 +46642,32 @@
     },
     "wirkungen_strukturiert": [
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 4,
-      "bezug": "SR",
-      "auf": "seine Schadensreduktion",
       "traeger": "selbst",
       "bedingung": "gegen Lichtschaden",
-      "fertigkeit_refs": [],
       "beleg": "Er erhält einen Bonus in Höhe von 4 Punkten auf seine Schadensreduktion und 7 Punkten auf seine Heimlichkeit, sowie eine Verwundbarkeit gegen Lichtschaden.",
-      "gilt": "bedingt",
+      "quelle_wirkung": "erfassung",
+      "bezug": "SR",
+      "einheit": "punkte",
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      },
      {
       "art": "bonus",
       "wert": 7,
-      "bezug": "fertigkeit",
-      "auf": "seine Heimlichkeit",
       "traeger": "selbst",
       "bedingung": "gegen Lichtschaden",
+      "beleg": "Er erhält einen Bonus in Höhe von 4 Punkten auf seine Schadensreduktion und 7 Punkten auf seine Heimlichkeit, sowie eine Verwundbarkeit gegen Lichtschaden.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:heimlichkeit",
         "text": "Heimlichkeit"
        }
       ],
-      "beleg": "Er erhält einen Bonus in Höhe von 4 Punkten auf seine Schadensreduktion und 7 Punkten auf seine Heimlichkeit, sowie eine Verwundbarkeit gegen Lichtschaden.",
-      "gilt": "bedingt",
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      }
     ],
@@ -46707,13 +46854,24 @@
      {
       "art": "schaden",
       "wert": "2W10",
-      "bezug": "zauberschaden",
-      "schadensart": "Schattenschaden",
       "traeger": "ziel",
       "bedingung": null,
       "beleg": "Dieser verursacht 2W10 Punkte Schattenschaden und hat die Waffenmerkmale Scharf 3 und Durchdringung 2 (S. 186).",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Schattenschaden",
       "gilt": "beim Zaubern",
       "gruppe": "B"
+     },
+     {
+      "art": "sr_ignorieren",
+      "wert": 2,
+      "traeger": "ziel",
+      "bedingung": null,
+      "beleg": "Dieser verursacht 2W10 Punkte Schattenschaden und hat die Waffenmerkmale Scharf 3 und Durchdringung 2 (S. 186).",
+      "quelle_wirkung": "erfassung",
+      "einheit": "punkte",
+      "gilt": "beim Zaubern",
+      "gruppe": "A"
      }
     ],
     "wirkung_erkannt": true
@@ -47166,10 +47324,10 @@
       "art": "malus",
       "wert": 6,
       "traeger": "andere",
-      "bedingung": "Sie ist vollkommen lichtundurchlässig und dämpft Geräusche, sodass mit dem Gehör im Zusammenhang stehende Wahrnehmung-Proben einen",
+      "bedingung": "nur gehörbezogene Wahrnehmung durch die Schattenwand",
       "beleg": "Sie ist vollkommen lichtundurchlässig und dämpft Geräusche, sodass mit dem Gehör im Zusammenhang stehende Wahrnehmung-Proben einen Malus in Höhe von 6 Punkten erhalten.",
       "quelle_wirkung": "erfassung",
-      "bezug": "fertigkeit",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:wahrnehmung",
@@ -47261,12 +47419,13 @@
      {
       "art": "schaden",
       "wert": "4W6",
+      "traeger": "ziel",
+      "bedingung": "bei jedem Verstoß gegen die Anweisung",
+      "beleg": "Der Zauberer gibt dem Ziel eine einzelne Anweisung, jeder Verstoß dagegen verursacht 4W6 Punkte Schaden.",
+      "quelle_wirkung": "erfassung",
       "bezug": "zauberschaden",
       "schadensart": "Schaden",
-      "traeger": "ziel",
-      "bedingung": null,
-      "beleg": "Der Zauberer gibt dem Ziel eine einzelne Anweisung, jeder Verstoß dagegen verursacht 4W6 Punkte Schaden.",
-      "gilt": "beim Zaubern",
+      "gilt": "bedingt",
       "gruppe": "B"
      }
     ],
@@ -47774,16 +47933,16 @@
     "wirkungen_strukturiert": [
      {
       "art": "zustand",
+      "wert": null,
+      "traeger": "andere",
+      "bedingung": "Wesen nähert sich auf 5 m, GW unter 24",
+      "beleg": "Jedes Wesen, das sich ihm auf 5 Meter nähert, erhält den Zustand Angsterfüllt, wenn sein Geistiger Widerstand nicht mindesten 24 beträgt.",
+      "quelle_wirkung": "erfassung",
       "zustand_ref": {
        "id": "grw:zustand:angsterfuellt",
        "text": "Angsterfüllt"
       },
-      "stufe": null,
-      "dauer_ticks": null,
-      "traeger": "andere",
-      "bedingung": null,
-      "beleg": "Jedes Wesen, das sich ihm auf 5 Meter nähert, erhält den Zustand Angsterfüllt, wenn sein Geistiger Widerstand nicht mindesten 24 beträgt.",
-      "gilt": "beim Zaubern",
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -47923,13 +48082,12 @@
      {
       "art": "bonus",
       "wert": 1,
-      "bezug": "widerstaende",
-      "auf": "den passenden Widerstandswert",
       "traeger": "selbst",
-      "bedingung": null,
-      "fertigkeit_refs": [],
+      "bedingung": "nur gegen den ersten Angriff in der Wirkungsdauer",
       "beleg": "Der Zauberer erhält beim ersten Angriff, der während der Wirkungsdauer gegen ihn gerichtet wird, einen Bonus in Höhe von 1 Punkt auf den passenden Widerstandswert.",
-      "gilt": "solange der Zauber wirkt",
+      "quelle_wirkung": "erfassung",
+      "bezug": "widerstaende",
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -47938,16 +48096,19 @@
      "werte": [
       {
        "wert": 1,
+       "lage": true,
        "bezug": "VTD",
        "verstaerkt": 2
       },
       {
        "wert": 1,
+       "lage": true,
        "bezug": "GW",
        "verstaerkt": 2
       },
       {
        "wert": 1,
+       "lage": true,
        "bezug": "KW",
        "verstaerkt": 2
       }
@@ -48251,9 +48412,77 @@
      {
       "art": "schaden_gesenkt",
       "wert": 10,
-      "schadensart": "Kälteschaden",
       "traeger": "selbst",
+      "bedingung": "gegen den Zauberer gerichteter Feuer-, Fels-, Elektrizitäts-, Wind-, Säure-, Wasser- und Kälteschaden wird um 10 Punkte gesenkt",
       "beleg": "Sämtlicher gegen den Zauberer gerichteter Feuer-, Fels-, Elektrizitäts-, Wind-, Säure-, Wasser- und Kälteschaden wird um 10 Punkte gesenkt.",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Feuerschaden",
+      "gilt": "solange der Zauber wirkt",
+      "gruppe": "A"
+     },
+     {
+      "art": "schaden_gesenkt",
+      "wert": 10,
+      "traeger": "selbst",
+      "bedingung": "gegen den Zauberer gerichteter Feuer-, Fels-, Elektrizitäts-, Wind-, Säure-, Wasser- und Kälteschaden wird um 10 Punkte gesenkt",
+      "beleg": "Sämtlicher gegen den Zauberer gerichteter Feuer-, Fels-, Elektrizitäts-, Wind-, Säure-, Wasser- und Kälteschaden wird um 10 Punkte gesenkt.",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Felsschaden",
+      "gilt": "solange der Zauber wirkt",
+      "gruppe": "A"
+     },
+     {
+      "art": "schaden_gesenkt",
+      "wert": 10,
+      "traeger": "selbst",
+      "bedingung": "gegen den Zauberer gerichteter Feuer-, Fels-, Elektrizitäts-, Wind-, Säure-, Wasser- und Kälteschaden wird um 10 Punkte gesenkt",
+      "beleg": "Sämtlicher gegen den Zauberer gerichteter Feuer-, Fels-, Elektrizitäts-, Wind-, Säure-, Wasser- und Kälteschaden wird um 10 Punkte gesenkt.",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Elektrizitätsschaden",
+      "gilt": "solange der Zauber wirkt",
+      "gruppe": "A"
+     },
+     {
+      "art": "schaden_gesenkt",
+      "wert": 10,
+      "traeger": "selbst",
+      "bedingung": "gegen den Zauberer gerichteter Feuer-, Fels-, Elektrizitäts-, Wind-, Säure-, Wasser- und Kälteschaden wird um 10 Punkte gesenkt",
+      "beleg": "Sämtlicher gegen den Zauberer gerichteter Feuer-, Fels-, Elektrizitäts-, Wind-, Säure-, Wasser- und Kälteschaden wird um 10 Punkte gesenkt.",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Windschaden",
+      "gilt": "solange der Zauber wirkt",
+      "gruppe": "A"
+     },
+     {
+      "art": "schaden_gesenkt",
+      "wert": 10,
+      "traeger": "selbst",
+      "bedingung": "gegen den Zauberer gerichteter Feuer-, Fels-, Elektrizitäts-, Wind-, Säure-, Wasser- und Kälteschaden wird um 10 Punkte gesenkt",
+      "beleg": "Sämtlicher gegen den Zauberer gerichteter Feuer-, Fels-, Elektrizitäts-, Wind-, Säure-, Wasser- und Kälteschaden wird um 10 Punkte gesenkt.",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Säureschaden",
+      "gilt": "solange der Zauber wirkt",
+      "gruppe": "A"
+     },
+     {
+      "art": "schaden_gesenkt",
+      "wert": 10,
+      "traeger": "selbst",
+      "bedingung": "gegen den Zauberer gerichteter Feuer-, Fels-, Elektrizitäts-, Wind-, Säure-, Wasser- und Kälteschaden wird um 10 Punkte gesenkt",
+      "beleg": "Sämtlicher gegen den Zauberer gerichteter Feuer-, Fels-, Elektrizitäts-, Wind-, Säure-, Wasser- und Kälteschaden wird um 10 Punkte gesenkt.",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Wasserschaden",
+      "gilt": "solange der Zauber wirkt",
+      "gruppe": "A"
+     },
+     {
+      "art": "schaden_gesenkt",
+      "wert": 10,
+      "traeger": "selbst",
+      "bedingung": "gegen den Zauberer gerichteter Feuer-, Fels-, Elektrizitäts-, Wind-, Säure-, Wasser- und Kälteschaden wird um 10 Punkte gesenkt",
+      "beleg": "Sämtlicher gegen den Zauberer gerichteter Feuer-, Fels-, Elektrizitäts-, Wind-, Säure-, Wasser- und Kälteschaden wird um 10 Punkte gesenkt.",
+      "quelle_wirkung": "erfassung",
+      "schadensart": "Kälteschaden",
       "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      }
@@ -48425,14 +48654,14 @@
     },
     "wirkungen_strukturiert": [
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 3,
-      "bezug": "KW",
-      "auf": "seinen Körperlichen Widerstand gegen Vergiftungen",
       "traeger": "selbst",
-      "bedingung": "gegen Vergiftungen",
-      "fertigkeit_refs": [],
+      "bedingung": "nur gegen Vergiftungen",
       "beleg": "Der Zauberer erhält einen Bonus in Höhe von 3 Punkten auf seinen Körperlichen Widerstand gegen Vergiftungen.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "KW",
+      "einheit": "punkte",
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -48623,10 +48852,11 @@
       "art": "malus",
       "wert": 2,
       "traeger": "andere",
-      "bedingung": "Der Zauberer schafft eine Zone, innerhalb derer Wesen des Typus Untoter einen",
+      "bedingung": "nur Untote innerhalb der Zone",
       "beleg": "Der Zauberer schafft eine Zone, innerhalb derer Wesen des Typus Untoter einen Malus in Höhe von 2 Punkten für alle Proben erhalten.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
       "gruppe": "A"
      }
@@ -48706,13 +48936,12 @@
      {
       "art": "malus",
       "wert": 1,
-      "bezug": "attributproben:Stärke",
-      "auf": "alle Proben, in die seine Stärke einfließt",
       "traeger": "ziel",
-      "bedingung": null,
-      "fertigkeit_refs": [],
+      "bedingung": "nur Proben, in die Stärke einfließt",
       "beleg": "Das Ziel erhält einen Malus in Höhe von 1 Punkt auf alle Proben, in die seine Stärke einfließt.",
-      "gilt": "solange der Zauber wirkt",
+      "quelle_wirkung": "erfassung",
+      "bezug": "attributproben:Stärke",
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -48866,12 +49095,12 @@
      {
       "art": "malus",
       "wert": 2,
-      "bezug": "angriff",
-      "fertigkeit_refs": [],
       "traeger": "ziel",
       "bedingung": "Alle seine Proben für Nahkampfangriffe und Fernkampfangriffe",
       "beleg": "Alle seine Proben für Nahkampfangriffe und Fernkampfangriffe erhalten einen Malus in Höhe von 2 Punkten.",
-      "gilt": "bedingt",
+      "quelle_wirkung": "erfassung",
+      "bezug": "angriff",
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      }
     ],
@@ -48950,18 +49179,18 @@
      {
       "art": "bonus",
       "wert": 3,
-      "bezug": "fertigkeit",
-      "auf": "Wahrnehmung-Proben",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "nur um eine Überraschung abzuwehren",
+      "beleg": "Er erhält einen Bonus in Höhe von 3 Punkten auf Wahrnehmung-Proben, um eine Überraschung abzuwehren.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:wahrnehmung",
         "text": "Wahrnehmung"
        }
       ],
-      "beleg": "Er erhält einen Bonus in Höhe von 3 Punkten auf Wahrnehmung-Proben, um eine Überraschung abzuwehren.",
-      "gilt": "solange der Zauber wirkt",
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -48970,6 +49199,7 @@
      "werte": [
       {
        "wert": 3,
+       "lage": true,
        "bezug": "fertigkeit",
        "fertigkeiten": [
         "grw:fertigkeit:wahrnehmung"
@@ -49445,7 +49675,7 @@
       "art": "bonus",
       "wert": 4,
       "traeger": "selbst",
-      "bedingung": "zum Klettern in Höhe von 4 Punkten",
+      "bedingung": "beim Klettern",
       "beleg": "Der Zauberer erhält einen Bonus auf Proben zum Klettern in Höhe von 4 Punkten.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
@@ -49907,26 +50137,26 @@
     },
     "wirkungen_strukturiert": [
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 4,
-      "bezug": "VTD",
-      "auf": "seine Verteidigung",
       "traeger": "selbst",
       "bedingung": null,
-      "fertigkeit_refs": [],
       "beleg": "Er erhält einen Bonus in Höhe von jeweils 4 Punkten auf seine Verteidigung und seine Schadensreduktion.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "VTD",
+      "einheit": "punkte",
       "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      },
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 4,
-      "bezug": "SR",
-      "auf": "seine Schadensreduktion",
       "traeger": "selbst",
       "bedingung": null,
-      "fertigkeit_refs": [],
       "beleg": "Er erhält einen Bonus in Höhe von jeweils 4 Punkten auf seine Verteidigung und seine Schadensreduktion.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "SR",
+      "einheit": "punkte",
       "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      }
@@ -50023,10 +50253,11 @@
       "art": "bonus",
       "wert": 2,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Fertigkeitsprobe gegen Zurückdrängen oder Umwerfen",
       "beleg": "Wird versucht, den Zauberer zurückzudrängen oder umzuwerfen, erhält er einen Bonus in Höhe von 2 Punkten auf die entsprechende Fertigkeit bzw. von 1 Punkt auf den entsprechenden Widerstandswert, um dem entgegen zu wirken.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
+      "alle_proben": true,
       "gilt": "bedingt",
       "gruppe": "A"
      },
@@ -50034,7 +50265,7 @@
       "art": "bonus",
       "wert": 1,
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "Widerstand gegen Zurückdrängen oder Umwerfen",
       "beleg": "Wird versucht, den Zauberer zurückzudrängen oder umzuwerfen, erhält er einen Bonus in Höhe von 2 Punkten auf die entsprechende Fertigkeit bzw. von 1 Punkt auf den entsprechenden Widerstandswert, um dem entgegen zu wirken.",
       "quelle_wirkung": "erfassung",
       "bezug": "widerstaende",
@@ -50285,26 +50516,26 @@
     },
     "wirkungen_strukturiert": [
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 2,
-      "bezug": "VTD",
-      "auf": "seine Verteidigung",
       "traeger": "selbst",
       "bedingung": null,
-      "fertigkeit_refs": [],
       "beleg": "Er erhält einen Bonus in Höhe von jeweils 2 Punkten auf seine Verteidigung und seine Schadensreduktion.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "VTD",
+      "einheit": "punkte",
       "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      },
      {
-      "art": "bonus",
+      "art": "wert_erhoeht",
       "wert": 2,
-      "bezug": "SR",
-      "auf": "seine Schadensreduktion",
       "traeger": "selbst",
       "bedingung": null,
-      "fertigkeit_refs": [],
       "beleg": "Er erhält einen Bonus in Höhe von jeweils 2 Punkten auf seine Verteidigung und seine Schadensreduktion.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "SR",
+      "einheit": "punkte",
       "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      }
@@ -50472,10 +50703,10 @@
       "art": "malus",
       "wert": 4,
       "traeger": "andere",
-      "bedingung": "Alle Geräusche, die im Wirkungsbereich entstehen oder diesen passieren, werden gedämpft, wodurch entsprechende Wahrnehmung-Proben einen",
+      "bedingung": "nur Geräusche im oder durch den Wirkungsbereich",
       "beleg": "Alle Geräusche, die im Wirkungsbereich entstehen oder diesen passieren, werden gedämpft, wodurch entsprechende Wahrnehmung-Proben einen Malus in Höhe von 4 Punkten erhalten.",
       "quelle_wirkung": "erfassung",
-      "bezug": "fertigkeit",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:wahrnehmung",
@@ -50721,12 +50952,13 @@
      {
       "art": "schaden",
       "wert": "1W6",
+      "traeger": "andere",
+      "bedingung": "alle 10 Ticks im Sturm, wenn Objekte umherfliegen",
+      "beleg": "Außerdem erhalten sie im gleichen Abstand 1W6 Punkte Schaden durch herumfliegende Objekte, sofern solche vorhanden sind.",
+      "quelle_wirkung": "erfassung",
       "bezug": "zauberschaden",
       "schadensart": "Schaden",
-      "traeger": "ziel",
-      "bedingung": null,
-      "beleg": "Außerdem erhalten sie im gleichen Abstand 1W6 Punkte Schaden durch herumfliegende Objekte, sofern solche vorhanden sind.",
-      "gilt": "beim Zaubern",
+      "gilt": "bedingt",
       "gruppe": "B"
      }
     ],
@@ -51915,18 +52147,18 @@
      {
       "art": "bonus",
       "wert": 2,
-      "bezug": "fertigkeit",
-      "auf": "Heimlichkeit-Proben",
       "traeger": "selbst",
-      "bedingung": null,
+      "bedingung": "bei gezielter Suche oder aufmerksamen Beobachtern",
+      "beleg": "Der Zauber hilft nur eingeschränkt, wenn gezielt nach dem Zauberer gesucht wird oder Personen besonders aufmerksam auf alle Passanten achten (wie etwa Wachen am Burgtor), gibt dann jedoch einen Bonus in Höhe von 2 Punkten auf Heimlichkeit-Proben.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
       "fertigkeit_refs": [
        {
         "id": "grw:fertigkeit:heimlichkeit",
         "text": "Heimlichkeit"
        }
       ],
-      "beleg": "Der Zauber hilft nur eingeschränkt, wenn gezielt nach dem Zauberer gesucht wird oder Personen besonders aufmerksam auf alle Passanten achten (wie etwa Wachen am Burgtor), gibt dann jedoch einen Bonus in Höhe von 2 Punkten auf Heimlichkeit-Proben.",
-      "gilt": "solange der Zauber wirkt",
+      "gilt": "bedingt",
       "gruppe": "A"
      }
     ],
@@ -51935,6 +52167,7 @@
      "werte": [
       {
        "wert": 2,
+       "lage": true,
        "bezug": "fertigkeit",
        "fertigkeiten": [
         "grw:fertigkeit:heimlichkeit"
@@ -52328,7 +52561,8 @@
       "beleg": "Ein Wesen des Typus Untoter erhält einen Malus in Höhe von 4 Punkten auf alle Proben.",
       "quelle_wirkung": "erfassung",
       "bezug": "proben",
-      "gilt": "bedingt",
+      "alle_proben": true,
+      "gilt": "solange der Zauber wirkt",
       "gruppe": "A"
      }
     ],
@@ -52572,15 +52806,16 @@
     "wirkungen_strukturiert": [
      {
       "art": "zustand",
+      "wert": 3,
+      "traeger": "ziel",
+      "bedingung": "nur bei misslungener Zähigkeit-Probe gegen 25",
+      "beleg": "Anderen Wesen muss eine Zähigkeit-Probe gegen 25 gelingen, um nicht den Zustand Sterbend 3 (Fluch) zu erhalten.",
+      "quelle_wirkung": "erfassung",
+      "stufe": 3,
       "zustand_ref": {
        "id": "grw:zustand:sterbend",
        "text": "Sterbend"
       },
-      "stufe": 3,
-      "dauer_ticks": null,
-      "traeger": "andere",
-      "bedingung": null,
-      "beleg": "Anderen Wesen muss eine Zähigkeit-Probe gegen 25 gelingen, um nicht den Zustand Sterbend 3 (Fluch) zu erhalten.",
       "gilt": "beim Zaubern",
       "gruppe": "A"
      }
@@ -53109,7 +53344,7 @@
       "art": "malus",
       "wert": 1,
       "traeger": "ziel",
-      "bedingung": "Der Geist des Ziels wird verwirrt, wodurch es einen",
+      "bedingung": "nur Proben, in die Verstand einfließt",
       "beleg": "Der Geist des Ziels wird verwirrt, wodurch es einen Malus in Höhe von 1 Punkt für alle Proben erhält, in die sein Verstand einfließt.",
       "quelle_wirkung": "erfassung",
       "bezug": "attributproben:Verstand",
@@ -54578,7 +54813,7 @@
       "art": "malus",
       "wert": 6,
       "traeger": "gegner",
-      "bedingung": "Der Zauberer umgibt sich mit einem Schild aus tobendem Wind, welcher Fernkampfangriffen gegen ihn einen",
+      "bedingung": "Fernkampfangriffe gegen den Zauberer",
       "beleg": "Der Zauberer umgibt sich mit einem Schild aus tobendem Wind, welcher Fernkampfangriffen gegen ihn einen Malus in Höhe von 6 Punkten verleiht.",
       "quelle_wirkung": "erfassung",
       "bezug": "fernkampfangriff",
@@ -55166,7 +55401,7 @@
       "art": "malus",
       "wert": 4,
       "traeger": "andere",
-      "bedingung": "Innerhalb des Wirkungsbereichs",
+      "bedingung": "Zauberproben innerhalb des Wirkungsbereichs",
       "beleg": "Innerhalb des Wirkungsbereichs erhalten alle Zauberproben einen Malus in Höhe von 4 Punkten.",
       "quelle_wirkung": "erfassung",
       "bezug": "zauber",
@@ -70450,6 +70685,33 @@
     ],
     "parameter": "[Stufe]",
     "hat_stufe": true,
+    "strukturiert": {
+     "verlust": "gesundheitsstufe",
+     "intervall": [
+      {
+       "stufe": 1,
+       "tage": 1
+      },
+      {
+       "stufe": 2,
+       "stunden": 1
+      },
+      {
+       "stufe": 3,
+       "ticks": 15
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:zustand:sterbend",
+       "text": "verliert in gewissen Intervallen eine volle Gesundheitsstufe an Lebenspunkten."
+      },
+      {
+       "id": "grw:zustand:sterbend",
+       "text": "Auf Stufe 1 geschieht dies jeweils nach einem vollen Tag, auf Stufe 2 jeweils nach einer vollen Stunde und auf Stufe 3 jeweils nach 15 vollen Ticks."
+      }
+     ]
+    },
     "keine_natuerliche_heilung": {
      "beleg": "Er kann nicht von natürlicher Heilung profitieren (sehr wohl aber durch Heilkunde und Heilungsmagie am Leben erhalten werden) und verliert in gewissen Intervallen eine volle Gesundheitsstufe an Lebenspunkten"
     }
@@ -78427,6 +78689,197 @@
    },
    "hinweise": [
     "Ergänzt am 31.10.2026 (Schritt 5: abgeleitete Werte maschinenlesbar)."
+   ]
+  },
+  {
+   "id": "grw:regel:heilungsregeln:heilkunde",
+   "typ": "regel",
+   "aktion": "neu",
+   "name": "Heilung mit Heilkunde",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     139,
+     140,
+     141
+    ],
+    "pdf_seiten": [
+     140,
+     141,
+     142
+    ],
+    "alt_id": null,
+    "kategorie_in_datenbank": "heilungsregeln"
+   },
+   "daten": {
+    "text": "Im Laufe der Abenteuer, die ein Splitterträger in Lorakis erlebt, muss er sich vielen Gefahren stellen und wird sicherlich nicht ewig ohne Verletzungen davonkommen. Um weiter ausziehen zu können, benötigt er daher die Hilfe kompetenter Heiler. Tiere und andere Wesen behandeln: Die in diesem Kapitel genannten Schwierigkeiten gelten für die Behandlung von Wesen aus den fünf Spielerrassen. Bei anderen Lebewesen (Tieren, anderen Rassen, Monstren) ist die Schwierigkeit um 5 (weit verbreitete Kreaturen) oder um 10 (seltene Kreaturen, Feenwesen) erhöht. Heilung von Schaden: Das grundlegende Anwendungsgebiet der Heilkunde ist die Heilung von erlittenem Schaden, ob dieser nun durch Verletzungen, Vergiftungen, Zauberei oder andere Ursachen entstanden ist. Heilkunde ist keine Zauberei: Sie bringt einen Patienten nicht auf wundersame Weise wieder auf die Beine, hilft ihm aber, sich schneller von Wunden zu erholen. Probe: Einfache Heilkunde-Probe, die Schwierigkeit beträgt 20 zuzüglich des negativen Modifikators der Gesundheitsstufe, auf der sich der Abenteurer befindet (also 20 bei Unverletzt, 21 bei Angeschlagen, 28 bei Todgeweiht etc.). Pro Tag und Patient darf nur eine einzige Probe abgelegt werden. Die Probe nimmt 5 Minuten in Anspruch. Verheerend: Dem Heiler unterläuft ein grobes Missgeschick und die Heilung misslingt. Zusätzlich erhält der Patient 5 Schadenspunkte +1 pro negativem Erfolgsgrad. Misslungen: Die Heilung misslingt und der Patient erhält 1 Schadenspunkt pro negativem Erfolgsgrad. Knapp misslungen: Der Abenteurer begeht einen Fehler und die Heilung misslingt. Die Probe zählt aber nicht für die Anzahl der erlaubten Proben pro Tag. Gelungen: Die Wunde des Patienten wird kompetent versorgt. Die Heilung während der nächsten Ruhephase erhöht sich um 1 Punkt +1 pro Erfolgsgrad. Herausragend: Zusätzlich zum Effekt einer gelungenen Heilung erhält der Patient auf der Stelle 1 Lebenspunkt zurück. Heilung der Zustände Blutend, Sterbend und Verwundet: Bestimmte schwere Verletzungen oder andere Ursachen bewirken körperliche Zustände (S. 168) bei einem Abenteurer, die möglichst rasch behandelt werden sollten. Diese Zustände sind Blutend (stetiger Verlust von Lebenspunkten), Verwundet (eine schmerzhafte Verletzung, etwa ein gebrochenes Bein) und der Zustand Sterbend. Probe: Einfache Heilkunde-Probe, die Schwierigkeit beträgt 20 zuzüglich der höchsten Stufe eines der drei Zustände Blutend, Sterbend oder Verwundet, an denen der Abenteurer leidet. Es spielt keine Rolle, welcher Zustand behoben werden soll, die Schwierigkeit orientiert sich immer an der höchsten Stufe eines der drei Zustände. Pro Zustand des Patienten darf nur eine einzige Probe pro Tag abgelegt werden, die auch nur für diesen Zustand gilt. Die Probe nimmt 5 Minuten in Anspruch. Sobald ein Heilungsversuch gestartet wurde, wird der Zustand für die Zeit des Heilungsversuchs ausgesetzt. Hat der Zustand eine bestimmte Ursache (siehe S. 168), muss zunächst die Ursache beseitigt werden, bevor der Zustand geheilt werden kann. Verheerend: Dem Heiler unterläuft ein grobes Missgeschick und die Heilung misslingt. Zusätzlich erhält der Patient 5 Schadenspunkte und 1 weiteren pro negativem Erfolgsgrad. Misslungen: Die Heilung misslingt und der Patient erhält 1 Schadenspunkt pro negativem Erfolgsgrad. Knapp misslungen: Der Abenteurer begeht einen Fehler und die Heilung misslingt. Die Probe zählt aber nicht für die Anzahl der erlaubten Proben pro Tag. Gelungen: Der Zustand sinkt um 1 Stufe (+1 pro 2 Erfolgsgrade). Sollte der Patient beim Zustand Sterbend keine Lebenspunkte mehr gehabt haben, erhält er 1 Lebenspunkt in der untersten Gesundheitsstufe. Herausragend: Zusätzlich zum Effekt einer gelungenen Heilung erhält der Patient auf der Stelle 1W6 Lebenspunkte zurück. Ursachen: In manchen Fällen ist bei Zuständen eine Ursache angegeben. In diesem Fall kann der Zustand erst aufgehoben werden, wenn die Ursache beseitigt wurde, und kann nicht anders geheilt werden. Heilung von Giften: Vergiftungen können sehr gefährlich sein. Gifte verursachen Zustände (siehe S. 168), die nicht geheilt werden können, bis das Gift besiegt ist. Um eine Vergiftung zu beseitigen, muss zunächst das Gift geheilt werden, anschließend kann der Zustand behandelt werden. Probe: Einfache Heilkunde-Probe. Die Schwierigkeit beträgt 20 zuzüglich des doppelten Giftgrades. Pro Vergiftung darf nur eine einzige Probe pro Tag abgelegt werden. Die Probe nimmt 30 Ticks in Anspruch. Die Giftwirkung läuft während des Heilungsversuchs weiter. Gelungen: Die Giftwirkung wird aufgehoben. Wenn der Heiler anschließend einen durch das Gift verursachten Zustand behandelt, erhält er einen Bonus in Höhe der erzielten Erfolgsgrade. Herausragend: Zusätzlich zum Effekt einer gelungenen Heilung erhält der Patient auf der Stelle 1 Lebenspunkt zurück. Heilung von Krankheiten: Wenn jemand an einer Krankheit leidet, durchläuft er verschiedene Krankheitsphasen (siehe S. 176). Über Heilkunde ist es möglich, einen Patienten bei der Genesung zu unterstützen. Probe: Einfache Heilkunde-Probe. Die Schwierigkeit beträgt 20 zuzüglich des doppelten Krankheitsgrades. Pro Krankheit darf nur eine einzige Probe pro Tag abgelegt werden. Die Probe nimmt 30 Minuten in Anspruch. Gelungen: Der Patient darf auf der Stelle eine Zähigkeit-Probe zum Auskurieren ablegen (siehe S. 177), unabhängig davon, ob bereits das Intervall verstrichen ist. Für diese Probe erhält er einen Bonus in Höhe von 1 Punkt (und zusätzlich +1 pro Erfolgsgrad). Durch diese Probe außer der Reihe kann sich die Phase der Krankheit nie verschlimmern. Herausragend: Zusätzlich zum Effekt einer gelungenen Heilung sinkt die Krankheit sofort auf die nächstniedrigere Phase.",
+    "regelbereich": "heilungsregeln",
+    "hinweise": [
+     "Ergänzt am 04.12.2026 aus GRW S. 139–141 (im Datenbestand fehlend)."
+    ],
+    "strukturiert": {
+     "fertigkeit": "grw:fertigkeit:heilkunde",
+     "schwierigkeit_grund": 20,
+     "andere_wesen": {
+      "verbreitet": 5,
+      "selten": 10
+     },
+     "fehlschlag": {
+      "verheerend": {
+       "schaden": 5,
+       "je_negativem_eg": 1
+      },
+      "misslungen": {
+       "je_negativem_eg": 1
+      },
+      "knapp_misslungen": {
+       "zaehlt_nicht": true
+      }
+     },
+     "schaden": {
+      "plus_wundabzug": true,
+      "je_tag": 1,
+      "minuten": 5,
+      "ruhephase_bonus": 1,
+      "ruhephase_bonus_je_eg": 1,
+      "herausragend_lp": 1
+     },
+     "zustaende": {
+      "ids": [
+       "grw:zustand:blutend",
+       "grw:zustand:sterbend",
+       "grw:zustand:verwundet"
+      ],
+      "plus_hoechste_stufe": true,
+      "je_zustand_und_tag": 1,
+      "minuten": 5,
+      "stufen": 1,
+      "eg_je_weitere_stufe": 2,
+      "sterbend_ohne_lp": 1,
+      "herausragend_lp": "1W6",
+      "ursache_sperrt": true,
+      "je_eg_mit": [
+       {
+        "meisterschaft": "grw:meisterschaft:heilkunde:lebensretter",
+        "zustaende": [
+         "grw:zustand:sterbend"
+        ],
+        "ticks": 20
+       },
+       {
+        "meisterschaft": "grw:meisterschaft:heilkunde:wundarzt",
+        "zustaende": [
+         "grw:zustand:blutend",
+         "grw:zustand:verwundet"
+        ]
+       }
+      ]
+     },
+     "gift": {
+      "je_giftgrad": 2,
+      "je_vergiftung_und_tag": 1,
+      "ticks": 30,
+      "gelungen_bonus_folgebehandlung": "eg",
+      "herausragend_lp": 1
+     },
+     "krankheit": {
+      "je_krankheitsgrad": 2,
+      "je_krankheit_und_tag": 1,
+      "minuten": 30,
+      "auskurieren_bonus": 1,
+      "auskurieren_bonus_je_eg": 1,
+      "herausragend_phase_senken": 1
+     },
+     "belege": [
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "Bei anderen Lebewesen (Tieren, anderen Rassen, Monstren) ist die Schwierigkeit um 5 (weit verbreitete Kreaturen) oder um 10 (seltene Kreaturen, Feenwesen) erhöht."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "Probe: Einfache Heilkunde-Probe, die Schwierigkeit beträgt 20 zuzüglich des negativen Modifikators der Gesundheitsstufe, auf der sich der Abenteurer befindet"
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "Pro Tag und Patient darf nur eine einzige Probe abgelegt werden."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "Zusätzlich erhält der Patient 5 Schadenspunkte +1 pro negativem Erfolgsgrad."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "Misslungen: Die Heilung misslingt und der Patient erhält 1 Schadenspunkt pro negativem Erfolgsgrad."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "Die Probe zählt aber nicht für die Anzahl der erlaubten Proben pro Tag."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "Die Heilung während der nächsten Ruhephase erhöht sich um 1 Punkt +1 pro Erfolgsgrad."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "erhält der Patient auf der Stelle 1 Lebenspunkt zurück."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "die Schwierigkeit beträgt 20 zuzüglich der höchsten Stufe eines der drei Zustände Blutend, Sterbend oder Verwundet"
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "Pro Zustand des Patienten darf nur eine einzige Probe pro Tag abgelegt werden, die auch nur für diesen Zustand gilt."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "Hat der Zustand eine bestimmte Ursache (siehe S. 168), muss zunächst die Ursache beseitigt werden, bevor der Zustand geheilt werden kann."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "Gelungen: Der Zustand sinkt um 1 Stufe (+1 pro 2 Erfolgsgrade). Sollte der Patient beim Zustand Sterbend keine Lebenspunkte mehr gehabt haben, erhält er 1 Lebenspunkt in der untersten Gesundheitsstufe."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "erhält der Patient auf der Stelle 1W6 Lebenspunkte zurück."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "Die Schwierigkeit beträgt 20 zuzüglich des doppelten Giftgrades. Pro Vergiftung darf nur eine einzige Probe pro Tag abgelegt werden. Die Probe nimmt 30 Ticks in Anspruch."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "Gelungen: Die Giftwirkung wird aufgehoben. Wenn der Heiler anschließend einen durch das Gift verursachten Zustand behandelt, erhält er einen Bonus in Höhe der erzielten Erfolgsgrade."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "Die Schwierigkeit beträgt 20 zuzüglich des doppelten Krankheitsgrades. Pro Krankheit darf nur eine einzige Probe pro Tag abgelegt werden."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "Für diese Probe erhält er einen Bonus in Höhe von 1 Punkt (und zusätzlich +1 pro Erfolgsgrad)."
+      },
+      {
+       "id": "grw:regel:heilungsregeln:heilkunde",
+       "text": "sinkt die Krankheit sofort auf die nächstniedrigere Phase."
+      },
+      {
+       "id": "grw:meisterschaft:heilkunde:lebensretter",
+       "text": "senkt er die Stufe des Zustands bei Gelingen um 1 Stufe +1 pro Erfolgsgrad (nicht wie normalerweise pro 2 Erfolgsgrade)."
+      },
+      {
+       "id": "grw:meisterschaft:heilkunde:lebensretter",
+       "text": "Die Behandlung kostet ihn außerdem nur 20 Ticks."
+      },
+      {
+       "id": "grw:meisterschaft:heilkunde:wundarzt",
+       "text": "Wenn der Abenteurer die Zustände Blutend oder Verwundet behandelt, senkt er die Stufe des Zustands bei Gelingen um 1 Stufe +1 pro Erfolgsgrad"
+      }
+     ]
+    }
+   },
+   "hinweise": [
+    "Ergänzt am 04.12.2026 aus GRW S. 139–141 (im Datenbestand fehlend)."
    ]
   },
   {
