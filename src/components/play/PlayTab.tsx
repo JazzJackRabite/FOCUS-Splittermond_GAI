@@ -280,6 +280,10 @@ export const PlayTab: React.FC = () => {
             ruhephasenHeute={state.playState.ruhephasenTag ?? 0}
             onNeuerTag={() => dispatch({ type: 'PLAY_NEUER_TAG' })}
             ohneHeilung={ohneNatuerlicheHeilung(state.playState.conditions ?? [])}
+            ruhephaseHinweise={[
+              ...((state.playState.heilkunde?.ruhephaseBonus ?? 0) > 0 ? [`Heilkunde: +${state.playState.heilkunde!.ruhephaseBonus} LP durch versorgte Wunden (GRW S. 139).`] : []),
+              ...((state.playState.channeledSpells ?? []).length > 0 ? [`Kanalisierte Zauber enden: ${(state.playState.channeledSpells ?? []).map((z) => z.name).join(', ')} (GRW S. 14).`] : []),
+            ]}
           />
 
           {/* ── Wirkungen aus Stärken und Meisterschaften (nur mit Regelpaketen) ── */}

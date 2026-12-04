@@ -84,6 +84,12 @@ describe('Ruhephasen pro Tag', () => {
 
   const props = { kon: 2, wil: 2, strengthsList: [], weaknessesList: [], masteries: {}, moonSign: '' };
 
+  it('Ansicht: Hinweise zur Ruhephase (Heilkunde-Bonus, endende Zauber) im Dialog', () => {
+    render(<RestSection {...props} onVerschnaufpause={vi.fn()} onRuhephase={vi.fn()} ruhephaseHinweise={['Heilkunde: +3 LP', 'Kanalisierte Zauber enden: Härte']} />);
+    fireEvent.click(screen.getByRole('button', { name: /Ruhephase durchführen/ }));
+    expect(screen.getAllByTestId('ruhephase-hinweis').map((x) => x.textContent)).toEqual(['Heilkunde: +3 LP', 'Kanalisierte Zauber enden: Härte']);
+  });
+
   it('Ansicht: Zähler, Sperre über der Höchstzahl, Hausregeln lassen sie zu', () => {
     const max = ruheregeln(K).ruhephasenJeTag;
     const ruhe = vi.fn(); const neu = vi.fn();

@@ -31,6 +31,8 @@ interface RestSectionProps {
   onNeuerTag?: () => void;
   /** aktive Zustände, die natürliche Heilung verhindern (Paketfeld keine_natuerliche_heilung) */
   ohneHeilung?: string[];
+  /** zusätzliche Hinweise zur Ruhephase (Heilkunde-Bonus, endende kanalisierte Zauber) */
+  ruhephaseHinweise?: string[];
 }
 
 export const RestSection: React.FC<RestSectionProps> = ({
@@ -44,6 +46,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
   begleiterAnzahl = 0,
   ruhephasenHeute = 0,
   onNeuerTag,
+  ruhephaseHinweise = [],
   ohneHeilung = [],
 }) => {
   const [mitBegleitern, setMitBegleitern] = useState(true);
@@ -604,6 +607,9 @@ export const RestSection: React.FC<RestSectionProps> = ({
                       <p className="text-[11px] text-leise">
                         Heilt echten Schaden (Verzehrt ■ / Schrägstrich).
                       </p>
+                      {activeModal === 'ruhephase' && ruhephaseHinweise.map((h) => (
+                        <p key={h} className="text-[11px] text-schrift" data-testid="ruhephase-hinweis">{h}</p>
+                      ))}
                       {ohneHeilung.length > 0 && (
                         <p className="text-[11px] text-schrift font-bold" data-testid="ruhephase-ohne-heilung">
                           Keine natürliche Heilung ({ohneHeilung.join(', ')}): Diese Ruhephase heilt keine Lebenspunkte.
