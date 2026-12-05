@@ -54,7 +54,7 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
       const sg = l && l.modifikator < 0 ? sichtObergrenze(zustaende ?? [], k) : null;
       const licht = l ? (sg ? Math.min(0, Math.max(l.modifikator, sg.grenze - sg.zustandsMalus)) : l.modifikator) : 0;
       if (l && licht !== 0) um.push({ id: 'umgebung:licht', quelle: l.name, wert: licht, text: String(licht), auto: art !== 'probe',
-        bedingung: (art === 'probe' ? 'wenn die Sicht eine Rolle spielt (Spielleitung)' : art === 'zauber' ? 'nicht bei Reichweite Zauberer' : 'Sicht auf das Ziel') + (lv ? `; ${lv.quellen.join(', ')} eingerechnet` : '')
+        bedingung: (art === 'probe' ? 'wenn die Sicht eine Rolle spielt (Spielleitung)' : art === 'zauber' ? 'nicht bei Reichweite Zauberer' : 'Sicht auf das Ziel') + (lv && l.stufe !== wirksameLichtstufe(umgebung, k)?.stufe ? `; ${lv.quellen.join(', ')} eingerechnet` : '')
           + (sg && licht !== l.modifikator ? `; mit ${sg.zustand} zusammen höchstens ${sg.grenze}` : ''), beleg: `Lichtverhältnisse (${lq.licht})` });
       const wm = wassermalus(umgebung, fertigkeit, attributeDesWurfs?.length ? attributeDesWurfs : grwFertigkeitsattribute(k)[fertigkeit], k);
       if (wm) um.push({ id: 'umgebung:wasser', quelle: umgebung.wasser === 'huefthoch' ? 'hüfthohes Wasser' : 'unter Wasser', wert: wm, text: String(wm), auto: true,

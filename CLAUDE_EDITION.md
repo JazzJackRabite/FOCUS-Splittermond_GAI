@@ -1652,3 +1652,12 @@ zusätzlich „Löschen (10 Ticks): −1 Stufe“. Angsterfüllt erzwingt den Si
 Zauber). Geblendet und Licht zusammen höchstens −12.
 
 Tests: festeWerte.test.tsx (10); 739 grün ohne Bücher, 801 mit Grimoires und Falldateien; Build.
+
+## Stand 76.1 (05.12.2026): Online-Prüfung von Stand 76
+
+Mit einem Testcharakter (Selesha, ergänzt um die Stärken und Zustände) online geprüft: Blutend 2 (−6 LP), Brennend 2
+(2W6) und Löschen (Stufe 2 → 1), Sicherheitswurf bei Angsterfüllt und Risikowurf bei Rasend (Probe und Zauber),
+0-EG-Grenze ohne Fertigkeitspunkte, knapp misslungen als −1 EG, ohne Geste und Formel −12, Patzerzeile mit Stabiler Magie
+eine Stufe tiefer, Ausdauernd (Erschöpft 2 zählt als 1, Überanstrengung mit doppelter KON), Hitzeresistenz (Stufe 3 → 2),
+Finsternis mit Geblendet 4 auf −4 gedeckelt, Schalter für Natürliche Waffe. Korrektur: Der Lichtbonus nennt Dämmersicht nur
+noch, wenn sie die Stufe tatsächlich verbessert hat (nicht in Finsternis).
