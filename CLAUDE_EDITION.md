@@ -1661,3 +1661,35 @@ Mit einem Testcharakter (Selesha, ergänzt um die Stärken und Zustände) online
 eine Stufe tiefer, Ausdauernd (Erschöpft 2 zählt als 1, Überanstrengung mit doppelter KON), Hitzeresistenz (Stufe 3 → 2),
 Finsternis mit Geblendet 4 auf −4 gedeckelt, Schalter für Natürliche Waffe. Korrektur: Der Lichtbonus nennt Dämmersicht nur
 noch, wenn sie die Stufe tatsächlich verbessert hat (nicht in Finsternis).
+
+## Stand 77 (06.12.2026): Schritt 4, kleine Lücken am Spieltisch
+
+Alle Werte als Felder mit Belegsatz aus dem Paket (kernregeln.py, merkmal_werte.json). Neues Modul `regelwerk/spieltisch.ts`.
+
+**Zaubern (GRW S. 193, 196).** Ohne Fertigkeitspunkt in der Magieschule keine Probe; reicht der freie Fokus nicht für die
+Kosten ohne Erfolgsgrade, sperrt der Zauberdialog den Wurf (mit Hausregeln nur Warnung; Geist der Gedanken ausgenommen).
+
+**Werte.** Größenklasse auf Heimlichkeit als vorausgewählter Modifikator im Würfeldialog (Tabelle S. 13; die Bögen der
+Archetypen führen ihn nicht im Fertigkeitswert). Schwimmgeschwindigkeit 1 bzw. 2 im Abschnitt Umgebung, wenn Wasser gewählt
+ist (S. 129). Angsterfüllt: −2 auf Entschlossenheit (leicht negativer Umstand, S. 114, 93).
+
+**Alchemika (S. 144).** Höchstens KON + 2 hilfreiche Alchemika bis zur Ruhephase: Zähler beim Heiltrank, darüber gesperrt
+(„wirkungslos“), die Ruhephase setzt zurück.
+
+**Aktive Abwehr (S. 137–138).** Neue Regel mit Buchtext (fehlte im Datenbestand). Knapp misslungen: +1 auf den Widerstand und
+Knopf für 1W6 Betäubungsschaden. Herausragend: 2 statt 3 Ticks; Schnelle Schildabwehr: 2 Ticks mit Schild. Verheerend:
+Akrobatik 2W6 und liegend, Entschlossenheit −3 auf alle Proben bis Tagesende („Neuer Tag“ hebt auf), Nahkampf Patzertabelle,
+Zähigkeit Erschöpft 3 bis zur Ruhephase (übersteht Verschnaufpausen).
+
+**Kampf (S. 96–97, 160–161, 186).** Gelände schwierig/sehr schwierig halbiert bzw. drittelt die GSW (Umgebung). Schalter
+Gelegenheitsangriff im Angriff: nur freie Manöver. Schildstoß mit jedem angelegten Schild (beste Nahkampffertigkeit + BEW + STÄ,
+1W6+1, 7 Ticks, falsche Hand außer mit Kampf mit zwei Waffen bzw. Starker Schildarm I, nur freie Manöver). Zweihändige,
+Vielseitige und Lange Waffen nicht als zweite Waffe, außer Doppelwaffen. Schildbrecher: Härte eintragen, Ergebnis angeschlagen
+bzw. demoliert. Parierwaffe in der Nebenhand: Behinderung in Höhe der Stufe. Standfestigkeit (KW +3 gegen Positionswechsel) als
+Hinweis an Rüstung und Aktiver Abwehr; Wattiert halbiert den Wuchtangriff-Bonus im Schadensdialog.
+
+**Schadensarten (S. 175).** Schadensdialog mit Schadensart; Feuerresistenz u. ä. (Wirkung `schaden_gesenkt`) senkt den Schaden.
+
+Nebenbei: Ein stufenbehafteter Zustand, der erneut kommt, steigt um die neue Stufe statt um 1 (GRW: Stufen werden addiert).
+
+Tests: spieltisch.test.tsx (17); 756 grün ohne Bücher, 818 mit Grimoires und Falldateien; Build.

@@ -6,15 +6,17 @@ import React, { useContext } from 'react';
 import { Wahlknopf } from '../../fundament';
 import { CharacterContext } from '../../context/CharacterContext';
 import { sonderlagen, wirksameLichtstufe, type Umgebung as UmgebungT } from '../../regelwerk/kampflage';
+import { gelaendeQuelle, gelaendeTeiler, schwimmFertigkeit, schwimmgeschwindigkeit } from '../../regelwerk/spieltisch';
 
 export const Umgebung: React.FC = () => {
   const ctx = useContext(CharacterContext);
   const s = sonderlagen();
   const u: UmgebungT = ctx?.state?.playState?.umgebung ?? {};
-  if (!s.licht && !s.wasser) return null;
+  const mitGelaende = gelaendeTeiler('schwierig') !== null;
+  if (!s.licht && !s.wasser && !mitGelaende) return null;
   const setze = (n: Partial<UmgebungT>) => {
     const neu = { ...u, ...n };
-    const leer = !neu.licht && !neu.wasser;
+    const leer = !neu.licht && !neu.wasser && !neu.gelaende;
     ctx?.dispatch({ type: 'PLAY_FELDER', payload: { umgebung: leer ? undefined : neu } });
   };
   const l = wirksameLichtstufe(u);
@@ -60,6 +62,20 @@ export const Umgebung: React.FC = () => {
           <Wahlknopf gewaehlt={!u.wasser} className="text-xs" onClick={() => setze({ wasser: undefined })}>kein</Wahlknopf>
           <Wahlknopf gewaehlt={u.wasser === 'huefthoch'} className="text-xs" data-testid="wasser-huefthoch" onClick={() => setze({ wasser: 'huefthoch' })}>hüfthoch −{s.wasser.huefthoch}</Wahlknopf>
           <Wahlknopf gewaehlt={u.wasser === 'unter_wasser'} className="text-xs" onClick={() => setze({ wasser: 'unter_wasser' })}>unter Wasser −{s.wasser.unterWasser}</Wahlknopf>
+        </div>
+      )}
+      {u.wasser && (() => {
+        // Schwimmgeschwindigkeit nach den Schwimmen-Punkten (GRW S. 129)
+        const f = schwimmFertigkeit();
+        const sg = f ? schwimmgeschwindigkeit(ctx?.calc?.getSkillValue(f) ?? 0) : null;
+        return sg ? <div data-testid="schwimmgeschwindigkeit">Schwimmgeschwindigkeit: {sg.wert} ({sg.quelle})</div> : null;
+      })()}
+      {mitGelaende && (
+        <div className="flex flex-wrap items-center gap-1" title={`Einfluss des Terrains (${gelaendeQuelle()})`}>
+          <span className="text-leise">Gelände:</span>
+          <Wahlknopf gewaehlt={!u.gelaende} className="text-xs" onClick={() => setze({ gelaende: undefined })}>normal</Wahlknopf>
+          <Wahlknopf gewaehlt={u.gelaende === 'schwierig'} className="text-xs" data-testid="gelaende-schwierig" onClick={() => setze({ gelaende: 'schwierig' })}>schwierig (GSW ÷{gelaendeTeiler('schwierig')})</Wahlknopf>
+          <Wahlknopf gewaehlt={u.gelaende === 'sehr_schwierig'} className="text-xs" data-testid="gelaende-sehr-schwierig" onClick={() => setze({ gelaende: 'sehr_schwierig' })}>sehr schwierig (GSW ÷{gelaendeTeiler('sehr_schwierig')})</Wahlknopf>
         </div>
       )}
     </div>

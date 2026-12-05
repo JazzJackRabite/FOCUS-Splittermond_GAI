@@ -8,6 +8,7 @@ import { grwFertigkeitsattribute, schwerpunktBonusJe } from '../../regelwerk/grw
 import { sonderlagen, wassermalus, wirksameLichtstufe } from '../../regelwerk/kampflage';
 import { lichtVerbesserung } from '../../regelwerk/staerkenfelder';
 import { sichtObergrenze } from '../../regelwerk/zustaende';
+import { heimlichkeitGk, heimlichkeitName } from '../../regelwerk/spieltisch';
 import { situativeBoni, zauberAnpassungen, zauberTypen, type KostenDelta, type SituativerBonus, type WurfArtKontext, type ZauberAnpassung } from '../../regelwerk/wirkungen';
 
 /**
@@ -24,6 +25,7 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
   const relikte = ctx?.state?.relikte;
   const inventar = ctx?.state?.inventory;
   const masteries = ctx?.state?.masteries;
+  const gk = ctx?.calc?.groessenklasse ?? null;
   const umgebung = heldCtx?.state?.playState?.umgebung;
   const zustaende = heldCtx?.state?.playState?.conditions;
   const boni = useMemo(() => {
@@ -60,8 +62,13 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
       if (wm) um.push({ id: 'umgebung:wasser', quelle: umgebung.wasser === 'huefthoch' ? 'hüfthohes Wasser' : 'unter Wasser', wert: wm, text: String(wm), auto: true,
         bedingung: 'Schwimmen-Meisterschaften können den Malus senken', beleg: `Kampf und Handlungen im Wasser (${lq.wasser})` });
     }
-    return [...aus, ...rel, ...sp, ...um] as SituativerBonus[];
-  }, [liste, art, fertigkeit, attribute, relikte, inventar, masteries, umgebung, zustaende, attributeDesWurfs?.join(','), ctx?.state?.strengthsList]);
+    // Größenklasse auf Heimlichkeit (Tabelle im Paket, GRW S. 13): vorausgewählt, steht nicht im Fertigkeitswert des Bogens
+    const gkB: (SituativerBonus & { auto?: boolean })[] = [];
+    const gkWert = gk !== null && fertigkeit === heimlichkeitName(k) ? heimlichkeitGk(gk, k) : null;
+    if (gkWert) gkB.push({ id: 'gk:heimlichkeit', quelle: `Größenklasse ${gk}`, wert: gkWert, text: gkWert > 0 ? `+${gkWert}` : String(gkWert), auto: true,
+      bedingung: 'Modifikator der Größenklasse', beleg: 'Größenklasse (GRW S. 13)' });
+    return [...aus, ...rel, ...sp, ...um, ...gkB] as SituativerBonus[];
+  }, [gk, liste, art, fertigkeit, attribute, relikte, inventar, masteries, umgebung, zustaende, attributeDesWurfs?.join(','), ctx?.state?.strengthsList]);
   const autoIds = boni.filter((b) => (b as { auto?: boolean }).auto).map((b) => b.id).join('|');
   const [gewaehlt, setGewaehlt] = useState<Set<string>>(() => new Set(autoIds ? autoIds.split('|') : []));
   useEffect(() => { if (autoIds) setGewaehlt((g) => new Set([...g, ...autoIds.split('|')])); }, [autoIds]);

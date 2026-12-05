@@ -19,7 +19,7 @@
  },
  "abhaengigkeiten": [],
  "statistik": {
-  "eintraege": 1553,
+  "eintraege": 1554,
   "nach_typ": {
    "abstammung": 17,
    "alchemikum": 14,
@@ -43,7 +43,7 @@
    "objektzustand": 3,
    "qualitaetspreis": 9,
    "rasse": 5,
-   "regel": 243,
+   "regel": 244,
    "ressource": 10,
    "ruestung": 10,
    "schild": 5,
@@ -58,7 +58,7 @@
    "zustand": 17
   },
   "nach_aktion": {
-   "neu": 1553
+   "neu": 1554
   }
  },
  "eintraege": [
@@ -12437,6 +12437,24 @@
       "id": "grw:schwerpunkt:schwimmen:1",
       "text": "Schwimmen"
      }
+    },
+    "strukturiert": {
+     "schwimmgeschwindigkeit": [
+      {
+       "ab_punkte": 0,
+       "wert": 1
+      },
+      {
+       "ab_punkte": 6,
+       "wert": 2
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:fertigkeit:schwimmen",
+       "text": "Die Schwimmgeschwindigkeit eines menschenähnlichen Abenteurers beträgt 1 (bei weniger als 6 Schwimmen-Punkten) bzw. 2 (bei 6 und mehr Schwimmen-Punkten)."
+      }
+     ]
     }
    }
   },
@@ -24170,6 +24188,23 @@
     "schwelle": 1,
     "manoever": true,
     "beschreibung": "Dieser Angriff zielt auf den Schild des Gegners. Ein erfolgreicher Schildbrecher fügt keinen Schaden zu, beschädigt aber einen Schild dessen Härte höchstens 3 beträgt, sodass dieser als angeschlagen gilt. Um einen härteren Schild zu beschädigen, wird ein weiterer Erfolgsgrad pro Punkt Härte benötigt. Wird die doppelte Anzahl an Erfolgsgraden erreicht oder ein angeschlagener Schild ein weiteres Mal mit einem erfolgreichen Schildbrecher mit den benötigten Erfolgsgraden getroffen, ist er demoliert und kann nicht mehr verwendet werden.",
+    "strukturiert": {
+     "schild_beschaedigen": {
+      "haerte_bis": 3,
+      "eg_je_haerte_darueber": 1,
+      "demoliert": "doppelte_eg_oder_zweiter_treffer"
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:hiebwaffen:schildbrecher",
+       "text": "beschädigt aber einen Schild dessen Härte höchstens 3 beträgt, sodass dieser als angeschlagen gilt. Um einen härteren Schild zu beschädigen, wird ein weiterer Erfolgsgrad pro Punkt Härte benötigt."
+      },
+      {
+       "id": "grw:meisterschaft:hiebwaffen:schildbrecher",
+       "text": "Wird die doppelte Anzahl an Erfolgsgraden erreicht oder ein angeschlagener Schild ein weiteres Mal mit einem erfolgreichen Schildbrecher mit den benötigten Erfolgsgraden getroffen, ist er demoliert und kann nicht mehr verwendet werden."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
     "manoeverwirkung": {
@@ -32718,6 +32753,16 @@
       "hat": "grw:meisterschaft:zaehigkeit:starker-schildarm-i",
       "text": "Starker Schildarm I"
      }
+    },
+    "strukturiert": {
+     "aktive_abwehr_ticks": 2,
+     "nur": "schild",
+     "belege": [
+      {
+       "id": "grw:meisterschaft:zaehigkeit:schnelle-schildabwehr",
+       "text": "Wenn der Abenteurer einen Schild führt, benötigt er für eine Aktive Abwehr mit diesem nur noch 2 Ticks."
+      }
+     ]
     },
     "wirkungen_text_bleibt": [
      {
@@ -64164,6 +64209,10 @@
     "original_ueberschrift": "Parierwaffe",
     "mit_stufe": true,
     "regeltext": "Die Waffe kann auch als Parierwaffe genutzt werden, wenn man sie zusätzlich zu einer anderen Waffe in der Nebenhand führt. In diesem Fall werden sie ähnlich wie ein Schild genutzt, die Aktive Abwehr erfolgt aber immer über die zugehörige Kampffertigkeit der Parierwaffe mit ihren Attributen. Bei einer solchen Nutzung fällt eine Behinderung (S. 187) an, die dem Wert hinter dem Merkmal entspricht. Sollte mit der Waffe bei Führung als Parierwaffe auch angegriffen werden, gelten die Regeln für den Kampf mit zwei Händen (S. 171). Parierwaffen finden Sie der Einfachheit halber sowohl in der Waffenliste als auch in der Liste der Schilde und Parierwaffen. Die bei der Liste der Parierwaffen genannte Behinderung entspricht der Behinderung durch dieses Merkmal, muss also nicht doppelt angerechnet werden.",
+    "merkmal_wirkung": {
+     "behinderung_aus_stufe": true,
+     "bedingung": "nebenhand"
+    },
     "regelgruppe": "grw:merkmal:parierwaffe"
    }
   },
@@ -64271,6 +64320,10 @@
     "original_ueberschrift": "Standfestigkeit",
     "mit_stufe": false,
     "regeltext": "Eine Rüstung mit diesem Merkmal verleiht gegen Angriffe, die die Position des Trägers verändern (ihn also z. B. Niederwerfen), einen Bonus in Höhe von 3 Punkten auf den Körperlichen Widerstand.",
+    "merkmal_wirkung": {
+     "kw": 3,
+     "bedingung": "positionswechsel"
+    },
     "regelgruppe": "grw:merkmal:standfestigkeit"
    }
   },
@@ -64443,6 +64496,9 @@
     "original_ueberschrift": "Wattiert",
     "mit_stufe": false,
     "regeltext": "Eine Rüstung mit diesem Merkmal halbiert den Bonusschaden durch das freie Manöver Wuchtangriff.",
+    "merkmal_wirkung": {
+     "wuchtangriff_halbiert": true
+    },
     "regelgruppe": "grw:merkmal:wattiert"
    }
   },
@@ -70305,8 +70361,21 @@
       {
        "id": "grw:zustand:angsterfuellt",
        "text": "kann sich bei Proben nur für Sicherheitswürfe entscheiden"
+      },
+      {
+       "id": "grw:fertigkeit:entschlossenheit",
+       "text": "Angsterfüllt (leicht negativ)"
+      },
+      {
+       "id": "grw:regel:fertigkeiten-regeln:ausruestung-und-umstaende",
+       "text": "leicht negativer Umstand: -2 (Tabelle)"
       }
-     ]
+     ],
+     "fertigkeit_umstand": {
+      "fertigkeit": "grw:fertigkeit:entschlossenheit",
+      "umstand": "leicht negativ",
+      "wert": -2
+     }
     }
    },
    "hinweise": [
@@ -75178,7 +75247,27 @@
     "hinweise": [
      "Ergänzt am 31.10.2026 (Schritt 5: abgeleitete Werte maschinenlesbar)."
     ],
-    "regelbereich": "abgeleitete_werte_regeln"
+    "regelbereich": "abgeleitete_werte_regeln",
+    "strukturiert": {
+     "heimlichkeit_je_gk": {
+      "1": 4,
+      "2": 3,
+      "3": 2,
+      "4": 1,
+      "5": 0,
+      "6": -1,
+      "7": -2,
+      "8": -3,
+      "9": -4,
+      "10": -5
+     },
+     "belege": [
+      {
+       "id": "grw:regel:abgeleitete-werte-regeln:groessenklasse-gk",
+       "text": "Die Größenklasse beeinflusst die Geschwindigkeit, Lebensenergie, Verteidigung, die Heimlichkeit und verschiedene Aktionen im Kampf (siehe Tabelle unten)."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 31.10.2026 (Schritt 5: abgeleitete Werte maschinenlesbar)."
@@ -77093,6 +77182,94 @@
    },
    "hinweise": [
     "Ergänzt am 01.11.2026 (Schritt 6: Charaktererschaffung maschinenlesbar)."
+   ]
+  },
+  {
+   "id": "grw:regel:fertigkeiten-regeln:aktive-abwehr",
+   "typ": "regel",
+   "aktion": "neu",
+   "name": "Aktive Abwehr",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     138
+    ],
+    "pdf_seiten": [
+     139
+    ],
+    "alt_id": null,
+    "kategorie_in_datenbank": "fertigkeiten_regeln"
+   },
+   "daten": {
+    "text": "Üblicherweise wird er von seinen Widerstandswerten (Verteidigung, Geistiger Widerstand, Körperlicher Widerstand) vor Gefahren geschützt. In entscheidenden Situationen kann er eine Aktive Abwehr ausführen, um Widerstandswerte zu erhöhen. Probe: Einfache Probe. Die Schwierigkeit beträgt 15. Die Fertigkeit hängt davon ab, welcher Widerstand betroffen ist. Dies ist eine sofortige Reaktion mit einer Dauer von 3 Ticks (was außerhalb von Kampfsituationen ohne Belang ist). Das Ergebnis der gegnerischen Probe wird mit dem durch die Aktive Abwehr erhöhten Widerstand verglichen. Pro Angriff oder jedem anderen, gegen einen Widerstandswert gerichteten Effekt ist nur eine einzelne Aktive Abwehr möglich. Durch eine Aktive Abwehr kann nie ein Wurf auf eine Patzertabelle erzwungen werden. Verheerend: Akrobatik: Der Abenteurer stürzt hart auf empfindliche Körperteile (2W6 Schaden) und gilt als liegend. Entschlossenheit: Die Willenskraft des Abenteurers ist erschöpft. Er verliert alle Zuversicht, so dass er für den Rest des Tages einen Malus in Höhe von 3 Punkten auf alle seine Proben erhält. Nahkampffertigkeit: Die Aktive Abwehr misslingt nicht nur, darüber hinaus muss auf der Patzertabelle (S. 172) gewürfelt werden. Zähigkeit: Der Abenteurer ist völlig erschöpft. Er erhält den Zustand Erschöpft 3, der anhält bis er eine Ruhephase eingelegt hat. Misslungen: Die Aktive Abwehr misslingt. Knapp misslungen: Der Abenteurer erhält einen Bonus in Höhe von 1 Punkt auf seinen Widerstandswert, überanstrengt sich aber dabei und erleidet 1W6 Punkte Betäubungsschaden. (Knapp) gelungen: Der Abenteurer erhält einen Bonus in Höhe von 1 Punkt auf seinen Widerstandswert und 1 weiteren Punkt für jeden erzielten Erfolgsgrad. Herausragend: Der Abenteurer erhält nicht nur den erzielten Bonus, sondern spart 1 Tick bei der Reaktion ein (sie dauert also nur 2 statt wie üblich 3 Ticks).",
+    "regelbereich": "fertigkeiten_regeln",
+    "hinweise": [
+     "Ergänzt am 06.12.2026 aus GRW S. 138 (im Datenbestand fehlend)."
+    ],
+    "strukturiert": {
+     "ticks": 3,
+     "herausragend_ticks": 2,
+     "knapp_misslungen": {
+      "bonus": 1,
+      "betaeubung": "1W6"
+     },
+     "erzwingt_keinen_patzer": true,
+     "verheerend": {
+      "grw:fertigkeit:akrobatik": {
+       "schaden": "2W6",
+       "zustand": "liegend"
+      },
+      "grw:fertigkeit:entschlossenheit": {
+       "malus_alle_proben": -3,
+       "bis": "tagesende"
+      },
+      "nahkampf": {
+       "patzertabelle": "kampf"
+      },
+      "grw:fertigkeit:zaehigkeit": {
+       "zustand": "grw:zustand:erschoepft",
+       "stufe": 3,
+       "bis": "ruhephase"
+      }
+     },
+     "belege": [
+      {
+       "id": "grw:regel:fertigkeiten-regeln:aktive-abwehr",
+       "text": "Dies ist eine sofortige Reaktion mit einer Dauer von 3 Ticks"
+      },
+      {
+       "id": "grw:regel:fertigkeiten-regeln:aktive-abwehr",
+       "text": "Durch eine Aktive Abwehr kann nie ein Wurf auf eine Patzertabelle erzwungen werden."
+      },
+      {
+       "id": "grw:regel:fertigkeiten-regeln:aktive-abwehr",
+       "text": "Akrobatik: Der Abenteurer stürzt hart auf empfindliche Körperteile (2W6 Schaden) und gilt als liegend."
+      },
+      {
+       "id": "grw:regel:fertigkeiten-regeln:aktive-abwehr",
+       "text": "so dass er für den Rest des Tages einen Malus in Höhe von 3 Punkten auf alle seine Proben erhält."
+      },
+      {
+       "id": "grw:regel:fertigkeiten-regeln:aktive-abwehr",
+       "text": "Nahkampffertigkeit: Die Aktive Abwehr misslingt nicht nur, darüber hinaus muss auf der Patzertabelle (S. 172) gewürfelt werden."
+      },
+      {
+       "id": "grw:regel:fertigkeiten-regeln:aktive-abwehr",
+       "text": "Er erhält den Zustand Erschöpft 3, der anhält bis er eine Ruhephase eingelegt hat."
+      },
+      {
+       "id": "grw:regel:fertigkeiten-regeln:aktive-abwehr",
+       "text": "Knapp misslungen: Der Abenteurer erhält einen Bonus in Höhe von 1 Punkt auf seinen Widerstandswert, überanstrengt sich aber dabei und erleidet 1W6 Punkte Betäubungsschaden."
+      },
+      {
+       "id": "grw:regel:fertigkeiten-regeln:aktive-abwehr",
+       "text": "sie dauert also nur 2 statt wie üblich 3 Ticks"
+      }
+     ]
+    }
+   },
+   "hinweise": [
+    "Ergänzt am 06.12.2026 aus GRW S. 138 (im Datenbestand fehlend)."
    ]
   },
   {
@@ -80226,8 +80403,20 @@
       {
        "id": "grw:regel:herstellung-regeln:alchemika-herstellen",
        "text": "Jede zusätzliche Wirkungsart erhöht die Qualität um 1."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:alchemika-herstellen",
+       "text": "Der Abenteurer kann ohne Erholung nur Nutznießer von Konstitution +2 hilfreichen Alchemika werden, die Anwendung weiterer hilfreicher Alchemika bleibt wirkungslos."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:alchemika-herstellen",
+       "text": "Erst nach einer Ruhephase wird die Begrenzung wieder zurückgesetzt"
       }
-     ]
+     ],
+     "hilfreiche_alchemika": {
+      "kon_plus": 2,
+      "zuruecksetzen": "ruhephase"
+     }
     }
    },
    "hinweise": [
@@ -81046,7 +81235,21 @@
        "ticks": 10
       }
      ],
-     "quelle": "Tabelle im Abschnitt"
+     "quelle": "Tabelle im Abschnitt",
+     "gelaende": {
+      "schwierig": 2,
+      "sehr_schwierig": 3
+     },
+     "belege": [
+      {
+       "id": "grw:regel:kampf-regeln:bewegungshandlungen",
+       "text": "so zählt dieses Gebiet als Schwieriges Gelände. In einem solchen Bereich wird seine Geschwindigkeit halbiert."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:bewegungshandlungen",
+       "text": "zählen sogar als Sehr Schwieriges Gelände, hier wird die Geschwindigkeit gedrittelt."
+      }
+     ]
     }
    },
    "hinweise": [
@@ -81579,6 +81782,20 @@
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
     "regelbereich": "kampf_regeln",
+    "strukturiert": {
+     "zweite_waffe_nicht": [
+      "grw:merkmal:zweihaendig",
+      "grw:merkmal:vielseitig",
+      "grw:merkmal:lange-waffe"
+     ],
+     "zweite_waffe_ausser": "grw:merkmal:doppelwaffe",
+     "belege": [
+      {
+       "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:meister-mit-zwei-waffen",
+       "text": "Zweihändige, Vielseitige und Lange Waffen (mit Ausnahme von Doppelwaffen) dürfen nicht für den Kampf mit zwei Waffen genutzt werden."
+      }
+     ]
+    },
     "kampfsituationen": {
      "falsche_hand": {
       "wgs": 2,
@@ -82196,7 +82413,46 @@
        "ticks": 7
       }
      ],
-     "quelle": "Tabelle im Abschnitt"
+     "quelle": "Tabelle im Abschnitt",
+     "gelegenheitsangriff": {
+      "nur_freie_manoever": true
+     },
+     "schildstoss": {
+      "attribute": [
+       "BEW",
+       "STÄ"
+      ],
+      "schaden": "1W6+1",
+      "ticks": 7,
+      "nur_freie_manoever": true,
+      "falsche_hand": true,
+      "ohne_falsche_hand_mit": [
+       "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:kampf-mit-zwei-waffen",
+       "grw:meisterschaft:zaehigkeit:starker-schildarm-i"
+      ]
+     },
+     "belege": [
+      {
+       "id": "grw:regel:kampf-regeln:nahkampfhandlungen",
+       "text": "Ein Gelegenheitsangriff kann nicht mit Meisterschafts-Manövern kombiniert werden, sehr wohl aber mit freien Manövern."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:nahkampfhandlungen",
+       "text": "Der Fertigkeitswert für einen Schildstoß errechnet sich aus den Fertigkeitspunkten einer beliebigen Nahkampffertigkeit + BEW + STÄ. Jeder Schild richtet dabei 1W6+1 Punkte Schaden an."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:nahkampfhandlungen",
+       "text": "Bei einem Schildstoß können freie Manöver genutzt werden, aber keine Meisterschafts-Manöver."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:nahkampfhandlungen",
+       "text": "Für einen Schildstoß gelten die Regeln für den Einsatz der falschen Hand (siehe S. 171), sofern nicht entweder die Meisterschaft Kampf mit zwei Waffen oder die Meisterschaft Starker Schildarm I erlernt wurde."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:nahkampfhandlungen",
+       "text": "Schildstoß: Sofortige Aktion, 7 Ticks (Tabelle)"
+      }
+     ]
     },
     "manoever_regeln": {
      "eg_je_meisterschaftsmanoever": 1,
@@ -85937,7 +86193,16 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "magie_regeln"
+    "regelbereich": "magie_regeln",
+    "strukturiert": {
+     "probe_mindestens_fertigkeitspunkte": 1,
+     "belege": [
+      {
+       "id": "grw:regel:magie-regeln:zauberei-erlernen",
+       "text": "dass man zwingend 1 Fertigkeitspunkt in einer Magieschule benötigt, um überhaupt eine Probe ablegen zu dürfen."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."

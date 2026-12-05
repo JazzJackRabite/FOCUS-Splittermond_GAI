@@ -1,4 +1,5 @@
 import { erzwungeneWurfart } from '../../regelwerk/zustaende';
+import { gelegenheitsangriff, schildSchadenFolge, schildManoever } from '../../regelwerk/spieltisch';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Marke, Wahlknopf, useEscape } from '../../fundament';
 import { waffenAttribute } from '../../regelwerk/ausruestung';
 import React, { useState, useMemo, useEffect, useId, useContext } from 'react';
@@ -70,6 +71,8 @@ export interface AttackTargetConfig {
   targetVTD?: number;
   /** Meisterschaft Großmeister in der Waffenfertigkeit: zusätzlicher W10 */
   grossmeister?: boolean;
+  /** nur freie Manöver (z. B. Schildstoß, GRW S. 161): Begründung für die Anzeige */
+  nurFreieManoever?: string;
 }
 
 export interface AttackSuccessResult {
@@ -186,10 +189,15 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const ohnePunkte = target.fertigkeitspunkte === 0;
   const situativ = useSituativeBoni('angriff', skillName, angreifer === 'begleiter', waffenAttribute(weapon));
 
+  // Gelegenheitsangriff bzw. Schildstoß: keine Meisterschafts-Manöver, freie schon (GRW S. 160–161)
+  const gelegenheitRegel = useMemo(() => gelegenheitsangriff(), []);
+  const [gelegenheit, setGelegenheit] = useState(false);
+  const nurFrei = target.nurFreieManoever ?? (gelegenheit && gelegenheitRegel?.nurFreieManoever ? `Gelegenheitsangriff (${gelegenheitRegel.quelle})` : undefined);
   // Available Maneuvers (Free + Masteries) filtered strictly by weapon category & skill
   const availableManeuvers = useMemo(() => {
-    return getAvailableCombatManeuvers(characterMasteries, skillName, weapon.category, angreiferWerte);
-  }, [characterMasteries, skillName, weapon.category, angreiferWerte]);
+    const alle = getAvailableCombatManeuvers(characterMasteries, skillName, weapon.category, angreiferWerte);
+    return nurFrei ? alle.filter((m) => m.type !== 'mastery') : alle;
+  }, [characterMasteries, skillName, weapon.category, angreiferWerte, nurFrei]);
   // Freie Manöver und Streiftreffer aus dem Paket (GRW S. 161)
   const regeln = useMemo(() => manoeverRegeln(), []);
   const nahkampf = isMeleeWeapon(skillName, weapon.category);
@@ -210,6 +218,9 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     setGewaehlteManoever((g) => (g.every((m) => availableManeuvers.some((a) => a.id === m.id)) ? g : g.filter((m) => availableManeuvers.some((a) => a.id === m.id))));
   }, [availableManeuvers]);
   const kombi = useMemo(() => kombiniereManoever(gewaehlteManoever, regeln), [gewaehlteManoever, regeln]);
+  const schildId = useMemo(() => schildManoever(kombi.manoever.map((m) => m.regelId)), [kombi.manoever]);
+  const [schildHaerte, setSchildHaerte] = useState(0);
+  const [schildAngeschlagen, setSchildAngeschlagen] = useState(false);
   const selectedManeuver = kombi.gesamt;
   const umschaltenManoever = (m: CombatManeuver) => {
     if (m.type !== 'mastery') { setGewaehlteManoever([]); return; }
@@ -922,6 +933,13 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 {regeln.kombination.mehrere ? 'mehrere gegen denselben Widerstand möglich' : `${availableManeuvers.filter((m) => m.type === 'mastery').length} erlernte Meisterschaften`}
               </span>
             </div>
+            {nahkampf && gelegenheitRegel && !target.nurFreieManoever && (
+              <Wahlknopf gewaehlt={gelegenheit} className="text-xs" data-testid="gelegenheitsangriff" onClick={() => setGelegenheit(!gelegenheit)}
+                title={`Reaktion auf eine Handlung des Gegners in Nahkampfdistanz (${gelegenheitRegel.quelle})`}>
+                Gelegenheitsangriff
+              </Wahlknopf>
+            )}
+            {nurFrei && <div className="text-xs text-leise" data-testid="nur-freie-manoever">{nurFrei}: nur freie Manöver, keine Meisterschafts-Manöver.</div>}
 
             {/* Maneuvers Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1200,6 +1218,22 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 ) : (
                   <div className="p-2.5 rounded-knopf bg-erhoeht border border-rahmen text-xs text-schrift" data-testid="manoever-kosten">
                     {selectedManeuver.name}: {manoeverKosten} EG für {kombi.angesagt > 1 ? 'die angesagten Manöver' : 'das angesagte Manöver'}
+                    {schildId && (() => {
+                      // Schild beschädigen (GRW S. 97): je Härtepunkt über der Grenze ein weiterer EG, doppelte EG oder zweiter Treffer demoliert
+                      const sf = schildSchadenFolge(schildHaerte, freieEg, schildAngeschlagen, undefined, schildId);
+                      return sf && (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-testid="schild-beschaedigen">
+                          <label className="flex items-center gap-1">Härte des Schilds
+                            <input type="number" min={0} value={schildHaerte} onChange={(e) => setSchildHaerte(Math.max(0, Number(e.target.value) || 0))} className="w-14 bg-erhoeht border border-rahmen rounded-knopf px-1" aria-label="Härte des Schilds" />
+                          </label>
+                          <label className="flex items-center gap-1"><input type="checkbox" checked={schildAngeschlagen} onChange={(e) => setSchildAngeschlagen(e.target.checked)} /> schon angeschlagen</label>
+                          <span className="font-bold" data-testid="schild-beschaedigen-folge">
+                            {sf.folge ? `Schild ${sf.folge}` : `Schild hält (${sf.noetig} weitere EG nötig)`}
+                          </span>
+                          <span className="text-leise">({sf.quelle})</span>
+                        </div>
+                      );
+                    })()}
                   </div>
                 )
               )}

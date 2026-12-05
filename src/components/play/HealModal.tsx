@@ -4,7 +4,7 @@ import React, { useId, useMemo, useState } from 'react';
 import { Heart, X, Plus, Minus, Check, Sparkles, Activity } from 'lucide-react';
 import type { HealthSlot, StatusCondition } from '../../types';
 import { heilkundeAuswirkungen, heiltraenke, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
-import { useHausregeln } from '../../fundament/hausregeln';
+import { regelverstoss, useHausregeln } from '../../fundament/hausregeln';
 import { HeilkundeProbe, type HeilkundeAnwendung } from './HeilkundeProbe';
 
 export interface HealModalProps {
@@ -18,6 +18,8 @@ export interface HealModalProps {
   begleiter?: string;
   /** Heiltränke im Gepäck (ID des Alchemikums → Anzahl); ein benutzter Trank wird abgezogen */
   vorrat?: Record<string, number>;
+  /** hilfreiche Alchemika seit der Ruhephase und ihre Grenze (KON + 2, GRW S. 144) */
+  alchemika?: { genutzt: number; grenze: number; quelle: string };
   /** Heilkunde mit Probe (GRW S. 139–140); ohne: Heilkunde wie die übrigen Methoden mit Punkten */
   heilkunde?: { verbraucht: { schaden?: boolean; zustaende?: string[] }; meisterschaften: string[]; mitUrsache?: Record<string, string>; onAnwenden: (a: HeilkundeAnwendung) => void };
   onApplyHeal: (result: {
@@ -51,6 +53,7 @@ export const HealModal: React.FC<HealModalProps> = ({
   stufen: stufenProp,
   begleiter,
   vorrat,
+  alchemika,
   heilkunde: heilkundeProps,
   onClose,
   maxLP,
@@ -182,8 +185,11 @@ export const HealModal: React.FC<HealModalProps> = ({
   }, [consumedCount, actualConsumed, maxLP, stufen, activeConditions, conditionsToRemove]);
 
   // Submit healing
+  const alchemikaVoll = method === 'heiltrank' && !!trank && !!alchemika && alchemika.genutzt >= alchemika.grenze;
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    // weitere hilfreiche Alchemika bleiben bis zur Ruhephase wirkungslos (GRW S. 144)
+    if (alchemikaVoll && regelverstoss(`Schon ${alchemika!.genutzt} hilfreiche Alchemika seit der letzten Ruhephase (Grenze KON + 2 = ${alchemika!.grenze}): weitere bleiben wirkungslos (${alchemika!.quelle}).`)) return;
 
     const methodNameMap: Record<HealMethodType, string> = {
       manual: 'Freie Eingabe',
@@ -289,6 +295,11 @@ export const HealModal: React.FC<HealModalProps> = ({
                   </Wahlknopf>
                 ))}
               </div>
+            )}
+            {method === 'heiltrank' && alchemika && (
+              <p className={`text-[11px] m-0 ${alchemikaVoll ? 'text-schaden' : 'text-leise'}`} data-testid="alchemika-grenze">
+                Hilfreiche Alchemika seit der letzten Ruhephase: {alchemika.genutzt} von {alchemika.grenze}{alchemikaVoll ? ' – weitere bleiben wirkungslos' : ''} ({alchemika.quelle})
+              </p>
             )}
             <p className="text-[11px] text-leise m-0" data-testid="heil-regel">
               Heilkunde, Heilzauber und Heiltränke heilen echten Schaden. Betäubungsschaden heilt die Verschnaufpause, echten

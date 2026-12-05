@@ -66,6 +66,8 @@ import { probenregeln, wurfgrenzen } from '../../regelwerk/proben';
 import { kampfsituationen, positionsModifikator, positionsNamen, positionsQuelle, sonderlagen } from '../../regelwerk/kampflage';
 import { affinitaet, handwerkQuelle } from '../../regelwerk/handwerk';
 import { gesteFormelMalus, herausragendFokusSparen, patzerSenkung } from '../../regelwerk/zaubervorgang';
+import { zauberSperre } from '../../regelwerk/spieltisch';
+import { regelverstoss } from '../../fundament/hausregeln';
 
 export interface CastSpellSuccessResult {
   spell: Spell;
@@ -125,6 +127,8 @@ interface CastSpellModalProps {
   spell: Spell;
   schoolSkillTotal: number;
   schoolSkillName: string;
+  /** Fertigkeitspunkte in der Magieschule (ohne Attribute): ohne Punkte keine Probe (GRW S. 193) */
+  schulPunkte?: number;
   /** Meisterschaft Großmeister in der Magieschule: zusätzlicher W10 */
   grossmeister?: boolean;
   availableFocus: number;
@@ -158,6 +162,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   spell: rawSpell,
   schoolSkillTotal,
   schoolSkillName,
+  schulPunkte,
   grossmeister = false,
   zaubernder = 'held',
   availableFocus,
@@ -470,10 +475,19 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
     setManualDamageInputOpen(false);
   };
 
+  // Schritt 1 des Zaubervorgangs: Schule mit Fertigkeitspunkt, genug Fokus ohne Spekulation auf EG (GRW S. 193, 196)
+  const sperre = useMemo(() => {
+    const ohneEg = calculateFinalSpellCosts(baseCost, INITIAL_EG_ALLOCATIONS, []).totalFocus;
+    // Geist der Gedanken: die Kosten können auf die Lebenspunkte oder einen Gefährten gehen; dann nur der Fertigkeitspunkt
+    return zauberSperre(schulPunkte, availableFocus, geistGabe || geistFremd ? 0 : ohneEg);
+  }, [baseCost, schulPunkte, availableFocus, geistGabe, geistFremd]);
+  const sperreGilt = () => !!sperre && regelverstoss(sperre);
+
   // Helper to execute rolling
   const performRoll = (gewaehlt: RollType = rollType) => {
     const type: RollType = wurfZwang?.art ?? gewaehlt;
     if (isRolling) return;
+    if (sperreGilt()) return;
     setRollType(type);
     setIsRolling(true);
 
@@ -526,6 +540,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const handleApplyManualRoll = () => {
     const val = parseInt(manualRollVal, 10);
     if (isNaN(val)) return;
+    if (sperreGilt()) return;
     setRollType('standard');
     setRollDice([Math.floor(val / 2), Math.ceil(val / 2)]);
     setDiceSum(val);
@@ -1130,6 +1145,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                   {wurfZwang && <p className="text-xs text-schaden mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : 'Risikowurf'} erlaubt.</p>}
                 </div>
 
+                {sperre && <p className="text-xs text-schaden" data-testid="zauber-sperre">{sperre}</p>}
                 {/* Roll button */}
                 <Knopf
                   onClick={() => performRoll(rollType)}

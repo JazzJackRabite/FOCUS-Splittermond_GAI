@@ -21,7 +21,13 @@ export interface MerkmalWirkung {
   schaden_je_stufe?: number;
   wgs?: number;
   vtd?: number;
-  bedingung?: 'zweihaendig' | 'ziel_ruestung_ohne_primitiv' | 'meisterschaft' | 'beritten' | 'gefuehrt';
+  bedingung?: 'zweihaendig' | 'ziel_ruestung_ohne_primitiv' | 'meisterschaft' | 'beritten' | 'gefuehrt' | 'positionswechsel' | 'nebenhand';
+  /** Standfestigkeit: Bonus auf KW gegen positionsverändernde Angriffe */
+  kw?: number;
+  /** Wattiert: Bonusschaden aus Wuchtangriff halbiert */
+  wuchtangriff_halbiert?: boolean;
+  /** Parierwaffe: Behinderung in Höhe der Stufe, wenn in der Nebenhand geführt */
+  behinderung_aus_stufe?: boolean;
   meisterschaften?: string[];
   aktive_abwehr_eg_je_stufe?: number;
   aktive_abwehr_schwierigkeit_je_stufe?: number;

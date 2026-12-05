@@ -4,6 +4,7 @@ import { aktiverKatalog } from '../regelwerk/bruecke';
 import type { Probenbereich } from '../types/regeldaten';
 import { zustand, zustandQuelle, KAMPFPOSITION_LIEGEND } from '../regelwerk/zustaende';
 import { positionsQuelle, positionsText } from '../regelwerk/kampflage';
+import { zustandsUmstaende } from '../regelwerk/spieltisch';
 import { grwFertigkeitsKategorien, grwFertigkeitsattribute } from '../regelwerk/grwListen';
 
 export interface ActiveRollModifier {
@@ -139,8 +140,17 @@ export function getActiveRollModifiers(
     });
   }
 
+  // Malus bis Tagesende (Eintrag in der Liste der Würfeldialoge, GRW S. 138)
+  conditions.filter((c) => typeof c.tagesmalus === 'number').forEach((c) => {
+    result.push({ id: c.id, source: 'condition', label: `${c.key} (${c.tagesmalus})`, malus: c.tagesmalus!, active: true, description: c.note });
+  });
+  // Umstände, die ein Zustand für eine bestimmte Fertigkeit setzt (Angsterfüllt auf Entschlossenheit, GRW S. 114, 93)
+  if (fertigkeit) zustandsUmstaende(conditions, fertigkeit).forEach((u, i) => {
+    result.push({ id: `umstand-${i}-${u.zustand}`, source: 'condition', label: u.text, malus: u.wert, active: true, description: `Umstand für ${fertigkeit}` });
+  });
+
   // Active status conditions
-  conditions.forEach((c) => {
+  conditions.filter((c) => typeof c.tagesmalus !== 'number').forEach((c) => {
     const mod = getConditionMalus(c, { bereich, wundabzug: woundPenalty, fertigkeit });
     if (mod) {
       result.push({

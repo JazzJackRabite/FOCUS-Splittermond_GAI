@@ -2,7 +2,9 @@
  * Auswahl für eine Aktive Abwehr oder einen Ausweichsprung (GRW S. 163–164).
  * Die Probe läuft im Würfeldialog; dort steht danach der erhöhte Widerstand bzw. die Schadensminderung.
  */
-import React from 'react';
+import React, { useContext } from 'react';
+import { CharacterContext } from '../../context/CharacterContext';
+import { ruestungsHinweise } from '../../regelwerk/spieltisch';
 import { Dialog, Knopf } from '../../fundament';
 import type { AbwehrGegen, AbwehrOption } from '../../regelwerk/abwehr';
 import { aktiveAbwehrRegel } from '../../regelwerk/abwehr';
@@ -24,6 +26,9 @@ export interface AktiveAbwehrProps {
 
 export const AktiveAbwehr: React.FC<AktiveAbwehrProps> = ({ optionen, widerstand, onWahl, onClose }) => {
   const r = aktiveAbwehrRegel();
+  // Standfestigkeit u. ä. (Merkmal der Rüstung, GRW S. 186): Bonus auf den KW gegen bestimmte Angriffe
+  const ctx = useContext(CharacterContext);
+  const kwHinweise = (ctx?.state?.inventory ?? []).filter((i) => i.equipped && i.type === 'armor').flatMap((i) => ruestungsHinweise(i.attributes)).filter((h) => h.art === 'kw');
   const wert = (g: AbwehrGegen) => (g === 'kw' ? widerstand.KW : g === 'gw' ? widerstand.GW : g === 'flaechenschaden' ? 0 : widerstand.VTD);
   return (
     <Dialog titel="Aktive Abwehr" onSchliessen={onClose} breite="mittel"
@@ -38,6 +43,7 @@ export const AktiveAbwehr: React.FC<AktiveAbwehrProps> = ({ optionen, widerstand
               <div className="text-xs font-bold text-leise uppercase tracking-wide mb-1">
                 {titel}{gegen !== 'flaechenschaden' ? ` (jetzt ${wert(gegen)})` : ''}
               </div>
+              {gegen === 'kw' && kwHinweise.map((h) => <div key={h.text} className="text-xs text-schrift mb-1" data-testid="abwehr-kw-hinweis" title={h.quelle}>{h.text}</div>)}
               <div className="flex flex-wrap gap-1.5">
                 {liste.map((o) => (
                   <Knopf key={o.id} data-testid={`abwehr-${o.id}`} className="text-xs" onClick={() => { onWahl(o, wert(gegen)); onClose(); }}>

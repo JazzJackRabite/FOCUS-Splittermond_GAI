@@ -119,7 +119,14 @@ export interface StatusCondition {
   key: string;
   level?: number;
   note?: string;
+  /** endet erst mit der Ruhephase (nicht durch Verschnaufpausen), z. B. Erschöpft 3 nach verheerender Aktiver Abwehr (GRW S. 138) */
+  bisRuhephase?: boolean;
+  /** nur in der Liste für die Würfeldialoge: Malus auf alle Proben bis Tagesende (kein Zustand des Pakets) */
+  tagesmalus?: number;
 }
+
+/** Malus auf alle Proben bis Tagesende (z. B. Aktive Abwehr mit Entschlossenheit verheerend, GRW S. 138) */
+export interface Tagesmalus { id: string; quelle: string; wert: number }
 
 export interface PlayState {
   healthSlots: HealthSlot[];
@@ -128,6 +135,10 @@ export interface PlayState {
   channeledSpells: ChanneledSpell[];
   dyingLevel: 0 | 2 | 3 | 4; // 0 = kein Sterbend, 2 = Sterbend 2 (Wunden), 3 = Sterbend 3 (Wunden), 4 = Tod
   conditions: StatusCondition[];
+  /** Mali auf alle Proben bis Tagesende; „Neuer Tag“ hebt sie auf */
+  tagesmali?: Tagesmalus[];
+  /** hilfreiche Alchemika seit der letzten Ruhephase (Begrenzung KON + 2, GRW S. 144) */
+  alchemikaSeitRuhe?: number;
   tempHP: number;      // Total temporary HP granted
   tempHPUsed: number;  // How many temp HP have been consumed by damage
   lpModifier: number;  // Manual LP modifier (added to maxLP alongside Robust bonus)
@@ -154,7 +165,7 @@ export interface PlayState {
   /** Heilkunde (GRW S. 139–141): heute schon behandelt (Schaden, Zustände nach Name) und Bonus für die nächste Ruhephase */
   heilkunde?: { schaden?: boolean; zustaende?: string[]; ruhephaseBonus?: number };
   /** Umgebung (GRW S. 169–170): Lichtstufe, Lichtquelle, Sichthindernis, Wasser */
-  umgebung?: { licht?: number; lichtquelle?: string; hindernis?: number; wasser?: 'huefthoch' | 'unter_wasser' };
+  umgebung?: { licht?: number; lichtquelle?: string; hindernis?: number; wasser?: 'huefthoch' | 'unter_wasser'; gelaende?: 'schwierig' | 'sehr_schwierig' };
 }
 
 /** Erweiterte Probe (GRW S. 19): Fortschrittspunkte bis zum Ziel, höchstens so viele Proben wie die Attributsumme */
@@ -464,7 +475,7 @@ export type CharacterAction =
   | { type: 'PLAY_SET_SPLITTER'; payload: number }
   | { type: 'PLAY_ADD_CONDITION'; payload: StatusCondition }
   /** Einzelne Felder des Spielzustands setzen (Zaubersperre, Widerstand, beiseitegelegte Würfel …) */
-  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung' | 'heilkunde'>> }
+  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung' | 'heilkunde' | 'alchemikaSeitRuhe' | 'tagesmali'>> }
   | { type: 'PLAY_REMOVE_CONDITION'; payload: { id: string } }
   | { type: 'PLAY_DIVINE_MERCY'; payload: { maxLP: number } }
   | { type: 'PLAY_ADD_TEMP_HP'; payload: { amount: number } }

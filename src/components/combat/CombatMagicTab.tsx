@@ -22,6 +22,7 @@ import { SourceBadge } from '../ui/SourceBadge';
 import type { WeaponItem, ArmorItem, ShieldItem } from '../../types/regeldaten';
 import { beschaedigungsMalus } from '../../regelwerk/patzer';
 import { falscheHandAufschlag, istZweihaendig, sonderlagen } from '../../regelwerk/kampflage';
+import { parierBehinderung, ruestungsHinweise, schildstoss, zweiteWaffeSperre } from '../../regelwerk/spieltisch';
 import { alleAusruestung, mindestattributeVon, mindestFehlbetrag, waffenAttribute, waffenlosImPaket } from '../../regelwerk/ausruestung';
 import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
 import { bausteineAktiv, reliktZauber, zauberZumWirken } from '../../regelwerk/relikte';
@@ -117,6 +118,7 @@ export const CombatMagicTab: React.FC = () => {
   const ausruestung = useMemo(() => alleAusruestung(katalog), [katalog]);
   const WEAPONS_DATA = useMemo(() => ausruestung.filter((i): i is WeaponItem => i.type === 'weapon'), [ausruestung]);
   const ARMORS_DATA = useMemo(() => ausruestung.filter((i): i is ArmorItem => i.type === 'armor'), [ausruestung]);
+  const schildstossRegel = useMemo(() => schildstoss(), []);
   const SHIELDS_DATA = useMemo(() => ausruestung.filter((i): i is ShieldItem => i.type === 'shield'), [ausruestung]);
   const session = usePlaySession();
   // Waffenloser Angriff aus dem GRW-Paket (Schaden, WGS, Merkmale, Attribute; GRW S. 183)
@@ -590,9 +592,14 @@ export const CombatMagicTab: React.FC = () => {
                         {fh && (
                           <Wahlknopf gewaehlt={!!w.falscheHand} className="text-xs" data-testid="falsche-hand"
                             title={`Kampf mit der falschen Hand oder einer zweiten Waffe (${sonderlagen(katalog).quellen.falscheHand})`}
+                            disabled={!w.falscheHand && !!zweiteWaffeSperre(w.attributes, katalog)}
                             onClick={() => dispatch({ type: 'UPDATE_INVENTORY_ITEM', payload: { id: w.id, updates: { falscheHand: !w.falscheHand } } })}>
                             Falsche Hand / zweite Waffe{fh.aufgehobenDurch ? ` (${fh.aufgehobenDurch}: ohne Aufschlag)` : ` (+${fh.wgs} WGS)`}
                           </Wahlknopf>
+                        )}
+                        {fh && zweiteWaffeSperre(w.attributes, katalog) && <span className="text-leise" data-testid="zweite-waffe-sperre">{zweiteWaffeSperre(w.attributes, katalog)}</span>}
+                        {w.falscheHand && parierBehinderung(w.attributes, katalog) > 0 && (
+                          <span className="text-schrift" data-testid="parierwaffe">Parierwaffe in der Nebenhand: Behinderung {parierBehinderung(w.attributes, katalog)}</span>
                         )}
                         {schildAn && <span className="text-schrift border border-schaden rounded-knopf px-2 py-0.5" data-testid="zweihaendig-schild">Zweihändig: nicht zusammen mit einem Schild ({sonderlagen(katalog).quellen.zweihaendig})</span>}
                       </div>
@@ -799,6 +806,15 @@ export const CombatMagicTab: React.FC = () => {
                           <div className="mt-1.5 text-xs text-leise italic">
                             <span className="font-semibold text-schrift not-italic">Merkmale:</span> {a.attributes}
                           </div>
+                        )}
+                        {ruestungsHinweise(a.attributes).map((h) => (
+                          <div key={h.text} className="mt-1 text-xs text-schrift" data-testid="ruestung-hinweis" title={h.quelle}>{h.text}</div>
+                        ))}
+                        {a.type === 'shield' && a.equipped && schildstossRegel && (
+                          <Knopf eng art="sekundaer" className="mt-1.5 text-xs" data-testid={`schildstoss-${a.id}`} title={`Ungezielter Nahkampfangriff mit dem Schild (${schildstossRegel.quelle})`}
+                            onClick={() => session.openSchildstoss(a.id)}>
+                            Schildstoß ({schildstossRegel.schaden}, {schildstossRegel.ticks} Ticks)
+                          </Knopf>
                         )}
                       </div>
 

@@ -1,5 +1,6 @@
 import { heiltraenke, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
 import { fokusDurchZustaende, mitZustaenden, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
+import { alchemikaGrenze, gswImGelaende, schadensResistenzen } from '../../regelwerk/spieltisch';
 import { alleZustaende, zustandHatStufe, zustandQuelle, zustandsverlauf } from '../../regelwerk/zustaende';
 import { Rauten, Knopf, Wahlknopf, Leistenknopf, Feldknopf } from '../../fundament';
 import React, { useState, useMemo } from 'react';
@@ -221,7 +222,8 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
   // Zustände wirken auf die abgeleiteten Werte (Zahlen aus den Paketeinträgen, regelwerk/zustandswerte.ts)
   const zw = useMemo(() => zustandswerte(zustaendeFuerAbzuege(state, conditions)), [conditions, state.strengthsList]);
   // Wundabzüge gelten auch für Initiative und Geschwindigkeit (GRW S. 157, 172): GSW sinkt, INI steigt (kleiner ist besser)
-  const effectiveGSW = Math.max(0, mitZustaenden('GSW', derived.GSW + activeSpellMods.gswBonus, zw) + effectiveWoundPenalty);
+  // Gelände halbiert bzw. drittelt die Geschwindigkeit (GRW S. 160)
+  const effectiveGSW = gswImGelaende(Math.max(0, mitZustaenden('GSW', derived.GSW + activeSpellMods.gswBonus, zw) + effectiveWoundPenalty), playState.umgebung?.gelaende);
   const effectiveINI = mitZustaenden('INI', derived.INI, zw) - effectiveWoundPenalty;
   // Splittergabe Widerstand gegen eine Probe (GRW S. 81), solange sie gilt
   const spW = (w: 'VTD' | 'KW' | 'GW') => (playState.widerstandBonus?.wert === w ? playState.widerstandBonus.punkte : 0);
@@ -573,6 +575,13 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           </div>
         );
       })()}
+      {(playState.tagesmali ?? []).map((t) => (
+        <div key={t.id} className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="tagesmalus">
+          <span>{t.quelle}: {t.wert} auf alle Proben bis Tagesende</span>
+          <Knopf eng className="text-xs" aria-label={`${t.quelle} aufheben`}
+            onClick={() => dispatch({ type: 'PLAY_FELDER', payload: { tagesmali: (playState.tagesmali ?? []).filter((x) => x.id !== t.id) } })}>aufheben</Knopf>
+        </div>
+      ))}
       {conditions.map((c) => {
         // Blutend/Brennend: Schaden je Intervall, Brennend zusätzlich Löschen (GRW S. 168; Werte aus dem Paket)
         const v = zustandsverlauf(c.key);
@@ -620,7 +629,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
         );
       })()}
       <details className="text-xs" open={!!playState.umgebung}>
-        <summary className="cursor-pointer text-leise font-semibold">Umgebung: Licht, Wasser{playState.umgebung ? ' (aktiv)' : ''}</summary>
+        <summary className="cursor-pointer text-leise font-semibold">Umgebung: Licht, Wasser, Gelände{playState.umgebung ? ' (aktiv)' : ''}</summary>
         <div className="pt-1.5"><Umgebung /></div>
       </details>
     </div>
@@ -1414,6 +1423,8 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           currentHealthSlots={healthSlots}
           aktiveZustaende={conditions}
           fokusFrei={focusAvailable}
+          resistenzen={schadensResistenzen(calc.wirkungen?.liste)}
+          ruestungsMerkmale={(state.inventory ?? []).filter((i) => i.equipped && i.type === 'armor').map((i) => i.attributes ?? '')}
           onApplyDamage={({ kind, amount: gesamt, spendSplitter, resonanz: mitResonanz, aufFokus = 0, zuBetaeubung = 0, mondKosten = 0, mondText, selectedConditions, note, unterbrechung }) => {
             const sp = (spendSplitter ? 1 : 0) + mondKosten;
             if (sp > 0 && splitterPoints >= sp) {
@@ -1575,12 +1586,14 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
               ...(playState.krankheiten ?? []).flatMap((x) => x.anteile.map((a) => [a.id, x.name]))]),
             onAnwenden: (a: HeilkundeAnwendung) => heilkundeAnwenden(a),
           }}
+          alchemika={(() => { const g = alchemikaGrenze(calc.currentAttributes?.KON ?? 0); return g ? { genutzt: playState.alchemikaSeitRuhe ?? 0, grenze: g.grenze, quelle: g.quelle } : undefined; })()}
           vorrat={Object.fromEntries(heiltraenke().map((t) => [t.id, (state.inventory ?? []).filter((i) => i.name === t.name).reduce((n, i) => n + (i.quantity ?? 1), 0)]))}
           onApplyHeal={({ consumedHealed, exhaustedHealed, channeledHealed, kanalisiertFreigegeben = 0, conditionsToRemove, note, healMethod, trankId }) => {
             const totalHealed = consumedHealed + exhaustedHealed + channeledHealed;
             // benutzter Heiltrank: einen aus dem Gepäck abziehen
             const trank = trankId ? heiltraenke().find((t) => t.id === trankId) : undefined;
             const imGepaeck = trank ? (state.inventory ?? []).find((i) => i.name === trank.name && (i.quantity ?? 1) > 0) : undefined;
+            if (trank) dispatch({ type: 'PLAY_FELDER', payload: { alchemikaSeitRuhe: (playState.alchemikaSeitRuhe ?? 0) + 1 } });
             if (imGepaeck) {
               const rest = (imGepaeck.quantity ?? 1) - 1;
               dispatch(rest > 0

@@ -10,6 +10,7 @@ import type {
   Spell,
 } from '../types';
 import { verteidigungDurchWaffen } from '../regelwerk/merkmale';
+import { parierBehinderung } from '../regelwerk/spieltisch';
 import type { Heldengrad } from '../regelwerk/steigerungsregeln';
 import { getSkillXpCost, getAttrXpCost, calculateItemCost } from './costCalculations';
 import { heldengrade } from '../regelwerk/steigerungsregeln';
@@ -26,6 +27,7 @@ export interface CharacterCalculationResult {
   xpSpent: number;
   xpAvailable: number;
   heldengrad: Heldengrad;
+  groessenklasse: number | null;
   derived: DerivedStats;
   robustBonus: number;
   maxLP: number;
@@ -199,13 +201,16 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
     .filter((it) => it.type === 'shield')
     .reduce((sum, it) => sum + (Number(it.handicap) || 0) + fehl(it), 0);
   const shieldHandicap = Math.max(0, shieldHandicapRaw - minderung.schild.behinderung);
+  // Parierwaffe in der Nebenhand: Behinderung in Höhe der Stufe des Merkmals (GRW S. 186)
+  const parierHandicap = equippedItems.filter((it) => it.type === 'weapon' && it.falscheHand)
+    .reduce((sum, it) => sum + parierBehinderung(it.attributes), 0);
 
   // Tick-Zuschlag von Rüstung und Schild, gesenkt durch Rüstungsträger II bzw. Starker Schildarm II (nie unter 0)
   const tickVon = (schild: boolean) => equippedItems.filter((it) => (it.type === 'shield') === schild && (it.type === 'shield' || it.type === 'armor' || it.tickModifier !== undefined)).reduce((sum, it) => sum + (Number(it.tickModifier) || 0) + fehl(it), 0);
   const gearTickModifier = Math.max(0, tickVon(false) - minderung.ruestung.tick_zuschlag) + Math.max(0, tickVon(true) - minderung.schild.tick_zuschlag);
 
   const overweightHandicap = state.ignoreEncumbrance || !tl ? 0 : Math.max(0, totalLoad - loadCapacity) * tl.behinderungJeLastpunkt;
-  const totalHandicap = armorHandicap + shieldHandicap + overweightHandicap;
+  const totalHandicap = armorHandicap + shieldHandicap + parierHandicap + overweightHandicap;
 
   // Geschwindigkeit abzüglich halber Behinderung rechnet abgeleiteteFuerCharakter aus dem Paket (GRW S. 165, 187)
   const derived: DerivedStats = { GSW: 0, INI: 0, LP: 0, FO: 0, VTD: 0, SR: armorSR, GW: 0, KW: 0 };
@@ -454,6 +459,8 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
     xpSpent,
     xpAvailable,
     heldengrad,
+    /** Größenklasse der Rasse (aus dem Paket); null ohne Paket */
+    groessenklasse: regelwerk?.GK ?? null,
     derived,
     robustBonus,
     maxLP,

@@ -1,3 +1,4 @@
+import { wattiertMinderung, type Resistenz } from '../../regelwerk/spieltisch';
 import { wundstufenVerschiebung } from '../../regelwerk/zustaende';
 import { splitterSchadensminderung, standardGesundheitsstufen, sterberegeln, zustaendeFuerSchaden } from '../../regelwerk/schadenUndHeilung';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf, useEscape } from '../../fundament';
@@ -25,6 +26,10 @@ export interface TakeDamageModalProps {
   begleiter?: string;
   /** freie Fokuspunkte (Geist der Gedanken: Schaden auf den Fokus umleiten) */
   fokusFrei?: number;
+  /** Senkungen je Schadensart (Feuerresistenz u. ä., GRW S. 175) */
+  resistenzen?: Resistenz[];
+  /** Merkmale der angelegten Rüstungen (Wattiert: Bonusschaden aus Wuchtangriff halbiert, GRW S. 186) */
+  ruestungsMerkmale?: string[];
   onApplyDamage: (result: {
     kind: 'consumed' | 'exhausted' | 'channeled';
     amount: number;
@@ -56,6 +61,8 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
   aktiveZustaende = [],
   onApplyDamage,
   fokusFrei = 0,
+  resistenzen = [],
+  ruestungsMerkmale = [],
 }) => {
   const stufen = useMemo(() => stufenProp ?? standardGesundheitsstufen(), [stufenProp]);
   const splitterBasis = useMemo(() => splitterSchadensminderung(), []);
@@ -94,10 +101,18 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
   const unterbr = sonderlagen().unterbrechen;
 
   // Calculations
+  // Schadensart (Resistenz senkt den Schaden dieser Art) und Wuchtangriff gegen eine wattierte Rüstung
+  const arten = useMemo(() => [...new Set(resistenzen.map((r) => r.schadensart))], [resistenzen]);
+  const [schadensart, setSchadensart] = useState('');
+  const resistenz = resistenzen.filter((r) => r.schadensart === schadensart);
+  const resistenzSumme = resistenz.reduce((n, r) => n + r.wert, 0);
+  const [wuchtBonus, setWuchtBonus] = useState(0);
+  const watt = wattiertMinderung(ruestungsMerkmale, wuchtBonus);
   const damageAfterSR = useMemo(() => {
-    if (!applySR) return rawDamage;
-    return Math.max(0, rawDamage - effectiveSR);
-  }, [rawDamage, applySR, effectiveSR]);
+    const vor = Math.max(0, rawDamage - (watt?.minderung ?? 0) - resistenzSumme);
+    if (!applySR) return vor;
+    return Math.max(0, vor - effectiveSR);
+  }, [rawDamage, applySR, effectiveSR, watt?.minderung, resistenzSumme]);
 
   const finalDamage = useMemo(() => {
     let dmg = damageAfterSR;
@@ -317,6 +332,27 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
               </Wahlknopf>
             </div>
           </div>
+
+          {(arten.length > 0 || wattiertMinderung(ruestungsMerkmale, 1)) && (
+            <div className="bg-seite border border-rahmen rounded-knopf p-3 sm:p-3.5 space-y-2 text-xs" data-testid="schadensart">
+              {arten.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-bold text-gold uppercase tracking-wider">Schadensart:</span>
+                  <Wahlknopf gewaehlt={!schadensart} className="text-xs" onClick={() => setSchadensart('')}>andere</Wahlknopf>
+                  {arten.map((a) => <Wahlknopf key={a} gewaehlt={schadensart === a} className="text-xs" data-testid={`schadensart-${a}`} onClick={() => setSchadensart(a)}>{a}</Wahlknopf>)}
+                  {resistenzSumme > 0 && <span data-testid="resistenz">−{resistenzSumme} ({resistenz.map((r) => `${r.quelle} ${r.wert}`).join(', ')})</span>}
+                </div>
+              )}
+              {wattiertMinderung(ruestungsMerkmale, 1) && (
+                <label className="flex flex-wrap items-center gap-1.5">
+                  <span>davon Bonusschaden aus Wuchtangriff:</span>
+                  <input type="number" min={0} value={wuchtBonus} onChange={(e) => setWuchtBonus(Math.max(0, Number(e.target.value) || 0))}
+                    className="w-14 bg-erhoeht border border-rahmen rounded-knopf px-1" aria-label="Bonusschaden aus Wuchtangriff" data-testid="wucht-bonus" />
+                  {watt && <span data-testid="wattiert">−{watt.minderung} ({watt.quelle})</span>}
+                </label>
+              )}
+            </div>
+          )}
 
           {/* 3. Schadensreduktion (SR / Panzerung) */}
           <div className="bg-seite border border-rahmen rounded-knopf p-3 sm:p-3.5 space-y-2">

@@ -201,7 +201,7 @@ export function sonderlagen(k: Katalog | null = aktiverKatalog()): Sonderlagen {
 }
 
 /** Umgebung im Spielzustand: Lichtstufe (1 = Tageslicht), Lichtquelle, Sichthindernis, Wasser */
-export interface Umgebung { licht?: number; lichtquelle?: string; hindernis?: number; wasser?: 'huefthoch' | 'unter_wasser' }
+export interface Umgebung { licht?: number; lichtquelle?: string; hindernis?: number; wasser?: 'huefthoch' | 'unter_wasser'; gelaende?: 'schwierig' | 'sehr_schwierig' }
 
 /** wirksame Lichtstufe: Grundstufe + Sichthindernis, die stärkste Lichtquelle senkt sie (nicht unter Stufe 1) */
 export function wirksameLichtstufe(u: Umgebung, k: Katalog | null = aktiverKatalog(),

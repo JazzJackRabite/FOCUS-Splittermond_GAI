@@ -1007,6 +1007,8 @@ export function baseCharacterReducer(
           ruhephasenTag: (state.playState.ruhephasenTag ?? 0) + 1,
           zauberGesperrtBis: state.playState.zauberGesperrtBis === 'Ruhephase' ? undefined : state.playState.zauberGesperrtBis,
           segenRegenerationen: undefined,
+          // Begrenzung hilfreicher Alchemika wird mit der Ruhephase zurückgesetzt (GRW S. 144)
+          alchemikaSeitRuhe: undefined,
         },
       };
     }
@@ -1014,7 +1016,7 @@ export function baseCharacterReducer(
     case 'PLAY_NEUER_TAG': {
       // neuer Tag: Heilkunde-Proben wieder erlaubt (eine je Tag, GRW S. 139–141); der Bonus für die Ruhephase bleibt
       const hk = state.playState.heilkunde?.ruhephaseBonus ? { ruhephaseBonus: state.playState.heilkunde.ruhephaseBonus } : undefined;
-      return { ...state, playState: { ...state.playState, ruhephasenTag: 0, heilkunde: hk,
+      return { ...state, playState: { ...state.playState, ruhephasenTag: 0, heilkunde: hk, tagesmali: undefined,
         vergiftungen: state.playState.vergiftungen?.map(({ heilkunde: _h, ...v }) => v),
         krankheiten: state.playState.krankheiten?.map(({ heilkunde: _h, ...x }) => x) } };
     }
@@ -1153,12 +1155,14 @@ export function baseCharacterReducer(
         if (currentConditions.some((c) => c.key === key)) {
           return state;
         }
+      } else if (action.payload.bisRuhephase) {
+        // eigene Dauer (bis zur Ruhephase): als eigener Eintrag neben gleichnamigen Zuständen
       } else if (zustandHatStufe(key) && key !== 'Sterbend') {
         // Stufenbehaftete Zustände (außer Sterbend): vorhandene Stufe um 1 erhöhen statt neu hinzufügen
         const existingIdx = currentConditions.findIndex((c) => c.key === key);
         if (existingIdx !== -1) {
           const updated = currentConditions.map((c, i) =>
-            i === existingIdx ? { ...c, level: (c.level ?? 1) + 1 } : c
+            i === existingIdx ? { ...c, level: (c.level ?? 1) + (level ?? 1) } : c
           );
           return { ...state, playState: { ...state.playState, conditions: updated } };
         }

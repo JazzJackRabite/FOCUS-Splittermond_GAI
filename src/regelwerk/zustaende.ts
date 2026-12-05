@@ -80,9 +80,11 @@ export function zustandQuelle(name: string, k: Katalog | null = aktiverKatalog()
  * `stufen`: wie viele Stufen eine Verschnaufpause abbaut (Standard 1, im Rast-Dialog einstellbar); `aufheben`: Zustände,
  * die laut Paket enden, wirklich aufheben (im Rast-Dialog abwählbar).
  */
-export function nachPause<Z extends { key: string; level?: number }>(zustaende: Z[], art: 'verschnaufpause' | 'ruhephase', k: Katalog | null = aktiverKatalog(), stufen = 1, aufheben = true): Z[] {
+export function nachPause<Z extends { key: string; level?: number; bisRuhephase?: boolean }>(zustaende: Z[], art: 'verschnaufpause' | 'ruhephase', k: Katalog | null = aktiverKatalog(), stufen = 1, aufheben = true): Z[] {
   const out: Z[] = [];
   for (const z of zustaende) {
+    // „hält an, bis er eine Ruhephase eingelegt hat“ (z. B. Aktive Abwehr verheerend, GRW S. 138): Verschnaufpause ändert nichts
+    if (z.bisRuhephase) { if (art === 'verschnaufpause') out.push(z); continue; }
     const pe = zustand(z.key, k)?.pauseEnde;
     const regel = art === 'ruhephase' ? (pe?.ruhephase ?? (pe?.verschnaufpause ? (pe.verschnaufpause === 'stufe' ? 'aufheben' : pe.verschnaufpause) : undefined)) : pe?.verschnaufpause;
     if (regel === 'aufheben' && aufheben) continue;

@@ -26,6 +26,7 @@ import { wuerfeln, type WurfErgebnis as RollResult } from '../../utils/wuerfeln'
 import { erfolgsgrade, knappAlsMisserfolg, ohnePunkteBegrenzen, vergleich } from '../../regelwerk/proben';
 import { ProbenartWahl, ProbenartErgebnis, wirksameSchwierigkeit, type ProbenArt } from './Probenart';
 import { abwehrErhoehung, type AbwehrAnzeige } from '../../regelwerk/abwehr';
+import { AbwehrFolgen, abwehrStufe, knappBonus } from './AbwehrFolgen';
 import { resonanzFuer } from '../../regelwerk/resonanz';
 import { geheimeGaben, mondgabe } from '../../regelwerk/grwListen';
 import { splittergabe } from '../../regelwerk/schadenUndHeilung';
@@ -198,10 +199,10 @@ export const RollModal: React.FC<RollModalProps> = ({
       healthLevelName,
       behinderung,
       isAffected,
-      probenbereich(skillName),
-      skillName
+      probenbereich(fertigkeit ?? skillName),
+      fertigkeit ?? skillName
     );
-  }, [activeModifiers, conditions, woundPenalty, healthLevelName, behinderung, skillName]);
+  }, [activeModifiers, conditions, woundPenalty, healthLevelName, behinderung, skillName, fertigkeit]);
 
   const [modifiersList, setModifiersList] = useState<ActiveRollModifier[]>(initialModifiers);
   // Aktive Abwehr: Wirkungen mit Bezug „Aktive Abwehr“ und die der verwendeten Fertigkeit
@@ -777,17 +778,20 @@ export const RollModal: React.FC<RollModalProps> = ({
 
             {abwehr && egResult && (() => {
               const gelungen = egResult.differenz >= 0 && !egResult.hasFumbleModifier;
-              const plus = abwehrErhoehung(abwehr, gelungen, egResult.eg, abwehr.defensivEg);
               const sprung = abwehr.widerstand === 'Schaden';
+              // Ergebnis der Aktiven Abwehr (GRW S. 138): knapp misslungen erhöht trotzdem um 1
+              const stufe = abwehrStufe(egResult.differenz, egResult.eg, egResult.hasFumbleModifier);
+              const plus = gelungen ? abwehrErhoehung(abwehr, gelungen, egResult.eg, abwehr.defensivEg) : sprung ? 0 : knappBonus(stufe);
               return (
                 <div data-testid="abwehr-ergebnis" title={abwehr.quelle}
                   className={`mt-2 rounded-knopf px-4 py-2 text-sm font-bold border text-schrift ${gelungen ? 'border-unverletzt' : 'border-schaden'} bg-erhoeht`}>
-                  {gelungen
+                  {plus > 0
                     ? sprung
                       ? `Schaden um ${plus} senken`
                       : `${abwehr.widerstand} gegen diesen Angriff: ${abwehr.wert} → ${abwehr.wert + plus} (+${plus})`
                     : sprung ? 'Kein Schaden abgewendet' : `${abwehr.widerstand} bleibt ${abwehr.wert}`}
                   {gelungen && abwehr.defensivEg > 0 && <span className="block text-xs font-medium text-leise">davon Defensiv: +{abwehr.defensivEg} EG</span>}
+                  {!sprung && <AbwehrFolgen abwehr={abwehr} stufe={stufe} />}
                 </div>
               );
             })()}

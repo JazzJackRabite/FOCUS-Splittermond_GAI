@@ -49,6 +49,8 @@ export interface AbwehrOption {
   wert: number;
   /** Merkmal Defensiv: zusätzliche EG bei gelungener Abwehr (zählen nicht für ein herausragendes Ergebnis) */
   defensivEg: number;
+  /** Abwehr mit einem Schild (Schnelle Schildabwehr u. a.) */
+  schild?: boolean;
 }
 
 /** Zusätzliche EG durch das Merkmal Defensiv der Waffe oder des Schilds (GRW S. 186) */
@@ -80,4 +82,10 @@ export interface AbwehrAnzeige {
   bonusBeiGelingen: number;
   bonusJeEg: number;
   quelle: string;
+  /** verwendete Fertigkeit (für die Folgen eines verheerenden Ergebnisses, GRW S. 138) */
+  fertigkeit?: string;
+  /** mit einer Nahkampffertigkeit (Waffe oder Schild): verheerend → Patzertabelle */
+  nahkampf?: boolean;
+  /** Dauer der Reaktion in Ticks und woher sie kommt (Paket, Meisterschaft) */
+  ticks?: { wert: number; quelle: string };
 }

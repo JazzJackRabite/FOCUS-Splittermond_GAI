@@ -1,5 +1,8 @@
 import { mindestFehlbetrag, waffeImPaket, waffenlosImPaket } from '../regelwerk/ausruestung';
 import { beschaedigungsMalus, patzerFolgenText, patzerZustaende, priesterPatzertabelle, type PatzerErgebnis } from '../regelwerk/patzer';
+import { sonderlagen } from '../regelwerk/kampflage';
+import { abwehrFolgen, abwehrTicksMeisterschaft, schildstoss } from '../regelwerk/spieltisch';
+import { regelIdsErmitteln } from '../regelwerk/ids';
 import { KAMPFPOSITION_LIEGEND } from '../regelwerk/zustaende';
 import { aktiveAbwehrRegel, ausweichsprungRegel, defensivEg, type AbwehrAnzeige, type AbwehrOption } from '../regelwerk/abwehr';
 import { fokusDurchZustaende, zustandswerte } from '../regelwerk/zustandswerte';
@@ -122,6 +125,10 @@ export interface PlaySessionContextType {
   /** Aktive Abwehr bzw. Ausweichsprung: Möglichkeiten nach Ausrüstung und Fertigkeiten (GRW S. 163–164) */
   abwehrOptionen: () => AbwehrOption[];
   openAktiveAbwehr: (o: AbwehrOption, aktuellerWiderstand: number) => void;
+  /** Folgen einer Zeile der Patzertabelle anwenden (LP, Zustände, Waffe, Zaubersperre) */
+  patzerAnwenden: (e: PatzerErgebnis, waffeId?: string) => void;
+  /** Schildstoß mit einem angelegten Schild (GRW S. 161) */
+  openSchildstoss: (schildId: string) => void;
   openRollForWeapon: (
     weaponName: string,
     skill: string,
@@ -425,8 +432,8 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
         for (const sc of schilde) {
           const wert = getAttackValue(beste.f, r.schildAttribute) - (beschaedigungsMalus(sc.beschaedigung) ?? 0);
           const o = { fertigkeit: beste.f, wert, defensivEg: defensivEg(sc.attributes) };
-          raus.push({ id: `nah-${sc.id}`, gegen: 'nahkampf', label: `${sc.name} (${beste.f}, ${r.schildAttribute.join(' + ')})`, ...o });
-          raus.push({ id: `fern-${sc.id}`, gegen: 'fernkampf', label: `${sc.name} (${beste.f}, ${r.schildAttribute.join(' + ')})`, ...o });
+          raus.push({ id: `nah-${sc.id}`, gegen: 'nahkampf', label: `${sc.name} (${beste.f}, ${r.schildAttribute.join(' + ')})`, schild: true, ...o });
+          raus.push({ id: `fern-${sc.id}`, gegen: 'fernkampf', label: `${sc.name} (${beste.f}, ${r.schildAttribute.join(' + ')})`, schild: true, ...o });
         }
       }
     }
@@ -454,7 +461,15 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       abwehr: sprung
         ? { widerstand: 'Schaden', wert: 0, defensivEg: 0, bonusBeiGelingen: sp.minderungBeiGelingen, bonusJeEg: sp.minderungJeEg, quelle: sp.quelle }
         : { widerstand: o.gegen === 'kw' ? 'KW' : o.gegen === 'gw' ? 'GW' : 'VTD', wert: aktuellerWiderstand, defensivEg: o.defensivEg,
-            bonusBeiGelingen: r.bonusBeiGelingen, bonusJeEg: r.bonusJeEg, quelle: r.quelle },
+            bonusBeiGelingen: r.bonusBeiGelingen, bonusJeEg: r.bonusJeEg, quelle: r.quelle,
+            // Ergebnisse und Dauer der Aktiven Abwehr (GRW S. 138; Schnelle Schildabwehr S. 137)
+            fertigkeit: o.fertigkeit, nahkampf: isMeleeWeapon(o.fertigkeit),
+            ticks: (() => {
+              const f = abwehrFolgen(); if (!f) return undefined;
+              const k = aktiverKatalog();
+              const m = k ? abwehrTicksMeisterschaft(Object.values(regelIdsErmitteln(k, state).meisterschaften), !!o.schild) : null;
+              return m ? { wert: m.ticks, quelle: m.quelle } : { wert: f.ticks, quelle: f.quelle };
+            })() },
     });
   };
 
@@ -501,6 +516,31 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       customBonus,
       targetVTD: targetVTD ?? 15,
       grossmeister: hatGrossmeister(state.masteries, skill),
+    });
+  };
+
+  // Schildstoß (GRW S. 161): Punkte der besten Nahkampffertigkeit + Attribute aus dem Paket, Schaden und Dauer aus dem Paket,
+  // nur freie Manöver; WGS wie mit der falschen Hand, außer mit den Meisterschaften aus dem Paket
+  const openSchildstoss = (schildId: string) => {
+    const r = schildstoss();
+    const sc = (state.inventory || []).find((i) => i.id === schildId && i.type === 'shield');
+    if (!r || !sc) return;
+    const malus = beschaedigungsMalus(sc.beschaedigung);
+    if (malus === null) { toast.error(`${sc.name} ist demoliert und kann nicht mehr verwendet werden.`); return; }
+    const nah = grwFertigkeiten().kampf.filter((f) => isMeleeWeapon(f));
+    const beste = nah.reduce<{ f: string; p: number } | null>((b, f) => { const p = getSkillValue(f); return !b || p > b.p ? { f, p } : b; }, null);
+    if (!beste) return;
+    const k = aktiverKatalog();
+    const ids = k ? Object.values(regelIdsErmitteln(k, state).meisterschaften) : [];
+    const fh = r.falscheHand && !r.ohneFalscheHandMit.some((m) => ids.includes(m)) ? (sonderlagen().falscheHand?.wgs ?? 0) : 0;
+    setAttackTarget({
+      weapon: { id: sc.id, name: `Schildstoß (${sc.name})`, weaponSkill: beste.f, damage: r.schaden, wgs: r.ticks + fh, range: 'Nahkampf', attributes: '', category: '', equipped: true },
+      skillName: beste.f,
+      skillTotal: getAttackValue(beste.f, r.attribute) - malus,
+      fertigkeitspunkte: beste.p,
+      targetVTD: 15,
+      grossmeister: hatGrossmeister(state.masteries, beste.f),
+      nurFreieManoever: `Schildstoß (${r.quelle})${fh ? `, falsche Hand +${fh} Ticks` : ''}`,
     });
   };
 
@@ -966,8 +1006,9 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
   }, [playState.channeledSpells, conditions]);
 
   const wirksameZustaendeListe = useMemo(
-    () => zustaendeFuerAbzuege(state, wirksameZustaende(aktiverKatalog(), conditions, playState.channeledSpells ?? []).wirksam),
-    [conditions, playState.channeledSpells, state.strengthsList]
+    () => [...zustaendeFuerAbzuege(state, wirksameZustaende(aktiverKatalog(), conditions, playState.channeledSpells ?? []).wirksam),
+      ...(playState.tagesmali ?? []).map((t) => ({ id: t.id, key: t.quelle, tagesmalus: t.wert, note: 'bis Tagesende' }))],
+    [conditions, playState.channeledSpells, playState.tagesmali, state.strengthsList]
   );
   // Blutiges Antlitz, geheime Gabe: ein Gefährte trägt die eigenen Wundabzüge bzw. man trägt die eines Gefährten (GRW S. 83)
   const effectiveWoundPenalty = (playState.wundabzugGetragen ? 0 : Math.min(0, currentWoundPenalty + activeSpellMods.woundPenaltyReduction))
@@ -1000,6 +1041,8 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
         openRollForCombat,
         abwehrOptionen,
         openAktiveAbwehr,
+        patzerAnwenden,
+        openSchildstoss,
         openRollForWeapon,
         handleOpenCastSpell,
         handleCastSpellSuccess,
@@ -1074,6 +1117,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
           spell={castSpellTarget}
           schoolSkillTotal={getSkillTotal(castSpellTarget.probeFertigkeit ?? castSpellTarget.school) ?? 0}
           schoolSkillName={castSpellTarget.probeFertigkeit ?? castSpellTarget.school}
+          schulPunkte={getSkillValue(castSpellTarget.probeFertigkeit ?? castSpellTarget.school)}
           grossmeister={hatGrossmeister(state.masteries, castSpellTarget.probeFertigkeit ?? castSpellTarget.school)}
           availableFocus={focusAvailable}
           maxFO={maxFO}
