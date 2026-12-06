@@ -1,0 +1,83 @@
+/**
+ * Auswirkung einer Fertigkeitsprobe nach dem Wurf (GRW S. 106–139): Text der Stufe aus dem Paket und Knöpfe für die festen Folgen
+ * (Schaden, Zustand, Folgeprobe, erneuter Versuch mit Malus, Bonus oder Malus merken).
+ */
+import React, { useContext, useState } from 'react';
+import { Knopf } from '../../fundament';
+import { CharacterContext } from '../../context/CharacterContext';
+import { usePlaySessionOptional } from '../../context/PlaySessionContext';
+import { auswirkung, ergebnisStufe, folgeBetrag, folgeSchwierigkeit, type Folge } from '../../regelwerk/auswirkungen';
+import { wuerfelAusdruck } from '../../regelwerk/patzer';
+import { KAMPFPOSITION_LIEGEND } from '../../regelwerk/zustaende';
+import { generateId } from '../../utils/id';
+import { DAUER } from './SituativeBoni';
+
+export const AuswirkungAnzeige: React.FC<{
+  fertigkeit: string;
+  differenz: number;
+  eg: number;
+  patzer: boolean;
+  /** erneuter Versuch: Malus auf den Zusatz-Modifikator und Wurf zurücksetzen */
+  onWiederholen?: (malus: number, kumulativ: boolean) => void;
+}> = ({ fertigkeit, differenz, eg, patzer, onWiederholen }) => {
+  const ctx = useContext(CharacterContext);
+  const session = usePlaySessionOptional();
+  const [erledigt, setErledigt] = useState<Set<number>>(new Set());
+  const stufe = ergebnisStufe(differenz, eg, patzer);
+  const a = auswirkung(fertigkeit, stufe);
+  if (!a) return null;
+  const fertig = (i: number) => setErledigt((s) => new Set(s).add(i));
+  const log = (titel: string, text: string) => ({ category: 'roll' as const, title: titel, description: `${text} (${a.quelle})` });
+
+  const knopf = (f: Folge, i: number): React.ReactNode => {
+    if (!session || !ctx) return null;
+    const aus = erledigt.has(i);
+    switch (f.art) {
+      case 'schaden': {
+        const text = f.wuerfel ? f.wuerfel : `${folgeBetrag(f, eg)}`;
+        if (!f.wuerfel && folgeBetrag(f, eg) <= 0) return null;
+        return <Knopf eng art="gefahr" className="text-xs" disabled={aus} data-testid="auswirkung-schaden" onClick={() => {
+          const n = f.wuerfel ? wuerfelAusdruck(f.wuerfel) : folgeBetrag(f, eg);
+          session.logAndDispatch({ type: 'PLAY_TAKE_DAMAGE', payload: { kind: f.schadensart === 'betaeubung' ? 'exhausted' : 'consumed', amount: n, maxLP: ctx.calc.maxLP } },
+            { ...log(`${fertigkeit}: ${stufe.toLowerCase()}`, `${text}${f.wuerfel ? ` = ${n}` : ''} ${f.schadensart === 'betaeubung' ? 'Betäubungsschaden' : 'Schaden'}`), category: 'damage', badge: { text: `−${n} LP`, variant: 'danger' } });
+          fertig(i);
+        }}>{text} {f.schadensart === 'betaeubung' ? 'Betäubungsschaden' : 'Schaden'} anwenden</Knopf>;
+      }
+      case 'zustand':
+        return <Knopf eng art="gefahr" className="text-xs" disabled={aus} data-testid="auswirkung-zustand" onClick={() => {
+          const key = f.zustand === 'liegend' ? KAMPFPOSITION_LIEGEND : f.zustandName!;
+          session.logAndDispatch({ type: 'PLAY_ADD_CONDITION', payload: { id: generateId(), key, level: f.stufe, note: `${fertigkeit}: ${stufe.toLowerCase()}` } },
+            { ...log(`${fertigkeit}: ${stufe.toLowerCase()}`, `${key}${f.stufe ? ` ${f.stufe}` : ''}`), category: 'condition' });
+          fertig(i);
+        }}>{f.zustand === 'liegend' ? 'Liegend' : f.zustandName}{f.stufe ? ` ${f.stufe}` : ''} anwenden</Knopf>;
+      case 'folgeprobe': {
+        const sw = folgeSchwierigkeit(f, eg);
+        return f.folgeFertigkeit ? <Knopf eng className="text-xs" data-testid="auswirkung-folgeprobe" onClick={() => session.openFolgeprobe(f.folgeFertigkeit!, sw)}>
+          {f.folgeFertigkeit} gegen {sw}{f.einmalig ? ' (einmal)' : ''}</Knopf> : null;
+      }
+      case 'wiederholung':
+        return onWiederholen ? <Knopf eng className="text-xs" data-testid="auswirkung-wiederholen" onClick={() => onWiederholen(f.malus ?? 0, !!f.kumulativ)}>
+          Erneut versuchen ({f.malus}{f.kumulativ ? ', kumulativ' : ''}{f.warten_ticks ? `, nach ${f.warten_ticks} Ticks` : ''})</Knopf> : null;
+      case 'bonus': {
+        const wert = f.je_negativem_eg ? folgeBetrag(f, eg) : (f.wert ?? 0);
+        if (!wert) return null;
+        const fs = f.bonusFertigkeiten ?? [];
+        return <Knopf eng art={wert > 0 ? 'erholung' : 'gefahr'} className="text-xs" disabled={aus} data-testid="auswirkung-bonus" onClick={() => {
+          ctx.dispatch({ type: 'PLAY_FELDER', payload: { vorgemerkteBoni: [...(ctx.state.playState.vorgemerkteBoni ?? []),
+            { id: generateId(), quelle: `${fertigkeit} ${stufe.toLowerCase()}`, wert, dauer: f.dauer ?? 'einmalig', fertigkeiten: fs, bedingung: f.bedingung }] } });
+          fertig(i);
+        }}>{wert > 0 ? `+${wert}` : wert} merken ({fs.length ? fs.join(', ') : 'passende Probe'}; {DAUER[f.dauer ?? 'einmalig']})</Knopf>;
+      }
+      default: return null;
+    }
+  };
+
+  const gelingt = a.folgen.some((f) => f.art === 'gilt_als_gelungen');
+  return (
+    <div className="mt-2 rounded-knopf border border-rahmen bg-erhoeht px-3 py-2 text-xs text-schrift space-y-1.5" data-testid="auswirkung">
+      <div><span className="font-bold">{stufe}:</span> {a.text} <span className="text-leise">({a.quelle})</span></div>
+      {gelingt && <div className="font-bold" data-testid="auswirkung-gelingt">Das Vorhaben gelingt trotzdem.</div>}
+      <div className="flex flex-wrap gap-1.5">{a.folgen.map((f, i) => <React.Fragment key={i}>{knopf(f, i)}</React.Fragment>)}</div>
+    </div>
+  );
+};

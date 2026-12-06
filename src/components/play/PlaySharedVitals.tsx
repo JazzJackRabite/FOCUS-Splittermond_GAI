@@ -1,6 +1,7 @@
 import { heiltraenke, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
 import { fokusDurchZustaende, mitZustaenden, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
 import { alchemikaGrenze, gswImGelaende, schadensResistenzen } from '../../regelwerk/spieltisch';
+import { DAUER } from './SituativeBoni';
 import { alleZustaende, zustandHatStufe, zustandQuelle, zustandsverlauf } from '../../regelwerk/zustaende';
 import { Rauten, Knopf, Wahlknopf, Leistenknopf, Feldknopf } from '../../fundament';
 import React, { useState, useMemo } from 'react';
@@ -575,6 +576,13 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           </div>
         );
       })()}
+      {(playState.vorgemerkteBoni ?? []).map((b) => (
+        <div key={b.id} className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="vorgemerkter-bonus">
+          <span>{b.quelle}: {b.wert > 0 ? `+${b.wert}` : b.wert} auf {b.fertigkeiten.length ? b.fertigkeiten.join(', ') : 'eine passende Probe'} ({DAUER[b.dauer]}{b.bedingung ? `; ${b.bedingung}` : ''})</span>
+          <Knopf eng className="text-xs" aria-label={`${b.quelle} aufheben`}
+            onClick={() => dispatch({ type: 'PLAY_FELDER', payload: { vorgemerkteBoni: (playState.vorgemerkteBoni ?? []).filter((x) => x.id !== b.id) } })}>aufheben</Knopf>
+        </div>
+      ))}
       {(playState.tagesmali ?? []).map((t) => (
         <div key={t.id} className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="tagesmalus">
           <span>{t.quelle}: {t.wert} auf alle Proben bis Tagesende</span>

@@ -69,6 +69,8 @@ export interface RollModalConfig {
   onFailure?: () => void;
   probeOutcomeLabels?: { success: string; failure: string };
   behinderung?: number;
+  /** neu aufbauen (Folgeprobe aus einer Auswirkung) */
+  schluessel?: string;
   /** Meisterschaft Großmeister in dieser Fertigkeit (Schwelle 4, GRW S. 92) */
   grossmeister?: boolean;
   /** Aktive Abwehr oder Ausweichsprung (GRW S. 163–164): Ergebnis als erhöhter Widerstand bzw. Schadensminderung */
@@ -122,6 +124,8 @@ export interface PlaySessionContextType {
   openRollForAttr: (attrKey: string) => void;
   openRollForSkill: (skill: string, onSuccess?: () => void, successLabel?: string) => void;
   openRollForCombat: (skill: string) => void;
+  /** Folgeprobe mit vorgegebener Schwierigkeit (Auswirkung einer Probe) */
+  openFolgeprobe: (skill: string, schwierigkeit: number) => void;
   /** Aktive Abwehr bzw. Ausweichsprung: Möglichkeiten nach Ausrüstung und Fertigkeiten (GRW S. 163–164) */
   abwehrOptionen: () => AbwehrOption[];
   openAktiveAbwehr: (o: AbwehrOption, aktuellerWiderstand: number) => void;
@@ -390,6 +394,14 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     const isAffected = isSkillAffectedByBehinderung(skill);
     const beh = isAffected ? (totalHandicap ?? 0) : 0;
     setRollConfig({ skillName: skill, baseValue: total, onSuccess, successLabel, behinderung: beh, grossmeister: hatGrossmeister(state.masteries, skill) });
+  };
+
+  // Folgeprobe aus der Auswirkung einer Probe (GRW S. 106–139): neue Probe mit vorgegebener Schwierigkeit
+  const openFolgeprobe = (skill: string, schwierigkeit: number) => {
+    const total = getSkillTotal(skill);
+    if (total === null) return;
+    const beh = isSkillAffectedByBehinderung(skill) ? (totalHandicap ?? 0) : 0;
+    setRollConfig({ skillName: skill, baseValue: total, initialSchwierigkeit: schwierigkeit, behinderung: beh, grossmeister: hatGrossmeister(state.masteries, skill), schluessel: generateId() });
   };
 
   const openRollForCombat = (skill: string) => {
@@ -1039,6 +1051,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
         openRollForAttr,
         openRollForSkill,
         openRollForCombat,
+        openFolgeprobe,
         abwehrOptionen,
         openAktiveAbwehr,
         patzerAnwenden,
@@ -1072,6 +1085,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       {/* Global Roll Modal */}
       {rollConfig && (
         <RollModal
+          key={rollConfig.schluessel ?? 'probe'}
           skillName={rollConfig.skillName}
           baseValue={rollConfig.baseValue}
           woundPenalty={effectiveWoundPenalty}

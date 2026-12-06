@@ -27,6 +27,7 @@ import { erfolgsgrade, knappAlsMisserfolg, ohnePunkteBegrenzen, vergleich } from
 import { ProbenartWahl, ProbenartErgebnis, wirksameSchwierigkeit, type ProbenArt } from './Probenart';
 import { abwehrErhoehung, type AbwehrAnzeige } from '../../regelwerk/abwehr';
 import { AbwehrFolgen, abwehrStufe, knappBonus } from './AbwehrFolgen';
+import { AuswirkungAnzeige } from './AuswirkungAnzeige';
 import { resonanzFuer } from '../../regelwerk/resonanz';
 import { geheimeGaben, mondgabe } from '../../regelwerk/grwListen';
 import { splittergabe } from '../../regelwerk/schadenUndHeilung';
@@ -253,6 +254,7 @@ export const RollModal: React.FC<RollModalProps> = ({
   // Probe ohne Fertigkeitspunkte (GRW S. 18): höchstens 0 EG, außer bei geliehenen Punkten
   const ohnePunkte = fertigkeitspunkte === 0 && !leihArt;
   const [knappMisslungen, setKnappMisslungen] = useState(false);
+  const [wiederholt, setWiederholt] = useState(false);
   useEffect(() => setKnappMisslungen(false), [result]);
   const egFuer = (gesamt: number, p: boolean, t: boolean): number | undefined => {
     if (effS === null) return undefined;
@@ -314,6 +316,11 @@ export const RollModal: React.FC<RollModalProps> = ({
       setIsRolling(false);
       setResult(r);
 
+      // gemerkte Boni „einmal“ bzw. „nächste Probe“ sind verbraucht (GRW S. 106–139)
+      const verbraucht = new Set([...situativ.gewaehlt].filter((id) => id.startsWith('vorgemerkt:')).map((id) => id.slice('vorgemerkt:'.length)));
+      const vb = charCtx?.state.playState.vorgemerkteBoni ?? [];
+      if (wuerfelnder !== 'begleiter' && vb.some((b) => verbraucht.has(b.id) && (b.dauer === 'einmalig' || b.dauer === 'naechste')))
+        charCtx?.dispatch({ type: 'PLAY_FELDER', payload: { vorgemerkteBoni: vb.filter((b) => !(verbraucht.has(b.id) && (b.dauer === 'einmalig' || b.dauer === 'naechste'))) } });
       const currentEffMod = conditionMalusTotal + situativ.summe + extraModifier + (bonusApplied ? spPunkte : 0) + spellBonusTotal;
       const computedTotal = baseValue + r.result + currentEffMod;
       const computedEg = egFuer(computedTotal, r.isFumble, r.isCrit);
@@ -776,6 +783,17 @@ export const RollModal: React.FC<RollModalProps> = ({
                 beiSieg={beiSieg ? { label: beiSieg.label, aktion: () => { beiSieg.aktion(); onClose(); } } : undefined} />
             )}
 
+            {!abwehr && egResult && probenArt === 'einfach' && wuerfelnder !== 'begleiter' && (
+              <AuswirkungAnzeige fertigkeit={fertigkeit ?? skillName} differenz={egResult.differenz} eg={egResult.eg} patzer={egResult.hasFumbleModifier}
+                onWiederholen={(malus, kumulativ) => {
+                  // erneuter Versuch (GRW S. 106–139): Malus auf den Zusatz-Modifikator, kumulativ bei jedem weiteren Versuch
+                  if (!kumulativ && wiederholt) { setResult(null); return; }
+                  setWiederholt(true);
+                  setExtraModifier((m) => m + malus);
+                  setExtraModifierStr((x) => String((Number(x) || 0) + malus));
+                  setResult(null);
+                }} />
+            )}
             {abwehr && egResult && (() => {
               const gelungen = egResult.differenz >= 0 && !egResult.hasFumbleModifier;
               const sprung = abwehr.widerstand === 'Schaden';

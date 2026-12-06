@@ -1703,3 +1703,19 @@ und falscher Hand, Gelegenheitsangriff, Vielseitig nicht als zweite Waffe, Parie
 und Wattiert, Aktive Abwehr mit Schild 2 Ticks und knapp misslungen +1 mit 1W6 Betäubung, Schadensdialog 10 → 6 (Wattiert −2,
 Feuerresistenz −2). Korrektur: Eine verheerende Aktive Abwehr mit Zähigkeit galt als Nahkampf (Patzertabelle statt Erschöpft 3);
 Nahkampf sind jetzt nur Kampffertigkeiten des Pakets ohne Fernkampf (`istNahkampffertigkeit`).
+
+## Stand 78 (06.12.2026): Auswirkungen der Fertigkeiten (Schritt 5, Teil 1)
+
+Nach jeder einfachen Fertigkeitsprobe zeigt der Würfeldialog den Kasten „Auswirkungen“ der erreichten Stufe (verheerend bis
+herausragend) mit Fundstelle. Feste Folgen kommen aus der neuen Datenseite `Werkzeuge/regelpakete/auswirkungen_folgen.json`
+(57 Folgen bei 21 Fertigkeiten, jede mit Belegsatz; das Werkzeug prüft Satz, Zahlen und IDs) und werden zu Knöpfen:
+Schaden bzw. Betäubungsschaden (auch je negativem EG), Zustand (Erschöpft 2, liegend), Folgeprobe mit vorgegebener
+Schwierigkeit (Akrobatik/Athletik gegen 20 + negative EG, Jagdkunst → Naturkunde 20), erneuter Versuch mit Malus (kumulativ,
+ggf. nach 10 Ticks) und „merken“ für Boni und Mali mit Dauer (einmal, nächste Probe, Szene, Stunde, heute, 24 Stunden, bis
+aufgehoben). Gemerkte Boni stehen im Spielbereich mit „aufheben“; im Würfeldialog werden Mali vorausgewählt, Boni zum Anklicken
+angeboten; „einmal“ und „nächste Probe“ sind nach dem Wurf verbraucht; „Neuer Tag“ hebt die zeitlich begrenzten auf.
+„Knapp misslungen“ mit Gelingen (Akrobatik, Athletik, Entschlossenheit, Schwimmen, Tierführung, Überleben, Zähigkeit) zeigt
+„Das Vorhaben gelingt trotzdem“. Ohne feste Werte (Einstellung, Geld, Fortschrittspunkte, Sperren) bleibt es beim Text; das folgt
+mit den Abläufen in Stand 79. Neues Modul `regelwerk/auswirkungen.ts`.
+
+Tests: auswirkungen.test.tsx (7); 764 grün ohne Bücher, 826 mit Grimoires und Falldateien; Build.

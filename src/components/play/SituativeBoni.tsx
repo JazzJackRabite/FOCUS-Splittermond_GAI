@@ -9,6 +9,10 @@ import { sonderlagen, wassermalus, wirksameLichtstufe } from '../../regelwerk/ka
 import { lichtVerbesserung } from '../../regelwerk/staerkenfelder';
 import { sichtObergrenze } from '../../regelwerk/zustaende';
 import { heimlichkeitGk, heimlichkeitName } from '../../regelwerk/spieltisch';
+import { norm } from '../../regelwerk/bruecke';
+
+/** Dauer gemerkter Boni als Text */
+export const DAUER: Record<string, string> = { einmalig: 'einmal', naechste: 'nächste Probe', szene: 'diese Szene', stunde: 'eine Stunde', tag: 'heute', '24h': '24 Stunden', bis_aufgehoben: 'bis aufgehoben' };
 import { situativeBoni, zauberAnpassungen, zauberTypen, type KostenDelta, type SituativerBonus, type WurfArtKontext, type ZauberAnpassung } from '../../regelwerk/wirkungen';
 
 /**
@@ -26,6 +30,7 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
   const inventar = ctx?.state?.inventory;
   const masteries = ctx?.state?.masteries;
   const gk = ctx?.calc?.groessenklasse ?? null;
+  const vorgemerkt = ctx?.state?.playState?.vorgemerkteBoni;
   const umgebung = heldCtx?.state?.playState?.umgebung;
   const zustaende = heldCtx?.state?.playState?.conditions;
   const boni = useMemo(() => {
@@ -67,8 +72,13 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
     const gkWert = gk !== null && fertigkeit === heimlichkeitName(k) ? heimlichkeitGk(gk, k) : null;
     if (gkWert) gkB.push({ id: 'gk:heimlichkeit', quelle: `Größenklasse ${gk}`, wert: gkWert, text: gkWert > 0 ? `+${gkWert}` : String(gkWert), auto: true,
       bedingung: 'Modifikator der Größenklasse', beleg: 'Größenklasse (GRW S. 13)' });
-    return [...aus, ...rel, ...sp, ...um, ...gkB] as SituativerBonus[];
-  }, [gk, liste, art, fertigkeit, attribute, relikte, inventar, masteries, umgebung, zustaende, attributeDesWurfs?.join(','), ctx?.state?.strengthsList]);
+    // gemerkte Boni und Mali aus Auswirkungen früherer Proben (GRW S. 106–139): Mali gelten, Boni nur, wenn die Lage passt
+    const vb: (SituativerBonus & { auto?: boolean })[] = (vorgemerkt ?? [])
+      .filter((b) => !b.fertigkeiten.length || b.fertigkeiten.some((f) => norm(f) === norm(fertigkeit)))
+      .map((b) => ({ id: `vorgemerkt:${b.id}`, quelle: b.quelle, wert: b.wert, text: b.wert > 0 ? `+${b.wert}` : String(b.wert), auto: b.wert < 0,
+        bedingung: [b.bedingung, DAUER[b.dauer]].filter(Boolean).join('; '), beleg: b.quelle }));
+    return [...aus, ...rel, ...sp, ...um, ...gkB, ...vb] as SituativerBonus[];
+  }, [vorgemerkt, gk, liste, art, fertigkeit, attribute, relikte, inventar, masteries, umgebung, zustaende, attributeDesWurfs?.join(','), ctx?.state?.strengthsList]);
   const autoIds = boni.filter((b) => (b as { auto?: boolean }).auto).map((b) => b.id).join('|');
   const [gewaehlt, setGewaehlt] = useState<Set<string>>(() => new Set(autoIds ? autoIds.split('|') : []));
   useEffect(() => { if (autoIds) setGewaehlt((g) => new Set([...g, ...autoIds.split('|')])); }, [autoIds]);

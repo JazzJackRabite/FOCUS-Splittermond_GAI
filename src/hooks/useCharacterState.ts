@@ -1017,6 +1017,8 @@ export function baseCharacterReducer(
       // neuer Tag: Heilkunde-Proben wieder erlaubt (eine je Tag, GRW S. 139–141); der Bonus für die Ruhephase bleibt
       const hk = state.playState.heilkunde?.ruhephaseBonus ? { ruhephaseBonus: state.playState.heilkunde.ruhephaseBonus } : undefined;
       return { ...state, playState: { ...state.playState, ruhephasenTag: 0, heilkunde: hk, tagesmali: undefined,
+        // zeitlich begrenzte gemerkte Boni enden mit dem Tag (24 Stunden, Szene, Stunde: spätestens hier)
+        vorgemerkteBoni: (state.playState.vorgemerkteBoni ?? []).filter((b) => !['24h', 'tag', 'stunde', 'szene'].includes(b.dauer)),
         vergiftungen: state.playState.vergiftungen?.map(({ heilkunde: _h, ...v }) => v),
         krankheiten: state.playState.krankheiten?.map(({ heilkunde: _h, ...x }) => x) } };
     }

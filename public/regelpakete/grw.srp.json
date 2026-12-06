@@ -8434,6 +8434,56 @@
       "id": "grw:schwerpunkt:akrobatik:1",
       "text": "Akrobatik"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Verheerend": [
+      {
+       "art": "schaden",
+       "wuerfel": "2W6",
+       "schadensart": "echt",
+       "beleg": "Ein harter Sturz auf empfindliche Körperteile zusätzlich zu eventuellen anderen Auswirkungen ist die Folge (2W6 Schaden)"
+      },
+      {
+       "art": "zustand",
+       "zustand": "liegend",
+       "beleg": "der Abenteurer gilt außerdem als liegend."
+      }
+     ],
+     "Misslungen": [
+      {
+       "art": "folgeprobe",
+       "fertigkeit": "gleich",
+       "schwierigkeit": 20,
+       "je_negativem_eg": 1,
+       "einmalig": true,
+       "bedingung": "in einer gefährlichen Situation, nicht als Teil eines anderen Regelkomplexes",
+       "beleg": "steht dem Abenteurer eine einmalige weitere Probe auf Akrobatik (Schwierigkeit 20, erhöht um die negativen EG) zu, um sich noch einmal zu fangen."
+      }
+     ],
+     "Knapp misslungen": [
+      {
+       "art": "gilt_als_gelungen",
+       "beleg": "Das Vorhaben gelingt, aber der Akrobat holt sich ein paar Schrammen dabei."
+      },
+      {
+       "art": "schaden",
+       "wert": 1,
+       "schadensart": "echt",
+       "beleg": "Er erleidet 1 Punkt Schaden."
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "24h",
+       "fertigkeiten": [
+        "gleich"
+       ],
+       "bedingung": "in einer ähnlichen Situation",
+       "beleg": "Sollte er innerhalb der nächsten 24 Stunden in einer ähnlichen Situation eine Akrobatik-Probe ablegen müssen, erhält er durch seine Selbstsicherheit einen Bonus in Höhe von 3 Punkten auf diese Probe."
+      }
+     ]
     }
    }
   },
@@ -8562,6 +8612,48 @@
       "id": "grw:schwerpunkt:anfuehren:1",
       "text": "Anführen"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Verheerend": [
+      {
+       "art": "bonus",
+       "wert": -3,
+       "dauer": "naechste",
+       "fertigkeiten": [
+        "alle"
+       ],
+       "beleg": "Seine nächste Probe erleidet einen Malus in Höhe von 3 Punkten."
+      },
+      {
+       "art": "bonus",
+       "wert": -3,
+       "dauer": "tag",
+       "fertigkeiten": [
+        "gleich"
+       ],
+       "beleg": "Außerdem bekommen alle Anführen-Proben an diesem Tag einen Malus in Höhe von 3 Punkten."
+      }
+     ],
+     "Knapp misslungen": [
+      {
+       "art": "wiederholung",
+       "malus": -3,
+       "kumulativ": true,
+       "beleg": "kann diesen aber mit einer erneuten Probe bei einem kumulativen Malus in Höhe von 3 Punkten ausgleichen."
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "szene",
+       "fertigkeiten": [
+        "gleich"
+       ],
+       "bedingung": "auf das gleiche Ziel",
+       "beleg": "Jede weitere Anführen-Probe auf das gleiche Ziel (z.B. seine Truppe) erhält in dieser Szene einen Bonus in Höhe von 3 Punkten."
+      }
+     ]
     }
    }
   },
@@ -8627,6 +8719,29 @@
       "id": "grw:schwerpunkt:arkane-kunde:1",
       "text": "Arkane Kunde"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Knapp misslungen": [
+      {
+       "art": "wiederholung",
+       "malus": -3,
+       "kumulativ": true,
+       "warten_ticks": 10,
+       "beleg": "Nach Ablauf von 10 Ticks kann er einen erneuten Versuch mit einem kumulativen Malus in Höhe von 3 Punkten wagen."
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "einmalig",
+       "fertigkeiten": [
+        "alle"
+       ],
+       "bedingung": "folgende Probe, z. B. zum Bannen eines Zaubers",
+       "beleg": "die ihm auf eine folgende Probe, z.B. zum Bannen eines Zaubers, einen Bonus in Höhe von 3 Punkten bringen."
+      }
+     ]
     }
    }
   },
@@ -8752,6 +8867,42 @@
       "id": "grw:schwerpunkt:athletik:1",
       "text": "Athletik"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Misslungen": [
+      {
+       "art": "folgeprobe",
+       "fertigkeit": "gleich",
+       "schwierigkeit": 20,
+       "je_negativem_eg": 1,
+       "bedingung": "in einer gefährlichen Situation",
+       "beleg": "In einer gefährlichen Situation steht dem Abenteurer eine Probe auf Athletik (Schwierigkeit 20, erhöht um die negativen EG) zu, um sich zu fangen."
+      }
+     ],
+     "Knapp misslungen": [
+      {
+       "art": "gilt_als_gelungen",
+       "beleg": "Das Vorhaben gelingt, aber der Abenteurer holt sich ein paar Schrammen und erleidet 1 Punkt Schaden."
+      },
+      {
+       "art": "schaden",
+       "wert": 1,
+       "schadensart": "echt",
+       "beleg": "Das Vorhaben gelingt, aber der Abenteurer holt sich ein paar Schrammen und erleidet 1 Punkt Schaden."
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "24h",
+       "fertigkeiten": [
+        "gleich"
+       ],
+       "bedingung": "in einer ähnlichen Situation",
+       "beleg": "Sollte er binnen 24 Stunden in einer ähnlichen Situation eine Athletik-Probe ablegen, erhält er durch seine Selbstsicherheit einen Bonus in Höhe von 3 Punkten."
+      }
+     ]
     }
    }
   },
@@ -9267,6 +9418,41 @@
       "id": "grw:schwerpunkt:darbietung:1",
       "text": "Darbietung"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Misslungen": [
+      {
+       "art": "bonus",
+       "wert": 0,
+       "je_negativem_eg": -1,
+       "dauer": "szene",
+       "fertigkeiten": [
+        "alle"
+       ],
+       "bedingung": "soziale Fertigkeiten gegenüber dem Publikum",
+       "beleg": "Für je einen negativen EG erhält der Abenteurer einen Malus in Höhe von 1 Punkt auf soziale Fertigkeiten gegenüber dem Publikum in der laufenden Szene."
+      }
+     ],
+     "Knapp misslungen": [
+      {
+       "art": "wiederholung",
+       "malus": -3,
+       "kumulativ": false,
+       "beleg": "kann eine erneute Probe mit einem Malus in Höhe von 3 Punkten versuchen."
+      }
+     ],
+     "Gelungen": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "szene",
+       "fertigkeiten": [
+        "alle"
+       ],
+       "bedingung": "soziale Fertigkeiten, um die Stimmung des Publikums zu beeinflussen (einfache Aufführung halbiert, komplexe verdoppelt)",
+       "beleg": "Will er die Stimmung des Publikums beeinflussen, erhält er einen Bonus in Höhe von 3 Punkten auf soziale Fertigkeiten innerhalb der Szene."
+      }
+     ]
     }
    }
   },
@@ -9350,6 +9536,30 @@
       "id": "grw:schwerpunkt:diplomatie:1",
       "text": "Diplomatie"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Knapp misslungen": [
+      {
+       "art": "wiederholung",
+       "malus": -3,
+       "kumulativ": false,
+       "beleg": "kann diesen aber mit einer erneuten Probe mit einem Malus in Höhe von 3 Punkten eventuell ausgleichen."
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "szene",
+       "fertigkeiten": [
+        "grw:fertigkeit:darbietung",
+        "grw:fertigkeit:diplomatie",
+        "grw:fertigkeit:redegewandtheit"
+       ],
+       "bedingung": "je nach Spielleiterentscheid",
+       "beleg": "Je nach Spielleiterentscheid erhält er einen Bonus in Höhe von 3 Punkten auf die Fertigkeiten Darbietung, Diplomatie und Redegewandtheit für die laufende Szene"
+      }
+     ]
     }
    }
   },
@@ -9496,6 +9706,43 @@
       "id": "grw:schwerpunkt:empathie:1",
       "text": "Empathie"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Verheerend": [
+      {
+       "art": "bonus",
+       "wert": -5,
+       "dauer": "bis_aufgehoben",
+       "fertigkeiten": [
+        "gleich"
+       ],
+       "bedingung": "gegen dieselbe Person, bis das Gegenteil bewiesen ist",
+       "beleg": "Bis ihm das Gegenteil bewiesen wird, erhält er einen Malus in Höhe von 5 Punkten auf weitere Empathie-Proben gegen jemanden."
+      }
+     ],
+     "Knapp misslungen": [
+      {
+       "art": "wiederholung",
+       "malus": -3,
+       "kumulativ": true,
+       "beleg": "Er kann die Probe mit einem kumulativen Malus in Höhe von 3 Punkten wiederholen."
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "24h",
+       "fertigkeiten": [
+        "grw:fertigkeit:empathie",
+        "grw:fertigkeit:diplomatie",
+        "grw:fertigkeit:entschlossenheit",
+        "grw:fertigkeit:redegewandtheit"
+       ],
+       "bedingung": "gegen denselben Gesprächspartner",
+       "beleg": "Er erhält für die nächsten 24 Stunden einen Bonus in Höhe von 3 Punkten auf Empathie, Diplomatie, Entschlossenheit und Redegewandtheit gegen seinen Gesprächspartner."
+      }
+     ]
     }
    }
   },
@@ -9559,6 +9806,43 @@
       "id": "grw:schwerpunkt:entschlossenheit:1",
       "text": "Entschlossenheit"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Verheerend": [
+      {
+       "art": "zustand",
+       "zustand": "grw:zustand:erschoepft",
+       "stufe": 2,
+       "beleg": "Neben den Auswirkungen für die misslungene Probe erhält er den Zustand Erschöpft 2."
+      }
+     ],
+     "Knapp misslungen": [
+      {
+       "art": "gilt_als_gelungen",
+       "beleg": "Der Abenteurer kann sich mit Hilfe seiner Entschlossenheit durchsetzen, doch ist sein Wille angeschlagen."
+      },
+      {
+       "art": "bonus",
+       "wert": -3,
+       "dauer": "stunde",
+       "fertigkeiten": [
+        "gleich"
+       ],
+       "beleg": "Weitere Entschlossenheit-Proben innerhalb der nächsten Stunde erhalten einen Malus in Höhe von 3 Punkten."
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "24h",
+       "fertigkeiten": [
+        "gleich"
+       ],
+       "bedingung": "gegen den gleichen Verursacher",
+       "beleg": "weitere Entschlossenheit-Proben gegen den gleichen Verursacher (z.B. gegen weitere Beherrschungszauber des gleichen Zauberers) erhalten für die nächsten 24 Stunden einen Bonus in Höhe von 3 Punkten."
+      }
+     ]
     }
    }
   },
@@ -10180,6 +10464,29 @@
       "id": "grw:schwerpunkt:geschichte-und-mythen:1",
       "text": "Geschichte und Mythen"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Knapp misslungen": [
+      {
+       "art": "wiederholung",
+       "malus": -3,
+       "kumulativ": true,
+       "warten_ticks": 10,
+       "beleg": "Nach Ablauf von 10 Ticks kann er einen erneuten Versuch mit einem kumulativen Malus in Höhe von 3 Punkten wagen."
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "einmalig",
+       "fertigkeiten": [
+        "alle"
+       ],
+       "bedingung": "passende Probe, z. B. Darbietung zum Erzählen der Geschichte",
+       "beleg": "Er erhält einen einmaligen Bonus in Höhe von 3 Punkten auf eine passende Probe"
+      }
+     ]
     }
    }
   },
@@ -10619,6 +10926,40 @@
       "id": "grw:schwerpunkt:heimlichkeit:1",
       "text": "Heimlichkeit"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Verheerend": [
+      {
+       "art": "bonus",
+       "wert": -5,
+       "dauer": "szene",
+       "fertigkeiten": [
+        "gleich"
+       ],
+       "beleg": "Weitere Versuche, die Fertigkeit Heimlichkeit zu nutzen, erleiden in dieser Szene einen Malus in Höhe von 5 Punkten."
+      }
+     ],
+     "Knapp misslungen": [
+      {
+       "art": "wiederholung",
+       "malus": -3,
+       "kumulativ": false,
+       "beleg": "Er kann die Probe wiederholen, erhält aber einen Malus in Höhe von 3 Punkten."
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "naechste",
+       "fertigkeiten": [
+        "grw:fertigkeit:heimlichkeit",
+        "grw:fertigkeit:fingerfertigkeit"
+       ],
+       "bedingung": "sofern sich die Handlung aus der Heimlichkeit herleitet (auch der nächste Angriff)",
+       "beleg": "Die nächste Heimlichkeit- oder Fingerfertigkeit-Probe oder der nächste Angriff in dieser Szene erhalten einen Bonus in Höhe von 3 Punkten, sofern sich die Handlung aus der Heimlichkeit herleitet."
+      }
+     ]
     }
    }
   },
@@ -10895,6 +11236,29 @@
       "id": "grw:schwerpunkt:jagdkunst:1",
       "text": "Jagdkunst"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Knapp misslungen": [
+      {
+       "art": "folgeprobe",
+       "fertigkeit": "grw:fertigkeit:naturkunde",
+       "schwierigkeit": 20,
+       "bei_erfolg_gelungen": true,
+       "beleg": "Wenn ihm sofort eine Probe auf Naturkunde (Schwierigkeit 20) gelingt, kann er das nötige Detail nachbessern und die Probe gilt als gelungen."
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "einmalig",
+       "fertigkeiten": [
+        "alle"
+       ],
+       "bedingung": "passende Probe, z. B. ein Schuss auf das Jagdwild",
+       "beleg": "Er erhält einen einmaligen Bonus in Höhe von 3 Punkten auf eine passende Probe"
+      }
+     ]
     }
    }
   },
@@ -11203,6 +11567,29 @@
       "id": "grw:schwerpunkt:laenderkunde:1",
       "text": "Länderkunde"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Knapp misslungen": [
+      {
+       "art": "wiederholung",
+       "malus": -3,
+       "kumulativ": true,
+       "warten_ticks": 10,
+       "beleg": "Nach Ablauf von 10 Ticks kann er einen erneuten Versuch mit einem kumulativen Malus in Höhe von 3 Punkten wagen."
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "einmalig",
+       "fertigkeiten": [
+        "alle"
+       ],
+       "bedingung": "passende Probe",
+       "beleg": "Er erhält einen einmaligen Bonus in Höhe von 3 Punkten auf eine passende Probe"
+      }
+     ]
     }
    }
   },
@@ -11430,6 +11817,29 @@
       "id": "grw:schwerpunkt:naturkunde:1",
       "text": "Naturkunde"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Knapp misslungen": [
+      {
+       "art": "wiederholung",
+       "malus": -3,
+       "kumulativ": true,
+       "warten_ticks": 10,
+       "beleg": "Nach Ablauf von 10 Ticks kann er einen erneuten Versuch mit einem kumulativen Malus in Höhe von 3 Punkten wagen."
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "einmalig",
+       "fertigkeiten": [
+        "alle"
+       ],
+       "bedingung": "passende Probe, z. B. das Zähmen eines Tieres",
+       "beleg": "Er erhält einen einmaligen Bonus in Höhe von 3 Punkten auf eine passende Probe"
+      }
+     ]
     }
    }
   },
@@ -11671,6 +12081,16 @@
       "id": "grw:schwerpunkt:redegewandtheit:1",
       "text": "Redegewandtheit"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Knapp misslungen": [
+      {
+       "art": "wiederholung",
+       "malus": -3,
+       "kumulativ": true,
+       "beleg": "kann diesen aber mit einer erneuten Probe mit einem kumulativen Malus in Höhe von 3 Punkten ausgleichen."
+      }
+     ]
     }
    }
   },
@@ -12110,6 +12530,20 @@
       "id": "grw:schwerpunkt:schloesser-und-fallen:1",
       "text": "Schlösser und Fallen"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Verheerend": [
+      {
+       "art": "bonus",
+       "wert": -2,
+       "dauer": "bis_aufgehoben",
+       "fertigkeiten": [
+        "gleich"
+       ],
+       "bedingung": "weitere Versuche an diesem Schloss",
+       "beleg": "er erhält auf weitere Versuche, das Schloss zu öffnen, einen Malus in Höhe von 2 Punkten."
+      }
+     ]
     }
    }
   },
@@ -12455,6 +12889,37 @@
        "text": "Die Schwimmgeschwindigkeit eines menschenähnlichen Abenteurers beträgt 1 (bei weniger als 6 Schwimmen-Punkten) bzw. 2 (bei 6 und mehr Schwimmen-Punkten)."
       }
      ]
+    },
+    "auswirkungen_strukturiert": {
+     "Verheerend": [
+      {
+       "art": "schaden",
+       "wuerfel": "2W6",
+       "schadensart": "echt",
+       "beleg": "Er erhält 2W6 Schaden und kann keine weitere Schwimmen-Handlung ausführen, bis er sich eine Ruhephase lang ausgeruht hat."
+      }
+     ],
+     "Misslungen": [
+      {
+       "art": "schaden",
+       "wert": 0,
+       "je_negativem_eg": 3,
+       "schadensart": "betaeubung",
+       "beleg": "Der Schwimmer geht kurz unter und erleidet 3 Punkte Betäubungsschaden pro negativem Erfolgsgrad."
+      }
+     ],
+     "Knapp misslungen": [
+      {
+       "art": "gilt_als_gelungen",
+       "beleg": "Der Schwimmer erreicht sein Ziel, erleidet aber durch Ermüdung 1W6 Punkte Betäubungsschaden."
+      },
+      {
+       "art": "schaden",
+       "wuerfel": "1W6",
+       "schadensart": "betaeubung",
+       "beleg": "Der Schwimmer erreicht sein Ziel, erleidet aber durch Ermüdung 1W6 Punkte Betäubungsschaden."
+      }
+     ]
     }
    }
   },
@@ -12781,6 +13246,20 @@
       "id": "grw:schwerpunkt:strassenkunde:1",
       "text": "Straßenkunde"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "naechste",
+       "fertigkeiten": [
+        "alle"
+       ],
+       "bedingung": "nächste Probe im Zusammenhang mit der Suche",
+       "beleg": "Auf seine nächste Probe im Zusammenhang mit seiner Suche erhält er einen Bonus in Höhe von 3 Punkten."
+      }
+     ]
     }
    }
   },
@@ -12844,6 +13323,32 @@
       "id": "grw:schwerpunkt:tierfuehrung:1",
       "text": "Tierführung"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Knapp misslungen": [
+      {
+       "art": "gilt_als_gelungen",
+       "beleg": "dann tut das Tier aber, was er will."
+      },
+      {
+       "art": "schaden",
+       "wert": 1,
+       "schadensart": "echt",
+       "beleg": "Der Abenteurer erleidet 1 Punkt Schaden (durch einen Kratzer, einen Biss oder ähnliches)"
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 2,
+       "dauer": "szene",
+       "fertigkeiten": [
+        "gleich"
+       ],
+       "bedingung": "in der gegebenen Situation",
+       "beleg": "dass er auf alle weiteren Tierführung-Proben in der gegebenen Situation einen Bonus in Höhe von 2 Punkten erhält."
+      }
+     ]
     }
    }
   },
@@ -13059,6 +13564,32 @@
       "id": "grw:schwerpunkt:ueberleben:1",
       "text": "Überleben"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Knapp misslungen": [
+      {
+       "art": "gilt_als_gelungen",
+       "beleg": "aber die Probe gilt als knapp gelungen."
+      },
+      {
+       "art": "schaden",
+       "wert": 2,
+       "schadensart": "betaeubung",
+       "beleg": "Er erleidet 2 Punkte Betäubungsschaden, aber die Probe gilt als knapp gelungen."
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "einmalig",
+       "fertigkeiten": [
+        "alle"
+       ],
+       "bedingung": "passende Probe, z. B. Kräutersuche oder Jagd",
+       "beleg": "Er erhält einen einmaligen Bonus in Höhe von 3 Punkten auf eine passende Probe"
+      }
+     ]
     }
    }
   },
@@ -13521,6 +14052,17 @@
       "id": "grw:schwerpunkt:wahrnehmung:1",
       "text": "Wahrnehmung"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Knapp misslungen": [
+      {
+       "art": "wiederholung",
+       "malus": -3,
+       "kumulativ": true,
+       "warten_ticks": 10,
+       "beleg": "Nach Ablauf von 10 Ticks kann er einen erneuten Versuch mit einem kumulativen Malus in Höhe von 3 Punkten wagen."
+      }
+     ]
     }
    }
   },
@@ -13927,6 +14469,40 @@
       "id": "grw:schwerpunkt:zaehigkeit:1",
       "text": "Zähigkeit"
      }
+    },
+    "auswirkungen_strukturiert": {
+     "Verheerend": [
+      {
+       "art": "zustand",
+       "zustand": "grw:zustand:erschoepft",
+       "stufe": 2,
+       "beleg": "Neben den Auswirkungen für die misslungene Probe erhält er den Zustand Erschöpft 2."
+      }
+     ],
+     "Knapp misslungen": [
+      {
+       "art": "gilt_als_gelungen",
+       "beleg": "Der Abenteurer widersteht der Anstrengung, muß aber den Preis dafür zahlen."
+      },
+      {
+       "art": "schaden",
+       "wuerfel": "1W6",
+       "schadensart": "echt",
+       "beleg": "Er erleidet 1W6 Punkte Schaden."
+      }
+     ],
+     "Herausragend": [
+      {
+       "art": "bonus",
+       "wert": 3,
+       "dauer": "24h",
+       "fertigkeiten": [
+        "gleich"
+       ],
+       "bedingung": "aus dem gleichen Anlass",
+       "beleg": "Muss er innerhalb der nächsten 24 Stunden ein weiteres Mal aus dem gleichen Anlass eine Zähigkeit-Probe ablegen, erhält er einen Bonus in Höhe von 3 Punkten auf diese Probe."
+      }
+     ]
     }
    }
   },

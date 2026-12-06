@@ -125,6 +125,17 @@ export interface StatusCondition {
   tagesmalus?: number;
 }
 
+/** Gemerkter Bonus oder Malus aus der Auswirkung einer Probe (GRW S. 106–139); wird bei passenden Proben angeboten */
+export interface VorgemerkterBonus {
+  id: string;
+  quelle: string;
+  wert: number;
+  dauer: 'einmalig' | 'naechste' | 'szene' | 'stunde' | 'tag' | '24h' | 'bis_aufgehoben';
+  /** Fertigkeiten (Namen im Editor); leer = jede passende Probe */
+  fertigkeiten: string[];
+  bedingung?: string;
+}
+
 /** Malus auf alle Proben bis Tagesende (z. B. Aktive Abwehr mit Entschlossenheit verheerend, GRW S. 138) */
 export interface Tagesmalus { id: string; quelle: string; wert: number }
 
@@ -137,6 +148,8 @@ export interface PlayState {
   conditions: StatusCondition[];
   /** Mali auf alle Proben bis Tagesende; „Neuer Tag“ hebt sie auf */
   tagesmali?: Tagesmalus[];
+  /** gemerkte Boni und Mali aus Auswirkungen; „Neuer Tag“ hebt die zeitlich begrenzten auf */
+  vorgemerkteBoni?: VorgemerkterBonus[];
   /** hilfreiche Alchemika seit der letzten Ruhephase (Begrenzung KON + 2, GRW S. 144) */
   alchemikaSeitRuhe?: number;
   tempHP: number;      // Total temporary HP granted
@@ -475,7 +488,7 @@ export type CharacterAction =
   | { type: 'PLAY_SET_SPLITTER'; payload: number }
   | { type: 'PLAY_ADD_CONDITION'; payload: StatusCondition }
   /** Einzelne Felder des Spielzustands setzen (Zaubersperre, Widerstand, beiseitegelegte Würfel …) */
-  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung' | 'heilkunde' | 'alchemikaSeitRuhe' | 'tagesmali'>> }
+  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung' | 'heilkunde' | 'alchemikaSeitRuhe' | 'tagesmali' | 'vorgemerkteBoni'>> }
   | { type: 'PLAY_REMOVE_CONDITION'; payload: { id: string } }
   | { type: 'PLAY_DIVINE_MERCY'; payload: { maxLP: number } }
   | { type: 'PLAY_ADD_TEMP_HP'; payload: { amount: number } }
