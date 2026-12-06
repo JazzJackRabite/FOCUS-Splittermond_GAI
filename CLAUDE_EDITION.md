@@ -1747,3 +1747,11 @@ sich die Einstellung des Gegenübers als Modifikator wählen. Neues Modul `regel
 Noch offen: Reisekosten und Zonen der Überlandreisen (GRW S. 152–154).
 
 Tests: anwendungen.test.tsx (10); 775 grün ohne Bücher, 837 mit Grimoires und Falldateien; Build.
+
+### Stand 79.1 (06.12.2026): Fortschrittspunkte nicht unter null
+
+Online-Prüfung von Stand 79: Ein misslungener Kletterversuch mit −3 EG bei 0 Fortschrittspunkten trug „0 → −3 FP“ ein. Verlieren
+kann man nur vorhandene Punkte; der Stand einer erweiterten Probe sinkt jetzt höchstens auf 0 (gilt auch für die allgemeine
+Regel). Geprüft online: Springen (Weite 3,5 m bei GK 5 → 25, Anlauf 3 m → +3), Klettern (10 m → 4 FP, eigener Fortschritt),
+Handeln und Feilschen vergleichend (EG 2/3/4 → 15/20/25 %), Einstellung (Freundlich → +6), Artefakt identifizieren
+(mit und ohne Artefaktkunde).

@@ -56,6 +56,7 @@ describe('Daten der Anwendungen', () => {
     expect(erweiterteProbeEintragen(p, erfolgsgrade(19, 20), undefined, 1)).toEqual({ fp: 3, proben: 2 });
     expect(erweiterteProbeEintragen(p, erfolgsgrade(19, 20))).toEqual({ fp: 2, proben: 2 });
     expect(erweiterteProbeEintragen(p, erfolgsgrade(5, 20), undefined, 4).gescheitert).toBe(true);
+    expect(erweiterteProbeEintragen(p, erfolgsgrade(12, 20), undefined, -3).fp).toBe(0);
   });
 });
 

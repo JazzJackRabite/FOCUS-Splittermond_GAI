@@ -176,7 +176,7 @@ export function erweiterteProbeEintragen<T extends { fp: number; proben: number;
   if (!f0) return p;
   // eigene Fortschrittsregel einer Anwendung (Klettern, Tauchen, Schlösser, Spuren verfolgen), außer beim Verlust aller Punkte
   const f = delta !== undefined && delta !== null && !f0.allesVerloren ? { ...f0, delta } : f0;
-  return f.allesVerloren ? { ...p, fp: 0, proben: p.proben + 1, gescheitert: true } : { ...p, fp: p.fp + f.delta, proben: p.proben + 1 };
+  return f.allesVerloren ? { ...p, fp: 0, proben: p.proben + 1, gescheitert: true } : { ...p, fp: Math.max(0, p.fp + f.delta), proben: p.proben + 1 }; // verlieren kann man nur vorhandene Punkte
 }
 
 export interface VergleichsRegeln { triumphBonus: number; patzerMalus: number; gleichstand: string[] }

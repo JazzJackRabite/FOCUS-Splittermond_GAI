@@ -198,7 +198,7 @@ export const ProbenartErgebnis: React.FC<ErgebnisProps> = ({ art, total, schwier
       <div className="text-lg font-bold text-schrift">{f.allesVerloren ? 'Verheerend: alle Fortschrittspunkte verloren' : `Fortschritt: ${zahlStr(f.delta)} FP`}</div>
       {!schonEingetragen && !p.gescheitert && (
         <Knopf eng data-testid="erweitert-eintragen" onClick={() => { setze(liste.map((x) => (x.id === p.id ? erweiterteProbeEintragen(x, e, undefined, awDelta) : x))); setEingetragen(wurf); }}>
-          Eintragen ({p.fp} → {f.allesVerloren ? 0 : p.fp + f.delta} FP)
+          Eintragen ({p.fp} → {f.allesVerloren ? 0 : Math.max(0, p.fp + f.delta)} FP)
         </Knopf>
       )}
       {schonEingetragen && <div className="text-xs text-leise">Eingetragen: {p.fp}/{p.zielFp} FP nach {p.proben} Proben{p.gegnerFp !== undefined ? `, Kontrahent ${p.gegnerFp} FP` : ''}.</div>}
