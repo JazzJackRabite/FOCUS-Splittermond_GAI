@@ -1728,3 +1728,22 @@ verheerend (Erschöpft 2), Heimlichkeit verheerend (−5 für die Szene gemerkt,
 Geschichte & Mythen herausragend (+3 einmal, bei Darbietung angeboten). Korrektur: Ein einmaliger gemerkter Bonus wurde schon
 beim Wurf ausgetragen und fehlte dadurch im angezeigten Ergebnis; jetzt wird er erst beim Schließen des Dialogs verbraucht.
 Test in auswirkungen.test.tsx.
+
+## Stand 79 (06.12.2026): Abläufe einzelner Anwendungen (Schritt 5, Teil 2)
+
+Im Würfeldialog des Helden steht bei Fertigkeiten mit festem Ablauf die Zeile „Anwendung“. Die Abläufe kommen aus der neuen
+Datenseite `Werkzeuge/regelpakete/anwendungen_folgen.json` (21 Abläufe bei 11 Fertigkeiten, jede Angabe mit Belegsatz aus dem
+Anwendungstext; das Werkzeug prüft Satz, Zahlen und IDs und löst „wie Athletik“ u. Ä. auf; Paketfeld `anwendungen_strukturiert`):
+Schwierigkeit nach Tabelle (Balancieren, Kraftakt, Klettern, Hindernisse, Spuren verfolgen, Umschiffen, Schlösser mit
+benötigten FP), Springen mit Weite (frei bis zur halben Größenklasse, +5 je 50 cm) und Anlauf (+1 je Meter, höchstens +5),
+erweiterte Proben mit Fortschrittspunkten aus Höhe oder Strecke (Klettern 3 m, Tauchen 3 m, Spuren ½ km) und eigenem
+Fortschritt je Stufe (knapp misslungen beim Klettern 1 FP und 1 Schaden statt 0 FP), Luft anhalten (KON × 30 Sekunden, dann
+Proben ab 15, je +5), Artefakt identifizieren (23 + 2 × Qualität, nur mit der Meisterschaft Artefaktkunde). Nach dem Wurf zeigt
+der Kasten den Text der Anwendung mit ihren Folgen, neu auch als Ergebnis (Preis beim Handeln 5 % + 5 % je EG bis 50 %,
+Tagesrationen bei der Nahrungssuche, Strecke und Zeit beim Schwimmen, Tage bei der Wettervorhersage); Handeln und Feilschen
+läuft als vergleichende Probe. Neu im Paket: Regel „Interaktion und Einstellung“ (GRW S. 145–146, im Datenbestand fehlend) mit
+der Tabelle Einstellung (−8 bis +8) und den sozialen Konflikten; bei Anführen, Diplomatie, Empathie und Redegewandtheit lässt
+sich die Einstellung des Gegenübers als Modifikator wählen. Neues Modul `regelwerk/anwendungen.ts`.
+Noch offen: Reisekosten und Zonen der Überlandreisen (GRW S. 152–154).
+
+Tests: anwendungen.test.tsx (10); 775 grün ohne Bücher, 837 mit Grimoires und Falldateien; Build.

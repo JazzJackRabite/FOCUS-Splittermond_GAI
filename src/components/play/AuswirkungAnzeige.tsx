@@ -7,6 +7,7 @@ import { Knopf } from '../../fundament';
 import { CharacterContext } from '../../context/CharacterContext';
 import { usePlaySessionOptional } from '../../context/PlaySessionContext';
 import { auswirkung, ergebnisStufe, folgeBetrag, folgeSchwierigkeit, type Folge } from '../../regelwerk/auswirkungen';
+import { anwendung, anwendungsFolgen, ergebnisWert } from '../../regelwerk/anwendungen';
 import { wuerfelAusdruck } from '../../regelwerk/patzer';
 import { KAMPFPOSITION_LIEGEND } from '../../regelwerk/zustaende';
 import { generateId } from '../../utils/id';
@@ -19,12 +20,23 @@ export const AuswirkungAnzeige: React.FC<{
   patzer: boolean;
   /** erneuter Versuch: Malus auf den Zusatz-Modifikator und Wurf zurücksetzen */
   onWiederholen?: (malus: number, kumulativ: boolean) => void;
-}> = ({ fertigkeit, differenz, eg, patzer, onWiederholen }) => {
+  /** gewählte Anwendung mit eigenem Ablauf (GRW S. 106–139): ihr Text und ihre Folgen statt der allgemeinen */
+  anwendungTitel?: string | null;
+  /** erweiterte Probe: Fortschritt trägt das Ergebnis der Probenart ein */
+  erweitert?: boolean;
+}> = ({ fertigkeit, differenz, eg, patzer, onWiederholen, anwendungTitel, erweitert }) => {
   const ctx = useContext(CharacterContext);
   const session = usePlaySessionOptional();
   const [erledigt, setErledigt] = useState<Set<number>>(new Set());
   const stufe = ergebnisStufe(differenz, eg, patzer);
-  const a = auswirkung(fertigkeit, stufe);
+  const aw = anwendung(fertigkeit, anwendungTitel);
+  const awText = aw?.texte[stufe];
+  const awFolgen = aw ? anwendungsFolgen(fertigkeit, aw, stufe) : [];
+  const allgemein = auswirkung(fertigkeit, stufe);
+  // Anwendung mit Text oder Folgen für diese Stufe ersetzt die allgemeine Auswirkung; sonst gilt diese (nicht bei erweiterten Proben)
+  const a = aw && (awText || awFolgen.length)
+    ? { text: awText ?? allgemein?.text ?? '', folgen: awFolgen.filter((f) => f.art !== 'fortschritt'), quelle: `${aw.titel}, ${aw.quelle}` }
+    : erweitert ? null : allgemein;
   if (!a) return null;
   const fertig = (i: number) => setErledigt((s) => new Set(s).add(i));
   const log = (titel: string, text: string) => ({ category: 'roll' as const, title: titel, description: `${text} (${a.quelle})` });
@@ -67,6 +79,10 @@ export const AuswirkungAnzeige: React.FC<{
             { id: generateId(), quelle: `${fertigkeit} ${stufe.toLowerCase()}`, wert, dauer: f.dauer ?? 'einmalig', fertigkeiten: fs, bedingung: f.bedingung }] } });
           fertig(i);
         }}>{wert > 0 ? `+${wert}` : wert} merken ({fs.length ? fs.join(', ') : 'passende Probe'}; {DAUER[f.dauer ?? 'einmalig']})</Knopf>;
+      }
+      case 'ergebnis': {
+        const w = ergebnisWert(f, eg);
+        return <span className="font-bold" data-testid="auswirkung-ergebnis">{f.text}: {String(w).replace('.', ',')} {f.einheit}</span>;
       }
       default: return null;
     }

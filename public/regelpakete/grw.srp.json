@@ -19,7 +19,7 @@
  },
  "abhaengigkeiten": [],
  "statistik": {
-  "eintraege": 1554,
+  "eintraege": 1555,
   "nach_typ": {
    "abstammung": 17,
    "alchemikum": 14,
@@ -43,7 +43,7 @@
    "objektzustand": 3,
    "qualitaetspreis": 9,
    "rasse": 5,
-   "regel": 244,
+   "regel": 245,
    "ressource": 10,
    "ruestung": 10,
    "schild": 5,
@@ -58,7 +58,7 @@
    "zustand": 17
   },
   "nach_aktion": {
-   "neu": 1554
+   "neu": 1555
   }
  },
  "eintraege": [
@@ -8484,7 +8484,106 @@
        "beleg": "Sollte er innerhalb der nächsten 24 Stunden in einer ähnlichen Situation eine Akrobatik-Probe ablegen müssen, erhält er durch seine Selbstsicherheit einen Bonus in Höhe von 3 Punkten auf diese Probe."
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Balancieren",
+      "probe": {
+       "art": "einfach",
+       "schwierigkeiten": [
+        {
+         "name": "Dachbalken, zugefrorener See",
+         "wert": 20
+        },
+        {
+         "name": "Ast, straff gespanntes Seil",
+         "wert": 25
+        },
+        {
+         "name": "lose schwingendes Seil, sehr dünner Ast",
+         "wert": 30
+        }
+       ],
+       "beleg": "Die Schwierigkeit beträgt bei einem Dachbalken oder einem zugefrorenen See 20, bei einem Ast oder straff gespannten Seil 25, bei einem lose schwingenden Seil oder einem sehr dünnen Ast 30."
+      },
+      "probe_text": "Einfache Probe (Akrobatik). Die Schwierigkeit beträgt bei einem Dachbalken oder einem zugefrorenen See 20, bei einem Ast oder straff gespannten Seil 25, bei einem lose schwingenden Seil oder einem sehr dünnen Ast 30. Die oben genannten Umstände gelten weiterhin (insbesondere der Wind).",
+      "auswirkungen": {
+       "Verheerend": "Das Vorhaben scheitert spektakulär. Ein Sturz mit harter Landung ist die Folge (2W6 Schaden). Der Abenteurer ist liegend. Wenn der Abenteurer über einen Abgrund balanciert ist (auf einem Sims, über ein Seil oder ähnliches), wird stattdessen Fallschaden je nach Höhe ermittelt.",
+       "Misslungen": "Das war nichts. Der Abenteurer bewältigt die Herausforderung nicht und verliert das Gleichgewicht. Je nach Situation kann das einfach nur ärgerlich (er fällt hin und gilt als liegend) oder gefährlich (er droht vom Seil zu kippen) sein. In einer gefährlichen Situation steht dem Abenteurer eine weitere Probe auf Akrobatik zu (Schwierigkeit 20, erhöht um die negativen EG), um sich wieder zu fangen oder hinaufzuziehen. Misslingt die Probe, stürzt der Abenteurer in jedem Fall, eventuell erleidet er dadurch Fallschaden.",
+       "Herausragend": "Der Abenteurer zeigt eine geradezu traumwandlerische Sicherheit. Seine Geschwindigkeit beim Balancieren beträgt mindestens seine halbe Geschwindigkeit."
+      },
+      "folgen": {
+       "Verheerend": [
+        {
+         "art": "schaden",
+         "wuerfel": "2W6",
+         "schadensart": "echt",
+         "beleg": "Ein Sturz mit harter Landung ist die Folge (2W6 Schaden)."
+        },
+        {
+         "art": "zustand",
+         "zustand": "liegend",
+         "beleg": "Der Abenteurer ist liegend."
+        }
+       ],
+       "Misslungen": [
+        {
+         "art": "folgeprobe",
+         "fertigkeit": "gleich",
+         "schwierigkeit": 20,
+         "je_negativem_eg": 1,
+         "bedingung": "in einer gefährlichen Situation",
+         "beleg": "In einer gefährlichen Situation steht dem Abenteurer eine weitere Probe auf Akrobatik zu (Schwierigkeit 20, erhöht um die negativen EG), um sich wieder zu fangen oder hinaufzuziehen."
+        }
+       ]
+      }
+     },
+     {
+      "titel": "Hindernisse überwinden",
+      "probe": {
+       "art": "einfach",
+       "schwierigkeiten": [
+        {
+         "name": "bis Hüfthöhe",
+         "wert": 20
+        },
+        {
+         "name": "bis Brusthöhe",
+         "wert": 25
+        },
+        {
+         "name": "in Armreichweite",
+         "wert": 30
+        },
+        {
+         "name": "bis ¾ der Größenklasse in Metern",
+         "wert": 35
+        }
+       ],
+       "anlauf": {
+        "je_meter": 1,
+        "max": 5
+       },
+       "beleg": "Die Schwierigkeit ist 20 für Hindernisse bis etwa Hüfthöhe, 25 für Hindernisse bis etwa Brusthöhe, 30 für Hindernisse in Armreichweite und 35 für Hindernisse mit einer Höhe von maximal drei Viertel der Größenklasse in Metern"
+      },
+      "probe_text": "Einfache Probe (Athletik oder Akrobatik). Die Schwierigkeit ist 20 für Hindernisse bis etwa Hüfthöhe, 25 für Hindernisse bis etwa Brusthöhe, 30 für Hindernisse in Armreichweite und 35 für Hindernisse mit einer Höhe von maximal drei Viertel der Größenklasse in Metern (Gnome: gut 2 m, Zwerge: 3 m, Menschen: knapp 4 m, Varge: 4,5 m). Höhere Hindernisse müssen kletternd überwunden werden (siehe oben).",
+      "auswirkungen": {
+       "Verheerend": "Der Abenteurer verschätzt sich beim Sprung, prallt gegen das Hindernis und erleidet 1W6 Schaden.",
+       "Herausragend": "Der Abenteurer bewältigt die Herausforderung, und zwar in Rekordzeit: Sollte er aus dem Lauf heraus gesprungen sein, verliert er keine Zeit durch die Überwindung des Hindernisses."
+      },
+      "folgen": {
+       "Verheerend": [
+        {
+         "art": "schaden",
+         "wuerfel": "1W6",
+         "schadensart": "echt",
+         "beleg": "Der Abenteurer verschätzt sich beim Sprung, prallt gegen das Hindernis und erleidet 1W6 Schaden."
+        }
+       ]
+      },
+      "wie": "Athletik: Hindernisse überwinden"
+     }
+    ]
    }
   },
   {
@@ -8742,7 +8841,25 @@
        "beleg": "die ihm auf eine folgende Probe, z.B. zum Bannen eines Zaubers, einen Bonus in Höhe von 3 Punkten bringen."
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Artefakt identifizieren",
+      "probe": {
+       "art": "einfach",
+       "qualitaet": {
+        "basis": 23,
+        "je_qualitaet": 2
+       },
+       "beleg_aus": "grw:meisterschaft:arkane-kunde:artefaktkunde",
+       "beleg": "Hierzu ist eine Probe nötig, deren Schwierigkeit 23 + doppelte Artefaktqualität entspricht."
+      },
+      "probe_text": "Der Abenteurer kann die Fähigkeiten von Artefakten identifizieren. Hierzu ist eine Probe nötig, deren Schwierigkeit 23 + doppelte Artefaktqualität entspricht. Mehr zu Artefakten finden Sie auf S. 254.",
+      "auswirkungen": {},
+      "folgen": {},
+      "meisterschaft": "grw:meisterschaft:arkane-kunde:artefaktkunde"
+     }
+    ]
    }
   },
   {
@@ -8903,7 +9020,210 @@
        "beleg": "Sollte er binnen 24 Stunden in einer ähnlichen Situation eine Athletik-Probe ablegen, erhält er durch seine Selbstsicherheit einen Bonus in Höhe von 3 Punkten."
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Kraftakt",
+      "probe": {
+       "art": "einfach",
+       "schwierigkeiten": [
+        {
+         "name": "normale Herausforderung",
+         "wert": 20
+        },
+        {
+         "name": "schwierige Herausforderung",
+         "wert": 25
+        },
+        {
+         "name": "sehr schwierige Herausforderung",
+         "wert": 30
+        }
+       ],
+       "beleg": "die Schwierigkeit beträgt 20 für normale Herausforderungen (einen mittelschweren Felsen stemmen), 25 für schwierige Herausforderungen (einen Karren davon abhalten, einen Abhang hinabzustürzen), 30 für sehr schwierige Herausforderungen (eine Eisenstange verbiegen)."
+      },
+      "probe_text": "Einfache Probe (Athletik), die Schwierigkeit beträgt 20 für normale Herausforderungen (einen mittelschweren Felsen stemmen), 25 für schwierige Herausforderungen (einen Karren davon abhalten, einen Abhang hinabzustürzen), 30 für sehr schwierige Herausforderungen (eine Eisenstange verbiegen).",
+      "auswirkungen": {
+       "Verheerend": "Der Abenteurer zerrt sich einen Muskel. Er muss sofort eine Zähigkeit-Probe (Schwierigkeit 25) ablegen. Misslingt sie, erleidet er 2W6 Schadenspunkte und erhält für einen Tag einen Malus in Höhe von 1 Punkt auf alle Proben, in die Stärke einfließt."
+      },
+      "folgen": {
+       "Verheerend": [
+        {
+         "art": "folgeprobe",
+         "fertigkeit": "grw:fertigkeit:zaehigkeit",
+         "schwierigkeit": 25,
+         "bedingung": "misslingt sie: 2W6 Schaden und für einen Tag −1 auf Proben mit Stärke",
+         "beleg": "Er muss sofort eine Zähigkeit-Probe (Schwierigkeit 25) ablegen."
+        }
+       ]
+      }
+     },
+     {
+      "titel": "Klettern",
+      "probe": {
+       "art": "erweitert",
+       "schwierigkeiten": [
+        {
+         "name": "Wand mit vielen Griffmöglichkeiten",
+         "wert": 15
+        },
+        {
+         "name": "Baum, raue Felswand",
+         "wert": 20
+        },
+        {
+         "name": "brüchige Felswand, Mauer",
+         "wert": 25
+        },
+        {
+         "name": "Überhang, unnatürlich glatte Mauer",
+         "wert": 30
+        }
+       ],
+       "fp_je": {
+        "menge": 3,
+        "einheit": "m"
+       },
+       "dauer": "1 Minute je Probe",
+       "beleg": "Der Abenteurer benötigt 1 Fortschrittspunkt pro 3 Meter Höhe. Jede Probe benötigt 1 Minute."
+      },
+      "probe_text": "Erweiterte Probe (Athletik), die Schwierigkeit ist abhängig von der Wand. Der Abenteurer benötigt 1 Fortschrittspunkt pro 3 Meter Höhe. Jede Probe benötigt 1 Minute.",
+      "auswirkungen": {
+       "Verheerend": "Der Abenteurer stürzt ab. Er erhält Fallschaden je nach Höhe, aus der er fällt (siehe S. 174). Die Höhe hängt von den bisher angesammelten Fortschrittspunkten ab.",
+       "Misslungen": "Der Kletternde kommt nicht voran. Er verliert 1 Fortschrittspunkt pro negativem Erfolgsgrad.",
+       "Knapp misslungen": "Der Kletternde holt sich einige Schrammen, kommt aber voran. Er erleidet 1 Punkt Schaden und erhält dennoch 1 Fortschrittspunkt.",
+       "Gelungen": "Der Kletternde addiert 1 Fortschrittspunkt (+1 FP pro EG) zu seinen angesammelten.",
+       "Herausragend": "Der Kletternde erhält nicht nur Fortschrittspunkte, sondern auch eine Menge Selbstsicherheit. Für den Rest des Klettervorgangs kann er verheerende Ergebnisse als misslungen werten. Er stürzt nicht mehr ab, es sei denn, er wird gestoßen. Hat ein Abenteurer keine Proben mehr zur Verfügung, hängt er in der Felswand fest und kann weder vor noch zurück. Er kann sich dort (Konstitution) Stunden halten, bevor er abstürzt – und wird hoffentlich bald gerettet. Längere Bergreisen lassen sich über die Reiseregeln (S. 151) besser abhandeln, einzelne Hindernisse auf dieser Reise (z.B. eine Steilwand) über die hier dargestellten Regeln."
+      },
+      "folgen": {
+       "Misslungen": [
+        {
+         "art": "fortschritt",
+         "je_negativem_eg": -1,
+         "beleg": "Er verliert 1 Fortschrittspunkt pro negativem Erfolgsgrad."
+        }
+       ],
+       "Knapp misslungen": [
+        {
+         "art": "schaden",
+         "wert": 1,
+         "schadensart": "echt",
+         "beleg": "Er erleidet 1 Punkt Schaden und erhält dennoch 1 Fortschrittspunkt."
+        },
+        {
+         "art": "fortschritt",
+         "wert": 1,
+         "beleg": "Er erleidet 1 Punkt Schaden und erhält dennoch 1 Fortschrittspunkt."
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "fortschritt",
+         "wert": 1,
+         "je_eg": 1,
+         "beleg": "Der Kletternde addiert 1 Fortschrittspunkt (+1 FP pro EG) zu seinen angesammelten."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "fortschritt",
+         "wert": 1,
+         "je_eg": 1,
+         "beleg": "Der Kletternde addiert 1 Fortschrittspunkt (+1 FP pro EG) zu seinen angesammelten."
+        }
+       ]
+      }
+     },
+     {
+      "titel": "Springen",
+      "probe": {
+       "art": "einfach",
+       "weite": {
+        "basis": 15,
+        "je": 5,
+        "schritt_m": 0.5,
+        "frei": "halbe_groessenklasse"
+       },
+       "anlauf": {
+        "je_meter": 1,
+        "max": 5
+       },
+       "beleg": "Einfache Probe (Athletik), Schwierigkeit 15 +5 für je 50 cm zusätzliche Weite."
+      },
+      "probe_text": "Einfache Probe (Athletik), Schwierigkeit 15 +5 für je 50 cm zusätzliche Weite.",
+      "auswirkungen": {
+       "Verheerend": "Der Abenteurer schafft den Sprung nicht. Falls er einen Abgrund überwinden wollte, erhält er Fallschaden je nach Höhe. Falls nicht, stolpert der Abenteurer, stürzt und erleidet 1W6 Schaden.",
+       "Knapp misslungen": "Der Abenteuer schafft den Sprung gerade so und kann sich festklammern. Er erleidet 1 Punkt Schaden und benötigt 5 Ticks, um sich hochzuziehen."
+      },
+      "folgen": {
+       "Verheerend": [
+        {
+         "art": "schaden",
+         "wuerfel": "1W6",
+         "schadensart": "echt",
+         "bedingung": "kein Abgrund",
+         "beleg": "Falls nicht, stolpert der Abenteurer, stürzt und erleidet 1W6 Schaden."
+        }
+       ],
+       "Knapp misslungen": [
+        {
+         "art": "gilt_als_gelungen",
+         "beleg": "Der Abenteuer schafft den Sprung gerade so und kann sich festklammern."
+        },
+        {
+         "art": "schaden",
+         "wert": 1,
+         "schadensart": "echt",
+         "beleg": "Er erleidet 1 Punkt Schaden und benötigt 5 Ticks, um sich hochzuziehen."
+        }
+       ]
+      }
+     },
+     {
+      "titel": "Hindernisse überwinden",
+      "probe": {
+       "art": "einfach",
+       "schwierigkeiten": [
+        {
+         "name": "bis Hüfthöhe",
+         "wert": 20
+        },
+        {
+         "name": "bis Brusthöhe",
+         "wert": 25
+        },
+        {
+         "name": "in Armreichweite",
+         "wert": 30
+        },
+        {
+         "name": "bis ¾ der Größenklasse in Metern",
+         "wert": 35
+        }
+       ],
+       "anlauf": {
+        "je_meter": 1,
+        "max": 5
+       },
+       "beleg": "Die Schwierigkeit ist 20 für Hindernisse bis etwa Hüfthöhe, 25 für Hindernisse bis etwa Brusthöhe, 30 für Hindernisse in Armreichweite und 35 für Hindernisse mit einer Höhe von maximal drei Viertel der Größenklasse in Metern"
+      },
+      "probe_text": "Einfache Probe (Athletik oder Akrobatik). Die Schwierigkeit ist 20 für Hindernisse bis etwa Hüfthöhe, 25 für Hindernisse bis etwa Brusthöhe, 30 für Hindernisse in Armreichweite und 35 für Hindernisse mit einer Höhe von maximal drei Viertel der Größenklasse in Metern (Gnome: gut 2 m, Zwerge: 3 m, Menschen: knapp 4 m, Varge: 4,5 m). Höhere Hindernisse müssen kletternd überwunden werden (siehe oben).",
+      "auswirkungen": {
+       "Verheerend": "Der Abenteurer verschätzt sich beim Sprung, prallt gegen das Hindernis und erleidet 1W6 Schaden.",
+       "Herausragend": "Der Abenteurer bewältigt die Herausforderung, und zwar in Rekordzeit: Sollte er aus dem Lauf heraus gesprungen sein, verliert er keine Zeit durch die Überwindung des Hindernisses."
+      },
+      "folgen": {
+       "Verheerend": [
+        {
+         "art": "schaden",
+         "wuerfel": "1W6",
+         "schadensart": "echt",
+         "beleg": "Der Abenteurer verschätzt sich beim Sprung, prallt gegen das Hindernis und erleidet 1W6 Schaden."
+        }
+       ]
+      }
+     }
+    ]
    }
   },
   {
@@ -9560,7 +9880,68 @@
        "beleg": "Je nach Spielleiterentscheid erhält er einen Bonus in Höhe von 3 Punkten auf die Fertigkeiten Darbietung, Diplomatie und Redegewandtheit für die laufende Szene"
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Handeln und Feilschen",
+      "probe": {
+       "art": "vergleichend",
+       "beleg": "Handeln und Feilschen wird wie ein Schlagabtausch im sozialen Konflikt (siehe S. 146) behandelt, die verwendeten Fertigkeiten sind nach Wahl Diplomatie oder Redegewandtheit."
+      },
+      "probe_text": null,
+      "auswirkungen": {
+       "Verheerend": "Katastrophale Verhandlungen. Der Verkäufer weigert sich, die Ware zu verkaufen, oder der Käufer ist zutiefst beleidigt. Erst nach einem Tag darf er wieder versuchen, einen Handel mit der gleichen Person einzugehen. Fand der Handel auf dem Schwarzmarkt statt, sind eventuell die Autoritäten auf ihn aufmerksam geworden.",
+       "Misslungen": "Der Preis verändert sich pro negativem Erfolgsgrad um 5 % zuungunsten des Abenteurers. Ob er den Handel eingeht, kann er dennoch frei entscheiden.",
+       "Knapp misslungen": "Der Preis verändert sich pro negativem Erfolgsgrad um 5 % zuungunsten des Abenteurers. Ob er den Handel eingeht, kann er dennoch frei entscheiden.",
+       "Gelungen": "Der Preis verändert sich um 5 % + 5 % pro Erfolgsgrad zugunsten des Abenteurers (maximal 50 %).",
+       "Herausragend": "Nicht nur verbessert der Abenteurer den Preis, er tut es auf eine Art, die seinen Kontrahenten sehr zufrieden zurücklässt, so dass dessen Einstellung sich um eine Stufe verbessert."
+      },
+      "folgen": {
+       "Knapp misslungen": [
+        {
+         "art": "ergebnis",
+         "basis": 0,
+         "je_negativem_eg": 5,
+         "einheit": "%",
+         "text": "Preis zu deinen Ungunsten",
+         "beleg": "Der Preis verändert sich pro negativem Erfolgsgrad um 5 % zuungunsten des Abenteurers."
+        }
+       ],
+       "Misslungen": [
+        {
+         "art": "ergebnis",
+         "basis": 0,
+         "je_negativem_eg": 5,
+         "einheit": "%",
+         "text": "Preis zu deinen Ungunsten",
+         "beleg": "Der Preis verändert sich pro negativem Erfolgsgrad um 5 % zuungunsten des Abenteurers."
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "ergebnis",
+         "basis": 5,
+         "je_eg": 5,
+         "max": 50,
+         "einheit": "%",
+         "text": "Preis zu deinen Gunsten",
+         "beleg": "Der Preis verändert sich um 5 % + 5 % pro Erfolgsgrad zugunsten des Abenteurers (maximal 50 %)."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "ergebnis",
+         "basis": 5,
+         "je_eg": 5,
+         "max": 50,
+         "einheit": "%",
+         "text": "Preis zu deinen Gunsten (Einstellung +1 Stufe)",
+         "beleg": "Der Preis verändert sich um 5 % + 5 % pro Erfolgsgrad zugunsten des Abenteurers (maximal 50 %)."
+        }
+       ]
+      }
+     }
+    ]
    }
   },
   {
@@ -11259,7 +11640,119 @@
        "beleg": "Er erhält einen einmaligen Bonus in Höhe von 3 Punkten auf eine passende Probe"
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Nahrungssuche (Jagd)",
+      "probe": {
+       "art": "einfach",
+       "dauer": "3 Stunden",
+       "beleg": "Einfache Probe (Jagdkunst), Schwierigkeit je nach Zone (siehe S. 154). Die Probe nimmt 3 Stunden in Anspruch."
+      },
+      "probe_text": "Einfache Probe (Jagdkunst), Schwierigkeit je nach Zone (siehe S. 154). Die Probe nimmt 3 Stunden in Anspruch.",
+      "auswirkungen": {
+       "Verheerend": "Der Abenteurer findet nicht nur keine Nahrung, sondern gerät in Gefahr: Vielleicht stolpert er versehentlich in einen Wolfsbau, gerät in Treibsand oder scheucht ein Hornissennest auf.",
+       "Misslungen": "Pech gehabt. Nichts gefunden.",
+       "Knapp misslungen": "Der Abenteurer erjagt zwar eine halbe Tagesration, beschädigt aber sein Werkzeug oder seine Ausrüstung leicht, sodass sie repariert werden muss. Die Haltbarkeit beträgt einen halben Tag.",
+       "Gelungen": "Der Abenteurer erjagt 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad). Die Haltbarkeit beträgt 1 Tag.",
+       "Herausragend": "Der Abenteurer findet nicht nur 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad), sondern besonders nahr- und schmackhafte Nahrung, die die nächtliche Heilung um 1 Punkt erhöht. Die Haltbarkeit beträgt 2 Tage."
+      },
+      "folgen": {
+       "Knapp misslungen": [
+        {
+         "art": "ergebnis",
+         "basis": 0.5,
+         "einheit": "Tagesrationen",
+         "text": "Nahrung (haltbar einen halben Tag)",
+         "beleg": "Der Abenteurer erjagt zwar eine halbe Tagesration"
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "ergebnis",
+         "basis": 1,
+         "je_eg": 0.5,
+         "einheit": "Tagesrationen",
+         "text": "Nahrung (haltbar 1 Tag)",
+         "beleg": "Der Abenteurer erjagt 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad)."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "ergebnis",
+         "basis": 1,
+         "je_eg": 0.5,
+         "einheit": "Tagesrationen",
+         "text": "Nahrung (haltbar 2 Tage, nächtliche Heilung +1)",
+         "beleg": "Der Abenteurer findet nicht nur 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad)"
+        }
+       ]
+      }
+     },
+     {
+      "titel": "Spuren verfolgen",
+      "probe": {
+       "art": "erweitert",
+       "fp_je": {
+        "menge": 0.5,
+        "einheit": "km"
+       },
+       "beleg": "die Schwierigkeit beträgt 20 plus Modifikator: Weicher Untergrund -5; normaler Boden +/- 0; steiniger Untergrund +5. Der Jäger benötigt in gewöhnlicher Wildnis 1 Fortschrittspunkt pro halbem Kilometer Distanz zwischen ihm und der Beute.",
+       "schwierigkeiten": [
+        {
+         "name": "weicher Untergrund",
+         "wert": 15
+        },
+        {
+         "name": "normaler Boden",
+         "wert": 20
+        },
+        {
+         "name": "steiniger Untergrund",
+         "wert": 25
+        }
+       ]
+      },
+      "probe_text": "Erweiterte Probe (Jagdkunst), die Schwierigkeit beträgt 20 plus Modifikator: Weicher Untergrund -5; normaler Boden +/- 0; steiniger Untergrund +5. Der Jäger benötigt in gewöhnlicher Wildnis 1 Fortschrittspunkt pro halbem Kilometer Distanz zwischen ihm und der Beute. In außergewöhnlichen Gebieten kann der Spielleiter die Strecke pro Fortschrittspunkt nach eigenem Ermessen erhöhen oder verringern. Versucht ein intelligenter Verfolgter, aktiv seine Spuren zu verwischen, würfelt er eine Heimlichkeit- oder Überleben-Probe. Das Ergebnis (zuzüglich des Modifikators) ist die Schwierigkeit für den Jäger.",
+      "auswirkungen": {
+       "Verheerend": "Der Verfolger läuft in die völlig falsche Richtung und stöbert dabei etwas Gefährliches auf, zum Beispiel ein wildes Tier oder eine Horde Orks. Die Spur hat er verloren.",
+       "Misslungen": "Der Jäger verliert 1 angesammelten Fortschrittspunkt pro negativem Erfolgsgrad.",
+       "Knapp misslungen": "Der Jäger verausgabt sich beim Suchen. Er erhält zwar 1 Fortschrittspunkt, aber erleidet 2 Punkte Betäubungsschaden.",
+       "Gelungen": "Der Suchende erhält 1 Fortschrittspunkt +1 pro Erfolgsgrad.",
+       "Herausragend": "Der Jäger sieht die Spur klar und deutlich vor Augen. Er muss keine weiteren Proben mehr würfeln, um die Spur zu verfolgen."
+      },
+      "folgen": {
+       "Misslungen": [
+        {
+         "art": "fortschritt",
+         "je_negativem_eg": -1,
+         "beleg": "Der Jäger verliert 1 angesammelten Fortschrittspunkt pro negativem Erfolgsgrad."
+        }
+       ],
+       "Knapp misslungen": [
+        {
+         "art": "fortschritt",
+         "wert": 1,
+         "beleg": "Er erhält zwar 1 Fortschrittspunkt, aber erleidet 2 Punkte Betäubungsschaden."
+        },
+        {
+         "art": "schaden",
+         "wert": 2,
+         "schadensart": "betaeubung",
+         "beleg": "Er erhält zwar 1 Fortschrittspunkt, aber erleidet 2 Punkte Betäubungsschaden."
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "fortschritt",
+         "wert": 1,
+         "je_eg": 1,
+         "beleg": "Der Suchende erhält 1 Fortschrittspunkt +1 pro Erfolgsgrad."
+        }
+       ]
+      }
+     }
+    ]
    }
   },
   {
@@ -11840,7 +12333,117 @@
        "beleg": "Er erhält einen einmaligen Bonus in Höhe von 3 Punkten auf eine passende Probe"
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Nahrungssuche (Pflanzen und Kräuter)",
+      "probe": {
+       "art": "einfach",
+       "schwierigkeiten": [
+        {
+         "name": "Nahrungssuche",
+         "wert": 20
+        }
+       ],
+       "dauer": "3 Stunden",
+       "beleg": "Einfache Probe (Naturkunde), Schwierigkeit 20. Die Probe nimmt 3 Stunden in Anspruch."
+      },
+      "probe_text": "Einfache Probe (Naturkunde), Schwierigkeit 20. Die Probe nimmt 3 Stunden in Anspruch.",
+      "auswirkungen": {
+       "Verheerend": "Der Abenteurer findet keine Nahrung und gerät in Gefahr: Vielleicht stolpert er versehentlich in einen Wolfsbau, gerät in Treibsand oder scheucht ein Hornissennest auf.",
+       "Misslungen": "Pech gehabt. Nichts gefunden.",
+       "Knapp misslungen": "Der Abenteurer findet zwar eine halbe Tagesration, beschädigt aber sein Werkzeug oder seine Ausrüstung leicht, sodass sie repariert werden muss. Die Haltbarkeit beträgt 1 Tag.",
+       "Gelungen": "Der Abenteurer findet 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad). Die Haltbarkeit beträgt 3 Tage.",
+       "Herausragend": "Der Abenteurer findet nicht nur 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad), sondern auch noch besonders nahr- und schmackhafte Nahrung, die die nächtliche Heilung um 1 Punkt erhöht. Die Haltbarkeit beträgt eine Woche."
+      },
+      "folgen": {
+       "Knapp misslungen": [
+        {
+         "art": "ergebnis",
+         "basis": 0.5,
+         "einheit": "Tagesrationen",
+         "text": "Nahrung (haltbar 1 Tag)",
+         "beleg": "Der Abenteurer findet zwar eine halbe Tagesration"
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "ergebnis",
+         "basis": 1,
+         "je_eg": 0.5,
+         "einheit": "Tagesrationen",
+         "text": "Nahrung (haltbar 3 Tage)",
+         "beleg": "Der Abenteurer findet 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad)."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "ergebnis",
+         "basis": 1,
+         "je_eg": 0.5,
+         "einheit": "Tagesrationen",
+         "text": "Nahrung (haltbar eine Woche, nächtliche Heilung +1)",
+         "beleg": "Der Abenteurer findet nicht nur 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad)"
+        }
+       ]
+      }
+     },
+     {
+      "titel": "Wettervorhersage",
+      "probe": {
+       "art": "einfach",
+       "schwierigkeiten": [
+        {
+         "name": "Wettervorhersage",
+         "wert": 20
+        }
+       ],
+       "beleg": "Einfache Probe (Naturkunde oder Überleben), Schwierigkeit 20."
+      },
+      "probe_text": "Einfache Probe (Naturkunde oder Überleben), Schwierigkeit 20.",
+      "auswirkungen": {
+       "Verheerend": "Der Reisende zieht völlig falsche Schlüsse. Wenn Regen bevorsteht, sieht er Sonnenschein und umgekehrt. Alle Proben zum Vorhersagen des Wetters erhalten in den nächsten 3 Tagen einen Malus in Höhe von 3 Punkten.",
+       "Knapp misslungen": "Der Reisende kann das Wetter für die nächsten 3 Stunden leidlich präzise bestimmen.",
+       "Gelungen": "Der Reisende kann das Wetter für 1 Tag (+1 Tag pro 2 Erfolgsgrade) grob bestimmen.",
+       "Herausragend": "Die Informationen des Reisenden sind so präzise, dass in den nächsten 24 Stunden die Proben, um dem Wetter zu entgehen (z.B. die Suche eines Unterschlupfs vor einem Wolkenbruch), einen Bonus in Höhe von 3 Punkten erhalten."
+      },
+      "folgen": {
+       "Knapp misslungen": [
+        {
+         "art": "ergebnis",
+         "basis": 3,
+         "einheit": "Stunden",
+         "text": "Wetter leidlich bestimmt",
+         "beleg": "Der Reisende kann das Wetter für die nächsten 3 Stunden leidlich präzise bestimmen."
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "ergebnis",
+         "basis": 1,
+         "je_eg": 1,
+         "je_eg_schritt": 2,
+         "einheit": "Tage",
+         "text": "Wetter grob bestimmt",
+         "beleg": "Der Reisende kann das Wetter für 1 Tag (+1 Tag pro 2 Erfolgsgrade) grob bestimmen."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "bonus",
+         "wert": 3,
+         "dauer": "24h",
+         "fertigkeiten": [
+          "alle"
+         ],
+         "bedingung": "Proben, um dem Wetter zu entgehen",
+         "beleg": "dass in den nächsten 24 Stunden die Proben, um dem Wetter zu entgehen (z.B. die Suche eines Unterschlupfs vor einem Wolkenbruch), einen Bonus in Höhe von 3 Punkten erhalten."
+        }
+       ]
+      },
+      "wie": "Überleben: Wettervorhersage"
+     }
+    ]
    }
   },
   {
@@ -12091,7 +12694,69 @@
        "beleg": "kann diesen aber mit einer erneuten Probe mit einem kumulativen Malus in Höhe von 3 Punkten ausgleichen."
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Handeln und Feilschen",
+      "probe": {
+       "art": "vergleichend",
+       "beleg": "Handeln und Feilschen wird wie ein Schlagabtausch im sozialen Konflikt (siehe S. 146) behandelt, die verwendeten Fertigkeiten sind nach Wahl Diplomatie oder Redegewandtheit."
+      },
+      "probe_text": null,
+      "auswirkungen": {
+       "Verheerend": "Katastrophale Verhandlungen. Der Verkäufer weigert sich, die Ware zu verkaufen, oder der Käufer ist zutiefst beleidigt. Erst nach einem Tag darf er wieder versuchen, einen Handel mit der gleichen Person einzugehen. Fand der Handel auf dem Schwarzmarkt statt, sind eventuell die Autoritäten auf ihn aufmerksam geworden.",
+       "Misslungen": "Der Preis verändert sich pro negativem Erfolgsgrad um 5 % zuungunsten des Abenteurers. Ob er den Handel eingeht, kann er dennoch frei entscheiden.",
+       "Knapp misslungen": "Der Preis verändert sich pro negativem Erfolgsgrad um 5 % zuungunsten des Abenteurers. Ob er den Handel eingeht, kann er dennoch frei entscheiden.",
+       "Gelungen": "Der Preis verändert sich um 5 % + 5 % pro Erfolgsgrad zugunsten des Abenteurers (maximal 50 %).",
+       "Herausragend": "Nicht nur verbessert der Abenteurer den Preis, er tut es auf eine Art, die seinen Kontrahenten sehr zufrieden zurücklässt, so dass dessen Einstellung sich um eine Stufe verbessert."
+      },
+      "folgen": {
+       "Knapp misslungen": [
+        {
+         "art": "ergebnis",
+         "basis": 0,
+         "je_negativem_eg": 5,
+         "einheit": "%",
+         "text": "Preis zu deinen Ungunsten",
+         "beleg": "Der Preis verändert sich pro negativem Erfolgsgrad um 5 % zuungunsten des Abenteurers."
+        }
+       ],
+       "Misslungen": [
+        {
+         "art": "ergebnis",
+         "basis": 0,
+         "je_negativem_eg": 5,
+         "einheit": "%",
+         "text": "Preis zu deinen Ungunsten",
+         "beleg": "Der Preis verändert sich pro negativem Erfolgsgrad um 5 % zuungunsten des Abenteurers."
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "ergebnis",
+         "basis": 5,
+         "je_eg": 5,
+         "max": 50,
+         "einheit": "%",
+         "text": "Preis zu deinen Gunsten",
+         "beleg": "Der Preis verändert sich um 5 % + 5 % pro Erfolgsgrad zugunsten des Abenteurers (maximal 50 %)."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "ergebnis",
+         "basis": 5,
+         "je_eg": 5,
+         "max": 50,
+         "einheit": "%",
+         "text": "Preis zu deinen Gunsten (Einstellung +1 Stufe)",
+         "beleg": "Der Preis verändert sich um 5 % + 5 % pro Erfolgsgrad zugunsten des Abenteurers (maximal 50 %)."
+        }
+       ]
+      },
+      "wie": "Diplomatie: Handeln und Feilschen"
+     }
+    ]
    }
   },
   {
@@ -12544,7 +13209,65 @@
        "beleg": "er erhält auf weitere Versuche, das Schloss zu öffnen, einen Malus in Höhe von 2 Punkten."
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Schlösser und Schwierigkeiten",
+      "probe": {
+       "art": "erweitert",
+       "schwierigkeiten": [
+        {
+         "name": "einfaches Schloss",
+         "wert": 15,
+         "fp": 1
+        },
+        {
+         "name": "durchschnittliches Schloss",
+         "wert": 20,
+         "fp": 2
+        },
+        {
+         "name": "gutes Schloss",
+         "wert": 25,
+         "fp": 3
+        },
+        {
+         "name": "herausragendes Schloss",
+         "wert": 30,
+         "fp": 4
+        }
+       ],
+       "dauer": "20 Ticks je Probe",
+       "beleg": "Erweiterte Probe (Schlösser und Fallen). Schwierigkeit und benötigte Fortschrittspunkte hängen von der Art des Schlosses ab. Jede Probe benötigt 20 Ticks."
+      },
+      "probe_text": null,
+      "auswirkungen": {},
+      "folgen": {
+       "Misslungen": [
+        {
+         "art": "fortschritt",
+         "je_negativem_eg": -1,
+         "beleg": "Die schon angesammelten Fortschrittspunkte werden um 1 pro negativem Erfolgsgrad reduziert."
+        }
+       ],
+       "Knapp misslungen": [
+        {
+         "art": "fortschritt",
+         "wert": 1,
+         "beleg": "Der Abenteurer beschädigt sein Werkzeug leicht (Haltbarkeit -2), erhält aber 1 Fortschrittspunkt."
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "fortschritt",
+         "wert": 1,
+         "je_eg": 1,
+         "beleg": "Der Abenteurer ist auf dem richtigen Weg und erhält 1 Fortschrittspunkt +1 pro Erfolgsgrad."
+        }
+       ]
+      }
+     }
+    ]
    }
   },
   {
@@ -12920,7 +13643,199 @@
        "beleg": "Der Schwimmer erreicht sein Ziel, erleidet aber durch Ermüdung 1W6 Punkte Betäubungsschaden."
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Langstreckenschwimmen",
+      "probe": {
+       "art": "einfach",
+       "schwierigkeiten": [
+        {
+         "name": "Langstrecke",
+         "wert": 20
+        }
+       ],
+       "beleg": "Einfache Probe (Schwimmen), Schwierigkeit 20."
+      },
+      "probe_text": "Einfache Probe (Schwimmen), Schwierigkeit 20.",
+      "auswirkungen": {
+       "Knapp misslungen": "Der Schwimmer schluckt Wasser und erleidet 1W6 Punkte Betäubungsschaden, kommt aber dennoch 1 km weit.",
+       "Gelungen": "Der Schwimmer erreicht eine Strecke von 2 km pro Erfolgsgrad. Anschließend darf er keine weitere Probe ablegen, sondern nur noch Wasser treten (siehe unten), bis er sich eine Ruhephase lang ausgeruht hat.",
+       "Herausragend": "Der Schwimmer erreicht nicht nur die angegebene Strecke, sondern darf auch noch eine weitere Probe ablegen (maximal einmal pro Strecke)."
+      },
+      "folgen": {
+       "Knapp misslungen": [
+        {
+         "art": "schaden",
+         "wuerfel": "1W6",
+         "schadensart": "betaeubung",
+         "beleg": "Der Schwimmer schluckt Wasser und erleidet 1W6 Punkte Betäubungsschaden, kommt aber dennoch 1 km weit."
+        },
+        {
+         "art": "ergebnis",
+         "basis": 1,
+         "einheit": "km",
+         "text": "Strecke",
+         "beleg": "kommt aber dennoch 1 km weit."
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "ergebnis",
+         "basis": 0,
+         "je_eg": 2,
+         "einheit": "km",
+         "text": "Strecke",
+         "beleg": "Der Schwimmer erreicht eine Strecke von 2 km pro Erfolgsgrad."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "ergebnis",
+         "basis": 0,
+         "je_eg": 2,
+         "einheit": "km",
+         "text": "Strecke (dazu eine weitere Probe)",
+         "beleg": "Der Schwimmer erreicht eine Strecke von 2 km pro Erfolgsgrad."
+        }
+       ]
+      }
+     },
+     {
+      "titel": "Wasser treten",
+      "probe": {
+       "art": "einfach",
+       "schwierigkeiten": [
+        {
+         "name": "Wasser treten",
+         "wert": 20
+        }
+       ],
+       "beleg": "Einfache Probe (Schwimmen), Schwierigkeit 20."
+      },
+      "probe_text": "Einfache Probe (Schwimmen), Schwierigkeit 20.",
+      "auswirkungen": {
+       "Knapp misslungen": "Der Schwimmer schluckt Wasser und erleidet 1W6 Punkte Betäubungsschaden, kann sich aber dennoch 1 Stunde über Wasser halten.",
+       "Gelungen": "Der Schwimmer hält sich 1,5 Stunden +1,5 Stunden pro Erfolgsgrad über Wasser.",
+       "Herausragend": "Der Schwimmer hält sich nicht nur über Wasser, sondern darf auch noch eine weitere Probe ablegen (maximal einmal)."
+      },
+      "folgen": {
+       "Knapp misslungen": [
+        {
+         "art": "schaden",
+         "wuerfel": "1W6",
+         "schadensart": "betaeubung",
+         "beleg": "Der Schwimmer schluckt Wasser und erleidet 1W6 Punkte Betäubungsschaden, kann sich aber dennoch 1 Stunde über Wasser halten."
+        },
+        {
+         "art": "ergebnis",
+         "basis": 1,
+         "einheit": "Stunden",
+         "text": "über Wasser",
+         "beleg": "kann sich aber dennoch 1 Stunde über Wasser halten."
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "ergebnis",
+         "basis": 1.5,
+         "je_eg": 1.5,
+         "einheit": "Stunden",
+         "text": "über Wasser",
+         "beleg": "Der Schwimmer hält sich 1,5 Stunden +1,5 Stunden pro Erfolgsgrad über Wasser."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "ergebnis",
+         "basis": 1.5,
+         "je_eg": 1.5,
+         "einheit": "Stunden",
+         "text": "über Wasser (dazu eine weitere Probe)",
+         "beleg": "Der Schwimmer hält sich 1,5 Stunden +1,5 Stunden pro Erfolgsgrad über Wasser."
+        }
+       ]
+      }
+     },
+     {
+      "titel": "Tauchen",
+      "probe": {
+       "art": "erweitert",
+       "schwierigkeiten": [
+        {
+         "name": "Tauchen",
+         "wert": 20
+        }
+       ],
+       "fp_je": {
+        "menge": 3,
+        "einheit": "m"
+       },
+       "beleg": "Erweiterte Probe (Schwimmen), Schwierigkeit 20. Er benötigt 1 Fortschrittspunkt pro 3 m Tauchstrecke."
+      },
+      "probe_text": "Erweiterte Probe (Schwimmen), Schwierigkeit 20. Er benötigt 1 Fortschrittspunkt pro 3 m Tauchstrecke.",
+      "auswirkungen": {
+       "Misslungen": "Der Taucher kommt nicht voran. Er verliert 1 angesammelten Fortschrittspunkt pro negativem Erfolgsgrad.",
+       "Knapp misslungen": "Der Taucher schluckt Wasser und erleidet 1W6 Punkte Betäubungsschaden, kann aber dennoch 1 Fortschrittspunkt ansammeln.",
+       "Gelungen": "Der Taucher erhält 1 Fortschrittspunkt +1 pro Erfolgsgrad.",
+       "Herausragend": "Der Taucher addiert nicht nur die Fortschrittspunkte zu seinen angesammelten, sondern darf auch noch eine Probe außer der Reihe ablegen (maximal einmal pro Tauchgang). Hat ein Taucher alle Proben aufgebraucht und befindet sich noch unter Wasser, beginnt er zu ersticken (siehe S. 175), wenn ihm nicht geholfen wird. Ein Taucher kann jederzeit, solange er nicht mehr als die Hälfte der erlaubten Proben gewürfelt hat, den Tauchvorgang abbrechen und wieder auftauchen."
+      },
+      "folgen": {
+       "Misslungen": [
+        {
+         "art": "fortschritt",
+         "je_negativem_eg": -1,
+         "beleg": "Er verliert 1 angesammelten Fortschrittspunkt pro negativem Erfolgsgrad."
+        }
+       ],
+       "Knapp misslungen": [
+        {
+         "art": "schaden",
+         "wuerfel": "1W6",
+         "schadensart": "betaeubung",
+         "beleg": "Der Taucher schluckt Wasser und erleidet 1W6 Punkte Betäubungsschaden, kann aber dennoch 1 Fortschrittspunkt ansammeln."
+        },
+        {
+         "art": "fortschritt",
+         "wert": 1,
+         "beleg": "kann aber dennoch 1 Fortschrittspunkt ansammeln."
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "fortschritt",
+         "wert": 1,
+         "je_eg": 1,
+         "beleg": "Der Taucher erhält 1 Fortschrittspunkt +1 pro Erfolgsgrad."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "fortschritt",
+         "wert": 1,
+         "je_eg": 1,
+         "beleg": "Der Taucher erhält 1 Fortschrittspunkt +1 pro Erfolgsgrad."
+        }
+       ]
+      }
+     },
+     {
+      "titel": "Luft anhalten",
+      "probe": {
+       "art": "einfach",
+       "luft": {
+        "sekunden_je_kon": 30,
+        "intervall_sekunden": 10,
+        "start": 15,
+        "steigung": 5
+       },
+       "beleg": "Ein Abenteurer kann pro Punkt Konstitution 30 Sekunden lang die Luft anhalten. Alle 10 zusätzliche Sekunden erfordern eine Zähigkeit- oder Schwimmen-Probe. Die Anfangsschwierigkeit beträgt 15, sie steigt mit jeder Probe um 5 Punkte."
+      },
+      "probe_text": null,
+      "auswirkungen": {},
+      "folgen": {}
+     }
+    ]
    }
   },
   {
@@ -12999,7 +13914,80 @@
       "id": "grw:schwerpunkt:seefahrt:1",
       "text": "Seefahrt"
      }
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Nahrungssuche (Fischen)",
+      "probe": {
+       "art": "einfach",
+       "dauer": "3 Stunden",
+       "beleg": "Einfache Probe (Jagdkunst), Schwierigkeit je nach Zone (siehe S. 154). Die Probe nimmt 3 Stunden in Anspruch."
+      },
+      "probe_text": "Einfache Probe (Jagdkunst), Schwierigkeit je nach Zone (siehe S. 154). Die Probe nimmt 3 Stunden in Anspruch.",
+      "auswirkungen": {
+       "Verheerend": "Der Abenteurer findet nicht nur keine Nahrung, sondern gerät in Gefahr: Vielleicht stolpert er versehentlich in einen Wolfsbau, gerät in Treibsand oder scheucht ein Hornissennest auf.",
+       "Misslungen": "Pech gehabt. Nichts gefunden.",
+       "Knapp misslungen": "Der Abenteurer erjagt zwar eine halbe Tagesration, beschädigt aber sein Werkzeug oder seine Ausrüstung leicht, sodass sie repariert werden muss. Die Haltbarkeit beträgt einen halben Tag.",
+       "Gelungen": "Der Abenteurer erjagt 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad). Die Haltbarkeit beträgt 1 Tag.",
+       "Herausragend": "Der Abenteurer findet nicht nur 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad), sondern besonders nahr- und schmackhafte Nahrung, die die nächtliche Heilung um 1 Punkt erhöht. Die Haltbarkeit beträgt 2 Tage."
+      },
+      "folgen": {
+       "Knapp misslungen": [
+        {
+         "art": "ergebnis",
+         "basis": 0.5,
+         "einheit": "Tagesrationen",
+         "text": "Nahrung (haltbar einen halben Tag)",
+         "beleg": "Der Abenteurer erjagt zwar eine halbe Tagesration"
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "ergebnis",
+         "basis": 1,
+         "je_eg": 0.5,
+         "einheit": "Tagesrationen",
+         "text": "Nahrung (haltbar 1 Tag)",
+         "beleg": "Der Abenteurer erjagt 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad)."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "ergebnis",
+         "basis": 1,
+         "je_eg": 0.5,
+         "einheit": "Tagesrationen",
+         "text": "Nahrung (haltbar 2 Tage, nächtliche Heilung +1)",
+         "beleg": "Der Abenteurer findet nicht nur 1 Tagesration (und eine halbe weitere Ration pro Erfolgsgrad)"
+        }
+       ]
+      },
+      "wie": "Jagdkunst: Nahrungssuche (Jagd)"
+     },
+     {
+      "titel": "Umschiffen von Gefahren",
+      "probe": {
+       "art": "einfach",
+       "schwierigkeiten": [
+        {
+         "name": "kurze, klar begrenzte Gefahr",
+         "wert": 20
+        },
+        {
+         "name": "gegen einen Wasserfall anrudern",
+         "wert": 30
+        }
+       ],
+       "beleg": "Die Schwierigkeit beträgt 20, bei größeren, deutlich gefährlicheren kann sie bis auf 30 (gegen einen Wasserfall anrudern) steigen."
+      },
+      "probe_text": "Einfache Probe (kurze, klar begrenzte Gefahren). Die Schwierigkeit beträgt 20, bei größeren, deutlich gefährlicheren kann sie bis auf 30 (gegen einen Wasserfall anrudern) steigen. Erweiterte Probe (für andauernde Gefahren wie große Untiefengebiete oder eine Sturmflut). Je nach Gefahr werden 3 bis 8 Fortschrittspunkte benötigt. Eine Probe dauert üblicherweise eine halbe Stunde.",
+      "auswirkungen": {
+       "Verheerend": "Der Abenteurer steuert in das Hindernis, sodass das Schiff deutlich Schaden nimmt und zumindest kurzfristig die Reise unterbrochen werden muss, um das Schiff wieder seetüchtig zu machen und zu reparieren.",
+       "Herausragend": "Die Gefahr wird so gut umschifft, dass eine bessere Route oder günstige Strömungen die anschließende Fahrt um 10 % beschleunigt."
+      },
+      "folgen": {}
+     }
+    ]
    }
   },
   {
@@ -13590,7 +14578,63 @@
        "beleg": "Er erhält einen einmaligen Bonus in Höhe von 3 Punkten auf eine passende Probe"
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Wettervorhersage",
+      "probe": {
+       "art": "einfach",
+       "schwierigkeiten": [
+        {
+         "name": "Wettervorhersage",
+         "wert": 20
+        }
+       ],
+       "beleg": "Einfache Probe (Naturkunde oder Überleben), Schwierigkeit 20."
+      },
+      "probe_text": "Einfache Probe (Naturkunde oder Überleben), Schwierigkeit 20.",
+      "auswirkungen": {
+       "Verheerend": "Der Reisende zieht völlig falsche Schlüsse. Wenn Regen bevorsteht, sieht er Sonnenschein und umgekehrt. Alle Proben zum Vorhersagen des Wetters erhalten in den nächsten 3 Tagen einen Malus in Höhe von 3 Punkten.",
+       "Knapp misslungen": "Der Reisende kann das Wetter für die nächsten 3 Stunden leidlich präzise bestimmen.",
+       "Gelungen": "Der Reisende kann das Wetter für 1 Tag (+1 Tag pro 2 Erfolgsgrade) grob bestimmen.",
+       "Herausragend": "Die Informationen des Reisenden sind so präzise, dass in den nächsten 24 Stunden die Proben, um dem Wetter zu entgehen (z.B. die Suche eines Unterschlupfs vor einem Wolkenbruch), einen Bonus in Höhe von 3 Punkten erhalten."
+      },
+      "folgen": {
+       "Knapp misslungen": [
+        {
+         "art": "ergebnis",
+         "basis": 3,
+         "einheit": "Stunden",
+         "text": "Wetter leidlich bestimmt",
+         "beleg": "Der Reisende kann das Wetter für die nächsten 3 Stunden leidlich präzise bestimmen."
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "ergebnis",
+         "basis": 1,
+         "je_eg": 1,
+         "je_eg_schritt": 2,
+         "einheit": "Tage",
+         "text": "Wetter grob bestimmt",
+         "beleg": "Der Reisende kann das Wetter für 1 Tag (+1 Tag pro 2 Erfolgsgrade) grob bestimmen."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "bonus",
+         "wert": 3,
+         "dauer": "24h",
+         "fertigkeiten": [
+          "alle"
+         ],
+         "bedingung": "Proben, um dem Wetter zu entgehen",
+         "beleg": "dass in den nächsten 24 Stunden die Proben, um dem Wetter zu entgehen (z.B. die Suche eines Unterschlupfs vor einem Wolkenbruch), einen Bonus in Höhe von 3 Punkten erhalten."
+        }
+       ]
+      }
+     }
+    ]
    }
   },
   {
@@ -78435,6 +79479,190 @@
     "kaesten": [],
     "regelbereich": "fertigkeiten_regeln"
    }
+  },
+  {
+   "id": "grw:regel:fertigkeiten-regeln:interaktion-und-einstellung",
+   "typ": "regel",
+   "aktion": "neu",
+   "name": "Interaktion und Einstellung",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     145,
+     146
+    ],
+    "pdf_seiten": [
+     146,
+     147
+    ],
+    "alt_id": null,
+    "kategorie_in_datenbank": "fertigkeiten_regeln"
+   },
+   "daten": {
+    "text": "Natürlich ist es einfacher, jemanden positiv zu beeinflussen, der einem wohl gesonnen ist, als jemanden, der nur darauf wartet, zur Waffe zu greifen. Daher wird die Probe auf soziale Fertigkeiten häufig (aber nicht immer) durch die Einstellung des Gegenübers bestimmt oder modifiziert.",
+    "regelbereich": "fertigkeiten_regeln",
+    "tabellen": [
+     {
+      "titel": "Einstellung",
+      "kopf": [
+       "Einstellung",
+       "Probe",
+       "Beschreibung"
+      ],
+      "zeilen": [
+       [
+        "Erzfeind",
+        "-8",
+        "Die Person ist voller Hass auf den Abenteurer. Sie versucht, ihm mit allen Mitteln zu schaden."
+       ],
+       [
+        "Feindlich",
+        "-6",
+        "Die Person will dem Abenteurer Übles und ist bereit, dafür Risiken in Kauf zu nehmen."
+       ],
+       [
+        "Ablehnend",
+        "-4",
+        "Die Person wird den Abenteurer wenn möglich meiden und ihm eventuell schaden, wenn sie sich dabei nicht selbst gefährdet."
+       ],
+       [
+        "Reserviert",
+        "-2",
+        "Die Person ist ein wenig misstrauisch und vorsichtig. Der Abenteurer ist ihr nicht sympathisch, aber sie ist ihm gegenüber auch nicht feindselig."
+       ],
+       [
+        "Neutral",
+        "+/- 0",
+        "Der Abenteurer ist der Person weitgehend egal."
+       ],
+       [
+        "Aufgeschlossen",
+        "+2",
+        "Der Abenteurer ist der Person sympathisch. Sie mag seine Gesellschaft, unterhält sich bereitwillig mit ihm und erfüllt kleinere Gefallen, wenn diese keine großen Auswirkungen haben."
+       ],
+       [
+        "Hilfsbereit",
+        "+4",
+        "Die Person mag den Abenteurer und bemüht sich darum, ihm zu helfen, wenn es in ihren Mitteln liegt und sie keine größeren Risiken dabei eingehen muss."
+       ],
+       [
+        "Freundlich",
+        "+6",
+        "Die Person ist mit dem Abenteurer befreundet. Sie hilft ihm, wo sie kann, und nimmt dabei Risiken in Kauf."
+       ],
+       [
+        "Enger Vertrauter",
+        "+8",
+        "Die Person ist voller tiefer, inniger Zuneigung zu dem Abenteurer und würde fast alles für ihn tun."
+       ]
+      ],
+      "buch_seite": 145
+     },
+     {
+      "titel": "Soziale Konflikte",
+      "kopf": [
+       "Zweck",
+       "Verwendete Fertigkeit",
+       "Fertigkeit zum Widerstehen"
+      ],
+      "zeilen": [
+       [
+        "Beschwichtigen",
+        "Empathie",
+        "Entschlossenheit"
+       ],
+       [
+        "Einschüchtern",
+        "Anführen",
+        "Entschlossenheit"
+       ],
+       [
+        "Feilschen",
+        "Diplomatie/Redegewandtheit",
+        "Diplomatie/Redegewandtheit"
+       ],
+       [
+        "Lügen",
+        "Redegewandtheit",
+        "Empathie"
+       ],
+       [
+        "Überreden",
+        "Redegewandtheit",
+        "Entschlossenheit"
+       ],
+       [
+        "Verführen",
+        "Diplomatie/Redegewandtheit",
+        "Entschlossenheit"
+       ]
+      ],
+      "buch_seite": 146
+     }
+    ],
+    "hinweise": [
+     "Ergänzt am 06.12.2026 aus GRW S. 145–146 (im Datenbestand fehlend)."
+    ],
+    "strukturiert": {
+     "einstellungen": [
+      {
+       "name": "Erzfeind",
+       "wert": -8
+      },
+      {
+       "name": "Feindlich",
+       "wert": -6
+      },
+      {
+       "name": "Ablehnend",
+       "wert": -4
+      },
+      {
+       "name": "Reserviert",
+       "wert": -2
+      },
+      {
+       "name": "Neutral",
+       "wert": 0
+      },
+      {
+       "name": "Aufgeschlossen",
+       "wert": 2
+      },
+      {
+       "name": "Hilfsbereit",
+       "wert": 4
+      },
+      {
+       "name": "Freundlich",
+       "wert": 6
+      },
+      {
+       "name": "Enger Vertrauter",
+       "wert": 8
+      }
+     ],
+     "soziale_fertigkeiten": [
+      "grw:fertigkeit:anfuehren",
+      "grw:fertigkeit:diplomatie",
+      "grw:fertigkeit:empathie",
+      "grw:fertigkeit:redegewandtheit"
+     ],
+     "belege": [
+      {
+       "id": "grw:regel:fertigkeiten-regeln:interaktion-und-einstellung",
+       "text": "Daher wird die Probe auf soziale Fertigkeiten häufig (aber nicht immer) durch die Einstellung des Gegenübers bestimmt oder modifiziert."
+      },
+      {
+       "id": "grw:regel:fertigkeiten-regeln:interaktion-und-einstellung",
+       "text": "Tabelle Einstellung (−8 bis +8) und Tabelle der sozialen Konflikte (GRW S. 145–146)"
+      }
+     ]
+    }
+   },
+   "hinweise": [
+    "Ergänzt am 06.12.2026 aus GRW S. 145–146 (im Datenbestand fehlend)."
+   ]
   },
   {
    "id": "grw:regel:fertigkeiten-regeln:kampffertigkeiten",

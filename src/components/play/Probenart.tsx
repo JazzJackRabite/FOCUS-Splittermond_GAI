@@ -3,7 +3,7 @@
  * Helfende bei der Zusammenarbeit und erweiterte Probe mit Fortschrittspunkten (auch vergleichend).
  * Alle Zahlen kommen aus dem Paket (regelwerk/proben.ts); ohne Paketwerte fehlt die jeweilige Probenart.
  */
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Knopf, Wahlknopf } from '../../fundament';
 import { CharacterContext } from '../../context/CharacterContext';
 import type { ErweiterteProbe } from '../../types';
@@ -12,6 +12,8 @@ import {
   erfolgsgrade, erweiterteProbeEintragen, erweiterteRegeln, fortschritt, helferBeitrag, schwierigkeitsstufen,
   vergleich, vergleichsRegeln, zusammenarbeitRegeln,
 } from '../../regelwerk/proben';
+import { anwendung, anwendungsFortschritt } from '../../regelwerk/anwendungen';
+import { ergebnisStufe } from '../../regelwerk/auswirkungen';
 
 export type ProbenArt = 'einfach' | 'vergleichend' | 'helfend' | 'erweitert';
 
@@ -42,14 +44,18 @@ interface WahlProps {
   setVorhabenId: (id: string | null) => void;
   /** erweiterte Proben nur für den Helden (Spielzustand des Charakters) */
   mitVorhaben: boolean;
+  /** gewählte Anwendung mit eigenem Ablauf und daraus berechnete Fortschrittspunkte */
+  anwendungTitel?: string | null;
+  zielVorschlag?: number | null;
 }
 
-export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit, setSchwierigkeit, fertigkeit, attributsumme, vorhabenId, setVorhabenId, mitVorhaben }) => {
+export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit, setSchwierigkeit, fertigkeit, attributsumme, vorhabenId, setVorhabenId, mitVorhaben, anwendungTitel, zielVorschlag }) => {
   const stufen = schwierigkeitsstufen();
   const vr = vergleichsRegeln(), zr = zusammenarbeitRegeln(), er = erweiterteRegeln();
   const { liste, setze } = useErweiterte();
   const eigene = liste.filter((p) => p.fertigkeit === fertigkeit && !p.projekt);
   const [ziel, setZiel] = useState('');
+  useEffect(() => { if (zielVorschlag) setZiel(String(zielVorschlag)); }, [zielVorschlag]);
   const arten: { id: ProbenArt; text: string; da: boolean; titel: string }[] = [
     { id: 'einfach', text: 'Einfach', da: true, titel: 'Einzelne Probe gegen die Schwierigkeit' },
     { id: 'vergleichend', text: 'Vergleichend', da: !!vr, titel: 'Vergleichende Probe (GRW S. 20): Ergebnis des Kontrahenten eintragen' },
@@ -60,7 +66,7 @@ export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit,
   const anlegen = () => {
     const z = parseInt(ziel, 10);
     if (!(z > 0) || schwierigkeit === null) return;
-    const p: ErweiterteProbe = { id: generateId(), fertigkeit, schwierigkeit, zielFp: z, fp: 0, proben: 0, ...(er?.hoechstzahlAusAttributen && attributsumme ? { hoechstzahl: attributsumme } : {}) };
+    const p: ErweiterteProbe = { id: generateId(), fertigkeit, schwierigkeit, zielFp: z, fp: 0, proben: 0, ...(anwendungTitel ? { anwendung: anwendungTitel } : {}), ...(er?.hoechstzahlAusAttributen && attributsumme ? { hoechstzahl: attributsumme } : {}) };
     setze([...liste, p]);
     setVorhabenId(p.id);
     setZiel('');
@@ -96,7 +102,7 @@ export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit,
               {eigene.map((p) => (
                 <Wahlknopf key={p.id} gewaehlt={p.id === vorhabenId} className="text-xs" data-testid="erweitert-vorhaben"
                   onClick={() => { setVorhabenId(p.id); setSchwierigkeit(p.schwierigkeit); }}>
-                  gg. {p.schwierigkeit}: {p.fp}/{p.zielFp} FP
+                  {p.anwendung ? `${p.anwendung} ` : ''}gg. {p.schwierigkeit}: {p.fp}/{p.zielFp} FP
                 </Wahlknopf>
               ))}
             </div>
@@ -180,14 +186,18 @@ export const ProbenartErgebnis: React.FC<ErgebnisProps> = ({ art, total, schwier
     );
   }
   const p = liste.find((x) => x.id === vorhabenId);
-  const f = fortschritt(e);
+  const f0 = fortschritt(e);
+  // Anwendung mit eigenem Fortschritt (GRW S. 106–139); beim Verlust aller Punkte gilt die allgemeine Regel
+  const aw = p?.anwendung ? anwendung(p.fertigkeit, p.anwendung) : null;
+  const awDelta = aw && f0 && !f0.allesVerloren ? anwendungsFortschritt(aw.folgen[ergebnisStufe(e.differenz, e.eg, e.patzer)] ?? [], e.eg) : null;
+  const f = f0 && awDelta !== null ? { ...f0, delta: awDelta } : f0;
   if (!p || !f) return <div className="mt-3 text-xs text-leise">Für die erweiterte Probe zuerst eine Probe anlegen oder wählen.</div>;
   const schonEingetragen = eingetragen === wurf;
   return (
     <div data-testid="erweitert-ergebnis" className="mt-3 pt-3 border-t border-rahmen space-y-1">
       <div className="text-lg font-bold text-schrift">{f.allesVerloren ? 'Verheerend: alle Fortschrittspunkte verloren' : `Fortschritt: ${zahlStr(f.delta)} FP`}</div>
       {!schonEingetragen && !p.gescheitert && (
-        <Knopf eng data-testid="erweitert-eintragen" onClick={() => { setze(liste.map((x) => (x.id === p.id ? erweiterteProbeEintragen(x, e) : x))); setEingetragen(wurf); }}>
+        <Knopf eng data-testid="erweitert-eintragen" onClick={() => { setze(liste.map((x) => (x.id === p.id ? erweiterteProbeEintragen(x, e, undefined, awDelta) : x))); setEingetragen(wurf); }}>
           Eintragen ({p.fp} → {f.allesVerloren ? 0 : p.fp + f.delta} FP)
         </Knopf>
       )}

@@ -28,6 +28,7 @@ import { ProbenartWahl, ProbenartErgebnis, wirksameSchwierigkeit, type ProbenArt
 import { abwehrErhoehung, type AbwehrAnzeige } from '../../regelwerk/abwehr';
 import { AbwehrFolgen, abwehrStufe, knappBonus } from './AbwehrFolgen';
 import { AuswirkungAnzeige } from './AuswirkungAnzeige';
+import { AnwendungWahl, type AnwendungsBonus } from './AnwendungWahl';
 import { resonanzFuer } from '../../regelwerk/resonanz';
 import { geheimeGaben, mondgabe } from '../../regelwerk/grwListen';
 import { splittergabe } from '../../regelwerk/schadenUndHeilung';
@@ -248,6 +249,10 @@ export const RollModal: React.FC<RollModalProps> = ({
   );
   const [result, setResult] = useState<RollResult | null>(null);
   const [probenArt, setProbenArt] = useState<ProbenArt>(initialProbenArt ?? 'einfach');
+  // Anwendung mit festem Ablauf (GRW S. 106–139) und Einstellung des Gegenübers (GRW S. 145)
+  const [anwendungTitel, setAnwendungTitel] = useState<string | null>(null);
+  const [anwendungBonus, setAnwendungBonus] = useState<AnwendungsBonus>({ wert: 0, labels: [] });
+  const [zielVorschlag, setZielVorschlag] = useState<number | null>(null);
   const [vorhabenId, setVorhabenId] = useState<string | null>(null);
   // wirksame Schwierigkeit (Helfende: gesenkt); bei der vergleichenden Probe ist sie das Ergebnis des Kontrahenten
   const effS = wirksameSchwierigkeit(probenArt, schwierigkeit);
@@ -289,7 +294,7 @@ export const RollModal: React.FC<RollModalProps> = ({
     .reduce((sum, m) => sum + m.malus, 0);
 
   const splinterModifier = splinterBonusSpent ? spPunkte : 0;
-  const effectiveModifier = conditionMalusTotal + situativ.summe + extraModifier + splinterModifier + spellBonusTotal + mondBonus;
+  const effectiveModifier = conditionMalusTotal + situativ.summe + extraModifier + splinterModifier + spellBonusTotal + mondBonus + anwendungBonus.wert;
   const diceCount = (rollType === 'risk' ? 4 : 2) + (grossmeister ? 1 : 0);
 
   const toggleModifier = (id: string) => {
@@ -328,14 +333,14 @@ export const RollModal: React.FC<RollModalProps> = ({
       // gemerkte Boni „einmal“ bzw. „nächste Probe“ sind verbraucht (GRW S. 106–139); ausgetragen beim Schließen,
       // damit das angezeigte Ergebnis den Bonus behält
       if (wuerfelnder !== 'begleiter') [...situativ.gewaehlt].filter((id) => id.startsWith('vorgemerkt:')).forEach((id) => verbrauchtRef.current.add(id.slice('vorgemerkt:'.length)));
-      const currentEffMod = conditionMalusTotal + situativ.summe + extraModifier + (bonusApplied ? spPunkte : 0) + spellBonusTotal;
+      const currentEffMod = conditionMalusTotal + situativ.summe + extraModifier + (bonusApplied ? spPunkte : 0) + spellBonusTotal + anwendungBonus.wert;
       const computedTotal = baseValue + r.result + currentEffMod;
       const computedEg = egFuer(computedTotal, r.isFumble, r.isCrit);
 
       const activeConditionLabels = modifiersList
         .filter((m) => m.active)
         .map((m) => `${m.label} (${m.malus >= 0 ? `+${m.malus}` : m.malus})`);
-      activeConditionLabels.push(...situativ.labels);
+      activeConditionLabels.push(...situativ.labels, ...anwendungBonus.labels, ...(anwendungTitel ? [`Anwendung: ${anwendungTitel}`] : []));
 
       const activeSpellBonusLabels = spellBonuses
         .filter((b) => activeSpellBonusIds.has(b.id))
@@ -383,14 +388,14 @@ export const RollModal: React.FC<RollModalProps> = ({
     setSplinterBonusSpent(true);
 
     if (result && onRecordRoll) {
-      const newEffMod = conditionMalusTotal + situativ.summe + extraModifier + spPunkte + spellBonusTotal;
+      const newEffMod = conditionMalusTotal + situativ.summe + extraModifier + spPunkte + spellBonusTotal + anwendungBonus.wert;
       const newComputedTotal = baseValue + result.result + newEffMod;
       const newComputedEg = egFuer(newComputedTotal, result.isFumble, result.isCrit);
 
       const activeConditionLabels = modifiersList
         .filter((m) => m.active)
         .map((m) => `${m.label} (${m.malus >= 0 ? `+${m.malus}` : m.malus})`);
-      activeConditionLabels.push(...situativ.labels);
+      activeConditionLabels.push(...situativ.labels, ...anwendungBonus.labels, ...(anwendungTitel ? [`Anwendung: ${anwendungTitel}`] : []));
 
       const activeSpellBonusLabels = spellBonuses
         .filter((b) => activeSpellBonusIds.has(b.id))
@@ -419,6 +424,16 @@ export const RollModal: React.FC<RollModalProps> = ({
     total !== null && result && effS !== null && probenArt !== 'vergleichend'
       ? calcEG(total, effS, result.isFumble, result.isCrit, ohnePunkte, knappMisslungen)
       : null;
+  // Auswirkung: einfache Probe; mit Anwendung auch erweitert (Sturz, Schaden) und vergleichend (Handeln und Feilschen)
+  const auswirkungsWurf = (() => {
+    if (probenArt === 'einfach' || (anwendungTitel && probenArt === 'erweitert')) return egResult ? { differenz: egResult.differenz, eg: egResult.eg, patzer: egResult.hasFumbleModifier } : null;
+    if (anwendungTitel && probenArt === 'vergleichend' && total !== null && result && effS !== null) {
+      const v = vergleich(total, effS, result.isFumble, result.isCrit);
+      if (!v || v.ausgang === 'gleichstand') return null;
+      return { differenz: v.wert - effS, eg: v.ausgang === 'sieg' ? v.eg : -v.eg, patzer: false };
+    }
+    return null;
+  })();
 
   return (
     <Dialog titel={skillName} untertitel="Fertigkeitsprobe" onSchliessen={onClose} breite="schmal">
@@ -580,7 +595,12 @@ export const RollModal: React.FC<RollModalProps> = ({
           </div>
         </div>
 
-        <ProbenartWahl art={probenArt} setArt={setProbenArt} schwierigkeit={schwierigkeit}
+        {wuerfelnder === 'held' && !abwehr && (
+          <AnwendungWahl fertigkeit={fertigkeit ?? skillName} schwierigkeit={schwierigkeit} titel={anwendungTitel} setTitel={setAnwendungTitel} setArt={setProbenArt}
+            setSchwierigkeit={(n) => { setSchwierigkeit(n); setSchwierigkeitStr(String(n)); }} onBonus={setAnwendungBonus} onZielFp={setZielVorschlag} />
+        )}
+
+        <ProbenartWahl art={probenArt} setArt={setProbenArt} schwierigkeit={schwierigkeit} anwendungTitel={anwendungTitel} zielVorschlag={zielVorschlag}
           setSchwierigkeit={(n) => { setSchwierigkeit(n); setSchwierigkeitStr(String(n)); }}
           fertigkeit={fertigkeit ?? skillName} attributsumme={attributsumme} vorhabenId={vorhabenId} setVorhabenId={setVorhabenId}
           mitVorhaben={wuerfelnder === 'held' && !abwehr} />
@@ -790,8 +810,9 @@ export const RollModal: React.FC<RollModalProps> = ({
                 beiSieg={beiSieg ? { label: beiSieg.label, aktion: () => { beiSieg.aktion(); onClose(); } } : undefined} />
             )}
 
-            {!abwehr && egResult && probenArt === 'einfach' && wuerfelnder !== 'begleiter' && (
-              <AuswirkungAnzeige fertigkeit={fertigkeit ?? skillName} differenz={egResult.differenz} eg={egResult.eg} patzer={egResult.hasFumbleModifier}
+            {!abwehr && auswirkungsWurf && wuerfelnder !== 'begleiter' && (
+              <AuswirkungAnzeige fertigkeit={fertigkeit ?? skillName} differenz={auswirkungsWurf.differenz} eg={auswirkungsWurf.eg} patzer={auswirkungsWurf.patzer}
+                anwendungTitel={anwendungTitel} erweitert={probenArt === 'erweitert'}
                 onWiederholen={(malus, kumulativ) => {
                   // erneuter Versuch (GRW S. 106–139): Malus auf den Zusatz-Modifikator, kumulativ bei jedem weiteren Versuch
                   if (!kumulativ && wiederholt) { setResult(null); return; }

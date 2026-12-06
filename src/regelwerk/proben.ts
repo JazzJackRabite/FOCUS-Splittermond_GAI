@@ -171,9 +171,11 @@ export function fortschritt(e: ProbenErgebnis, k: Katalog | null = aktiverKatalo
 }
 
 /** Neuer Stand einer erweiterten Probe nach einer Einzelprobe */
-export function erweiterteProbeEintragen<T extends { fp: number; proben: number; gescheitert?: boolean }>(p: T, e: ProbenErgebnis, k: Katalog | null = aktiverKatalog()): T {
-  const f = fortschritt(e, k);
-  if (!f) return p;
+export function erweiterteProbeEintragen<T extends { fp: number; proben: number; gescheitert?: boolean }>(p: T, e: ProbenErgebnis, k: Katalog | null = aktiverKatalog(), delta?: number | null): T {
+  const f0 = fortschritt(e, k);
+  if (!f0) return p;
+  // eigene Fortschrittsregel einer Anwendung (Klettern, Tauchen, Schlösser, Spuren verfolgen), außer beim Verlust aller Punkte
+  const f = delta !== undefined && delta !== null && !f0.allesVerloren ? { ...f0, delta } : f0;
   return f.allesVerloren ? { ...p, fp: 0, proben: p.proben + 1, gescheitert: true } : { ...p, fp: p.fp + f.delta, proben: p.proben + 1 };
 }
 

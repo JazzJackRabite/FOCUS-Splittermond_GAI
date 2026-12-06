@@ -194,6 +194,8 @@ export interface ErweiterteProbe {
   gegnerFp?: number;
   /** verheerend misslungen: alle Fortschrittspunkte verloren, Probe misslungen */
   gescheitert?: boolean;
+  /** Anwendung mit eigenem Ablauf (Klettern, Tauchen, Schlösser …): Titel, Fortschritt nach ihren Folgen */
+  anwendung?: string;
   /** Projekt der Werkstatt (GRW S. 125, 143–144, 255): eigene Regeln für den Fortschritt, Ergebnis als Gegenstand */
   projekt?: { art: 'herstellen' | 'alchemie' | 'artefakt' | 'zutaten'; qualitaet: number; name: string; ergebnis?: InventoryItem; materialTelare?: number };
 }

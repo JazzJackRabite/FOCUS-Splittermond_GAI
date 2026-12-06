@@ -12,8 +12,10 @@ import { istVerheerend } from './patzer';
 export type ErgebnisStufe = 'Verheerend' | 'Misslungen' | 'Knapp misslungen' | 'Gelungen' | 'Herausragend';
 
 export interface AuswirkungsFolge {
-  art: 'schaden' | 'zustand' | 'folgeprobe' | 'wiederholung' | 'bonus' | 'gilt_als_gelungen';
+  art: 'schaden' | 'zustand' | 'folgeprobe' | 'wiederholung' | 'bonus' | 'gilt_als_gelungen' | 'fortschritt' | 'ergebnis';
   wert?: number; wuerfel?: string; je_negativem_eg?: number; schadensart?: 'echt' | 'betaeubung';
+  /** fortschritt/ergebnis (Abläufe einzelner Anwendungen): Grundwert, je EG (bei ergebnis je `je_eg_schritt` EG), Höchstwert, Einheit, Text */
+  je_eg?: number; basis?: number; je_eg_schritt?: number; max?: number; einheit?: string; text?: string;
   zustand?: string; stufe?: number;
   fertigkeit?: string; schwierigkeit?: number; einmalig?: boolean; bei_erfolg_gelungen?: boolean;
   malus?: number; kumulativ?: boolean; warten_ticks?: number;
@@ -46,17 +48,20 @@ export function auswirkung(fertigkeit: string, stufe: ErgebnisStufe, k: Katalog 
   const texte = e?.daten.auswirkungen as Record<string, string> | undefined;
   if (!e || !texte?.[stufe]) return null;
   const roh = ((e.daten.auswirkungen_strukturiert as Record<string, AuswirkungsFolge[]> | undefined)?.[stufe]) ?? [];
-  // Namen in der Schreibweise des Editors („Geschichte & Mythen“)
+  return { text: texte[stufe], folgen: folgenAufloesen(k, fertigkeit, roh), quelle: quelleText(k, e) };
+}
+
+/** Folgen mit Namen in der Schreibweise des Editors („Geschichte & Mythen“) */
+export function folgenAufloesen(k: Katalog, fertigkeit: string, roh: AuswirkungsFolge[]): Folge[] {
   const alle = Object.values(grwFertigkeiten(k)).flat();
   const anzeige = (n: string | undefined) => (n ? alle.find((x) => norm(x) === norm(n)) ?? n : undefined);
   const name = (id?: string) => (id === 'gleich' ? fertigkeit : id && id.includes(':') ? anzeige(k.get(id)?.name) : undefined);
-  const folgen: Folge[] = roh.map((f) => ({
+  return roh.map((f) => ({
     ...f,
     folgeFertigkeit: f.fertigkeit ? name(f.fertigkeit) : undefined,
     bonusFertigkeiten: f.fertigkeiten ? f.fertigkeiten.filter((x) => x !== 'alle').map((x) => name(x)).filter((x): x is string => !!x) : undefined,
     zustandName: f.zustand ? (f.zustand.includes(':') ? k.get(f.zustand)?.name : f.zustand) : undefined,
   }));
-  return { text: texte[stufe], folgen, quelle: quelleText(k, e) };
 }
 
 /** Betrag einer Folge mit „je negativem Erfolgsgrad“ */

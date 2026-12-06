@@ -1,0 +1,132 @@
+/**
+ * Abläufe einzelner Anwendungen allgemeiner Fertigkeiten (GRW S. 106–139): Klettern, Springen, Kraftakt, Schwimmen, Tauchen,
+ * Luft anhalten, Handeln und Feilschen, Nahrungssuche, Spuren verfolgen, Wettervorhersage, Schlösser, Artefakt identifizieren u. a.
+ * Daten aus dem Paket (`anwendungen_strukturiert`, Datenseite Werkzeuge/regelpakete/anwendungen_folgen.json mit Belegsätzen)
+ * und Einstellung bei sozialen Proben (Regel „Interaktion und Einstellung“, GRW S. 145–146).
+ */
+import type { Katalog } from './katalog';
+import { aktiverKatalog, norm } from './bruecke';
+import { quelleText } from './relikte';
+import { folgenAufloesen, type AuswirkungsFolge, type ErgebnisStufe, type Folge } from './auswirkungen';
+
+const EINSTELLUNG_ID = 'grw:regel:fertigkeiten-regeln:interaktion-und-einstellung';
+
+export interface AnwendungsProbe {
+  art: 'einfach' | 'erweitert' | 'vergleichend';
+  schwierigkeiten?: { name: string; wert: number; fp?: number }[];
+  /** Springen: Schwierigkeit `basis` + `je` für jeden `schritt_m` über die freie Weite (halbe Größenklasse in Metern) */
+  weite?: { basis: number; je: number; schritt_m: number; frei: 'halbe_groessenklasse' };
+  /** Anlauf: Bonus je Meter, höchstens `max` */
+  anlauf?: { je_meter: number; max: number };
+  /** erweiterte Probe: 1 Fortschrittspunkt je `menge` `einheit` */
+  fp_je?: { menge: number; einheit: string };
+  dauer?: string;
+  /** Luft anhalten: Sekunden je Punkt Konstitution, danach alle `intervall_sekunden` eine Probe ab `start`, je Probe + `steigung` */
+  luft?: { sekunden_je_kon: number; intervall_sekunden: number; start: number; steigung: number };
+  /** Artefakt identifizieren: Schwierigkeit `basis` + `je_qualitaet` × Qualität */
+  qualitaet?: { basis: number; je_qualitaet: number };
+  beleg: string;
+}
+
+export interface Anwendung {
+  titel: string;
+  probe: AnwendungsProbe;
+  probeText: string | null;
+  /** Text je Ergebnisstufe (nur die im Buch genannten) */
+  texte: Partial<Record<ErgebnisStufe, string>>;
+  folgen: Partial<Record<ErgebnisStufe, AuswirkungsFolge[]>>;
+  /** nötige Meisterschaft (ID) */
+  meisterschaft?: string;
+  meisterschaftName?: string;
+  /** gleiche Regeln wie eine andere Anwendung („Überleben: Wettervorhersage“) */
+  wie?: string;
+  quelle: string;
+}
+
+/** Anwendungen einer Fertigkeit mit festem Ablauf; leer ohne Paket */
+export function anwendungen(fertigkeit: string, k: Katalog | null = aktiverKatalog()): Anwendung[] {
+  if (!k) return [];
+  const e = k.nachTyp('fertigkeit').find((x) => norm(x.name) === norm(fertigkeit));
+  const roh = e?.daten.anwendungen_strukturiert as { titel: string; probe: AnwendungsProbe; probe_text: string | null; auswirkungen?: Record<string, string>; folgen?: Record<string, AuswirkungsFolge[]>; meisterschaft?: string; wie?: string }[] | undefined;
+  if (!e || !Array.isArray(roh)) return [];
+  return roh.map((a) => ({
+    titel: a.titel, probe: a.probe, probeText: a.probe_text ?? null,
+    texte: (a.auswirkungen ?? {}) as Anwendung['texte'], folgen: (a.folgen ?? {}) as Anwendung['folgen'],
+    meisterschaft: a.meisterschaft, meisterschaftName: a.meisterschaft ? k.get(a.meisterschaft)?.name : undefined,
+    wie: a.wie, quelle: quelleText(k, e),
+  }));
+}
+
+export function anwendung(fertigkeit: string, titel: string | null | undefined, k: Katalog | null = aktiverKatalog()): Anwendung | null {
+  return titel ? anwendungen(fertigkeit, k).find((a) => a.titel === titel) ?? null : null;
+}
+
+/** Folgen einer Anwendung für eine Ergebnisstufe mit aufgelösten Namen */
+export function anwendungsFolgen(fertigkeit: string, a: Anwendung, stufe: ErgebnisStufe, k: Katalog | null = aktiverKatalog()): Folge[] {
+  return k ? folgenAufloesen(k, fertigkeit, a.folgen[stufe] ?? []) : [];
+}
+
+/** Springen: Schwierigkeit für eine Weite in Metern; frei ist die halbe Größenklasse */
+export function sprungSchwierigkeit(p: AnwendungsProbe, weiteM: number, gk: number): number | null {
+  const w = p.weite;
+  if (!w || !(weiteM >= 0)) return null;
+  const frei = w.frei === 'halbe_groessenklasse' ? gk / 2 : 0;
+  return w.basis + w.je * Math.max(0, Math.ceil((weiteM - frei) / w.schritt_m - 1e-9));
+}
+
+/** Bonus durch Anlauf */
+export function anlaufBonus(p: AnwendungsProbe, meter: number): number {
+  return p.anlauf && meter > 0 ? Math.min(p.anlauf.max, Math.floor(meter) * p.anlauf.je_meter) : 0;
+}
+
+/** benötigte Fortschrittspunkte für eine Strecke (Höhe, Tiefe, Distanz) */
+export function zielFpFuer(p: AnwendungsProbe, strecke: number): number | null {
+  return p.fp_je && strecke > 0 ? Math.max(1, Math.ceil(strecke / p.fp_je.menge - 1e-9)) : null;
+}
+
+/** Artefakt identifizieren: Schwierigkeit nach Qualität */
+export function artefaktSchwierigkeit(p: AnwendungsProbe, qualitaet: number): number | null {
+  return p.qualitaet ? p.qualitaet.basis + p.qualitaet.je_qualitaet * qualitaet : null;
+}
+
+/** Luft anhalten: Sekunden ohne Probe und Schwierigkeit der n-ten Probe (ab 1) */
+export function luftAnhalten(p: AnwendungsProbe, kon: number, n = 1): { sekunden: number; intervall: number; schwierigkeit: number } | null {
+  const l = p.luft;
+  return l ? { sekunden: kon * l.sekunden_je_kon, intervall: l.intervall_sekunden, schwierigkeit: l.start + (n - 1) * l.steigung } : null;
+}
+
+const negEg = (eg: number) => Math.abs(Math.min(0, eg));
+
+/** Fortschritt einer Einzelprobe nach den Folgen der Anwendung; null = allgemeine Regel */
+export function anwendungsFortschritt(folgen: AuswirkungsFolge[], eg: number): number | null {
+  const f = folgen.filter((x) => x.art === 'fortschritt');
+  if (!f.length) return null;
+  return f.reduce((s, x) => s + (x.wert ?? 0) + (x.je_eg ?? 0) * Math.max(0, eg) + (x.je_negativem_eg ?? 0) * negEg(eg), 0);
+}
+
+/** Wert einer Ergebnis-Folge (Preis in %, Tagesrationen, Kilometer, Stunden, Tage) */
+export function ergebnisWert(f: AuswirkungsFolge, eg: number): number {
+  const schritt = f.je_eg_schritt ?? 1;
+  const w = (f.basis ?? 0) + (f.je_eg ?? 0) * Math.floor(Math.max(0, eg) / schritt) + (f.je_negativem_eg ?? 0) * negEg(eg);
+  return f.max !== undefined ? Math.min(f.max, w) : w;
+}
+
+// ---------------------------------------------------------------- Einstellung (GRW S. 145–146)
+export interface Einstellung { name: string; wert: number }
+
+/** Stufen der Einstellung mit Modifikator; leer ohne Paket */
+export function einstellungen(k: Katalog | null = aktiverKatalog()): Einstellung[] {
+  const s = k?.get(EINSTELLUNG_ID)?.daten.strukturiert as { einstellungen?: Einstellung[] } | undefined;
+  return Array.isArray(s?.einstellungen) ? s!.einstellungen.filter((x) => typeof x?.name === 'string' && typeof x?.wert === 'number') : [];
+}
+
+/** soziale Fertigkeit, deren Probe die Einstellung des Gegenübers bestimmen oder modifizieren kann */
+export function istSozialeFertigkeit(fertigkeit: string, k: Katalog | null = aktiverKatalog()): boolean {
+  const s = k?.get(EINSTELLUNG_ID)?.daten.strukturiert as { soziale_fertigkeiten?: string[] } | undefined;
+  return !!s?.soziale_fertigkeiten?.some((id) => norm(k!.get(id)?.name ?? '') === norm(fertigkeit));
+}
+
+export function einstellungQuelle(k: Katalog | null = aktiverKatalog()): string {
+  const e = k?.get(EINSTELLUNG_ID);
+  return e && k ? quelleText(k, e) : '';
+}
