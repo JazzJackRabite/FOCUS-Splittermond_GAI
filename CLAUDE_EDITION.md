@@ -1719,3 +1719,12 @@ angeboten; „einmal“ und „nächste Probe“ sind nach dem Wurf verbraucht; 
 mit den Abläufen in Stand 79. Neues Modul `regelwerk/auswirkungen.ts`.
 
 Tests: auswirkungen.test.tsx (7); 764 grün ohne Bücher, 826 mit Grimoires und Falldateien; Build.
+
+## Stand 78.1 (06.12.2026): Online-Prüfung von Stand 78
+
+Mit Eshi online geprüft: Athletik knapp misslungen (gelingt trotzdem, 1 Schaden), misslungen (Folgeprobe Athletik gegen 22 bei
+−2 EG öffnet sich mit dieser Schwierigkeit), Wahrnehmung knapp misslungen (erneuter Versuch setzt −3), Entschlossenheit
+verheerend (Erschöpft 2), Heimlichkeit verheerend (−5 für die Szene gemerkt, bei der nächsten Heimlichkeit vorausgewählt),
+Geschichte & Mythen herausragend (+3 einmal, bei Darbietung angeboten). Korrektur: Ein einmaliger gemerkter Bonus wurde schon
+beim Wurf ausgetragen und fehlte dadurch im angezeigten Ergebnis; jetzt wird er erst beim Schließen des Dialogs verbraucht.
+Test in auswirkungen.test.tsx.

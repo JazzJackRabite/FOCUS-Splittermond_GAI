@@ -255,6 +255,15 @@ export const RollModal: React.FC<RollModalProps> = ({
   const ohnePunkte = fertigkeitspunkte === 0 && !leihArt;
   const [knappMisslungen, setKnappMisslungen] = useState(false);
   const [wiederholt, setWiederholt] = useState(false);
+  const verbrauchtRef = useRef(new Set<string>());
+  const charRef = useRef(charCtx);
+  charRef.current = charCtx;
+  useEffect(() => () => {
+    const c = charRef.current; const weg = verbrauchtRef.current;
+    const vb = c?.state.playState.vorgemerkteBoni ?? [];
+    const einmal = (b: { id: string; dauer: string }) => weg.has(b.id) && (b.dauer === 'einmalig' || b.dauer === 'naechste');
+    if (c && vb.some(einmal)) c.dispatch({ type: 'PLAY_FELDER', payload: { vorgemerkteBoni: vb.filter((b) => !einmal(b)) } });
+  }, []);
   useEffect(() => setKnappMisslungen(false), [result]);
   const egFuer = (gesamt: number, p: boolean, t: boolean): number | undefined => {
     if (effS === null) return undefined;
@@ -316,11 +325,9 @@ export const RollModal: React.FC<RollModalProps> = ({
       setIsRolling(false);
       setResult(r);
 
-      // gemerkte Boni „einmal“ bzw. „nächste Probe“ sind verbraucht (GRW S. 106–139)
-      const verbraucht = new Set([...situativ.gewaehlt].filter((id) => id.startsWith('vorgemerkt:')).map((id) => id.slice('vorgemerkt:'.length)));
-      const vb = charCtx?.state.playState.vorgemerkteBoni ?? [];
-      if (wuerfelnder !== 'begleiter' && vb.some((b) => verbraucht.has(b.id) && (b.dauer === 'einmalig' || b.dauer === 'naechste')))
-        charCtx?.dispatch({ type: 'PLAY_FELDER', payload: { vorgemerkteBoni: vb.filter((b) => !(verbraucht.has(b.id) && (b.dauer === 'einmalig' || b.dauer === 'naechste'))) } });
+      // gemerkte Boni „einmal“ bzw. „nächste Probe“ sind verbraucht (GRW S. 106–139); ausgetragen beim Schließen,
+      // damit das angezeigte Ergebnis den Bonus behält
+      if (wuerfelnder !== 'begleiter') [...situativ.gewaehlt].filter((id) => id.startsWith('vorgemerkt:')).forEach((id) => verbrauchtRef.current.add(id.slice('vorgemerkt:'.length)));
       const currentEffMod = conditionMalusTotal + situativ.summe + extraModifier + (bonusApplied ? spPunkte : 0) + spellBonusTotal;
       const computedTotal = baseValue + r.result + currentEffMod;
       const computedEg = egFuer(computedTotal, r.isFumble, r.isCrit);

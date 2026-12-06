@@ -2,8 +2,9 @@
  * Stand 78: Auswirkungen der allgemeinen Fertigkeiten je Ergebnis (GRW S. 106–139), Text und feste Folgen aus dem Paket.
  */
 import React, { useEffect } from 'react';
-import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { RollModal } from '../components/play/RollModal';
 import { auswirkung, ergebnisStufe, folgeBetrag, folgeSchwierigkeit } from '../regelwerk/auswirkungen';
 import { AuswirkungAnzeige } from '../components/play/AuswirkungAnzeige';
 import { CharacterContext } from '../context/CharacterContext';
@@ -79,5 +80,30 @@ describe('Anzeige im Würfeldialog', () => {
     const s0: CharacterState = { ...DEFAULT_STATE, playState: { ...DEFAULT_STATE.playState, vorgemerkteBoni: [
       { id: 'a', quelle: 'x', wert: 3, dauer: '24h', fertigkeiten: [] }, { id: 'b', quelle: 'y', wert: -2, dauer: 'bis_aufgehoben', fertigkeiten: [] }] } };
     expect(baseCharacterReducer(s0, { type: 'PLAY_NEUER_TAG' }).playState.vorgemerkteBoni!.map((b) => b.id)).toEqual(['b']);
+  });
+});
+
+describe('Gemerkter Bonus im Würfeldialog', () => {
+  it('angeboten, eingerechnet und erst beim Schließen verbraucht', () => {
+    let s: CharacterState = DEFAULT_STATE;
+    const Rahmen: React.FC<{ offen: boolean }> = ({ offen }) => {
+      const { state, dispatch } = useCharacterState();
+      const calc = useCalculations(state);
+      useEffect(() => { dispatch({ type: 'LOAD_STATE', payload: { ...DEFAULT_STATE, playState: { ...DEFAULT_STATE.playState,
+        vorgemerkteBoni: [{ id: 'g', quelle: 'Geschichte & Mythen herausragend', wert: 3, dauer: 'einmalig', fertigkeiten: [] }] } } }); }, []);
+      s = state;
+      return <CharacterContext.Provider value={{ state, dispatch, calc }}>{offen && <RollModal wuerfelnder="held" skillName="Darbietung" baseValue={8} onClose={() => {}} />}</CharacterContext.Provider>;
+    };
+    const { rerender } = render(<Rahmen offen />);
+    fireEvent.click(screen.getByRole('button', { name: /Geschichte & Mythen herausragend/ }));
+    vi.useFakeTimers();
+    const z = vi.spyOn(Math, 'random').mockReturnValue(0.55);
+    fireEvent.click(screen.getByRole('button', { name: /Würfeln!/ }));
+    act(() => { vi.advanceTimersByTime(1000); });
+    z.mockRestore(); vi.useRealTimers();
+    expect(document.body.textContent).toMatch(/\+ 3 \(Mod\.\)/);
+    expect(s.playState.vorgemerkteBoni).toHaveLength(1);
+    rerender(<Rahmen offen={false} />);
+    expect(s.playState.vorgemerkteBoni).toEqual([]);
   });
 });
