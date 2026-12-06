@@ -58,7 +58,7 @@ import {
   type RestResultModalData,
 } from '../components/play/RestResultModal';
 import { grwFertigkeitsattribute, grwFertigkeiten } from '../regelwerk/grwListen';
-import { isMeleeWeapon } from '../utils/combatRules';
+import { isMeleeWeapon, istNahkampffertigkeit } from '../utils/combatRules';
 
 export interface RollModalConfig {
   skillName: string;
@@ -463,7 +463,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
         : { widerstand: o.gegen === 'kw' ? 'KW' : o.gegen === 'gw' ? 'GW' : 'VTD', wert: aktuellerWiderstand, defensivEg: o.defensivEg,
             bonusBeiGelingen: r.bonusBeiGelingen, bonusJeEg: r.bonusJeEg, quelle: r.quelle,
             // Ergebnisse und Dauer der Aktiven Abwehr (GRW S. 138; Schnelle Schildabwehr S. 137)
-            fertigkeit: o.fertigkeit, nahkampf: isMeleeWeapon(o.fertigkeit),
+            fertigkeit: o.fertigkeit, nahkampf: istNahkampffertigkeit(o.fertigkeit),
             ticks: (() => {
               const f = abwehrFolgen(); if (!f) return undefined;
               const k = aktiverKatalog();

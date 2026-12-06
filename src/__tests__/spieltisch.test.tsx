@@ -134,3 +134,13 @@ describe('Aktive Abwehr', () => {
     expect(baseCharacterReducer(s0, { type: 'PLAY_REST_HEAL', payload: { konAmount: 2, wilAmount: 2 } }).playState.alchemikaSeitRuhe).toBeUndefined();
   });
 });
+
+describe('Nahkampffertigkeit für die Folgen der Aktiven Abwehr', () => {
+  it('Klingenwaffen ja, Zähigkeit/Akrobatik/Schusswaffen nein', async () => {
+    const { istNahkampffertigkeit } = await import('../utils/combatRules');
+    expect(istNahkampffertigkeit('Klingenwaffen')).toBe(true);
+    expect(istNahkampffertigkeit('Zähigkeit')).toBe(false);
+    expect(istNahkampffertigkeit('Akrobatik')).toBe(false);
+    expect(istNahkampffertigkeit('Schusswaffen')).toBe(false);
+  });
+});

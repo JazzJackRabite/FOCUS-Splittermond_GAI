@@ -1,3 +1,4 @@
+import { grwFertigkeiten } from '../regelwerk/grwListen';
 import type { Katalog } from '../regelwerk/katalog';
 import type { MerkmalSchaden, MerkmalWirkung } from '../regelwerk/merkmale';
 import type { Eintrag } from '../regelwerk/typen';
@@ -97,6 +98,11 @@ export const RANGED_WEAPON_SKILLS = [
 /**
  * Checks if a given weapon / skill represents melee combat (Nahkampf).
  */
+/** Ist die Fertigkeit eine Nahkampffertigkeit (Kampffertigkeit des Pakets, nicht Fernkampf)? Ausweichen, Zähigkeit usw.: nein */
+export function istNahkampffertigkeit(f: string | undefined): boolean {
+  return !!f && grwFertigkeiten().kampf.includes(f) && isMeleeWeapon(f);
+}
+
 export function isMeleeWeapon(weaponSkill?: string, weaponCategory?: string): boolean {
   if (weaponCategory && /fern/i.test(weaponCategory)) return false;
   if (weaponSkill && RANGED_WEAPON_SKILLS.some((s) => s.toLowerCase() === weaponSkill.toLowerCase())) return false;

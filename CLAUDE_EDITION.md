@@ -1693,3 +1693,13 @@ Hinweis an Rüstung und Aktiver Abwehr; Wattiert halbiert den Wuchtangriff-Bonus
 Nebenbei: Ein stufenbehafteter Zustand, der erneut kommt, steigt um die neue Stufe statt um 1 (GRW: Stufen werden addiert).
 
 Tests: spieltisch.test.tsx (17); 756 grün ohne Bücher, 818 mit Grimoires und Falldateien; Build.
+
+## Stand 77.1 (06.12.2026): Online-Prüfung von Stand 77
+
+Mit einem Testcharakter (Selesha, ergänzt um Schild, Rüstung mit Wattiert und Standfestigkeit, Parierwaffe, vielseitige
+Waffe, Feuerresistenz I, Schnelle Schildabwehr, Angsterfüllt) online geprüft: GSW im schwierigen Gelände 7 → 4,
+Schwimmgeschwindigkeit, Angsterfüllt −2 auf Entschlossenheit, Sperre „Nicht genug Fokus“, Schildstoß nur mit freien Manövern
+und falscher Hand, Gelegenheitsangriff, Vielseitig nicht als zweite Waffe, Parierwaffe Behinderung 1, Hinweise zu Standfestigkeit
+und Wattiert, Aktive Abwehr mit Schild 2 Ticks und knapp misslungen +1 mit 1W6 Betäubung, Schadensdialog 10 → 6 (Wattiert −2,
+Feuerresistenz −2). Korrektur: Eine verheerende Aktive Abwehr mit Zähigkeit galt als Nahkampf (Patzertabelle statt Erschöpft 3);
+Nahkampf sind jetzt nur Kampffertigkeiten des Pakets ohne Fernkampf (`istNahkampffertigkeit`).
