@@ -1846,3 +1846,10 @@ fehlend):
 Neue Module `regelwerk/kreaturmerkmale.ts`, `context/KreaturContext.tsx`.
 
 Tests: kreatur.test.tsx (4).
+
+### Stand 84.1 (07.12.2026): Grundausstattung nicht doppelt
+
+Online-Prüfung von Stand 82–84 (Testfigur Eshi): Grundausstattung, freie Waffe (Dolch 3 L angenommen, Leichte Armbrust 20 L gesperrt),
+Reserven (Vermögen 2: 40 Lunare), Werkstatt (Handwerk ohne Geselle höchstens 0, Alchemie mit Geselle höchstens 2), Feilscher beim Kauf
+(Breitschwert 9 statt 10 L), Bär als Begleiter nur mit Standardwurf. Befund: Archetypen bringen die Grundausstattung schon mit; der Knopf
+„Grundausstattung eintragen“ erscheint jetzt nur, wenn noch nicht alle festen Teile im Inventar stehen.

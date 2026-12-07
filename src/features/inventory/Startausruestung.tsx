@@ -30,7 +30,8 @@ export const Startausruestung: React.FC = () => {
   const [markieren, setMarkieren] = useState('');
   if (!s) return null;
   const inventar = state.inventory ?? [];
-  const grundDa = inventar.some((x) => x.startausruestung === 'grund');
+  // schon eingetragen oder (Archetyp, eigene Liste) alle festen Teile schon vorhanden
+  const grundDa = inventar.some((x) => x.startausruestung === 'grund') || s.fest.every((t) => inventar.some((x) => x.name === t.name));
   const hw = inventar.filter((x) => x.startausruestung === 'handwerkszeug');
   const hwSumme = hw.reduce((n, x) => n + wert(x), 0);
   const waffe = inventar.find((x) => x.startausruestung === 'waffe');

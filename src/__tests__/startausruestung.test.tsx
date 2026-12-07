@@ -58,6 +58,11 @@ describe('Inventar', () => {
     expect(l.find((x) => x.name === 'Marschration (pro Tag)')!.quantity).toBe(3);
     expect(screen.queryByTestId('grund-eintragen')).toBeNull();
   });
+  it('Grundausstattung schon vorhanden (Archetyp): kein zweites Eintragen', () => {
+    const inventory = startausruestung()!.fest.map((t, i) => ({ id: `g${i}`, name: t.name, type: 'gear' as const, quantity: 1 }));
+    render(<Rahmen mehr={{ inventory }}><Startausruestung /></Rahmen>);
+    expect(screen.queryByTestId('grund-eintragen')).toBeNull();
+  });
   it('Freie Waffe über 10 Lunare gesperrt, Handwerkszeug gezählt', () => {
     const inventory = [{ id: 'w', name: 'Teure Klinge', type: 'weapon' as const, quantity: 1, price: '12 L' }, { id: 'h', name: 'Werkzeug', type: 'gear' as const, quantity: 1, price: '20 L' }];
     render(<Rahmen mehr={{ inventory }}><Startausruestung /></Rahmen>);
