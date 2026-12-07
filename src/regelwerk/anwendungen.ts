@@ -30,6 +30,14 @@ export interface AnwendungsProbe {
   zone?: 'schwierigkeit' | 'versorgung';
   /** Gewaltmarsch: Erhöhung je weiterem Tag */
   je_weiterem_tag?: number;
+  /** Schwierigkeit `basis` + `je` für jeden Beteiligten (Koordinieren) */
+  teilnehmer?: { basis: number; je: number; name: string };
+  /** Aufwand mit Faktor für Geld und Bonus (Darbietung) */
+  aufwand?: { name: string; faktor: number }[];
+  /** Einstellung des Publikums modifiziert die Schwierigkeit */
+  einstellung?: boolean;
+  /** Feld einer Meisterschaft, die den Ablauf verändert (Hinterhalt) */
+  meisterschaft_feld?: string;
   beleg: string;
 }
 
@@ -85,6 +93,35 @@ export function sprungSchwierigkeit(p: AnwendungsProbe, weiteM: number, gk: numb
 export function zonenSchwierigkeit(p: AnwendungsProbe, z: { schwierigkeit: number; versorgung: number } | null, tag = 1): number | null {
   if (!p.zone || !z) return null;
   return z[p.zone] + (p.je_weiterem_tag ?? 0) * Math.max(0, tag - 1);
+}
+
+/** Schwierigkeit nach der Zahl der Beteiligten */
+export function teilnehmerSchwierigkeit(p: AnwendungsProbe, n: number): number | null {
+  return p.teilnehmer ? p.teilnehmer.basis + p.teilnehmer.je * Math.max(0, n) : null;
+}
+
+/** Wert mit Aufwandsfaktor, kaufmännisch gerundet (GRW S. 11) */
+export function mitAufwand(wert: number, faktor: number): number {
+  const w = wert * faktor;
+  return Math.sign(w) * Math.trunc(Math.abs(w) + 0.5);
+}
+
+/** Werte des Meisterschaftsfelds `hinterhalt` (o. ä.) aus den Meisterschaften des Helden */
+export interface GruppenMeisterschaft { teilnehmer_je_ausstrahlung: number; malus_je_weiterem: number; allein_bonus: number }
+export function meisterschaftsFeld(feld: string, meisterschaftIds: string[], k: Katalog | null = aktiverKatalog()): (GruppenMeisterschaft & { name: string }) | null {
+  for (const id of meisterschaftIds) {
+    const e = k?.get(id);
+    const v = (e?.daten.strukturiert as Record<string, unknown> | undefined)?.[feld] as GruppenMeisterschaft | undefined;
+    if (v && typeof v.allein_bonus === 'number') return { ...v, name: e!.name };
+  }
+  return null;
+}
+
+/** Modifikator nach Zahl der anderen Teilnehmer: allein Bonus, über doppelter Ausstrahlung Malus je weiterem */
+export function gruppenModifikator(m: GruppenMeisterschaft, andere: number, ausstrahlung: number): number {
+  if (andere <= 0) return m.allein_bonus;
+  const frei = m.teilnehmer_je_ausstrahlung * ausstrahlung;
+  return andere > frei ? -(andere - frei) * m.malus_je_weiterem : 0;
 }
 
 /** Bonus durch Anlauf */

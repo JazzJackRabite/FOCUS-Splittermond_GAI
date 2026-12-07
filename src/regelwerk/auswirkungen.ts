@@ -18,6 +18,8 @@ export interface AuswirkungsFolge {
   je_eg?: number; basis?: number; je_eg_schritt?: number; max?: number; einheit?: string; text?: string;
   /** Zustand durch Reisen: baut sich nur über Tage der Rast ab (GRW S. 151) */
   rast_tage?: boolean;
+  /** Wert mit dem Aufwandsfaktor der Anwendung (Darbietung: einfache Aufführung halbiert, komplexe verdoppelt) */
+  mit_aufwand?: boolean;
   zustand?: string; stufe?: number;
   fertigkeit?: string; schwierigkeit?: number; einmalig?: boolean; bei_erfolg_gelungen?: boolean;
   malus?: number; kumulativ?: boolean; warten_ticks?: number;

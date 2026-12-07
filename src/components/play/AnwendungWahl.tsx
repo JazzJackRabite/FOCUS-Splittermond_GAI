@@ -10,7 +10,7 @@ import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { regelIdsErmitteln } from '../../regelwerk/ids';
 import {
   anlaufBonus, anwendungen, artefaktSchwierigkeit, einstellungen, einstellungQuelle, istSozialeFertigkeit, luftAnhalten,
-  sprungSchwierigkeit, zielFpFuer, zonenSchwierigkeit,
+  sprungSchwierigkeit, zielFpFuer, zonenSchwierigkeit, teilnehmerSchwierigkeit, meisterschaftsFeld, gruppenModifikator,
 } from '../../regelwerk/anwendungen';
 import { reiseregeln, zone as zoneNach } from '../../regelwerk/reisen';
 import type { ProbenArt } from './Probenart';
@@ -31,11 +31,13 @@ export const AnwendungWahl: React.FC<{
   onZielFp: (n: number | null) => void;
   /** beim Öffnen gewählte Anwendung (aus der Reise-Karte) */
   initialTitel?: string;
-}> = ({ fertigkeit, schwierigkeit, titel, setTitel, setSchwierigkeit, setArt, onBonus, onZielFp, initialTitel }) => {
+  /** Faktor für Geld und Bonus nach dem Aufwand (Darbietung) */
+  onAufwand?: (faktor: number) => void;
+}> = ({ fertigkeit, schwierigkeit, titel, setTitel, setSchwierigkeit, setArt, onBonus, onZielFp, initialTitel, onAufwand }) => {
   const ctx = useContext(CharacterContext);
   const liste = useMemo(() => anwendungen(fertigkeit), [fertigkeit]);
   const sozial = useMemo(() => istSozialeFertigkeit(fertigkeit), [fertigkeit]);
-  const stufen = useMemo(() => (sozial ? einstellungen() : []), [sozial]);
+  const alleStufen = useMemo(() => einstellungen(), []);
   const [weite, setWeite] = useState('');
   const [anlauf, setAnlauf] = useState('');
   const [strecke, setStrecke] = useState('');
@@ -47,8 +49,18 @@ export const AnwendungWahl: React.FC<{
   const aktZone = zoneNach(ctx?.state?.playState?.umgebung?.zone);
   const [zoneWahl, setZoneWahl] = useState<string | null>(aktZone?.name ?? null);
   const gewZone = zoneNach(zoneWahl ?? undefined) ?? aktZone;
+  const [teilnehmer, setTeilnehmer] = useState('');
+  const [gruppe, setGruppe] = useState('');
+  const [aufwand, setAufwand] = useState(-1);
   const a = liste.find((x) => x.titel === titel) ?? null;
   const p = a?.probe;
+  // Einstellung bei sozialen Fertigkeiten und wo die Anwendung sie vorsieht (Publikum einer Darbietung)
+  const stufen = sozial || p?.einstellung ? alleStufen : [];
+  const k = aktiverKatalog();
+  const msIds = k && ctx ? Object.values(regelIdsErmitteln(k, ctx.state).meisterschaften) : [];
+  const gm = p?.meisterschaft_feld ? meisterschaftsFeld(p.meisterschaft_feld, msIds) : null;
+  const aus = ctx?.calc?.currentAttributes?.AUS ?? 0;
+  const gruppenWert = gm && gruppe !== '' ? gruppenModifikator(gm, Number(gruppe) || 0, aus) : 0;
 
   const anlaufWert = p ? anlaufBonus(p, Number(anlauf) || 0) : 0;
   const ein = stufen.find((s) => s.name === einstellung);
@@ -56,18 +68,20 @@ export const AnwendungWahl: React.FC<{
     const labels: string[] = [];
     if (anlaufWert) labels.push(`Anlauf ${anlauf} m (${vz(anlaufWert)})`);
     if (ein) labels.push(`Einstellung: ${ein.name} (${vz(ein.wert)})`);
-    onBonus({ wert: anlaufWert + (ein?.wert ?? 0), labels });
+    if (gm && gruppenWert) labels.push(`${gm.name}: ${gruppe} weitere (${vz(gruppenWert)})`);
+    onBonus({ wert: anlaufWert + (ein?.wert ?? 0) + gruppenWert, labels });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anlaufWert, ein?.name]);
+  }, [anlaufWert, ein?.name, gruppenWert]);
 
-  if (!liste.length && !stufen.length) return null;
   const gk = ctx?.calc?.groessenklasse ?? null;
   const kon = ctx?.calc?.currentAttributes?.KON ?? 0;
-  const k = aktiverKatalog();
-  const hatMeisterschaft = (id?: string) => !id || (!!k && !!ctx && Object.values(regelIdsErmitteln(k, ctx.state).meisterschaften).includes(id));
+  const hatMeisterschaft = (id?: string) => !id || msIds.includes(id);
 
   const waehle = (t: string | null) => {
-    setTitel(t); setWeite(''); setAnlauf(''); setStrecke(''); setQualitaet(''); setLuftProbe(1); setTag(1); onZielFp(null);
+    setTitel(t); setWeite(''); setAnlauf(''); setStrecke(''); setQualitaet(''); setLuftProbe(1); setTag(1); setTeilnehmer(''); setGruppe(''); onZielFp(null);
+    const n0 = liste.find((x) => x.titel === t);
+    const std = n0?.probe.aufwand?.findIndex((x) => x.faktor === 1) ?? -1;
+    setAufwand(std); onAufwand?.(n0?.probe.aufwand?.[std]?.faktor ?? 1);
     const n = liste.find((x) => x.titel === t);
     if (!n) { setArt('einfach'); return; }
     setArt(n.probe.art);
@@ -91,6 +105,7 @@ export const AnwendungWahl: React.FC<{
   const luft = p ? luftAnhalten(p, kon, luftProbe) : null;
   const gesperrt = a ? !hatMeisterschaft(a.meisterschaft) : false;
 
+  if (!liste.length && !stufen.length) return null;
   return (
     <div className="mb-4 space-y-2" data-testid="anwendung">
       {liste.length > 0 && (
@@ -137,6 +152,30 @@ export const AnwendungWahl: React.FC<{
                 </label>
               )}
               {!gewZone && <div className="text-leise">Zone der Reise unter „Umgebung“ wählen, dann steht die Schwierigkeit gleich fest.</div>}
+            </div>
+          )}
+          {p.teilnehmer && (
+            <label className="flex items-center gap-2 text-leise">
+              {p.teilnehmer.name}
+              <input type="number" min={0} value={teilnehmer} data-testid="anwendung-teilnehmer" className={feld}
+                onChange={(e) => { setTeilnehmer(e.target.value); const s = teilnehmerSchwierigkeit(p, Number(e.target.value) || 0); if (s !== null && e.target.value !== '') setSchwierigkeit(s); }} />
+              <span>Schwierigkeit {p.teilnehmer.basis} + {p.teilnehmer.je} je {p.teilnehmer.name.replace(/e$/, 'em')}</span>
+            </label>
+          )}
+          {gm && (
+            <label className="flex items-center gap-2 text-leise" data-testid="anwendung-gruppe">
+              Weitere Teilnehmer ({gm.name})
+              <input type="number" min={0} value={gruppe} className={feld} data-testid="anwendung-gruppe-zahl" onChange={(e) => setGruppe(e.target.value)} />
+              <span>allein {vz(gm.allein_bonus)}; bis {gm.teilnehmer_je_ausstrahlung * aus} ohne Malus (AUS {aus}), darüber −{gm.malus_je_weiterem} je weiterem</span>
+            </label>
+          )}
+          {p.aufwand && (
+            <div className="flex flex-wrap gap-1">
+              {p.aufwand.map((x, i) => (
+                <Wahlknopf key={x.name} gewaehlt={aufwand === i} className="text-xs" data-testid="anwendung-aufwand" onClick={() => { setAufwand(i); onAufwand?.(x.faktor); }}>
+                  {x.name}{x.faktor !== 1 ? ` (Geld und Bonus ×${String(x.faktor).replace('.', ',')})` : ''}
+                </Wahlknopf>
+              ))}
             </div>
           )}
           {p.weite && (

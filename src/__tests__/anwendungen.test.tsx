@@ -12,7 +12,7 @@ import { DEFAULT_STATE, useCharacterState } from '../hooks/useCharacterState';
 import { useCalculations } from '../hooks/useCalculations';
 import {
   anlaufBonus, anwendung, anwendungen, anwendungsFortschritt, artefaktSchwierigkeit, einstellungen, ergebnisWert, istSozialeFertigkeit,
-  luftAnhalten, sprungSchwierigkeit, zielFpFuer,
+  luftAnhalten, sprungSchwierigkeit, zielFpFuer, teilnehmerSchwierigkeit, mitAufwand, meisterschaftsFeld, gruppenModifikator,
 } from '../regelwerk/anwendungen';
 import { erfolgsgrade, erweiterteProbeEintragen } from '../regelwerk/proben';
 
@@ -45,6 +45,20 @@ describe('Daten der Anwendungen', () => {
     expect(ergebnisWert(h.folgen.Misslungen![0], -2)).toBe(10);
     expect(ergebnisWert(anwendung('Überleben', 'Wettervorhersage')!.folgen.Gelungen![0], 3)).toBe(2);
     expect(ergebnisWert(anwendungen('Naturkunde').find((a) => a.titel.startsWith('Nahrungssuche'))!.folgen.Gelungen![0], 2)).toBe(2);
+  });
+  it('Stand 81: Koordinieren, Aufführung, Hinterhalt', () => {
+    const ko = anwendung('Anführen', 'Koordinieren')!;
+    expect(teilnehmerSchwierigkeit(ko.probe, 4)).toBe(24);
+    expect(ergebnisWert(ko.folgen.Herausragend![0], 3)).toBe(2);
+    const au = anwendung('Darbietung', 'Aufführung')!;
+    expect(au.probe.einstellung).toBe(true);
+    expect(au.probe.aufwand!.map((x) => x.faktor)).toEqual([0.5, 1, 2]);
+    expect(mitAufwand(3, 0.5)).toBe(2);
+    expect(mitAufwand(7, 0.5)).toBe(4);
+    expect(mitAufwand(3, 2)).toBe(6);
+    expect(anwendung('Heimlichkeit', 'Hinterhalt')!.probe.art).toBe('vergleichend');
+    const gm = meisterschaftsFeld('hinterhalt', ['grw:meisterschaft:heimlichkeit:hinterhalt'])!;
+    expect([gruppenModifikator(gm, 0, 3), gruppenModifikator(gm, 6, 3), gruppenModifikator(gm, 8, 3)]).toEqual([3, 0, -2]);
   });
   it('Einstellung', () => {
     expect(einstellungen().map((e) => e.wert)).toEqual([-8, -6, -4, -2, 0, 2, 4, 6, 8]);
@@ -86,6 +100,19 @@ describe('Würfeldialog', () => {
     render(<Rahmen><RollModal wuerfelnder="held" skillName="Redegewandtheit" baseValue={8} onClose={() => {}} /></Rahmen>);
     fireEvent.change(screen.getByTestId('einstellung'), { target: { value: 'Freundlich' } });
     expect(document.body.textContent).toMatch(/Gesamt-Modifikator:\+6/);
+  });
+  it('Aufführung: Einstellung des Publikums und Verdienst mit Aufwand', () => {
+    render(<Rahmen><RollModal wuerfelnder="held" skillName="Darbietung" baseValue={8} anwendung="Aufführung" onClose={() => {}} /></Rahmen>);
+    expect(screen.getByTestId('einstellung')).toBeTruthy();
+    expect(screen.getByDisplayValue('20')).toBeTruthy();
+  });
+  it('Verdienst einer einfachen Aufführung: W10 je EG, halbiert', () => {
+    render(<Rahmen><AuswirkungAnzeige fertigkeit="Darbietung" differenz={7} eg={2} patzer={false} anwendungTitel="Aufführung" aufwandFaktor={0.5} /></Rahmen>);
+    fireEvent.click(screen.getByTestId('auswirkung-ergebnis-wurf'));
+    const t = screen.getByTestId('auswirkung-ergebnis').textContent!;
+    expect(t).toMatch(/^Verdienst: \d+ Kupfermünzen \(2W10 ×0,5\)$/);
+    expect(Number(t.match(/\d+/)![0])).toBeLessThanOrEqual(10);
+    expect(screen.getByTestId('auswirkung-bonus').textContent).toMatch(/^\+2 merken/);
   });
   it('Auswirkung einer Anwendung: Handeln mit Preisnachlass', () => {
     render(<Rahmen><AuswirkungAnzeige fertigkeit="Diplomatie" differenz={9} eg={3} patzer={false} anwendungTitel="Handeln und Feilschen" /></Rahmen>);

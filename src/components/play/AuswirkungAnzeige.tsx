@@ -7,7 +7,7 @@ import { Knopf } from '../../fundament';
 import { CharacterContext } from '../../context/CharacterContext';
 import { usePlaySessionOptional } from '../../context/PlaySessionContext';
 import { auswirkung, ergebnisStufe, folgeBetrag, folgeSchwierigkeit, type Folge } from '../../regelwerk/auswirkungen';
-import { anwendung, anwendungsFolgen, ergebnisWert } from '../../regelwerk/anwendungen';
+import { anwendung, anwendungsFolgen, ergebnisWert, mitAufwand } from '../../regelwerk/anwendungen';
 import { wuerfelAusdruck } from '../../regelwerk/patzer';
 import { KAMPFPOSITION_LIEGEND } from '../../regelwerk/zustaende';
 import { generateId } from '../../utils/id';
@@ -24,10 +24,13 @@ export const AuswirkungAnzeige: React.FC<{
   anwendungTitel?: string | null;
   /** erweiterte Probe: Fortschritt trägt das Ergebnis der Probenart ein */
   erweitert?: boolean;
-}> = ({ fertigkeit, differenz, eg, patzer, onWiederholen, anwendungTitel, erweitert }) => {
+  /** Faktor für Geld und Bonus nach dem Aufwand (Darbietung) */
+  aufwandFaktor?: number;
+}> = ({ fertigkeit, differenz, eg, patzer, onWiederholen, anwendungTitel, erweitert, aufwandFaktor = 1 }) => {
   const ctx = useContext(CharacterContext);
   const session = usePlaySessionOptional();
   const [erledigt, setErledigt] = useState<Set<number>>(new Set());
+  const [gewuerfelt, setGewuerfelt] = useState<Record<number, number>>({});
   const stufe = ergebnisStufe(differenz, eg, patzer);
   const aw = anwendung(fertigkeit, anwendungTitel);
   const awText = aw?.texte[stufe];
@@ -74,7 +77,8 @@ export const AuswirkungAnzeige: React.FC<{
         return onWiederholen ? <Knopf eng className="text-xs" data-testid="auswirkung-wiederholen" onClick={() => onWiederholen(f.malus ?? 0, !!f.kumulativ)}>
           Erneut versuchen ({f.malus}{f.kumulativ ? ', kumulativ' : ''}{f.warten_ticks ? `, nach ${f.warten_ticks} Ticks` : ''})</Knopf> : null;
       case 'bonus': {
-        const wert = f.je_negativem_eg ? folgeBetrag(f, eg) : (f.wert ?? 0);
+        const roh = f.je_negativem_eg ? folgeBetrag(f, eg) : (f.wert ?? 0);
+        const wert = f.mit_aufwand ? mitAufwand(roh, aufwandFaktor) : roh;
         if (!wert) return null;
         const fs = f.bonusFertigkeiten ?? [];
         return <Knopf eng art={wert > 0 ? 'erholung' : 'gefahr'} className="text-xs" disabled={aus} data-testid="auswirkung-bonus" onClick={() => {
@@ -84,7 +88,20 @@ export const AuswirkungAnzeige: React.FC<{
         }}>{wert > 0 ? `+${wert}` : wert} merken ({fs.length ? fs.join(', ') : 'passende Probe'}; {DAUER[f.dauer ?? 'einmalig']})</Knopf>;
       }
       case 'ergebnis': {
-        const w = ergebnisWert(f, eg);
+        if (f.wuerfel) {
+          // Würfel je EG (Darbietung: W10 Kupfermünzen pro Erfolgsgrad), mit Aufwandsfaktor kaufmännisch gerundet
+          const n = Math.max(0, eg) * (f.je_eg ?? 1);
+          if (!n) return null;
+          const ausdruck = `${n}${f.wuerfel}`;
+          const g = gewuerfelt[i];
+          return g !== undefined
+            ? <span className="font-bold" data-testid="auswirkung-ergebnis">{f.text}: {g} {f.einheit} ({ausdruck}{f.mit_aufwand && aufwandFaktor !== 1 ? ` ×${String(aufwandFaktor).replace('.', ',')}` : ''})</span>
+            : <Knopf eng className="text-xs" data-testid="auswirkung-ergebnis-wurf" onClick={() => {
+              const w = wuerfelAusdruck(ausdruck);
+              setGewuerfelt((s) => ({ ...s, [i]: f.mit_aufwand ? mitAufwand(w, aufwandFaktor) : w }));
+            }}>{f.text}: {ausdruck} {f.einheit} würfeln</Knopf>;
+        }
+        const w = f.mit_aufwand ? mitAufwand(ergebnisWert(f, eg), aufwandFaktor) : ergebnisWert(f, eg);
         return <span className="font-bold" data-testid="auswirkung-ergebnis">{f.text}: {String(w).replace('.', ',')} {f.einheit}</span>;
       }
       default: return null;

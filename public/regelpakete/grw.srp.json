@@ -8753,7 +8753,93 @@
        "beleg": "Jede weitere Anführen-Probe auf das gleiche Ziel (z.B. seine Truppe) erhält in dieser Szene einen Bonus in Höhe von 3 Punkten."
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Koordinieren",
+      "probe": {
+       "art": "einfach",
+       "teilnehmer": {
+        "basis": 20,
+        "je": 1,
+        "name": "Verbündete"
+       },
+       "dauer": "10 Ticks",
+       "beleg": "Einfache Probe (Anführen), die Schwierigkeit beträgt 20 plus die Anzahl der Verbündeten. Die Dauer beträgt 10 Ticks."
+      },
+      "probe_text": "Einfache Probe (Anführen), die Schwierigkeit beträgt 20 plus die Anzahl der Verbündeten. Die Dauer beträgt 10 Ticks.",
+      "auswirkungen": {
+       "Verheerend": "Der Abenteurer begeht einen schweren Fehler. Der Fertigkeitswert, den er mit Koordinieren unterstützen wollte, sinkt für die Probe um 2.",
+       "Misslungen": "Der Abenteurer hat keinen Erfolg, behindert aber die Gefährten nicht stark. Ein weiterer Versuch der Koordination kann nach einer Stunde unternommen werden.",
+       "Gelungen": "Der Abenteurer hat Erfolg bei seinem Vorhaben. Jeder Verbündete, den er koordiniert, erhält einen Bonus in Höhe von 1 Punkt auf seine Fertigkeitsproben im Zusammenhang mit dem gesetzten unmittelbaren Ziel.",
+       "Herausragend": "Der Abenteurer und seine Freunde sind eine eingespielte Gruppe. Der Bonus für Koordinieren steigt auf 2."
+      },
+      "folgen": {
+       "Verheerend": [
+        {
+         "art": "ergebnis",
+         "basis": -2,
+         "text": "Fertigkeitswert des Unterstützten für die Probe",
+         "einheit": "Punkte",
+         "beleg": "Der Fertigkeitswert, den er mit Koordinieren unterstützen wollte, sinkt für die Probe um 2."
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "ergebnis",
+         "basis": 1,
+         "text": "Bonus für jeden koordinierten Verbündeten",
+         "einheit": "Punkt",
+         "beleg": "Jeder Verbündete, den er koordiniert, erhält einen Bonus in Höhe von 1 Punkt auf seine Fertigkeitsproben im Zusammenhang mit dem gesetzten unmittelbaren Ziel."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "ergebnis",
+         "basis": 2,
+         "text": "Bonus für jeden koordinierten Verbündeten",
+         "einheit": "Punkte",
+         "beleg": "Der Bonus für Koordinieren steigt auf 2."
+        }
+       ]
+      }
+     },
+     {
+      "titel": "Hinterhalt",
+      "probe": {
+       "art": "vergleichend",
+       "dauer": "5 Minuten",
+       "meisterschaft_feld": "hinterhalt",
+       "beleg": "Eine Anführen- oder Heimlichkeit-Probe des Angreifers (nach Wahl des Angreifers) wird dabei mit einer Wahrnehmung-Probe des Verteidigers verglichen."
+      },
+      "probe_text": "Derartige Überraschungsversuche werden mittels einer vergleichenden Probe abgehandelt. Eine Anführen- oder Heimlichkeit-Probe des Angreifers (nach Wahl des Angreifers) wird dabei mit einer Wahrnehmung-Probe des Verteidigers verglichen. Bei mehreren Personen wird für jeden Angreifer eine einzelne Probe gewürfelt (das Vorbereiten eines Hinterhalts dauert 5 Minuten), auch die Verteidiger würfeln einzeln. Das niedrigste Ergebnis der Angreifer wird mit dem höchsten Ergebnis der Verteidiger verglichen.",
+      "auswirkungen": {
+       "Gelungen": "Sollte der Angreifer als Sieger aus diesem Vergleich hervorgehen, muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren. Außerdem erhält der erste gegen ihn gerichtete Angriff einen Taktischen Vorteil, sofern er vor der ersten Aktion des Überraschten erfolgt.",
+       "Herausragend": "Sollte der Angreifer als Sieger aus diesem Vergleich hervorgehen, muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren. Außerdem erhält der erste gegen ihn gerichtete Angriff einen Taktischen Vorteil, sofern er vor der ersten Aktion des Überraschten erfolgt."
+      },
+      "folgen": {
+       "Gelungen": [
+        {
+         "art": "ergebnis",
+         "basis": 10,
+         "text": "Überraschter addiert zu seiner Initiative",
+         "einheit": "Ticks",
+         "beleg": "muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "ergebnis",
+         "basis": 10,
+         "text": "Überraschter addiert zu seiner Initiative",
+         "einheit": "Ticks",
+         "beleg": "muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren."
+        }
+       ]
+      },
+      "aus": "grw:regel:kampf-regeln:hinterhalt-und-ueberraschung"
+     }
+    ]
    }
   },
   {
@@ -8854,7 +8940,7 @@
        "beleg_aus": "grw:meisterschaft:arkane-kunde:artefaktkunde",
        "beleg": "Hierzu ist eine Probe nötig, deren Schwierigkeit 23 + doppelte Artefaktqualität entspricht."
       },
-      "probe_text": "Der Abenteurer kann die Fähigkeiten von Artefakten identifizieren. Hierzu ist eine Probe nötig, deren Schwierigkeit 23 + doppelte Artefaktqualität entspricht. Mehr zu Artefakten finden Sie auf S. 254.",
+      "probe_text": "Hierzu ist eine Probe nötig, deren Schwierigkeit 23 + doppelte Artefaktqualität entspricht.",
       "auswirkungen": {},
       "folgen": {},
       "meisterschaft": "grw:meisterschaft:arkane-kunde:artefaktkunde"
@@ -9773,7 +9859,86 @@
        "beleg": "Will er die Stimmung des Publikums beeinflussen, erhält er einen Bonus in Höhe von 3 Punkten auf soziale Fertigkeiten innerhalb der Szene."
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Aufführung",
+      "probe": {
+       "art": "einfach",
+       "schwierigkeiten": [
+        {
+         "name": "Grundschwierigkeit",
+         "wert": 20
+        }
+       ],
+       "einstellung": true,
+       "beleg_aus": "grw:fertigkeit:darbietung",
+       "aufwand": [
+        {
+         "name": "einfache Aufführung",
+         "faktor": 0.5
+        },
+        {
+         "name": "gewöhnliche Aufführung",
+         "faktor": 1
+        },
+        {
+         "name": "komplexe Aufführung",
+         "faktor": 2
+        }
+       ],
+       "aufwand_beleg": "Bei einer einfachen Aufführung werden Geld und Bonus halbiert, bei einer komplexen verdoppelt.",
+       "beleg": "Die Grundschwierigkeit für eine Darbietung-Probe beträgt 20, wird aber von der Einstellung des Publikums (siehe S. 145) modifiziert."
+      },
+      "probe_text": "Die Grundschwierigkeit für eine Darbietung-Probe beträgt 20, wird aber von der Einstellung des Publikums (siehe S. 145) modifiziert.",
+      "auswirkungen": {},
+      "folgen": {
+       "Misslungen": [
+        {
+         "art": "bonus",
+         "wert": 0,
+         "je_negativem_eg": -1,
+         "dauer": "szene",
+         "fertigkeiten": [
+          "alle"
+         ],
+         "bedingung": "soziale Fertigkeiten gegenüber dem Publikum",
+         "beleg": "Für je einen negativen EG erhält der Abenteurer einen Malus in Höhe von 1 Punkt auf soziale Fertigkeiten gegenüber dem Publikum in der laufenden Szene."
+        }
+       ],
+       "Knapp misslungen": [
+        {
+         "art": "wiederholung",
+         "malus": -3,
+         "kumulativ": false,
+         "beleg": "kann eine erneute Probe mit einem Malus in Höhe von 3 Punkten versuchen."
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "ergebnis",
+         "wuerfel": "W10",
+         "je_eg": 1,
+         "mit_aufwand": true,
+         "text": "Verdienst",
+         "einheit": "Kupfermünzen",
+         "beleg": "Pro Erfolgsgrad erhält er W10 Kupfermünzen."
+        },
+        {
+         "art": "bonus",
+         "wert": 3,
+         "mit_aufwand": true,
+         "dauer": "szene",
+         "fertigkeiten": [
+          "alle"
+         ],
+         "bedingung": "soziale Fertigkeiten, um die Stimmung des Publikums zu beeinflussen",
+         "beleg": "Will er die Stimmung des Publikums beeinflussen, erhält er einen Bonus in Höhe von 3 Punkten auf soziale Fertigkeiten innerhalb der Szene."
+        }
+       ]
+      }
+     }
+    ]
    }
   },
   {
@@ -11341,7 +11506,44 @@
        "beleg": "Die nächste Heimlichkeit- oder Fingerfertigkeit-Probe oder der nächste Angriff in dieser Szene erhalten einen Bonus in Höhe von 3 Punkten, sofern sich die Handlung aus der Heimlichkeit herleitet."
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Hinterhalt",
+      "probe": {
+       "art": "vergleichend",
+       "dauer": "5 Minuten",
+       "meisterschaft_feld": "hinterhalt",
+       "beleg": "Eine Anführen- oder Heimlichkeit-Probe des Angreifers (nach Wahl des Angreifers) wird dabei mit einer Wahrnehmung-Probe des Verteidigers verglichen."
+      },
+      "probe_text": "Derartige Überraschungsversuche werden mittels einer vergleichenden Probe abgehandelt. Eine Anführen- oder Heimlichkeit-Probe des Angreifers (nach Wahl des Angreifers) wird dabei mit einer Wahrnehmung-Probe des Verteidigers verglichen. Bei mehreren Personen wird für jeden Angreifer eine einzelne Probe gewürfelt (das Vorbereiten eines Hinterhalts dauert 5 Minuten), auch die Verteidiger würfeln einzeln. Das niedrigste Ergebnis der Angreifer wird mit dem höchsten Ergebnis der Verteidiger verglichen.",
+      "auswirkungen": {
+       "Gelungen": "Sollte der Angreifer als Sieger aus diesem Vergleich hervorgehen, muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren. Außerdem erhält der erste gegen ihn gerichtete Angriff einen Taktischen Vorteil, sofern er vor der ersten Aktion des Überraschten erfolgt.",
+       "Herausragend": "Sollte der Angreifer als Sieger aus diesem Vergleich hervorgehen, muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren. Außerdem erhält der erste gegen ihn gerichtete Angriff einen Taktischen Vorteil, sofern er vor der ersten Aktion des Überraschten erfolgt."
+      },
+      "folgen": {
+       "Gelungen": [
+        {
+         "art": "ergebnis",
+         "basis": 10,
+         "text": "Überraschter addiert zu seiner Initiative",
+         "einheit": "Ticks",
+         "beleg": "muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "ergebnis",
+         "basis": 10,
+         "text": "Überraschter addiert zu seiner Initiative",
+         "einheit": "Ticks",
+         "beleg": "muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren."
+        }
+       ]
+      },
+      "aus": "grw:regel:kampf-regeln:hinterhalt-und-ueberraschung"
+     }
+    ]
    }
   },
   {
@@ -25459,6 +25661,23 @@
     "schwelle": 2,
     "manoever": false,
     "beschreibung": "Der Abenteurer ist gut darin, den Hinterhalt einer ganzen Gruppe vorzubereiten. Er kann problemlos eine Anzahl von Leuten koordinieren, die maximal seiner doppelten Ausstrahlung entspricht, für jeden zusätzlichen Teilnehmer erhält er einen Malus in Höhe von -1 auf die Probe. Wenn er den Hinterhalt vorbereitet, müssen die anderen Teilnehmer nicht mehr würfeln, sondern können sein Probenergebnis verwenden. Ist er bei einem Hinterhalt alleine, erhält er einen Bonus in Höhe von 3 Punkten auf seine Probe.",
+    "strukturiert": {
+     "hinterhalt": {
+      "teilnehmer_je_ausstrahlung": 2,
+      "malus_je_weiterem": 1,
+      "allein_bonus": 3
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:heimlichkeit:hinterhalt",
+       "text": "Er kann problemlos eine Anzahl von Leuten koordinieren, die maximal seiner doppelten Ausstrahlung entspricht, für jeden zusätzlichen Teilnehmer erhält er einen Malus in Höhe von -1 auf die Probe."
+      },
+      {
+       "id": "grw:meisterschaft:heimlichkeit:hinterhalt",
+       "text": "Ist er bei einem Hinterhalt alleine, erhält er einen Bonus in Höhe von 3 Punkten auf seine Probe."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [
      {
       "art": "malus",
@@ -83691,7 +83910,17 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "kampf_regeln"
+    "regelbereich": "kampf_regeln",
+    "anwendungen": [
+     {
+      "titel": "Hinterhalt",
+      "probe": "Derartige Überraschungsversuche werden mittels einer vergleichenden Probe abgehandelt. Eine Anführen- oder Heimlichkeit-Probe des Angreifers (nach Wahl des Angreifers) wird dabei mit einer Wahrnehmung-Probe des Verteidigers verglichen. Bei mehreren Personen wird für jeden Angreifer eine einzelne Probe gewürfelt (das Vorbereiten eines Hinterhalts dauert 5 Minuten), auch die Verteidiger würfeln einzeln. Das niedrigste Ergebnis der Angreifer wird mit dem höchsten Ergebnis der Verteidiger verglichen.",
+      "auswirkungen": {
+       "Gelungen": "Sollte der Angreifer als Sieger aus diesem Vergleich hervorgehen, muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren. Außerdem erhält der erste gegen ihn gerichtete Angriff einen Taktischen Vorteil, sofern er vor der ersten Aktion des Überraschten erfolgt.",
+       "Herausragend": "Sollte der Angreifer als Sieger aus diesem Vergleich hervorgehen, muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren. Außerdem erhält der erste gegen ihn gerichtete Angriff einen Taktischen Vorteil, sofern er vor der ersten Aktion des Überraschten erfolgt."
+      }
+     }
+    ]
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."

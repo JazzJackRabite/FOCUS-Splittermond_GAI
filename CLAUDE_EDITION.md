@@ -1775,3 +1775,22 @@ negativem EG und 5 Betäubungsschaden; diese Erschöpfung durch Reisen baut sich
 Nicht umgesetzt (Spielleitung): Einsatz der Erfolgsgrade bei Wildnisführung und Lagerbereitung (nur als Text), Ereignisse selbst.
 
 Tests: reisen.test.tsx (8).
+
+## Stand 81 (07.12.2026): Koordinieren, Aufführung, Hinterhalt
+
+Online-Prüfung von Stand 80 ohne Befund (Zone Wildnis: 25/20/−5 km, Tagesleistung 20 bzw. 30 km mit Gewaltmarsch, Kosten 12 × 25 =
+300 Kupferstücke −10 % Selbstversorgung, Ereigniswurf, Wildnisführung mit Zonen, Gewaltmarsch Tag 2 gegen 30, EG −4 → Erschöpft 5
+durch Reisen, „Ein Tag Rast“ → 4).
+
+Weitere Abläufe aus der Datenseite `anwendungen_folgen.json`:
+- Koordinieren (Anführen, GRW S. 104): Schwierigkeit 20 + Anzahl der Verbündeten, Ergebnis Bonus +1 (herausragend +2) für jeden
+  koordinierten Verbündeten, verheerend −2 für den Unterstützten.
+- Aufführung (Darbietung, GRW S. 108): Grundschwierigkeit 20, Einstellung des Publikums wählbar, Aufwand einfach/gewöhnlich/komplex;
+  gelungen W10 Kupfermünzen je EG (Knopf zum Würfeln) und +3 auf soziale Fertigkeiten, beides mit dem Faktor des Aufwands
+  (kaufmännisch gerundet, GRW S. 11).
+- Hinterhalt (Anführen oder Heimlichkeit, GRW S. 158): vergleichende Probe gegen Wahrnehmung, 5 Minuten; gewonnen: der Überraschte
+  addiert 10 Ticks zur Initiative. Die Regel „Hinterhalt und Überraschung“ trägt den Ablauf jetzt als Anwendung; Meisterschaft
+  Hinterhalt (S. 121) mit Feld `hinterhalt`: allein +3, mehr weitere Teilnehmer als doppelte Ausstrahlung je −1.
+Schlachtplan hat im GRW keinen festen Ablauf (nur Einsatzbereich von Anführen, S. 103).
+
+Tests: anwendungen.test.tsx (+3).
