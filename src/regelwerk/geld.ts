@@ -23,6 +23,11 @@ export function preisInTelare(text?: string | null): number | null {
   return gefunden ? Math.round(summe) : null;
 }
 
+/** Betrag in Telare als Lunare und Telare dazulegen */
+export function einzahlen(geld: Money, telare: number): Money {
+  return { ...geld, lunare: (geld.lunare ?? 0) + Math.floor(telare / WERT.l), telare: (geld.telare ?? 0) + (telare % WERT.l) };
+}
+
 export function geldInTelare(m: Money): number {
   return (m.solare ?? 0) * 10000 + (m.lunare ?? 0) * 100 + (m.telare ?? 0);
 }

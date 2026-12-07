@@ -243,6 +243,8 @@ export interface InventoryItem {
   verbesserungen?: string[];
   /** Strukturgeber, dauerhaft oder einmalig (GRW S. 254–255): Widerstandsbonus und verankerte Zauber */
   artefakt?: { art: 'strukturgeber' | 'einmalig'; qualitaet: number; gw?: number; kw?: number; zauber?: { id: string; grad: number }[] };
+  /** Startausrüstung (GRW S. 26): Grundausstattung, Handwerkszeug (Höchstwert insgesamt) oder die freie Waffe */
+  startausruestung?: 'grund' | 'handwerkszeug' | 'waffe';
 }
 
 export interface Money {

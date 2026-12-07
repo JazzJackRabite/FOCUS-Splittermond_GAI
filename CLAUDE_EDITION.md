@@ -1794,3 +1794,19 @@ Weitere Abläufe aus der Datenseite `anwendungen_folgen.json`:
 Schlachtplan hat im GRW keinen festen Ablauf (nur Einsatzbereich von Anführen, S. 103).
 
 Tests: anwendungen.test.tsx (+3).
+
+## Stand 82 (07.12.2026): Startausrüstung, Reserven, Gruppierte Fertigkeiten
+
+- Startausrüstung (GRW S. 26, im Datenbestand fehlend): neue Regel aus der Datenseite `Werkzeuge/regelpakete/startausruestung.json`.
+  Im Inventar unter dem Startvermögen: „Grundausstattung eintragen“ (robuste Kleidung, Decke, Wasserschlauch, Essgeschirr, Feuerstein
+  und Stahl, 3 Marschrationen; dazu nach Wahl 5 Fackeln oder Lichtquelle mit Lampenöl; kostenlos, Gegenstände mit Werten aus dem Paket, robuste
+  Kleidung und Lampenöl ohne Paketeintrag). Gegenstände lassen sich als Handwerkszeug (zusammen höchstens 35 Lunare) oder als
+  freie Waffe (höchstens 10 Lunare) zählen; Überschreitungen sperrt der Editor (mit Hausregeln Warnung).
+- Verfügbares Geld (GRW S. 77): Spalte der Vermögenstabelle; „Reserven angreifen“ legt den Betrag in den Geldbeutel, Hinweis auf
+  einmal im Jahr und drei Monate Lebensstil eine Stufe tiefer (Feld `reserven` an der Ressource).
+- Gruppierte Fertigkeiten (GRW S. 93): Darbietung, Edelhandwerk, Handwerk. Im Würfeldialog wählt man die passende Meisterschaft im
+  Schwerpunkt der Probe (Geselle, Fachmann, Meister mit Notiz zum Schwerpunkt); ohne höchstens 1 EG, mit Geselle 2, Fachmann 3,
+  Meister beliebig viele. Die EG eines Triumphs zählen voll (`egBegrenzen` in `regelwerk/proben.ts`).
+Neue Module `regelwerk/startausruestung.ts`, `regelwerk/gruppiert.ts`.
+
+Tests: startausruestung.test.tsx (7).

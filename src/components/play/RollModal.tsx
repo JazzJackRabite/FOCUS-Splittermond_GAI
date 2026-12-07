@@ -23,7 +23,9 @@ import { SituativeBoni, useSituativeBoni } from './SituativeBoni';
 type RollType = 'standard' | 'safe' | 'risk';
 
 import { wuerfeln, type WurfErgebnis as RollResult } from '../../utils/wuerfeln';
-import { erfolgsgrade, knappAlsMisserfolg, ohnePunkteBegrenzen, vergleich } from '../../regelwerk/proben';
+import { egBegrenzen, erfolgsgrade, knappAlsMisserfolg, ohnePunkteBegrenzen, vergleich } from '../../regelwerk/proben';
+import { gruppierteFertigkeit } from '../../regelwerk/gruppiert';
+import { aktiverKatalog, meisterschaftId } from '../../regelwerk/bruecke';
 import { ProbenartWahl, ProbenartErgebnis, wirksameSchwierigkeit, type ProbenArt } from './Probenart';
 import { abwehrErhoehung, type AbwehrAnzeige } from '../../regelwerk/abwehr';
 import { AbwehrFolgen, abwehrStufe, knappBonus } from './AbwehrFolgen';
@@ -58,14 +60,17 @@ function calcEG(
   isCrit: boolean,
   ohnePunkte = false,
   knappAlsMisslungen = false,
-): EGResult & { begrenzt?: boolean; knapp?: boolean } {
+  maxEg: number | null = null,
+): EGResult & { begrenzt?: boolean; knapp?: boolean; gruppiertBegrenzt?: boolean } {
   // Erfolgsgrade und Einstufung nach den Probenregeln des Pakets (regelwerk/proben.ts, GRW S. 17–18);
   // ohne Fertigkeitspunkte höchstens 0 EG, knapp misslungen wahlweise als Misserfolg
   const roh = erfolgsgrade(total, schwierigkeit, isFumble, isCrit);
   const b = ohnePunkte ? ohnePunkteBegrenzen(roh) : roh;
-  const km = knappAlsMisserfolg(b);
-  const r = knappAlsMisslungen && km ? km : b;
-  return { eg: r.eg, differenz: r.differenz, qualitaet: r.einstufung, qualitaetEmoji: '', hasFumbleModifier: isFumble, hasCritModifier: r.triumph, begrenzt: b !== roh, knapp: !!km };
+  // Gruppierte Fertigkeit: höchstens so viele EG, wie die Meisterschaft im Schwerpunkt erlaubt (GRW S. 93)
+  const g = egBegrenzen(b, maxEg);
+  const km = knappAlsMisserfolg(g);
+  const r = knappAlsMisslungen && km ? km : g;
+  return { eg: r.eg, differenz: r.differenz, qualitaet: r.einstufung, qualitaetEmoji: '', hasFumbleModifier: isFumble, hasCritModifier: r.triumph, begrenzt: b !== roh, knapp: !!km, gruppiertBegrenzt: g !== b };
 }
 
 export interface RollModalProps {
@@ -263,6 +268,20 @@ export const RollModal: React.FC<RollModalProps> = ({
   // Probe ohne Fertigkeitspunkte (GRW S. 18): höchstens 0 EG, außer bei geliehenen Punkten
   const ohnePunkte = fertigkeitspunkte === 0 && !leihArt;
   const [knappMisslungen, setKnappMisslungen] = useState(false);
+  // Gruppierte Fertigkeit (GRW S. 93): passende Meisterschaft im Schwerpunkt dieser Probe; ohne nur wenige EG
+  const gruppiert = wuerfelnder === 'held' && !abwehr ? gruppierteFertigkeit(fertigkeit ?? skillName) : null;
+  const gruppiertOptionen = (() => {
+    if (!gruppiert) return [];
+    const k = aktiverKatalog(); const name = fertigkeit ?? skillName;
+    const eigene = (charCtx?.state.masteries?.[name] ?? []) as { id: string; name: string; userNote?: string }[];
+    return eigene.flatMap((m) => {
+      const id = k ? meisterschaftId(k, m.name, name) : undefined;
+      const g = gruppiert.meisterschaften.find((x) => x.id === id);
+      return g ? [{ schluessel: m.id, text: `${g.name}${m.userNote ? ` (${m.userNote})` : ''}`, maxEg: g.maxEg }] : [];
+    });
+  })();
+  const [gruppiertWahl, setGruppiertWahl] = useState<string>('');
+  const gruppiertMax = gruppiert ? (gruppiertOptionen.find((o) => o.schluessel === gruppiertWahl)?.maxEg ?? (gruppiertWahl ? null : gruppiert.ohne)) : null;
   const [wiederholt, setWiederholt] = useState(false);
   const verbrauchtRef = useRef(new Set<string>());
   const charRef = useRef(charCtx);
@@ -277,7 +296,7 @@ export const RollModal: React.FC<RollModalProps> = ({
   const egFuer = (gesamt: number, p: boolean, t: boolean): number | undefined => {
     if (effS === null) return undefined;
     if (probenArt === 'vergleichend') { const v = vergleich(gesamt, effS, p, t); return v ? (v.ausgang === 'niederlage' ? -v.eg : v.eg) : undefined; }
-    return calcEG(gesamt, effS, p, t, ohnePunkte, knappMisslungen).eg;
+    return calcEG(gesamt, effS, p, t, ohnePunkte, knappMisslungen, gruppiertMax).eg;
   };
   const [isRolling, setIsRolling] = useState(false);
   const [splinterBonusSpent, setSplinterBonusSpent] = useState(false);
@@ -426,7 +445,7 @@ export const RollModal: React.FC<RollModalProps> = ({
   const total = result ? baseValue + result.result + effectiveModifier : null;
   const egResult =
     total !== null && result && effS !== null && probenArt !== 'vergleichend'
-      ? calcEG(total, effS, result.isFumble, result.isCrit, ohnePunkte, knappMisslungen)
+      ? calcEG(total, effS, result.isFumble, result.isCrit, ohnePunkte, knappMisslungen, gruppiertMax)
       : null;
   // Auswirkung: einfache Probe; mit Anwendung auch erweitert (Sturz, Schaden) und vergleichend (Handeln und Feilschen)
   const auswirkungsWurf = (() => {
@@ -599,6 +618,16 @@ export const RollModal: React.FC<RollModalProps> = ({
           </div>
         </div>
 
+        {gruppiert && (
+          <label className="mb-3 flex flex-wrap items-center gap-2 text-xs text-leise" title={`Gruppierte Fertigkeit (${gruppiert.quelle})`}>
+            Meisterschaft im Schwerpunkt dieser Probe
+            <select value={gruppiertWahl} onChange={(e) => setGruppiertWahl(e.target.value)} data-testid="gruppiert-wahl"
+              className="bg-flaeche border border-rahmen rounded-knopf px-2 py-0.5 text-schrift">
+              <option value="">keine passende (höchstens {gruppiert.ohne} EG)</option>
+              {gruppiertOptionen.map((o) => <option key={o.schluessel} value={o.schluessel}>{o.text} ({o.maxEg === null ? 'beliebig viele EG' : `höchstens ${o.maxEg} EG`})</option>)}
+            </select>
+          </label>
+        )}
         {wuerfelnder === 'held' && !abwehr && (
           <AnwendungWahl fertigkeit={fertigkeit ?? skillName} schwierigkeit={schwierigkeit} titel={anwendungTitel} setTitel={setAnwendungTitel} setArt={setProbenArt}
             setSchwierigkeit={(n) => { setSchwierigkeit(n); setSchwierigkeitStr(String(n)); }} onBonus={setAnwendungBonus} onZielFp={setZielVorschlag} initialTitel={initialAnwendung} onAufwand={setAufwandFaktor} />
@@ -799,6 +828,9 @@ export const RollModal: React.FC<RollModalProps> = ({
                 </div>
                 {egResult.begrenzt && (
                   <div className="text-xs text-schrift" data-testid="ohne-punkte">Ohne Fertigkeitspunkte höchstens 0 EG; die EG eines Triumphs zählen trotzdem (GRW S. 18).</div>
+                )}
+                {egResult.gruppiertBegrenzt && gruppiert && (
+                  <div className="text-xs text-schrift" data-testid="gruppiert-begrenzt">Gruppierte Fertigkeit: höchstens {gruppiertMax} EG mit dieser Meisterschaft im Schwerpunkt; die EG eines Triumphs zählen trotzdem ({gruppiert.quelle}).</div>
                 )}
                 {egResult.knapp && (
                   <Wahlknopf gewaehlt={knappMisslungen} className="text-xs" data-testid="knapp-als-misserfolg" onClick={() => setKnappMisslungen(!knappMisslungen)}

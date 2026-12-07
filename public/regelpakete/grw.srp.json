@@ -19,7 +19,7 @@
  },
  "abhaengigkeiten": [],
  "statistik": {
-  "eintraege": 1556,
+  "eintraege": 1557,
   "nach_typ": {
    "abstammung": 17,
    "alchemikum": 14,
@@ -43,7 +43,7 @@
    "objektzustand": 3,
    "qualitaetspreis": 9,
    "rasse": 5,
-   "regel": 246,
+   "regel": 247,
    "ressource": 10,
    "ruestung": 10,
    "schild": 5,
@@ -58,7 +58,7 @@
    "zustand": 17
   },
   "nach_aktion": {
-   "neu": 1556
+   "neu": 1557
   }
  },
  "eintraege": [
@@ -8265,6 +8265,23 @@
      ],
      "pdf_seite": 78,
      "buch_seite": 77
+    },
+    "strukturiert": {
+     "reserven": {
+      "monate": 3,
+      "lebensstil_stufen_tiefer": 1,
+      "je_jahr": 1
+     },
+     "belege": [
+      {
+       "id": "grw:ressource:vermoegen",
+       "text": "Außerdem kann man im Falle des Plünderns der Reserven für 3 Monate nur den Lebensstil nutzen, der eine Stufe unter dem eigentlichen Wert liegt."
+      },
+      {
+       "id": "grw:ressource:vermoegen",
+       "text": "Ein solcher Vorgang ist für jeden Abenteurer einmal pro Jahr machbar."
+      }
+     ]
     },
     "regelgruppe": "grw:ressource:vermoegen"
    }
@@ -78690,6 +78707,95 @@
    ]
   },
   {
+   "id": "grw:regel:erschaffung-regeln:startausruestung",
+   "typ": "regel",
+   "aktion": "neu",
+   "name": "Startausrüstung",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     26
+    ],
+    "pdf_seiten": [
+     27
+    ],
+    "alt_id": null,
+    "kategorie_in_datenbank": "erschaffung_regeln"
+   },
+   "daten": {
+    "text": "Natürlich zieht selbst ein frischgebackener Abenteurer nicht nackt und unbewaffnet in die Welt hinaus. Listen mit Ausrüstungsgegenständen finden Sie ab Seite 183. Welche Ausrüstung Ihr Abenteurer mit sich führt, sollten Sie mit dem Spielleiter absprechen. Lassen Sie hier ein wenig gesunden Menschenverstand walten und überlegen Sie sich, was Ihr Abenteurer glaubwürdig bei sich tragen könnte. Hier sind einige Faustregeln zur Orientierung: Jeder Abenteurer erhält die Grundausstattung für eine Reise: robuste Kleidung, eine Decke, einen Wasserschlauch, Essgeschirr, Feuerstein und Stahl, Marschrationen für 3 Tage und 5 Fackeln oder eine Laterne samt Lampenöl. Ein Abenteurer erhält zusätzlich das notwendige Handwerkszeug seiner gewählten Ausbildung bzw. die zu seinem Konzept gehörige Ausrüstung. Ein Alchemist verfügt also über einen Alchemistenkoffer, ein Einbrecher über Dietriche, Seil und Wurfhaken, ein Heiler über Verbände und Heilkräuter, ein Kämpfer über eine Waffe und eine Rüstung. Orientieren Sie sich hierbei an den höchsten Fertigkeitswerten, um die Kerngebiete des Abenteurers zu bestimmen. Der Wert dieses Handwerkszeugs darf insgesamt 35 Lunare nicht übersteigen. Die finale Entscheidung über passendes Handwerkszeug liegt beim Spielleiter. Jeder Abenteurer kann eine Waffe wählen, die einen Wert von 10 Lunaren nicht übersteigen sollte. Hat der Abenteurer bereits eine Waffe als Handwerkszeug erworben, kann er hier zusätzlich zur Hauptwaffe eine weitere Waffe wählen. Jeder Abenteurer erhält Geld, das ihm zur freien Verfügung steht und mit dem er sich auch weitere Ausrüstung vor Spielbeginn zulegen kann. Eine Auflistung möglicher Ausrüstung finden Sie ab S. 183. Wie viel Geld ein Abenteurer zu Spielbeginn konkret besitzt, hängt von der Ressource Vermögen ab (siehe S. 77): Vermögen -2 Nichts Vermögen -1 1 Lunar Vermögen 0 3 Lunare Vermögen 1 5 Lunare Vermögen 2 20 Lunare Vermögen 3 40 Lunare Vermögen 4 65 Lunare Vermögen 5 100 Lunare Vermögen 6 150 Lunare",
+    "regelbereich": "erschaffung_regeln",
+    "hinweise": [
+     "Ergänzt am 07.12.2026 aus GRW S. 26 (im Datenbestand fehlend)."
+    ],
+    "strukturiert": {
+     "grundausstattung": [
+      {
+       "name": "robuste Kleidung"
+      },
+      {
+       "id": "grw:gegenstand:decke"
+      },
+      {
+       "id": "grw:gegenstand:wasserschlauch"
+      },
+      {
+       "id": "grw:gegenstand:essgeschirr"
+      },
+      {
+       "id": "grw:gegenstand:feuerstein-stahl-und-zunder"
+      },
+      {
+       "id": "grw:gegenstand:marschration-pro-tag",
+       "anzahl": 3
+      },
+      {
+       "wahl": [
+        [
+         {
+          "id": "grw:gegenstand:fackel",
+          "anzahl": 5
+         }
+        ],
+        [
+         {
+          "id": "grw:gegenstand:laterne-einfach"
+         },
+         {
+          "name": "Lampenöl"
+         }
+        ]
+       ]
+      }
+     ],
+     "handwerkszeug_hoechstens_lunare": 35,
+     "waffe_hoechstens_lunare": 10,
+     "weitere_waffe_bei_waffe_als_handwerkszeug": true,
+     "belege": [
+      {
+       "id": "grw:regel:erschaffung-regeln:startausruestung",
+       "text": "Jeder Abenteurer erhält die Grundausstattung für eine Reise: robuste Kleidung, eine Decke, einen Wasserschlauch, Essgeschirr, Feuerstein und Stahl, Marschrationen für 3 Tage und 5 Fackeln oder eine Laterne samt Lampenöl."
+      },
+      {
+       "id": "grw:regel:erschaffung-regeln:startausruestung",
+       "text": "Der Wert dieses Handwerkszeugs darf insgesamt 35 Lunare nicht übersteigen."
+      },
+      {
+       "id": "grw:regel:erschaffung-regeln:startausruestung",
+       "text": "Jeder Abenteurer kann eine Waffe wählen, die einen Wert von 10 Lunaren nicht übersteigen sollte."
+      },
+      {
+       "id": "grw:regel:erschaffung-regeln:startausruestung",
+       "text": "Hat der Abenteurer bereits eine Waffe als Handwerkszeug erworben, kann er hier zusätzlich zur Hauptwaffe eine weitere Waffe wählen."
+      }
+     ]
+    }
+   },
+   "hinweise": [
+    "Ergänzt am 07.12.2026 aus GRW S. 26 (im Datenbestand fehlend)."
+   ]
+  },
+  {
    "id": "grw:regel:erschaffung-regeln:uebersicht-ueber-die-charaktererschaffung",
    "typ": "regel",
    "aktion": "neu",
@@ -79872,7 +79978,46 @@
      }
     ],
     "kaesten": [],
-    "regelbereich": "fertigkeiten_regeln"
+    "regelbereich": "fertigkeiten_regeln",
+    "strukturiert": {
+     "hoechstens_ohne": 1,
+     "meisterschaften": {
+      "grw:fertigkeit:darbietung": {
+       "grw:meisterschaft:darbietung:geselle": 2,
+       "grw:meisterschaft:darbietung:fachmann": 3,
+       "grw:meisterschaft:darbietung:meister": null
+      },
+      "grw:fertigkeit:edelhandwerk": {
+       "grw:meisterschaft:edelhandwerk:geselle": 2,
+       "grw:meisterschaft:edelhandwerk:fachmann": 3,
+       "grw:meisterschaft:edelhandwerk:meister": null
+      },
+      "grw:fertigkeit:handwerk": {
+       "grw:meisterschaft:handwerk:geselle": 2,
+       "grw:meisterschaft:handwerk:fachmann": 3,
+       "grw:meisterschaft:handwerk:meister": null
+      }
+     },
+     "triumph_voll": true,
+     "belege": [
+      {
+       "id": "grw:regel:fertigkeiten-regeln:gruppierte-fertigkeiten",
+       "text": "Bei Gruppierten Fertigkeiten können je nach den Kenntnissen des Abenteurers nur beschränkt Erfolgsgrade erlangt werden, egal, wie viele Punkte das Probenergebnis über der Schwierigkeit liegt."
+      },
+      {
+       "id": "grw:regel:fertigkeiten-regeln:gruppierte-fertigkeiten",
+       "text": "Die Bonus-Erfolgsgrade aus einem Triumph zählen immer vollständig."
+      },
+      {
+       "id": "grw:regel:fertigkeiten-regeln:gruppierte-fertigkeiten",
+       "text": "Alle diese Meisterschaften müssen für jeden Schwerpunkt einer Gruppierten Fertigkeit separat erworben werden."
+      },
+      {
+       "id": "grw:regel:fertigkeiten-regeln:gruppierte-fertigkeiten",
+       "text": "Tabelle: 1 EG jederzeit; 2 EG Geselle; 3 EG Fachmann; 4+ EG Meister (GRW S. 93)"
+      }
+     ]
+    }
    }
   },
   {

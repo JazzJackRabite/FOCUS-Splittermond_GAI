@@ -117,6 +117,15 @@ export function ohnePunkteBegrenzen(e: ProbenErgebnis, k: Katalog | null = aktiv
   return eg === e.eg ? e : { ...e, eg, einstufung: einstufen(r, eg, true) };
 }
 
+/** Höchstens `max` EG (Gruppierte Fertigkeiten, GRW S. 93); die EG eines Triumphs zählen voll. null: keine Grenze */
+export function egBegrenzen(e: ProbenErgebnis, max: number | null, k: Katalog | null = aktiverKatalog()): ProbenErgebnis {
+  if (max === null || !e.gelungen) return e;
+  const r = probenregeln(k);
+  const triumph = e.triumph ? r.triumphEg : 0;
+  const eg = Math.min(e.eg - triumph, max) + triumph;
+  return eg === e.eg ? e : { ...e, eg, einstufung: einstufen(r, eg, true) };
+}
+
 /** Knapp misslungen wahlweise als Misserfolg mit −1 EG (GRW S. 17); null, wenn die Probe nicht knapp misslungen ist */
 export function knappAlsMisserfolg(e: ProbenErgebnis, k: Katalog | null = aktiverKatalog()): ProbenErgebnis | null {
   const r = probenregeln(k);

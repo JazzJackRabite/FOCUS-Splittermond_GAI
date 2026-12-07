@@ -28,6 +28,7 @@ import { generateId } from '../../utils/id';
 import type { InventoryItem } from '../../types';
 import { toast } from 'react-hot-toast';
 import { ReliktKarte } from '../../components/relikte/ReliktKarte';
+import { Startausruestung } from './Startausruestung';
 import { erschaffungsVermoegen, startvermoegen } from '../../regelwerk/grwListen';
 import { bezahlen, geldInTelare, preisInTelare, telareText } from '../../regelwerk/geld';
 
@@ -344,6 +345,8 @@ export const InventoryView: React.FC = () => {
           </div>
         );
       })()}
+
+      <Startausruestung />
 
       {/* ── TRAGKRAFT & LAST (BELASTUNG) ── */}
       <div className="bg-flaeche rounded-karte border border-rahmen p-5">
