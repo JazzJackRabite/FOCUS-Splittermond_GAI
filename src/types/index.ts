@@ -280,6 +280,8 @@ export interface AdvancementLogEntry {
 export interface CharacterState {
   /** Heldengrad, auf dem zuletzt eine Schwäche abgelegt wurde (GRW S. 83–84, 88: einmal je neuem Heldengrad) */
   schwaechenHg?: number;
+  /** gewählte Systemanpassungen (GRW S. 262, Schlüssel aus dem Paket), in Absprache mit der Gruppe */
+  systemanpassungen?: string[];
   mode: AppMode;
   xpTotal: number;
   name: string;
@@ -439,6 +441,7 @@ export type CharacterAction =
   | { type: 'SET_NAME'; payload: string }
   | { type: 'SET_RACE'; payload: { race: string; racialStrengths: ItemEntry[]; keptStrengths: ItemEntry[] } }
   | { type: 'SET_MOON_SIGN'; payload: string }
+  | { type: 'SET_SYSTEMANPASSUNGEN'; payload: string[] }
   | { type: 'SET_HOME_REGION'; payload: string }
   | { type: 'MOD_ATTR_BASE'; payload: { key: keyof AttrMap; delta: number } }
   | { type: 'TOGGLE_RACE_BONUS'; payload: string }

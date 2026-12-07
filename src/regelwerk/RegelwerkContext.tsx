@@ -2,12 +2,12 @@
  * Stellt den Regel-Katalog (Grundregelwerk + hochgeladene Grimoires) für den ganzen Editor bereit.
  * Hochgeladene Bücher bleiben im Browser (IndexedDB) und werden beim nächsten Start automatisch wieder geladen.
  */
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { Katalog } from './katalog';
 import type { LadePaket } from './typen';
 import { basisAusTexten, grimoireLesen, erstelleKatalog, ladeBasis, type Basis } from './laden';
 import { alleGespeichertenPakete, basisSpeichern, gespeicherteBasis, paketEntfernen, paketSpeichern } from './paketSpeicher';
-import { setzeAktivenKatalog } from './bruecke';
+import { anpassungenAbonnieren, anpassungenStand, setzeAktivenKatalog, ueberlagerterKatalog } from './bruecke';
 
 export type RegelwerkStatus = 'laedt' | 'bereit' | 'fehler' | 'nicht_verfuegbar';
 
@@ -106,8 +106,13 @@ export const RegelwerkProvider: React.FC<{ children: React.ReactNode; basisUrl?:
     setGrimoires(alt => alt.filter(b => b.info.id !== id));
   }, []);
 
-  const wert = useMemo<Regelwerk>(() => ({ status, katalog, basis, grimoires, ausgelassen, meldungen, fehler, dauerhaft, hochladen, entfernen }),
-    [status, katalog, basis, grimoires, ausgelassen, meldungen, fehler, dauerhaft, hochladen, entfernen]);
+  // Systemanpassungen des aktiven Charakters (GRW S. 262): Katalog mit den geänderten Werten weitergeben
+  const anpStand = useSyncExternalStore(anpassungenAbonnieren, anpassungenStand, anpassungenStand);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const katalogAngepasst = useMemo(() => ueberlagerterKatalog(katalog), [katalog, anpStand]);
+
+  const wert = useMemo<Regelwerk>(() => ({ status, katalog: katalogAngepasst, basis, grimoires, ausgelassen, meldungen, fehler, dauerhaft, hochladen, entfernen }),
+    [status, katalogAngepasst, basis, grimoires, ausgelassen, meldungen, fehler, dauerhaft, hochladen, entfernen]);
   return <RegelwerkKontext.Provider value={wert}>{children}</RegelwerkKontext.Provider>;
 };
 

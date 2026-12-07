@@ -1853,3 +1853,21 @@ Online-Prüfung von Stand 82–84 (Testfigur Eshi): Grundausstattung, freie Waff
 Reserven (Vermögen 2: 40 Lunare), Werkstatt (Handwerk ohne Geselle höchstens 0, Alchemie mit Geselle höchstens 2), Feilscher beim Kauf
 (Breitschwert 9 statt 10 L), Bär als Begleiter nur mit Standardwurf. Befund: Archetypen bringen die Grundausstattung schon mit; der Knopf
 „Grundausstattung eintragen“ erscheint jetzt nur, wenn noch nicht alle festen Teile im Inventar stehen.
+
+## Stand 85 (07.12.2026): Systemanpassungen
+
+Die Spielvarianten von GRW S. 262 sind je Charakter wählbar (Einstellungen → Allgemein → „Systemanpassungen“; laut Regelwerk in
+Absprache mit der ganzen Gruppe). Neue Regel „Systemanpassungen“ (im Datenbestand fehlend) mit `strukturiert.anpassungen`: je Anpassung
+`aenderungen` (Pfade in den Daten anderer Regeln) und `wirkungen` (Felder für einzelne Module), alles mit Belegsätzen.
+- Die Änderungen wirken als Überlagerung des Katalogs (`regelwerk/systemanpassungen.ts`, `aktiverKatalog()` in `bruecke.ts`):
+  jedes Modul, das die Regeldaten liest, sieht die geänderten Werte, das Paket selbst bleibt unverändert.
+- Nur gewöhnliche Sterbliche: keine Splitterpunkte, kein Mondzeichen (Auswahl entfällt; die gespeicherte Wahl bleibt erhalten).
+- Wer blutet, stirbt: Gesundheitsstufe Schwer verletzt entfällt (Abenteurer und Begleiter, LP-Leiste kürzer), Ruhephase heilt
+  einfache KON, Heiltränke kosten das Zehnfache; Hinweis in der Rast zu Blutend/Verwundet und Wundfieber.
+- Kein Erbarmen: beide zusammen.
+- Magie ist überall!: Fokus (MYS + WIL) × 4, Zauberschwellen eine Stufe tiefer, Zauber-EP halbiert (kaufmännisch gerundet),
+  Ruhephase WIL × 4, kostenlose Magieschule mit 6 Punkten bei der Erschaffung, Patzertabelle 2 Stufen tiefer.
+  Nur als Text in der Wahl: Fokus der Gegner, Tabelle Magie und Umwelt, Heilungsmagie nur mit Erlaubnis.
+- Nebenbei: LP gesamt und „Göttliche Gnade“ rechnen mit der Zahl der Gesundheitsstufen aus dem Paket statt mit 5.
+
+Tests: systemanpassungen.test.tsx (6).

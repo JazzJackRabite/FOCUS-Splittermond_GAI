@@ -12,6 +12,7 @@ import type { Eintrag, Ergebnis } from './typen';
 import { erfuellt, type BedingungsCharakter } from './bedingungen';
 import { abgeleiteteWerte } from './abgeleitet';
 import type { CharacterState, Mastery } from '../types';
+import { mitAnpassungen } from './systemanpassungen';
 import type { RulebookModulePackage, RulebookMastery, RulebookSpell, RulebookStrength } from '../types/rulebookSchema';
 
 let aktiv: Katalog | null = null;
@@ -23,7 +24,31 @@ export function setzeAktivenKatalog(k: Katalog | null, benachrichtigen = true): 
 }
 
 export function aktiverKatalog(): Katalog | null {
-  return aktiv;
+  return ueberlagerterKatalog(aktiv);
+}
+
+// ---------------------------------------------------------------- Systemanpassungen (GRW S. 262) des aktiven Charakters
+let anpassungen: string[] = [];
+let ueberlagert: { basis: Katalog; schluessel: string; k: Katalog } | null = null;
+const anpassungsHoerer = new Set<() => void>();
+let anpassungsStand = 0;
+
+/** Gewählte Systemanpassungen setzen; benachrichtigen = false: nur setzen (während des Renderns), das Ereignis folgt separat */
+export function setzeSystemanpassungen(liste: string[] | undefined, benachrichtigen = true): void {
+  const neu = [...new Set(liste ?? [])].sort();
+  if (neu.join('|') !== anpassungen.join('|')) { anpassungen = neu; modulCache = null; anpassungsStand++; }
+  if (benachrichtigen) for (const h of anpassungsHoerer) h();
+}
+export function gewaehlteSystemanpassungen(): string[] { return anpassungen; }
+export function anpassungenAbonnieren(h: () => void): () => void { anpassungsHoerer.add(h); return () => { anpassungsHoerer.delete(h); }; }
+export function anpassungenStand(): number { return anpassungsStand; }
+
+/** Katalog mit den gewählten Systemanpassungen (zwischengespeichert); ohne Wahl der Katalog selbst */
+export function ueberlagerterKatalog(k: Katalog | null): Katalog | null {
+  if (!k || !anpassungen.length) return k;
+  const schluessel = anpassungen.join('|');
+  if (!ueberlagert || ueberlagert.basis !== k || ueberlagert.schluessel !== schluessel) ueberlagert = { basis: k, schluessel, k: mitAnpassungen(k, anpassungen) };
+  return ueberlagert.k;
 }
 
 // ---------------------------------------------------------------- Namen ↔ IDs

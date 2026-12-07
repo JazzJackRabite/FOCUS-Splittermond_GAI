@@ -27,6 +27,8 @@ import { AdvancementLog } from '../../components/advancement/AdvancementLog';
 import { ErschaffungRegelwerk } from '../../components/creation/ErschaffungRegelwerk';
 import type { ConfirmDialogState } from '../../hooks/useModals';
 import type { RaceData } from '../../types';
+import { anpassungsWirkungen } from '../../regelwerk/systemanpassungen';
+import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { gratisStaerkeDerKultur, grwAttribute, grwFertigkeitsKategorien, grwFertigkeitsattribute, grwHeimatregionen, grwMondzeichen, grwRassen, grwSprachen, grwStaerken } from '../../regelwerk/grwListen';
 
 // ---------------------------------------------------------------------------
@@ -350,6 +352,11 @@ export function CreationView() {
                 </div>
                 <div>
                   <label className="block text-xs uppercase text-leise mb-1 font-bold">Mondzeichen</label>
+                  {anpassungsWirkungen(aktiverKatalog()).ohne_mondzeichen ? (
+                    <p className="text-xs text-leise py-1" data-testid="mondzeichen-entfaellt">
+                      Entfällt ({anpassungsWirkungen(aktiverKatalog()).quellen.ohne_mondzeichen}, GRW S. 262).
+                    </p>
+                  ) : (
                   <select
                     value={moonSign}
                     onChange={(e) => dispatch({ type: 'SET_MOON_SIGN', payload: e.target.value })}
@@ -361,6 +368,7 @@ export function CreationView() {
                     <option value="">-- Wählen --</option>
                     {grwMondzeichen().map((sign) => <option key={sign} value={sign}>{sign}</option>)}
                   </select>
+                  )}
                 </div>
               </div>
 

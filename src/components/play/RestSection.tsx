@@ -5,6 +5,8 @@ import type { ItemEntry, Mastery } from '../../types';
 import { regelverstoss } from '../../fundament/hausregeln';
 import { ruheregeln, ruhephasenRegeneration, ruhewirkungen, type Ruhewirkung } from '../../regelwerk/spielwirkungen';
 import { pausenZustandstext } from '../../regelwerk/zustaende';
+import { anpassungsWirkungen } from '../../regelwerk/systemanpassungen';
+import { aktiverKatalog } from '../../regelwerk/bruecke';
 
 export interface VerschnaufpauseOptions {
   healAllStun: boolean;
@@ -163,6 +165,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
   const vpDuration = `${regeln.verschnaufMinuten} Minuten`;
   const ruhephaseDuration = `${regeln.ruheStunden} Stunden`;
 
+  const sysAnp = anpassungsWirkungen(aktiverKatalog());
   return (
     <div id="rest-section-container" className="bg-flaeche rounded-karte border border-rahmen p-5 space-y-3.5">
       {/* Section Header */}
@@ -288,6 +291,12 @@ export const RestSection: React.FC<RestSectionProps> = ({
             <p className="text-xs text-schrift leading-relaxed min-h-[36px]">
               Heilt zusätzlich echten Schaden &amp; verzehrten Fokus{pausenZustandstext('ruhephase') ? `, ${pausenZustandstext('ruhephase')}` : ''}.
             </p>
+            {sysAnp.zustaende_ohne_selbstende?.length ? (
+              <p className="text-xs text-leise leading-relaxed" data-testid="sysanp-rast-hinweis">
+                {sysAnp.quellen.zustaende_ohne_selbstende}: {sysAnp.zustaende_ohne_selbstende.join(' und ')} enden nicht von selbst, nur mit Heilkunde.
+                {sysAnp.wundfieber ? ` Unversorgte offene Wunde: Wundfieber wie ${sysAnp.wundfieber.wie}${sysAnp.wundfieber.seite ? ` (GRW S. ${sysAnp.wundfieber.seite})` : ''}, Phase ${sysAnp.wundfieber.phase} zusätzlich ${sysAnp.wundfieber.zusatz}.` : ''}
+              </p>
+            ) : null}
             {regeln.ruhephasenJeTag > 0 && (
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span id="ruhephasen-heute" className={`tabular-nums ${ruhephasenHeute >= regeln.ruhephasenJeTag ? 'text-gold font-bold' : 'text-leise'}`}>

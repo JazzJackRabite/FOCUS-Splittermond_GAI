@@ -10,6 +10,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { RegelpaketeTab } from './RegelpaketeTab';
+import { SystemanpassungenWahl } from './SystemanpassungenWahl';
 
 interface SettingsModalProps {
   onClose: () => void;
@@ -96,6 +97,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </span>
               </label>
             </div>
+            <SystemanpassungenWahl />
           </div>
         )}
 

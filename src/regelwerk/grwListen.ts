@@ -15,6 +15,7 @@ import type { LanguageData } from '../types/regeldaten';
 import type { RaceData } from '../types';
 import { RASSE_ID } from './bruecke';
 import { gesundheitsstufen } from './vitals';
+import { anpassungsWirkungen } from './systemanpassungen';
 
 export interface Schwaeche { name: string; desc: string; page?: number; source: string }
 /** Wie oft eine Stärke gewählt werden kann (Paket: `daten.mehrfach_waehlbar`) */
@@ -287,7 +288,8 @@ export function erschaffungsGrenzen(k: Katalog | null = aktiverKatalog()): Ersch
   const attr = s?.attribute as { punkte?: number; minimum?: number; maximum?: number } | undefined;
   return {
     attributPunkte: z(attr?.punkte), attributMin: z(attr?.minimum), attributMax: z(attr?.maximum),
-    fertigkeitPunkte: teile.reduce((n, t) => n + z(t?.fertigkeitspunkte), 0),
+    // Systemanpassung „Magie ist überall!“ (GRW S. 262): kostenlose Magieschule mit 6 Punkten zusätzlich
+    fertigkeitPunkte: teile.reduce((n, t) => n + z(t?.fertigkeitspunkte), 0) + z(anpassungsWirkungen(k).freie_magieschule_punkte),
     fertigkeitMax: z(s?.schritt_7?.fertigkeit_hoechstwert_spielbeginn),
     nichtMagischMin: s?.abstammung_frei?.magieschulen_erlaubt === false ? z(s.abstammung_frei.fertigkeitspunkte) : 0,
     ressourcenPunkte: teile.reduce((n, t) => n + z(t?.ressourcenpunkte), 0),

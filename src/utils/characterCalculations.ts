@@ -1,6 +1,7 @@
 import { artefaktWiderstand } from '../regelwerk/handwerk';
 import { aktiverKatalog } from '../regelwerk/bruecke';
 import { freieZauberGrade } from '../regelwerk/abgeleitet';
+import { anpassungsWirkungen, ohneAnpassungen } from '../regelwerk/systemanpassungen';
 import { wundstufenVerschiebung } from '../regelwerk/zustaende';
 import type {
   CharacterState,
@@ -296,7 +297,9 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
   }
 
   // 7. Splitter points
-  const splinterPoints = regelwerk ? regelwerk.SP : 3;
+  // Systemanpassung „Nur gewöhnliche Sterbliche“ (GRW S. 262): keine Splitterpunkte
+  const spAnpassung = anpassungsWirkungen(aktiverKatalog()).splitterpunkte;
+  const splinterPoints = typeof spAnpassung === 'number' ? spAnpassung : regelwerk ? regelwerk.SP : 3;
 
   // 8. Creation Usage
   const attrPoints = Object.values(attrBase).reduce((a, b) => a + (Number(b) || 0), 0);
@@ -395,7 +398,8 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
     const val = (skillsBase[skill] ?? 0) + (skillsXp[skill] ?? 0);
     // je erreichter Schwelle der Magieschule ein Zauber dieses oder eines niedrigeren Grades (GRW S. 26, S. 200);
     // Schwellen aus dem Paket (Steigerungskosten: zauber_nach_grad)
-    const earned: number[] = freieZauberGrade(val, aktiverKatalog());
+    // freie Zauber der Erschaffung nach den Schwellen des Grundregelwerks (Systemanpassungen verschieben nur den Erwerb)
+    const earned: number[] = freieZauberGrade(val, ohneAnpassungen(aktiverKatalog()));
     const usedInSchool = spellsList
       .filter((s) => s.isFree && s.school === skill)
       .map((s) => s.grade)

@@ -7,6 +7,7 @@
 import type { Katalog } from './katalog';
 import { aktiverKatalog } from './bruecke';
 import { regelIdsErmitteln } from './ids';
+import { anpassungsWirkungen } from './systemanpassungen';
 import type { CharacterState } from '../types';
 
 const ID = {
@@ -46,6 +47,9 @@ export function patzerSenkung(state: Pick<CharacterState, 'race' | 'strengthsLis
   };
   for (const id of Object.values(ids.staerken)) zaehle(id);
   for (const [schluessel, id] of Object.entries(ids.meisterschaften)) if (schluessel.split('|')[0] === schule) zaehle(id);
+  // Systemanpassung „Magie ist überall!“ (GRW S. 262): erwürfelter Effekt stets um zwei Stufen reduziert
+  const w = anpassungsWirkungen(k);
+  if (w.patzer_stufen_senken) { out.stufen += w.patzer_stufen_senken; out.quellen.push(w.quellen.patzer_stufen_senken!); }
   return out;
 }
 

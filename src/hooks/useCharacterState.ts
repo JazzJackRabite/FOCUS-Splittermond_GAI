@@ -1,4 +1,4 @@
-import { lpKaestchen, sterbestand, sterberegeln } from '../regelwerk/schadenUndHeilung';
+import { lpKaestchen, standardGesundheitsstufen, sterbestand, sterberegeln } from '../regelwerk/schadenUndHeilung';
 import { istZustand, zustandHatStufe, nachPause, ohneNatuerlicheHeilung } from '../regelwerk/zustaende';
 import { useReducer, useEffect } from 'react';
 import type {
@@ -275,6 +275,8 @@ export function baseCharacterReducer(
         ],
       };
 
+    case 'SET_SYSTEMANPASSUNGEN':
+      return { ...state, systemanpassungen: action.payload.length ? [...action.payload] : undefined };
     case 'SET_MOON_SIGN':
       return { ...state, moonSign: action.payload };
 
@@ -1050,8 +1052,9 @@ export function baseCharacterReducer(
     case 'PLAY_DIVINE_MERCY': {
       const { maxLP: mLP } = action.payload;
       const slots = [...state.playState.healthSlots];
-      // Reset Tod-Stufe slots (index mLP*5 to mLP*6-1) to empty
-      for (let i = mLP * 5; i < mLP * 6 && i < slots.length; i++) {
+      // Kästchen jenseits der letzten Gesundheitsstufe (Bereich bis zum Tod) leeren; Zahl der Stufen aus dem Paket
+      const nStufen = standardGesundheitsstufen().length;
+      for (let i = mLP * nStufen; i < mLP * (nStufen + 1) && i < slots.length; i++) {
         slots[i] = { type: 'empty' };
       }
       const newConditions = state.playState.conditions.filter(

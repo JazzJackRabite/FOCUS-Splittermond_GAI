@@ -17,6 +17,7 @@ export type { ModulWahl };
 
 import type { ErschaffungsModulAngewendet as ModulAngewendet, ErschaffungsModulZustand as ErschaffungsModul, ErschaffungsWahl } from '../types';
 import { gratisStaerkeDerKultur, grwAlleFertigkeiten } from './grwListen';
+import { anpassungsWirkungen } from './systemanpassungen';
 export type { ModulAngewendet, ErschaffungsModul, ErschaffungsWahl };
 
 /** Katalog-Fertigkeits-ID → Fertigkeitsname im Editor (z. B. „Geschichte & Mythen“) */
@@ -122,6 +123,13 @@ export function bauAusEditor(k: Katalog, state: CharacterState): { bau: Bau; hin
     }
   };
   modulTeil(wahl.kultur); modulTeil(wahl.abstammung);
+  // Systemanpassung „Magie ist überall!“ (GRW S. 262): eine kostenlose Magieschule mit 6 Punkten – von der Schule mit den meisten Punkten abziehen
+  const freiSchule = anpassungsWirkungen(k).freie_magieschule_punkte;
+  if (freiSchule) {
+    const schulen = Object.keys(rest).filter(i => istSchule(i) && rest[i] > 0).sort((a, b) => rest[b] - rest[a]);
+    if (schulen.length && rest[schulen[0]] >= freiSchule) rest[schulen[0]] -= freiSchule;
+    else hinweise.push(`Systemanpassung „${anpassungsWirkungen(k).quellen.freie_magieschule_punkte}“: eine Magieschule erhält ${freiSchule} kostenlose Punkte – noch keine Magieschule hat so viele.`);
+  }
   const kulturFrei = !wahl.kultur?.modul; const abstFrei = !wahl.abstammung?.modul;
   const K3 = S.kultur_frei, K4 = S.abstammung_frei, K5 = S.ausbildung_frei, K7 = S.schritt_7;
   type Topf = { name: string; summe: number; je: (i: string) => number };

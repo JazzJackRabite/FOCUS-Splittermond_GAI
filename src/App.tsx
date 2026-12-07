@@ -1,8 +1,10 @@
 import { regelverstoss } from './fundament/hausregeln';
 import { pruefeErschaffungImEditor } from './regelwerk/erschaffungEditor';
 import { lpKaestchen } from './regelwerk/schadenUndHeilung';
+import { aktiverKatalog, setzeSystemanpassungen } from './regelwerk/bruecke';
+import { anpassungsWirkungen } from './regelwerk/systemanpassungen';
 import { Knopf, Reiter } from './fundament';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Toaster, toast } from 'react-hot-toast';
 import { Users, Settings, RotateCcw } from 'lucide-react';
 
@@ -69,7 +71,13 @@ const HeaderUndoButton: React.FC = () => {
 // ---------------------------------------------------------------
 
 const App: React.FC = () => {
-  const { state, dispatch } = useCharacterState();
+  const { state: gespeichert, dispatch } = useCharacterState();
+  // Systemanpassungen (GRW S. 262) des Charakters vor allen Berechnungen setzen; Benachrichtigung nach dem Rendern
+  setzeSystemanpassungen(gespeichert.systemanpassungen, false);
+  useEffect(() => { setzeSystemanpassungen(gespeichert.systemanpassungen); }, [gespeichert.systemanpassungen]);
+  // „Nur gewöhnliche Sterbliche“: kein Mondzeichen – für Anzeige und Berechnung leer, gespeichert bleibt die Wahl
+  const ohneMond = !!anpassungsWirkungen(aktiverKatalog()).ohne_mondzeichen;
+  const state = useMemo(() => (ohneMond && gespeichert.moonSign ? { ...gespeichert, moonSign: '' } : gespeichert), [gespeichert, ohneMond]);
   const calc = useCalculations(state);
   useNamensAbgleich(state, dispatch);
 
@@ -108,7 +116,7 @@ const App: React.FC = () => {
   useEffect(() => {
     const n = state.playState.healthSlots.length;
     if (n > 0 && calc.maxLP > 0 && lpKaestchen(calc.maxLP) > 0 && n !== lpKaestchen(calc.maxLP)) dispatch({ type: 'PLAY_LP_ANPASSEN', payload: { maxLP: calc.maxLP } });
-  }, [state.playState.healthSlots.length, calc.maxLP, dispatch]);
+  }, [state.playState.healthSlots.length, calc.maxLP, state.systemanpassungen, dispatch]);
 
   const handleTabClick = (targetMode: AppMode) => {
     if (targetMode === mode) return;

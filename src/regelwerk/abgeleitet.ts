@@ -78,7 +78,7 @@ export function abgeleiteteWerte(kat: Katalog, attribute: Attribute, rasse: stri
   const wa = R.gesundheitsstufen.find((g: { stufe: number }) => g.stufe === gesundheitsstufe).wundabzug;
   if (wa) { w.GSW += wa; w.INI -= wa; } // Malus: GSW sinkt, INI (kleiner ist besser) steigt
   w.GSW = Math.max(0, w.GSW);
-  w.LP_gesamt = w.LP * 5;
+  w.LP_gesamt = w.LP * R.gesundheitsstufen.length; // je Gesundheitsstufe LP (Systemanpassung „Wer blutet, stirbt“: eine Stufe weniger)
   return { werte: w, bedingt, hinweise, hoechstbonus: hb };
 }
 

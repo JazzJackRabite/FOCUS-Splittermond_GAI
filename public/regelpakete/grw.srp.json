@@ -19,7 +19,7 @@
  },
  "abhaengigkeiten": [],
  "statistik": {
-  "eintraege": 1559,
+  "eintraege": 1560,
   "nach_typ": {
    "abstammung": 17,
    "alchemikum": 14,
@@ -43,7 +43,7 @@
    "objektzustand": 3,
    "qualitaetspreis": 9,
    "rasse": 5,
-   "regel": 249,
+   "regel": 250,
    "ressource": 10,
    "ruestung": 10,
    "schild": 5,
@@ -58,7 +58,7 @@
    "zustand": 17
   },
   "nach_aktion": {
-   "neu": 1559
+   "neu": 1560
   }
  },
  "eintraege": [
@@ -91728,6 +91728,280 @@
    "hinweise": [
     "Ergänzt am 02.11.2026 (Regeltexte zu Zuständen, Sprachen und Währung).",
     "Die einzelnen Sprachen stehen in der Kategorie „sprachen“."
+   ]
+  },
+  {
+   "id": "grw:regel:welt-regeln:systemanpassungen",
+   "typ": "regel",
+   "aktion": "neu",
+   "name": "Systemanpassungen",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     262
+    ],
+    "pdf_seiten": [
+     263
+    ],
+    "alt_id": null,
+    "kategorie_in_datenbank": "welt_regeln"
+   },
+   "daten": {
+    "text": "Systemanpassungen Die Splittermond-Regeln sind darauf ausgelegt, dass die Spieler überdurchschnittlich kompetente Lorakier spielen, die sich als Splitterträger großen Herausforderungen stellen können, aber dennoch nicht unsterblich sind. Mit wenigen Modifizierungen ist es jedoch möglich, eine andere Spielstimmung zu erzeugen. In diesem Abschnitt finden Sie einige Beispiele für derartige Systemanpassungen, die nach Belieben ergänzt und in Absprache mit der gesamten Gruppe eingesetzt werden können. Da diese Systemanpassungen ganz bewusst das Spielgefühl ändern sollen und dazu die mechanische Seite von Splittermond nutzen, verschieben sich hier auch die Auswirkungen von verschiedenen Regelelementen aufeinander beziehungsweise die Verhältnisse dieser untereinander. Nur gewöhnliche Sterbliche Auch wenn seit dem Mondfall Trümmerstücke auf Lorakis niederregneten, gehören in dieser Anpassung die Abenteurer doch nicht zu den wenigen Auserwählten, die die Kraft eines Mondsplitters in sich tragen – sie sind nur gewöhnliche Sterbliche. Stimmung Als gewöhnliche Sterbliche ist die Stimmung im Spiel gleichzeitig bedrückter und „realistischer“ – die Abenteurer sind nicht dazu auserkoren, Großes zu bewegen – als auch optimistischer, denn einerseits drückt nicht die Last der Verantwortung auf ihre Schultern, andererseits sind gewöhnliche Sterbliche, die sich dennoch den gleichen Gefahren stellen, möglicherweise noch größere Helden. Systemanpassungen Der Schritt „Mondsplitter und Schwächen“ in der Charaktererschaffung wird ersatzlos gestrichen. Die Abenteurer besitzen keine Mondzeichen und sind nicht in der Lage, Splitterpunkte einzusetzen oder zu erlangen. Wer blutet, stirbt Ein Kampf ist kein Spiel. Es geht um Leben und Tod, und ohne Hilfe können Verletzungen das Ende bedeuten. In dieser Anpassung ist die Gefahr eines Kampfes größer und die Auswirkung von Verletzungen gravierender. Stimmung Diese Anpassung sorgt für eine wesentlich finsterere Stimmung. Jede Unachtsamkeit im Kampf kann den Tod bedeuten, und eine Verletzung ist eine ernsthafte Einschränkung. Kämpfe sind schneller und blutiger – und auch für die Abenteurer tödlicher. Systemanpassungen Alle Abenteurer und Gegner verlieren die Gesundheitsstufe Schwer verletzt. Nach Verletzt folgt sofort Todgeweiht. Die Regeneration von Lebenspunkten in einer Ruhephase beträgt nur die einfache Konstitution, nicht die doppelte. Die Zustände Blutend und Verwundet enden nicht mehr von selbst. Sie dauern fort, bis sie mit Heilkunde versorgt werden. Wird eine offene Wunde nicht mit Heilkunde gereinigt und versorgt, besteht die Gefahr von Wundfieber. Dies wird wie Dschungelfieber gehandhabt (S. 177), mit der Ausnahme, dass Phase 4 zusätzlich den Zustand Sterbend 2 (Krankheit, Siechtum 1) erhält. Heilungsmagie ist sehr selten und darf nur mit expliziter Erlaubnis des Spielleiters gewählt werden oder muss durch eine andere Schule ersetzt werden. Heiltränke sind kaum bekannt und kosten das Zehnfache. Kein Erbarmen Die Welt ist gnadenlos, und die Abenteurer sind nur einfache Leute, die sich in einer gefährlichen Umgebung behaupten müssen. Für diese Anpassung werden Nur gewöhnliche Sterbliche und Wer blutet, stirbt kombiniert. Magie ist überall! Magie ist deutlich weiter verbreitet und mächtiger, ihr Einsatz ist ungefährlicher und häufiger. Selbst einfache Straßenräuber können mit Magie einiges bewirken, ganz zu schweigen von den Abenteurern. Stimmung Mit dieser Anpassung wird Magie deutlich häufiger eingesetzt, als dies nach den normalen Regeln der Fall wäre. Auch einfachste Tätigkeiten werden mit Magie gelöst, zumal auch in niedrigen Heldengraden bereits mächtigere Zauberei zur Verfügung steht. Auch auf den Hintergrund der Spielwelt hat dies massiven Einfluss, denn auch hier wird Magie deutlich öfter eingesetzt, um einfachste Probleme zu lösen – zumal mit kaum negativen Konsequenzen zu rechnen ist. Systemanpassungen Die Fokuspunkte der Abenteurer berechnen sich aus (MYS + WIL) x 4 statt (MYS + WIL) x 2. Auch die Fokuspunkte aller Gegner werden verdoppelt. Die Schwellenwerte zum Erwerben von Zaubern wandern jeweils eine Stufe nach unten. Grad 1-Zauber sind bereits ab 1 Fertigkeitspunkt erhältlich, Grad 2-Zauber ab 3 Fertigkeitspunkten und so weiter. Die Regeneration von verzehrtem Fokus in einer Ruhephase beträgt die vierfache Willenskraft, nicht die doppelte. Die Erfahrungspunkt-Kosten zum Erwerb von Zaubern werden halbiert. Jeder Abenteurer erhält zu Spielbeginn eine kostenlose Magieschule mit 6 Fertigkeitspunkten. Die Angaben der Tabelle zu Magie und Umwelt entfallen völlig, Magie hat keinen negativen Einfluss auf die Umgebung. Bei einem verheerenden Misserfolg beim Zaubern wird der eigentlich auf der Patzertabelle erwürfelte Effekt stets um zwei Stufen reduziert.",
+    "regelbereich": "welt_regeln",
+    "hinweise": [
+     "Ergänzt am 07.12.2026 aus GRW S. 262 (im Datenbestand fehlend)."
+    ],
+    "strukturiert": {
+     "anpassungen": [
+      {
+       "schluessel": "nur_sterbliche",
+       "name": "Nur gewöhnliche Sterbliche",
+       "wirkungen": {
+        "splitterpunkte": 0,
+        "ohne_mondzeichen": true,
+        "erschaffungsschritt_entfaellt": "Mondsplitter und Schwächen"
+       },
+       "aenderungen": [],
+       "belege": [
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Der Schritt „Mondsplitter und Schwächen“ in der Charaktererschaffung wird ersatzlos gestrichen."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Die Abenteurer besitzen keine Mondzeichen und sind nicht in der Lage, Splitterpunkte einzusetzen oder zu erlangen."
+        }
+       ]
+      },
+      {
+       "schluessel": "wer_blutet_stirbt",
+       "name": "Wer blutet, stirbt",
+       "wirkungen": {
+        "zustaende_ohne_selbstende": [
+         "Blutend",
+         "Verwundet"
+        ],
+        "heiltrank_preisfaktor": 10,
+        "heilungsmagie_nur_mit_erlaubnis": true,
+        "wundfieber": {
+         "wie": "Dschungelfieber",
+         "seite": 177,
+         "phase": 4,
+         "zusatz": "Sterbend 2"
+        }
+       },
+       "aenderungen": [
+        {
+         "eintrag": "grw:regel:abgeleitete-werte-regeln:berechnung-der-abgeleiteten-werte",
+         "pfad": [
+          "strukturiert",
+          "gesundheitsstufen",
+          {
+           "name": "Schwer verletzt"
+          }
+         ],
+         "entfernen": true
+        },
+        {
+         "eintrag": "grw:regel:kampf-regeln:schaden",
+         "pfad": [
+          "strukturiert",
+          "gesundheitsstufen",
+          {
+           "stufe": "Schwer verletzt"
+          }
+         ],
+         "entfernen": true
+        },
+        {
+         "eintrag": "grw:regel:kampf-regeln:heilung",
+         "pfad": [
+          "ruheregeln",
+          "ruhephase",
+          "lp",
+          "faktor"
+         ],
+         "setzen": 1
+        },
+        {
+         "eintrag": "grw:alchemikum:heiltrank-leicht",
+         "pfad": [
+          "preis"
+         ],
+         "setzen": {
+          "text": "50 L",
+          "telare": 5000
+         }
+        },
+        {
+         "eintrag": "grw:alchemikum:heiltrank-stark",
+         "pfad": [
+          "preis"
+         ],
+         "setzen": {
+          "text": "100 L",
+          "telare": 10000
+         }
+        }
+       ],
+       "belege": [
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Alle Abenteurer und Gegner verlieren die Gesundheitsstufe Schwer verletzt."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Nach Verletzt folgt sofort Todgeweiht."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Die Regeneration von Lebenspunkten in einer Ruhephase beträgt nur die einfache Konstitution, nicht die doppelte."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Die Zustände Blutend und Verwundet enden nicht mehr von selbst."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Sie dauern fort, bis sie mit Heilkunde versorgt werden."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Dies wird wie Dschungelfieber gehandhabt (S. 177), mit der Ausnahme, dass Phase 4 zusätzlich den Zustand Sterbend 2 (Krankheit, Siechtum 1) erhält."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Heilungsmagie ist sehr selten und darf nur mit expliziter Erlaubnis des Spielleiters gewählt werden oder muss durch eine andere Schule ersetzt werden."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Heiltränke sind kaum bekannt und kosten das Zehnfache."
+        }
+       ]
+      },
+      {
+       "schluessel": "kein_erbarmen",
+       "name": "Kein Erbarmen",
+       "kombiniert": [
+        "nur_sterbliche",
+        "wer_blutet_stirbt"
+       ],
+       "wirkungen": {},
+       "aenderungen": [],
+       "belege": [
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Für diese Anpassung werden Nur gewöhnliche Sterbliche und Wer blutet, stirbt kombiniert."
+        }
+       ]
+      },
+      {
+       "schluessel": "magie_ueberall",
+       "name": "Magie ist überall!",
+       "wirkungen": {
+        "gegner_fokus_faktor": 2,
+        "freie_magieschule_punkte": 6,
+        "magie_umwelt_entfaellt": true,
+        "patzer_stufen_senken": 2
+       },
+       "aenderungen": [
+        {
+         "eintrag": "grw:regel:abgeleitete-werte-regeln:berechnung-der-abgeleiteten-werte",
+         "pfad": [
+          "strukturiert",
+          "werte",
+          {
+           "kuerzel": "FO"
+          },
+          "summe",
+          "*",
+          "faktor"
+         ],
+         "setzen": 4
+        },
+        {
+         "eintrag": "grw:regel:steigerung-regeln:erfahrungspunkte-einsetzen",
+         "pfad": [
+          "strukturiert",
+          "steigerungskosten",
+          "zauber_nach_grad"
+         ],
+         "vom_vorgaenger": "mindest_fertigkeitspunkte_magieschule"
+        },
+        {
+         "eintrag": "grw:regel:kampf-regeln:heilung",
+         "pfad": [
+          "ruheregeln",
+          "ruhephase",
+          "fo_verzehrt",
+          "faktor"
+         ],
+         "setzen": 4
+        },
+        {
+         "eintrag": "grw:regel:steigerung-regeln:erfahrungspunkte-einsetzen",
+         "pfad": [
+          "strukturiert",
+          "steigerungskosten",
+          "zauber_nach_grad",
+          "*",
+          "kosten_ep"
+         ],
+         "teilen": 2
+        }
+       ],
+       "belege": [
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Die Fokuspunkte der Abenteurer berechnen sich aus (MYS + WIL) x 4 statt (MYS + WIL) x 2."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Auch die Fokuspunkte aller Gegner werden verdoppelt."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Die Schwellenwerte zum Erwerben von Zaubern wandern jeweils eine Stufe nach unten."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Grad 1-Zauber sind bereits ab 1 Fertigkeitspunkt erhältlich, Grad 2-Zauber ab 3 Fertigkeitspunkten und so weiter."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Die Regeneration von verzehrtem Fokus in einer Ruhephase beträgt die vierfache Willenskraft, nicht die doppelte."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Die Erfahrungspunkt-Kosten zum Erwerb von Zaubern werden halbiert."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Jeder Abenteurer erhält zu Spielbeginn eine kostenlose Magieschule mit 6 Fertigkeitspunkten."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Die Angaben der Tabelle zu Magie und Umwelt entfallen völlig, Magie hat keinen negativen Einfluss auf die Umgebung."
+        },
+        {
+         "id": "grw:regel:welt-regeln:systemanpassungen",
+         "text": "Bei einem verheerenden Misserfolg beim Zaubern wird der eigentlich auf der Patzertabelle erwürfelte Effekt stets um zwei Stufen reduziert."
+        }
+       ]
+      }
+     ],
+     "in_absprache_mit_gruppe": true,
+     "belege": [
+      {
+       "id": "grw:regel:welt-regeln:systemanpassungen",
+       "text": "In diesem Abschnitt finden Sie einige Beispiele für derartige Systemanpassungen, die nach Belieben ergänzt und in Absprache mit der gesamten Gruppe eingesetzt werden können."
+      }
+     ]
+    }
+   },
+   "hinweise": [
+    "Ergänzt am 07.12.2026 aus GRW S. 262 (im Datenbestand fehlend)."
    ]
   },
   {
