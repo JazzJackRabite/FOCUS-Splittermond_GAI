@@ -80,6 +80,12 @@ describe('Systemanpassungen aus dem Paket', () => {
     expect(aktiverKatalog()).toBe(aktiverKatalog()); // zwischengespeichert
     expect(calculateCharacter(c).splinterPoints).toBe(0);
     expect(standardGesundheitsstufen()).toHaveLength(4);
+    // Fokus und Lebenspunkte des Charakters folgen der Überlagerung (abgeleitete Werte über aktiverKatalog())
+    const fo = calculateCharacter({ ...c, systemanpassungen: [] }).maxFO;
+    setzeSystemanpassungen(['magie_ueberall'], false);
+    // Differenz = (MYS + WIL) × 2, also positiv und gerade
+    expect(calculateCharacter(c).maxFO - fo).toBeGreaterThan(0);
+    expect((calculateCharacter(c).maxFO - fo) % 2).toBe(0);
     setzeSystemanpassungen([], false);
     expect(aktiverKatalog()).toBe(K);
     expect(calculateCharacter(c).splinterPoints).toBe(sp);

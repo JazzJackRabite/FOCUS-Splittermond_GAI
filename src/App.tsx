@@ -112,6 +112,12 @@ const App: React.FC = () => {
     }
   }, [mode, state.playState.healthSlots.length, calc.maxLP, calc.maxFO, calc.splinterPoints, dispatch]);
 
+  // „Nur gewöhnliche Sterbliche“ (GRW S. 262): Splitterpunkte weder einsetzen noch erlangen – Stand auf den Wert der Systemanpassung
+  const spAnpassung = anpassungsWirkungen(aktiverKatalog()).splitterpunkte;
+  useEffect(() => {
+    if (typeof spAnpassung === 'number' && state.playState.splitterPoints > spAnpassung) dispatch({ type: 'PLAY_SET_SPLITTER', payload: spAnpassung });
+  }, [spAnpassung, state.playState.splitterPoints, dispatch]);
+
   // Lebenspunkte je Stufe geändert (Stärke Robust, Konstitution …): Kästchen mitziehen, erlittener Schaden bleibt
   useEffect(() => {
     const n = state.playState.healthSlots.length;

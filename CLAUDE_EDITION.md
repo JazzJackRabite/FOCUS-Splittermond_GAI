@@ -1871,3 +1871,11 @@ Absprache mit der ganzen Gruppe). Neue Regel „Systemanpassungen“ (im Datenbe
 - Nebenbei: LP gesamt und „Göttliche Gnade“ rechnen mit der Zahl der Gesundheitsstufen aus dem Paket statt mit 5.
 
 Tests: systemanpassungen.test.tsx (6).
+
+### Stand 85.1 (07.12.2026): abgeleitete Werte mit Systemanpassungen
+
+Online-Prüfung (Testfigur Selesha, Kein Erbarmen + Magie ist überall!): LP-Leiste 28 statt 35 (vier Stufen), Ruhephase +2 LP und
++12 FO, Rast-Hinweis und Wahl in den Einstellungen wie vorgesehen. Befunde: Der Fokus blieb bei 24, weil die abgeleiteten Werte den
+Katalog ohne Überlagerung lasen (`bruecke.ts` las die Variable statt `aktiverKatalog()`); die Splitterpunkte standen auf 5 von 0.
+Jetzt lesen alle Funktionen der Brücke den überlagerten Katalog, und mit „Nur gewöhnliche Sterbliche“ wird der Stand der
+Splitterpunkte auf 0 gesetzt.

@@ -121,7 +121,7 @@ const seite = (e: Eintrag) => (e.quelle.buch_seiten ?? [])[0];
 
 /** Alle geladenen Grimoires außer dem Grundregelwerk als Module im bisherigen Editor-Format. */
 export function grimoireModule(): RulebookModulePackage[] {
-  const k = aktiv;
+  const k = aktiverKatalog();
   if (!k) return [];
   if (modulCache) return modulCache;
   const basis = k.manifest.basis_paket;
@@ -206,7 +206,7 @@ export interface VoraussetzungsErgebnis { id: string; ergebnis: Ergebnis; text: 
 
 /** Prüft die Voraussetzung einer Meisterschaft mit dem Katalog; null, wenn kein Katalog oder die Meisterschaft nicht darin steht. */
 export function voraussetzungAusKatalog(name: string, fertigkeit: string, regelId: string | undefined, char: () => BedingungsCharakter): VoraussetzungsErgebnis | null {
-  const k = aktiv;
+  const k = aktiverKatalog();
   if (!k) return null;
   const id = meisterschaftId(k, name, fertigkeit, regelId);
   if (!id) return null;
@@ -231,7 +231,7 @@ export interface KatalogWerte {
 /** Abgeleitete Werte nach den Regeldaten. ausruestung: Summen der angelegten Rüstungen/Schilde (VTD-Bonus, Gesamt-Behinderung). */
 export function abgeleiteteFuerCharakter(state: Pick<CharacterState, 'race' | 'strengthsList'>, attribute: Record<string, number>, heldengrad: number,
   ausruestung: { vtdBonus: number; behinderung: number }): KatalogWerte | null {
-  const k = aktiv;
+  const k = aktiverKatalog();
   const rasse = RASSE_ID[state.race];
   if (!k || !rasse || !k.get(rasse)) return null;
   const A: Record<string, number> = {};
@@ -270,7 +270,7 @@ export function hatGrossmeister(masteries: Record<string, { name: string }[]> | 
 
 /** Großmeister ab so vielen Fertigkeitspunkten (grw:regel:fertigkeiten-regeln:meisterschaften-erhalten, GRW S. 92); ohne Katalog 15 */
 export function grossmeisterAb(): number {
-  const g = aktiv?.get('grw:regel:fertigkeiten-regeln:meisterschaften-erhalten')?.daten.strukturiert?.grossmeister;
+  const g = aktiverKatalog()?.get('grw:regel:fertigkeiten-regeln:meisterschaften-erhalten')?.daten.strukturiert?.grossmeister;
   return Number(g?.ab_fertigkeitspunkten) || 15;
 }
 
@@ -279,7 +279,7 @@ export interface CharakterWirkungen { liste: CharakterWirkung[]; fertigkeitsBoni
 
 /** Wirkungen der Stärken und Meisterschaften des Charakters; null ohne Regelpakete */
 export function wirkungenFuerCharakter(state: Pick<CharacterState, 'strengthsList' | 'masteries'>): CharakterWirkungen | null {
-  const k = aktiv;
+  const k = aktiverKatalog();
   if (!k) return null;
   const ids: string[] = [];
   for (const s of state.strengthsList ?? []) { const i = idNachName(k, 'staerke', s.name); if (i) ids.push(i); }
@@ -295,7 +295,7 @@ export function wirkungenFuerCharakter(state: Pick<CharacterState, 'strengthsLis
 // ---------------------------------------------------------------- Regel-IDs beim Speichern
 /** Zustand zum Speichern/Exportieren: mit geladenen Regelpaketen um regelIds ergänzt, sonst unverändert (alte regelIds bleiben) */
 export function mitRegelIds<T extends Partial<CharacterState>>(state: T): T {
-  const k = aktiv;
+  const k = aktiverKatalog();
   if (!k || !state.race) return state;
   try {
     return { ...state, regelIds: regelIdsErmitteln(k, state as CharacterState) };
