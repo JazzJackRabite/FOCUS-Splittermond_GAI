@@ -1013,6 +1013,12 @@ export function baseCharacterReducer(
       };
     }
 
+    case 'PLAY_RASTTAG': {
+      // ein Tag Rast ohne körperliche Anstrengung: Erschöpfung durch Reisen sinkt um 1 Stufe (GRW S. 151)
+      const conditions = (state.playState.conditions ?? []).flatMap((c) => (!c.rastTage ? [c] : (c.level ?? 1) > 1 ? [{ ...c, level: (c.level ?? 1) - 1 }] : []));
+      return { ...state, playState: { ...state.playState, conditions } };
+    }
+
     case 'PLAY_NEUER_TAG': {
       // neuer Tag: Heilkunde-Proben wieder erlaubt (eine je Tag, GRW S. 139–141); der Bonus für die Ruhephase bleibt
       const hk = state.playState.heilkunde?.ruhephaseBonus ? { ruhephaseBonus: state.playState.heilkunde.ruhephaseBonus } : undefined;
@@ -1159,6 +1165,12 @@ export function baseCharacterReducer(
         }
       } else if (action.payload.bisRuhephase) {
         // eigene Dauer (bis zur Ruhephase): als eigener Eintrag neben gleichnamigen Zuständen
+      } else if (action.payload.rastTage) {
+        // Erschöpfung durch Reisen: eigener Eintrag, weitere Stufen kommen dazu (GRW S. 151)
+        const i = currentConditions.findIndex((c) => c.key === key && c.rastTage);
+        if (i !== -1) {
+          return { ...state, playState: { ...state.playState, conditions: currentConditions.map((c, j) => (j === i ? { ...c, level: (c.level ?? 1) + (level ?? 1) } : c)) } };
+        }
       } else if (zustandHatStufe(key) && key !== 'Sterbend') {
         // Stufenbehaftete Zustände (außer Sterbend): vorhandene Stufe um 1 erhöhen statt neu hinzufügen
         const existingIdx = currentConditions.findIndex((c) => c.key === key);

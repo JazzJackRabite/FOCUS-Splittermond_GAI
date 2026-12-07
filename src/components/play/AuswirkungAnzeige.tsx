@@ -36,7 +36,7 @@ export const AuswirkungAnzeige: React.FC<{
   // Anwendung mit Text oder Folgen für diese Stufe ersetzt die allgemeine Auswirkung; sonst gilt diese (nicht bei erweiterten Proben)
   const a = aw && (awText || awFolgen.length)
     ? { text: awText ?? allgemein?.text ?? '', folgen: awFolgen.filter((f) => f.art !== 'fortschritt'), quelle: `${aw.titel}, ${aw.quelle}` }
-    : erweitert ? null : allgemein;
+    : erweitert || aw?.aus ? null : allgemein;
   if (!a) return null;
   const fertig = (i: number) => setErledigt((s) => new Set(s).add(i));
   const log = (titel: string, text: string) => ({ category: 'roll' as const, title: titel, description: `${text} (${a.quelle})` });
@@ -55,13 +55,16 @@ export const AuswirkungAnzeige: React.FC<{
           fertig(i);
         }}>{text} {f.schadensart === 'betaeubung' ? 'Betäubungsschaden' : 'Schaden'} anwenden</Knopf>;
       }
-      case 'zustand':
+      case 'zustand': {
+        // Stufe, ggf. + 1 je negativem EG (Gewaltmarsch, GRW S. 151)
+        const zStufe = f.je_negativem_eg ? (f.stufe ?? 1) + f.je_negativem_eg * Math.abs(Math.min(0, eg)) : f.stufe;
         return <Knopf eng art="gefahr" className="text-xs" disabled={aus} data-testid="auswirkung-zustand" onClick={() => {
           const key = f.zustand === 'liegend' ? KAMPFPOSITION_LIEGEND : f.zustandName!;
-          session.logAndDispatch({ type: 'PLAY_ADD_CONDITION', payload: { id: generateId(), key, level: f.stufe, note: `${fertigkeit}: ${stufe.toLowerCase()}` } },
-            { ...log(`${fertigkeit}: ${stufe.toLowerCase()}`, `${key}${f.stufe ? ` ${f.stufe}` : ''}`), category: 'condition' });
+          session.logAndDispatch({ type: 'PLAY_ADD_CONDITION', payload: { id: generateId(), key, level: zStufe, note: `${fertigkeit}: ${stufe.toLowerCase()}${f.rast_tage ? ', durch Reisen: 1 Tag Rast je Stufe' : ''}`, ...(f.rast_tage ? { rastTage: true } : {}) } },
+            { ...log(`${fertigkeit}: ${stufe.toLowerCase()}`, `${key}${zStufe ? ` ${zStufe}` : ''}`), category: 'condition' });
           fertig(i);
-        }}>{f.zustand === 'liegend' ? 'Liegend' : f.zustandName}{f.stufe ? ` ${f.stufe}` : ''} anwenden</Knopf>;
+        }}>{f.zustand === 'liegend' ? 'Liegend' : f.zustandName}{zStufe ? ` ${zStufe}` : ''} anwenden{f.rast_tage ? ' (Reise)' : ''}</Knopf>;
+      }
       case 'folgeprobe': {
         const sw = folgeSchwierigkeit(f, eg);
         return f.folgeFertigkeit ? <Knopf eng className="text-xs" data-testid="auswirkung-folgeprobe" onClick={() => session.openFolgeprobe(f.folgeFertigkeit!, sw)}>

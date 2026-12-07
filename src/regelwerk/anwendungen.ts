@@ -6,6 +6,7 @@
  */
 import type { Katalog } from './katalog';
 import { aktiverKatalog, norm } from './bruecke';
+import { grwFertigkeiten } from './grwListen';
 import { quelleText } from './relikte';
 import { folgenAufloesen, type AuswirkungsFolge, type ErgebnisStufe, type Folge } from './auswirkungen';
 
@@ -25,6 +26,10 @@ export interface AnwendungsProbe {
   luft?: { sekunden_je_kon: number; intervall_sekunden: number; start: number; steigung: number };
   /** Artefakt identifizieren: Schwierigkeit `basis` + `je_qualitaet` × Qualität */
   qualitaet?: { basis: number; je_qualitaet: number };
+  /** Schwierigkeit nach der Zone der Überlandreise (GRW S. 154): Feld der Zone */
+  zone?: 'schwierigkeit' | 'versorgung';
+  /** Gewaltmarsch: Erhöhung je weiterem Tag */
+  je_weiterem_tag?: number;
   beleg: string;
 }
 
@@ -40,6 +45,8 @@ export interface Anwendung {
   meisterschaftName?: string;
   /** gleiche Regeln wie eine andere Anwendung („Überleben: Wettervorhersage“) */
   wie?: string;
+  /** Ablauf aus einer Regel (Überlandreisen) statt aus der Fertigkeit: dann gilt nur der eigene Text */
+  aus?: string;
   quelle: string;
 }
 
@@ -47,13 +54,13 @@ export interface Anwendung {
 export function anwendungen(fertigkeit: string, k: Katalog | null = aktiverKatalog()): Anwendung[] {
   if (!k) return [];
   const e = k.nachTyp('fertigkeit').find((x) => norm(x.name) === norm(fertigkeit));
-  const roh = e?.daten.anwendungen_strukturiert as { titel: string; probe: AnwendungsProbe; probe_text: string | null; auswirkungen?: Record<string, string>; folgen?: Record<string, AuswirkungsFolge[]>; meisterschaft?: string; wie?: string }[] | undefined;
+  const roh = e?.daten.anwendungen_strukturiert as { titel: string; probe: AnwendungsProbe; probe_text: string | null; auswirkungen?: Record<string, string>; folgen?: Record<string, AuswirkungsFolge[]>; meisterschaft?: string; wie?: string; aus?: string }[] | undefined;
   if (!e || !Array.isArray(roh)) return [];
   return roh.map((a) => ({
     titel: a.titel, probe: a.probe, probeText: a.probe_text ?? null,
     texte: (a.auswirkungen ?? {}) as Anwendung['texte'], folgen: (a.folgen ?? {}) as Anwendung['folgen'],
     meisterschaft: a.meisterschaft, meisterschaftName: a.meisterschaft ? k.get(a.meisterschaft)?.name : undefined,
-    wie: a.wie, quelle: quelleText(k, e),
+    wie: a.wie, aus: a.aus, quelle: a.aus && k.get(a.aus) ? quelleText(k, k.get(a.aus)!) : quelleText(k, e),
   }));
 }
 
@@ -72,6 +79,12 @@ export function sprungSchwierigkeit(p: AnwendungsProbe, weiteM: number, gk: numb
   if (!w || !(weiteM >= 0)) return null;
   const frei = w.frei === 'halbe_groessenklasse' ? gk / 2 : 0;
   return w.basis + w.je * Math.max(0, Math.ceil((weiteM - frei) / w.schritt_m - 1e-9));
+}
+
+/** Schwierigkeit nach der Zone (Gewaltmarsch: + je weiterem Tag) */
+export function zonenSchwierigkeit(p: AnwendungsProbe, z: { schwierigkeit: number; versorgung: number } | null, tag = 1): number | null {
+  if (!p.zone || !z) return null;
+  return z[p.zone] + (p.je_weiterem_tag ?? 0) * Math.max(0, tag - 1);
 }
 
 /** Bonus durch Anlauf */
@@ -129,4 +142,18 @@ export function istSozialeFertigkeit(fertigkeit: string, k: Katalog | null = akt
 export function einstellungQuelle(k: Katalog | null = aktiverKatalog()): string {
   const e = k?.get(EINSTELLUNG_ID);
   return e && k ? quelleText(k, e) : '';
+}
+
+/** Anwendungen, deren Schwierigkeit die Zone einer Überlandreise bestimmt (Wildnisführung, Lagerbereitung, Gewaltmarsch, Versorgung) */
+export function zonenAnwendungen(k: Katalog | null = aktiverKatalog()): { fertigkeit: string; titel: string; feld: 'schwierigkeit' | 'versorgung' }[] {
+  if (!k) return [];
+  const namen = Object.values(grwFertigkeiten(k)).flat();
+  const raus: { fertigkeit: string; titel: string; feld: 'schwierigkeit' | 'versorgung' }[] = [];
+  for (const e of k.nachTyp('fertigkeit')) {
+    for (const a of (e.daten.anwendungen_strukturiert as { titel: string; probe?: AnwendungsProbe }[] | undefined) ?? []) {
+      if (!a.probe?.zone) continue;
+      raus.push({ fertigkeit: namen.find((n) => norm(n) === norm(e.name)) ?? e.name, titel: a.titel, feld: a.probe.zone });
+    }
+  }
+  return raus;
 }

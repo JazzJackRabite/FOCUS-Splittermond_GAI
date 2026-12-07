@@ -1,11 +1,12 @@
 /**
- * Umgebung für alle Würfe (GRW S. 169–170): Lichtverhältnisse mit Lichtquelle und Sichthindernis, Kampf im Wasser.
+ * Umgebung für alle Würfe (GRW S. 169–170): Lichtverhältnisse mit Lichtquelle und Sichthindernis, Kampf im Wasser; Zone einer Überlandreise (GRW S. 154).
  * Die Modifikatoren erscheinen in den Würfeldialogen bei „Stärken & Meisterschaften“ (Licht bei Angriffen und Zaubern, Wasser bei STÄ/KON/BEW vorausgewählt).
  */
 import React, { useContext } from 'react';
 import { Wahlknopf } from '../../fundament';
 import { CharacterContext } from '../../context/CharacterContext';
 import { sonderlagen, wirksameLichtstufe, type Umgebung as UmgebungT } from '../../regelwerk/kampflage';
+import { Reise } from './Reise';
 import { gelaendeQuelle, gelaendeTeiler, schwimmFertigkeit, schwimmgeschwindigkeit } from '../../regelwerk/spieltisch';
 
 export const Umgebung: React.FC = () => {
@@ -16,7 +17,7 @@ export const Umgebung: React.FC = () => {
   if (!s.licht && !s.wasser && !mitGelaende) return null;
   const setze = (n: Partial<UmgebungT>) => {
     const neu = { ...u, ...n };
-    const leer = !neu.licht && !neu.wasser && !neu.gelaende;
+    const leer = !neu.licht && !neu.wasser && !neu.gelaende && !neu.zone;
     ctx?.dispatch({ type: 'PLAY_FELDER', payload: { umgebung: leer ? undefined : neu } });
   };
   const l = wirksameLichtstufe(u);
@@ -78,6 +79,7 @@ export const Umgebung: React.FC = () => {
           <Wahlknopf gewaehlt={u.gelaende === 'sehr_schwierig'} className="text-xs" data-testid="gelaende-sehr-schwierig" onClick={() => setze({ gelaende: 'sehr_schwierig' })}>sehr schwierig (GSW ÷{gelaendeTeiler('sehr_schwierig')})</Wahlknopf>
         </div>
       )}
+      <Reise umgebung={u} setze={setze} />
     </div>
   );
 };

@@ -98,6 +98,8 @@ export interface RollModalProps {
   successLabel?: string;
   /** Pre-fills the Schwierigkeit (difficulty) field */
   initialSchwierigkeit?: number;
+  /** beim Öffnen gewählte Anwendung mit eigenem Ablauf */
+  anwendung?: string;
   /** Meisterschaft Großmeister (Schwelle 4): zusätzlicher W10 bei jeder Probe */
   grossmeister?: boolean;
   /** Called when the roll fails against the Schwierigkeit (total < schwierigkeit) */
@@ -158,6 +160,7 @@ export const RollModal: React.FC<RollModalProps> = ({
   abwehr,
   successLabel,
   initialSchwierigkeit,
+  anwendung: initialAnwendung,
   onFailure,
   grossmeister = false,
   probeOutcomeLabels,
@@ -597,7 +600,7 @@ export const RollModal: React.FC<RollModalProps> = ({
 
         {wuerfelnder === 'held' && !abwehr && (
           <AnwendungWahl fertigkeit={fertigkeit ?? skillName} schwierigkeit={schwierigkeit} titel={anwendungTitel} setTitel={setAnwendungTitel} setArt={setProbenArt}
-            setSchwierigkeit={(n) => { setSchwierigkeit(n); setSchwierigkeitStr(String(n)); }} onBonus={setAnwendungBonus} onZielFp={setZielVorschlag} />
+            setSchwierigkeit={(n) => { setSchwierigkeit(n); setSchwierigkeitStr(String(n)); }} onBonus={setAnwendungBonus} onZielFp={setZielVorschlag} initialTitel={initialAnwendung} />
         )}
 
         <ProbenartWahl art={probenArt} setArt={setProbenArt} schwierigkeit={schwierigkeit} anwendungTitel={anwendungTitel} zielVorschlag={zielVorschlag}

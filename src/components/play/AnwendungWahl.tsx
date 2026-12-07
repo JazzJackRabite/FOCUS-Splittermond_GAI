@@ -10,8 +10,9 @@ import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { regelIdsErmitteln } from '../../regelwerk/ids';
 import {
   anlaufBonus, anwendungen, artefaktSchwierigkeit, einstellungen, einstellungQuelle, istSozialeFertigkeit, luftAnhalten,
-  sprungSchwierigkeit, zielFpFuer,
+  sprungSchwierigkeit, zielFpFuer, zonenSchwierigkeit,
 } from '../../regelwerk/anwendungen';
+import { reiseregeln, zone as zoneNach } from '../../regelwerk/reisen';
 import type { ProbenArt } from './Probenart';
 
 const zahl = (n: number) => String(n).replace('.', ',');
@@ -28,7 +29,9 @@ export const AnwendungWahl: React.FC<{
   setArt: (a: ProbenArt) => void;
   onBonus: (b: AnwendungsBonus) => void;
   onZielFp: (n: number | null) => void;
-}> = ({ fertigkeit, schwierigkeit, titel, setTitel, setSchwierigkeit, setArt, onBonus, onZielFp }) => {
+  /** beim Öffnen gewählte Anwendung (aus der Reise-Karte) */
+  initialTitel?: string;
+}> = ({ fertigkeit, schwierigkeit, titel, setTitel, setSchwierigkeit, setArt, onBonus, onZielFp, initialTitel }) => {
   const ctx = useContext(CharacterContext);
   const liste = useMemo(() => anwendungen(fertigkeit), [fertigkeit]);
   const sozial = useMemo(() => istSozialeFertigkeit(fertigkeit), [fertigkeit]);
@@ -39,6 +42,11 @@ export const AnwendungWahl: React.FC<{
   const [qualitaet, setQualitaet] = useState('');
   const [luftProbe, setLuftProbe] = useState(1);
   const [einstellung, setEinstellung] = useState<string>('');
+  const [tag, setTag] = useState(1);
+  const reise = useMemo(() => reiseregeln(), []);
+  const aktZone = zoneNach(ctx?.state?.playState?.umgebung?.zone);
+  const [zoneWahl, setZoneWahl] = useState<string | null>(aktZone?.name ?? null);
+  const gewZone = zoneNach(zoneWahl ?? undefined) ?? aktZone;
   const a = liste.find((x) => x.titel === titel) ?? null;
   const p = a?.probe;
 
@@ -59,13 +67,26 @@ export const AnwendungWahl: React.FC<{
   const hatMeisterschaft = (id?: string) => !id || (!!k && !!ctx && Object.values(regelIdsErmitteln(k, ctx.state).meisterschaften).includes(id));
 
   const waehle = (t: string | null) => {
-    setTitel(t); setWeite(''); setAnlauf(''); setStrecke(''); setQualitaet(''); setLuftProbe(1); onZielFp(null);
+    setTitel(t); setWeite(''); setAnlauf(''); setStrecke(''); setQualitaet(''); setLuftProbe(1); setTag(1); onZielFp(null);
     const n = liste.find((x) => x.titel === t);
     if (!n) { setArt('einfach'); return; }
     setArt(n.probe.art);
     if (n.probe.schwierigkeiten?.length === 1) setSchwierigkeit(n.probe.schwierigkeiten[0].wert);
     if (n.probe.luft) setSchwierigkeit(n.probe.luft.start);
+    // Zone der Reise (Umgebung) bestimmt die Schwierigkeit, wo die Anwendung das vorsieht
+    const zs = zonenSchwierigkeit(n.probe, aktZone);
+    if (zs !== null) setSchwierigkeit(zs);
   };
+  useEffect(() => { if (initialTitel && liste.some((x) => x.titel === initialTitel)) waehle(initialTitel); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Zone erst nach dem Öffnen bekannt (oder geändert): Schwierigkeit nachziehen, solange keine andere Zone gewählt ist
+  useEffect(() => {
+    if (!p?.zone || !aktZone || (zoneWahl && zoneWahl !== aktZone.name)) return;
+    setZoneWahl(aktZone.name);
+    const s = zonenSchwierigkeit(p, aktZone, tag);
+    if (s !== null) setSchwierigkeit(s);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aktZone?.name, titel]);
   const feld = 'w-16 bg-flaeche border border-rahmen rounded-knopf px-2 py-0.5 text-schrift';
   const luft = p ? luftAnhalten(p, kon, luftProbe) : null;
   const gesperrt = a ? !hatMeisterschaft(a.meisterschaft) : false;
@@ -95,6 +116,27 @@ export const AnwendungWahl: React.FC<{
                   {s.wert} {s.name}{s.fp ? ` · ${s.fp} FP` : ''}
                 </Wahlknopf>
               ))}
+            </div>
+          )}
+          {p.zone && reise && (
+            <div className="space-y-1">
+              <div className="flex flex-wrap gap-1">
+                {reise.zonen.map((z) => (
+                  <Wahlknopf key={z.name} gewaehlt={gewZone?.name === z.name} className="text-xs" data-testid="anwendung-zone"
+                    onClick={() => { setZoneWahl(z.name); const s = zonenSchwierigkeit(p, z, tag); if (s !== null) setSchwierigkeit(s); }}>
+                    {z.name} {zonenSchwierigkeit(p, z, tag)}
+                  </Wahlknopf>
+                ))}
+              </div>
+              {p.je_weiterem_tag !== undefined && (
+                <label className="flex items-center gap-2 text-leise">
+                  Gewaltmarschtag
+                  <input type="number" min={1} value={tag} data-testid="anwendung-tag" className={feld}
+                    onChange={(e) => { const n = Math.max(1, parseInt(e.target.value, 10) || 1); setTag(n); const s = zonenSchwierigkeit(p, gewZone, n); if (s !== null) setSchwierigkeit(s); }} />
+                  <span>+{p.je_weiterem_tag} je weiterem Tag{gewZone ? ` (Zone ${gewZone.name})` : ''}</span>
+                </label>
+              )}
+              {!gewZone && <div className="text-leise">Zone der Reise unter „Umgebung“ wählen, dann steht die Schwierigkeit gleich fest.</div>}
             </div>
           )}
           {p.weite && (

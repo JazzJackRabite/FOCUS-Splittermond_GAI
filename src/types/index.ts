@@ -121,6 +121,8 @@ export interface StatusCondition {
   note?: string;
   /** endet erst mit der Ruhephase (nicht durch Verschnaufpausen), z. B. Erschöpft 3 nach verheerender Aktiver Abwehr (GRW S. 138) */
   bisRuhephase?: boolean;
+  /** durch Reisen erhalten (GRW S. 151): baut sich nicht durch Pausen ab, sondern um 1 Stufe je Tag Rast ohne körperliche Anstrengung */
+  rastTage?: boolean;
   /** nur in der Liste für die Würfeldialoge: Malus auf alle Proben bis Tagesende (kein Zustand des Pakets) */
   tagesmalus?: number;
 }
@@ -178,7 +180,7 @@ export interface PlayState {
   /** Heilkunde (GRW S. 139–141): heute schon behandelt (Schaden, Zustände nach Name) und Bonus für die nächste Ruhephase */
   heilkunde?: { schaden?: boolean; zustaende?: string[]; ruhephaseBonus?: number };
   /** Umgebung (GRW S. 169–170): Lichtstufe, Lichtquelle, Sichthindernis, Wasser */
-  umgebung?: { licht?: number; lichtquelle?: string; hindernis?: number; wasser?: 'huefthoch' | 'unter_wasser'; gelaende?: 'schwierig' | 'sehr_schwierig' };
+  umgebung?: { licht?: number; lichtquelle?: string; hindernis?: number; wasser?: 'huefthoch' | 'unter_wasser'; gelaende?: 'schwierig' | 'sehr_schwierig'; zone?: string };
 }
 
 /** Erweiterte Probe (GRW S. 19): Fortschrittspunkte bis zum Ziel, höchstens so viele Proben wie die Attributsumme */
@@ -474,6 +476,7 @@ export type CharacterAction =
     }
   | { type: 'PLAY_REST_HEAL'; payload: { konAmount: number; wilAmount: number; lpHealAmount?: number; foHealAmount?: number } }
   | { type: 'PLAY_NEUER_TAG' }
+  | { type: 'PLAY_RASTTAG' }
   | { type: 'PLAY_SPEND_FOCUS'; payload: { kind: 'exhausted' | 'channeled' | 'consumed'; amount: number } }
   | { type: 'PLAY_CANCEL_CHANNELED_SPELL'; payload: { id: string } }
   | { type: 'PLAY_ADD_CHANNELED_SPELL'; payload: ChanneledSpell }

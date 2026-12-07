@@ -66,6 +66,8 @@ export interface RollModalConfig {
   onSuccess?: () => void;
   successLabel?: string;
   initialSchwierigkeit?: number;
+  /** beim Öffnen gewählte Anwendung mit eigenem Ablauf (Reise: Wildnisführung, Lagerbereitung, Gewaltmarsch, Versorgung) */
+  anwendung?: string;
   onFailure?: () => void;
   probeOutcomeLabels?: { success: string; failure: string };
   behinderung?: number;
@@ -126,6 +128,8 @@ export interface PlaySessionContextType {
   openRollForCombat: (skill: string) => void;
   /** Folgeprobe mit vorgegebener Schwierigkeit (Auswirkung einer Probe) */
   openFolgeprobe: (skill: string, schwierigkeit: number) => void;
+  /** Probe mit einer Anwendung (Überlandreise) */
+  openAnwendung: (skill: string, anwendung: string) => void;
   /** Aktive Abwehr bzw. Ausweichsprung: Möglichkeiten nach Ausrüstung und Fertigkeiten (GRW S. 163–164) */
   abwehrOptionen: () => AbwehrOption[];
   openAktiveAbwehr: (o: AbwehrOption, aktuellerWiderstand: number) => void;
@@ -402,6 +406,13 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     if (total === null) return;
     const beh = isSkillAffectedByBehinderung(skill) ? (totalHandicap ?? 0) : 0;
     setRollConfig({ skillName: skill, baseValue: total, initialSchwierigkeit: schwierigkeit, behinderung: beh, grossmeister: hatGrossmeister(state.masteries, skill), schluessel: generateId() });
+  };
+
+  const openAnwendung = (skill: string, anwendung: string) => {
+    const total = getSkillTotal(skill);
+    if (total === null) return;
+    const beh = isSkillAffectedByBehinderung(skill) ? (totalHandicap ?? 0) : 0;
+    setRollConfig({ skillName: skill, baseValue: total, anwendung, behinderung: beh, grossmeister: hatGrossmeister(state.masteries, skill), schluessel: generateId() });
   };
 
   const openRollForCombat = (skill: string) => {
@@ -1052,6 +1063,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
         openRollForSkill,
         openRollForCombat,
         openFolgeprobe,
+        openAnwendung,
         abwehrOptionen,
         openAktiveAbwehr,
         patzerAnwenden,
@@ -1096,6 +1108,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
           abwehr={rollConfig.abwehr}
           fertigkeitspunkte={getSkillValue(rollConfig.fertigkeit ?? rollConfig.skillName)}
           fertigkeit={rollConfig.fertigkeit}
+          anwendung={rollConfig.anwendung}
           splitterPoints={splitterPoints}
           onSpendSplitterPoint={(reason, anzahl = 1) => {
             if (splitterPoints >= anzahl) {

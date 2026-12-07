@@ -19,7 +19,7 @@
  },
  "abhaengigkeiten": [],
  "statistik": {
-  "eintraege": 1555,
+  "eintraege": 1556,
   "nach_typ": {
    "abstammung": 17,
    "alchemikum": 14,
@@ -43,7 +43,7 @@
    "objektzustand": 3,
    "qualitaetspreis": 9,
    "rasse": 5,
-   "regel": 245,
+   "regel": 246,
    "ressource": 10,
    "ruestung": 10,
    "schild": 5,
@@ -58,7 +58,7 @@
    "zustand": 17
   },
   "nach_aktion": {
-   "neu": 1555
+   "neu": 1556
   }
  },
  "eintraege": [
@@ -11647,6 +11647,8 @@
       "probe": {
        "art": "einfach",
        "dauer": "3 Stunden",
+       "zone": "versorgung",
+       "zone_beleg": "Nahrungssuche und Jagd finden Sie auf S. 125 und 122 beschrieben. Die Schwierigkeit für die Probe hängt von der Zone ab.",
        "beleg": "Einfache Probe (Jagdkunst), Schwierigkeit je nach Zone (siehe S. 154). Die Probe nimmt 3 Stunden in Anspruch."
       },
       "probe_text": "Einfache Probe (Jagdkunst), Schwierigkeit je nach Zone (siehe S. 154). Die Probe nimmt 3 Stunden in Anspruch.",
@@ -12346,6 +12348,8 @@
         }
        ],
        "dauer": "3 Stunden",
+       "zone": "versorgung",
+       "zone_beleg": "Die bei Versorgung angegebene Schwierigkeit ersetzt auch die Grundschwierigkeit (20) bei der Kräuter-, Nahrungs- und Zutatensuche",
        "beleg": "Einfache Probe (Naturkunde), Schwierigkeit 20. Die Probe nimmt 3 Stunden in Anspruch."
       },
       "probe_text": "Einfache Probe (Naturkunde), Schwierigkeit 20. Die Probe nimmt 3 Stunden in Anspruch.",
@@ -13921,6 +13925,8 @@
       "probe": {
        "art": "einfach",
        "dauer": "3 Stunden",
+       "zone": "versorgung",
+       "zone_beleg": "Nahrungssuche und Jagd finden Sie auf S. 125 und 122 beschrieben. Die Schwierigkeit für die Probe hängt von der Zone ab.",
        "beleg": "Einfache Probe (Jagdkunst), Schwierigkeit je nach Zone (siehe S. 154). Die Probe nimmt 3 Stunden in Anspruch."
       },
       "probe_text": "Einfache Probe (Jagdkunst), Schwierigkeit je nach Zone (siehe S. 154). Die Probe nimmt 3 Stunden in Anspruch.",
@@ -14633,6 +14639,95 @@
         }
        ]
       }
+     },
+     {
+      "titel": "Wildnisführung",
+      "probe": {
+       "art": "einfach",
+       "zone": "schwierigkeit",
+       "zone_beleg": "Einfache Probe (Überleben). Die Schwierigkeit hängt von der Zone ab.",
+       "beleg": "Einfache Probe (Überleben). Die Schwierigkeit hängt von der Zone ab."
+      },
+      "probe_text": "Einfache Probe (Überleben). Die Schwierigkeit hängt von der Zone ab.",
+      "auswirkungen": {
+       "Verheerend": "Der Wildnisführer verschätzt sich völlig. Nicht nur kann der Spielleiter negative Erfolgsgrade wie unten genannt einsetzen, er hat sich außerdem verirrt, was seiner nächsten Wildnisführungsprobe einen Malus in Höhe von 5 Punkten verleiht oder die zurückgelegte Strecke um (zusätzliche) 50 % verringert.",
+       "Misslungen": "Der Wildnisführer weiß nicht, was ihn erwartet. Negative Erfolgsgrade können vom Spielleiter wie folgt verteilt werden: 1 negativer Erfolgsgrad kann eingesetzt werden, um die zurückgelegte Strecke um 10 % zu reduzieren (maximal auf 50 %). 2 negative Erfolgsgrade können eingesetzt werden, um bei Ereigniswürfen die nächstniedrigere Kategorie zu wählen. Dies muss vor dem Ereigniswurf angesagt werden. Diese Option ist einmal wählbar. 1 negativer Erfolgsgrad kann eingesetzt werden, um Proben zur Lagerleitung und Versorgung jeweils einen Malus in Höhe von 1 Punkt zu erteilen. Diese Option ist beliebig oft wählbar. 1 negativer Erfolgsgrad kann eingesetzt werden, um jedem Abenteurer 1 Stufe des Zustands Erschöpft (S. 168) zu geben. Dieser Zustand benötigt 1 Tag Rast pro Stufe, um sich abzubauen. 1 negativer Erfolgsgrad kann eingesetzt werden, um die Reiserichtung der Wanderer um einen Schritt von der geplanten Richtung abweichen zu lassen (von Nord auf Nordost, von Nordost auf Ost, von Ost auf Südost und so weiter). Diese Option ist bis zu zweimal wählbar.",
+       "Knapp misslungen": "Der Wildnisführer verausgabt sich bei der Suche. Er erleidet 2 Punkte Betäubungsschaden, dafür gilt die Probe als gelungen.",
+       "Gelungen": "Der Wildnisführer schätzt das Gebiet richtig ein. Etwaige erzielte Erfolgsgrade kann er einsetzen wie folgt: 1 Erfolgsgrad kann eingesetzt werden, um die zurückgelegte Strecke um 10 % zu erhöhen (maximal 50 %). 2 Erfolgsgrade können eingesetzt werden, um bei Ereigniswürfen die nächsthöhere oder nächstniedrigere Kategorie zu wählen. Die Erfolgsgrade müssen eingesetzt werden, bevor der Ereigniswurf durchgeführt wird, aber es muss nicht vorher bestimmt werden, in welche Richtung der Wildniskundige die Kategorie verschieben will. Diese Option ist nur einmal wählbar, mit der Meisterschaft Vorausschauender Führer zweimal (in diesem Fall kostet es auch nur 1 Erfolgsgrad). 1 Erfolgsgrad kann eingesetzt werden, um Proben zur Lagerbereitung und Versorgung jeweils einen Bonus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Probe zur Abwehr der Erschöpfung bei einem Gewaltmarsch einen Bonus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar.",
+       "Herausragend": "Der Wildnisführer kann das Gebiet perfekt einschätzen. Er kann nicht nur Erfolgsgrade wie oben genannt einsetzen, sondern hat durch gute Vorausschau Hinweise auf die kommende Strecke. Er erhält auf seine nächste Wildnisführungsprobe einen Bonus in Höhe von 5 Punkten."
+      },
+      "folgen": {
+       "Verheerend": [
+        {
+         "art": "bonus",
+         "wert": -5,
+         "dauer": "naechste",
+         "fertigkeiten": [
+          "gleich"
+         ],
+         "bedingung": "nächste Wildnisführungsprobe (oder Strecke um weitere 50 % verringert)",
+         "beleg": "was seiner nächsten Wildnisführungsprobe einen Malus in Höhe von 5 Punkten verleiht oder die zurückgelegte Strecke um (zusätzliche) 50 % verringert."
+        }
+       ],
+       "Knapp misslungen": [
+        {
+         "art": "schaden",
+         "wert": 2,
+         "schadensart": "betaeubung",
+         "beleg": "Er erleidet 2 Punkte Betäubungsschaden, dafür gilt die Probe als gelungen."
+        },
+        {
+         "art": "gilt_als_gelungen",
+         "beleg": "dafür gilt die Probe als gelungen."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "bonus",
+         "wert": 5,
+         "dauer": "naechste",
+         "fertigkeiten": [
+          "gleich"
+         ],
+         "bedingung": "nächste Wildnisführungsprobe",
+         "beleg": "Er erhält auf seine nächste Wildnisführungsprobe einen Bonus in Höhe von 5 Punkten."
+        }
+       ]
+      },
+      "aus": "grw:regel:welt-regeln:ueberlandreisen"
+     },
+     {
+      "titel": "Lagerbereitung",
+      "probe": {
+       "art": "einfach",
+       "zone": "schwierigkeit",
+       "zone_beleg": "Einfache Probe (Überleben). Die Schwierigkeit hängt von der Zone ab. Die Probe dauert, wenn nicht anders festgelegt, eine halbe Stunde.",
+       "dauer": "eine halbe Stunde",
+       "beleg": "Einfache Probe (Überleben). Die Schwierigkeit hängt von der Zone ab. Die Probe dauert, wenn nicht anders festgelegt, eine halbe Stunde."
+      },
+      "probe_text": "Einfache Probe (Überleben). Die Schwierigkeit hängt von der Zone ab. Die Probe dauert, wenn nicht anders festgelegt, eine halbe Stunde.",
+      "auswirkungen": {
+       "Verheerend": "Der Wildniskundige findet nur einen schlecht geeigneten Lagerplatz. Der Spielleiter kann nicht nur negative Erfolgsgrade wie unten genannt einsetzen, darüber hinaus lockt der Wildniskundige eine Gefahr an: Ein Ereignis aus dem Feinde- Abschnitt tritt ein. Zusätzlich wird weder Wasser noch Brennholz gefunden.",
+       "Misslungen": "Der Wildniskundige findet nur einen schlecht geeigneten Lagerplatz. Negative Erfolgsgrade können vom Spielleiter wie folgt verteilt werden: 1 Erfolgsgrad kann eingesetzt werden, um die nächtliche Heilung um 1 zu reduzieren (bis zu einem Minimum von 0). 1 Erfolgsgrad kann eingesetzt werden, um der Wahrnehmung-Probe zur Entdeckung des Lagers einen Bonus in Höhe von 1 Punkt zu verleihen. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Wahrnehmung-Probe der Abenteurer zur Erkennung von Gefahren einen Malus in Höhe von 1 Punkt zu erteilen. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Versorgungs-Probe der Abenteurer einen Malus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar.",
+       "Knapp misslungen": "Der Wildniskundige verausgabt sich bei der Suche nach einem Lagerplatz. Er erleidet 2 Punkte Betäubungsschaden, dafür gilt die Probe als gelungen.",
+       "Gelungen": "Der Wildniskundige findet einen idealen Lagerplatz. Etwaige erzielte Erfolgsgrade kann er einsetzen wie folgt: 1 Erfolgsgrad kann eingesetzt werden, um die nächtliche Heilung um 1 zu erhöhen oder Abzüge darauf zu reduzieren (bis zu einem Maximum von +1). 1 Erfolgsgrad kann eingesetzt werden, um der Wahrnehmung-Probe zur Entdeckung des Lagers einen Malus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Wahrnehmung-Probe der Abenteurer zur Erkennung von Gefahren einen Bonus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Versorgungs- Probe der Abenteurer einen Bonus in Höhe von 1 Punkt zu verleihen. Diese Option ist beliebig oft wählbar.",
+       "Herausragend": "Der Wildniskundige findet nicht nur einen idealen Lagerplatz, sondern gewinnt auch wichtige Kenntnisse über das Gebiet. Er kann nicht nur Erfolgsgrade wie oben genannt einsetzen, sondern sein Wurf gilt auch für die Lagerbereitung einer ganzen Woche, solange er sich in der gleichen Zone aufhält."
+      },
+      "folgen": {
+       "Knapp misslungen": [
+        {
+         "art": "schaden",
+         "wert": 2,
+         "schadensart": "betaeubung",
+         "beleg": "Er erleidet 2 Punkte Betäubungsschaden, dafür gilt die Probe als gelungen."
+        },
+        {
+         "art": "gilt_als_gelungen",
+         "beleg": "dafür gilt die Probe als gelungen."
+        }
+       ]
+      },
+      "aus": "grw:regel:welt-regeln:ueberlandreisen"
      }
     ]
    }
@@ -15547,7 +15642,79 @@
        "beleg": "Muss er innerhalb der nächsten 24 Stunden ein weiteres Mal aus dem gleichen Anlass eine Zähigkeit-Probe ablegen, erhält er einen Bonus in Höhe von 3 Punkten auf diese Probe."
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Gewaltmarsch",
+      "probe": {
+       "art": "einfach",
+       "zone": "schwierigkeit",
+       "zone_beleg": "Am Ende jedes Gewaltmarschtages muss darüber hinaus eine Zähigkeit-Probe gegen die Schwierigkeit der Zone abgelegt werden.",
+       "je_weiterem_tag": 5,
+       "beleg": "Am Ende jedes Gewaltmarschtages muss darüber hinaus eine Zähigkeit-Probe gegen die Schwierigkeit der Zone abgelegt werden. Bei Misslingen ist der Reisende überanstrengt: Er erhält 1 Stufe des Zustands Erschöpft (und 1 weitere pro negativem Erfolgsgrad) und 5 Punkte Betäubungsschaden. Jeder weitere Tag, an dem ein Gewaltmarsch durchgeführt wird, erhöht die Schwierigkeit der Probe um 5."
+      },
+      "probe_text": "Am Ende jedes Gewaltmarschtages muss darüber hinaus eine Zähigkeit-Probe gegen die Schwierigkeit der Zone abgelegt werden. Bei Misslingen ist der Reisende überanstrengt: Er erhält 1 Stufe des Zustands Erschöpft (und 1 weitere pro negativem Erfolgsgrad) und 5 Punkte Betäubungsschaden. Jeder weitere Tag, an dem ein Gewaltmarsch durchgeführt wird, erhöht die Schwierigkeit der Probe um 5.",
+      "auswirkungen": {
+       "Verheerend": "Bei Misslingen ist der Reisende überanstrengt: Er erhält 1 Stufe des Zustands Erschöpft (und 1 weitere pro negativem Erfolgsgrad) und 5 Punkte Betäubungsschaden.",
+       "Misslungen": "Bei Misslingen ist der Reisende überanstrengt: Er erhält 1 Stufe des Zustands Erschöpft (und 1 weitere pro negativem Erfolgsgrad) und 5 Punkte Betäubungsschaden.",
+       "Knapp misslungen": "Bei Misslingen ist der Reisende überanstrengt: Er erhält 1 Stufe des Zustands Erschöpft (und 1 weitere pro negativem Erfolgsgrad) und 5 Punkte Betäubungsschaden."
+      },
+      "folgen": {
+       "Verheerend": [
+        {
+         "art": "zustand",
+         "zustand": "grw:zustand:erschoepft",
+         "stufe": 1,
+         "je_negativem_eg": 1,
+         "rast_tage": true,
+         "rast_beleg": "Der durch Reisen erhaltene Zustand Erschöpft benötigt daher pro Stufe 1 Tag Rast ohne körperliche Anstrengungen, um sich abzubauen.",
+         "beleg": "Er erhält 1 Stufe des Zustands Erschöpft (und 1 weitere pro negativem Erfolgsgrad)"
+        },
+        {
+         "art": "schaden",
+         "wert": 5,
+         "schadensart": "betaeubung",
+         "beleg": "5 Punkte Betäubungsschaden"
+        }
+       ],
+       "Misslungen": [
+        {
+         "art": "zustand",
+         "zustand": "grw:zustand:erschoepft",
+         "stufe": 1,
+         "je_negativem_eg": 1,
+         "rast_tage": true,
+         "rast_beleg": "Der durch Reisen erhaltene Zustand Erschöpft benötigt daher pro Stufe 1 Tag Rast ohne körperliche Anstrengungen, um sich abzubauen.",
+         "beleg": "Er erhält 1 Stufe des Zustands Erschöpft (und 1 weitere pro negativem Erfolgsgrad)"
+        },
+        {
+         "art": "schaden",
+         "wert": 5,
+         "schadensart": "betaeubung",
+         "beleg": "5 Punkte Betäubungsschaden"
+        }
+       ],
+       "Knapp misslungen": [
+        {
+         "art": "zustand",
+         "zustand": "grw:zustand:erschoepft",
+         "stufe": 1,
+         "je_negativem_eg": 1,
+         "rast_tage": true,
+         "rast_beleg": "Der durch Reisen erhaltene Zustand Erschöpft benötigt daher pro Stufe 1 Tag Rast ohne körperliche Anstrengungen, um sich abzubauen.",
+         "beleg": "Er erhält 1 Stufe des Zustands Erschöpft (und 1 weitere pro negativem Erfolgsgrad)"
+        },
+        {
+         "art": "schaden",
+         "wert": 5,
+         "schadensart": "betaeubung",
+         "beleg": "5 Punkte Betäubungsschaden"
+        }
+       ]
+      },
+      "aus": "grw:regel:welt-regeln:ueberlandreisen"
+     }
+    ]
    }
   },
   {
@@ -32292,6 +32459,15 @@
     "schwelle": 2,
     "manoever": false,
     "beschreibung": "Bei der Reduzierung von Reisekosten (siehe S. 152) kann der Wildniskundige pro Punkt 10 % anstatt 5 % von den endgültigen Kosten abziehen.",
+    "strukturiert": {
+     "selbstversorgung_prozent_je_punkt": 10,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:ueberleben:sparsame-reise",
+       "text": "kann der Wildniskundige pro Punkt 10 % anstatt 5 % von den endgültigen Kosten abziehen"
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -90664,6 +90840,441 @@
    "hinweise": [
     "Ergänzt am 02.11.2026 (Regeltexte zu Zuständen, Sprachen und Währung).",
     "Die einzelnen Sprachen stehen in der Kategorie „sprachen“."
+   ]
+  },
+  {
+   "id": "grw:regel:welt-regeln:ueberlandreisen",
+   "typ": "regel",
+   "aktion": "neu",
+   "name": "Durch weglose Wildnis: Regeln für Überlandreisen",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     151,
+     152,
+     153,
+     154,
+     155,
+     156
+    ],
+    "pdf_seiten": [
+     152,
+     153,
+     154,
+     155,
+     156,
+     157
+    ],
+    "alt_id": null,
+    "kategorie_in_datenbank": "welt_regeln"
+   },
+   "daten": {
+    "text": "Durch weglose Wildnis: Regeln für Überlandreisen Eine Reise kann ein Abenteuer für sich sein: Lorakis ist eine gro- ße Welt, und auch, wenn die Mondpfade fremde Völker einander nähergebracht haben, ist das Gebiet zwischen einzelnen Ansiedlungen doch oftmals wild und unerforscht. In einem Rollenspiel spielen Reisen oft eine größere Rolle, als nur den Weg von A nach B zu beschreiben. In diesem Abschnitt finden Sie Angaben zur Reisegeschwindigkeit und zu den Gefahren, die auf dem Weg lauern können. Dabei ist zu beachten, dass natürlich nicht jede Reise im Rollenspiel mit Hilfe dieser Regeln unterfüttert werden muss oder soll. Beachten Sie hierzu bitte die Hinweise zur erzählerischen Rolle einer Reise weiter unten. Reisegeschwindigkeit Die wichtigste Information bei Reisen ist: Wie schnell komme ich von einem Ort zum anderen? In der folgenden Tabelle finden Sie Angaben zur durchschnittlichen Reisegeschwindigkeit. Reisender Tagesleistung einzelner Reisender, Reisegruppe, Fuhrwerk 25 km Reitergruppe, Kutsche 40 km große Reisegruppe (z.B. Teile eines Heeres) 20 km Eilritt mit Pferdewechsel 180 km Segelschiff (günstiger Wind) 130 km gerudertes Schiff (günstige Strömung) 70 km Gewaltmarsch +50 % schlechte Umstände (unwegsames Gelände, -5 bis 10 km schlechtes Wetter) Lassen Sie bei der Bestimmung der Tagesleistung etwas gesunden Menschenverstand walten: Eine Kutsche ist in wegloser Wildnis nutzlos, während eine große Heerschar Schwierigkeiten bei der Überquerung eines Gebirges hat. Sie können die Tagesleistung daher modifizieren (zum Beispiel durch die Zonenmodifikationen, siehe unten) oder eine Durchquerung für eine bestimmte Art Reisende ganz verbieten. Für unwegsames Gelände, schlechtes Wetter und Ähnliches können Sie 5-10 km pro Tag abziehen. Gewaltmärsche Ein Gewaltmarsch erhöht die zurückgelegte Reisestrecke um 50 %. Am Ende jedes Gewaltmarschtages muss darüber hinaus eine Zähigkeit-Probe gegen die Schwierigkeit der Zone abgelegt werden. Bei Misslingen ist der Reisende überanstrengt: Er erhält 1 Stufe des Zustands Erschöpft (und 1 weitere pro negativem Erfolgsgrad) und 5 Punkte Betäubungsschaden. Jeder weitere Tag, an dem ein Gewaltmarsch durchgeführt wird, erhöht die Schwierigkeit der Probe um 5. Dies ersetzt für einen Gewaltmarsch die üblichen Regeln zur Überanstrengung (S. 175), die hier nicht zusätzlich angewendet werden. Reisen und Erschöpfung Durch auszehrende Reisen angesammelte Erschöpfung (z.B. durch einen Gewaltmarsch oder eine misslungene Wildnisführung, siehe S. 153) ist so tiefsitzend, dass sie nicht wie üblich einfach durch eine kurze Verschnaufpause erholt werden kann. Der durch Reisen erhaltene Zustand Erschöpft benötigt daher pro Stufe 1 Tag Rast ohne körperliche Anstrengungen, um sich abzubauen. Bei besonders langen und besonders harten Märschen kann der Spielleiter sich auch dazu entscheiden, den Erschöpft-Zustand ohne Gewaltmärsche oder entsprechende Proben zu verleihen, um die Anstrengung einer solchen Reise zu verdeutlichen. Reisekosten Reisen sind kostspielig. Preise für Proviant und Transportmittel finden Sie auf S. 191. Falls Sie keine detaillierten Berechnungen einzelner Posten durchführen wollen, orientieren Sie sich an folgender Faustregel: Eine Reise durch ländliches Gebiet oder die Wildnis kostet pro Reisendem und Tag 25 Kupferstücke ohne Pferd, 50 Kupferstücke mit. Diese Kosten decken einfache Verpflegung, Übernachtung und Verbrauchsmittel ab. Reisekosten und Vermögen Die Ressource Vermögen bestimmt den Lebensstil, der dem Abenteurer finanziert wird – und dazu gehört ab einer bestimmten Höhe auch die Übernahme der Reisekosten. Bei einem Vermögen von 1 oder höher fallen für den Abenteurer keine Kosten für standesgemäßes Reisen über Land an. Bei einem Vermögen von 2 oder höher sind auch Schiffspassagen in der Ressource inbegriffen. Ein Wildniskundiger kann die Reisekosten (auch der ganzen Gruppe) reduzieren, indem er sich selbst versorgt. Rechnen Sie die höchsten Jagdkunst- und die höchsten Naturkunde-Fertigkeitspunkte der Gruppe zusammen. Für jeden Punkt können Sie 5 % vom Preis abziehen. Die Kosten können dadurch auf 0 sinken. Wenn Sie die Nahrungssuche konkreter ausgestalten wollen, finden Sie bei der Beschreibung der Fertigkeiten Jagdkunst und Naturkunde (S. 121 und 124) alle nötigen Angaben. Seefahrt Eine Reise zur See unterscheidet sich von einer Reise über Land dadurch, dass die Abenteurer sie üblicherweise nicht selbst organisieren, sondern einfach eine Passage auf einem Schiff buchen. Eine Passage kostet etwa 1 Lunar pro Tag der Reise und beinhaltet auch die Verpflegung der Abenteurer. Natürlich kann der Preis massiv nach oben gehen, wenn die Abenteurer auf Luxus wie besseres Essen oder eigene Kabinen bestehen – oder falls eine Strecke mit besonderen Gefahren verbunden oder sehr begehrt ist. Die Kosten einer Seereise können nicht durch Jagdkunst oder Naturkunde gesenkt werden. Die Angaben für die Tagesleistung von Schiffen oben gelten für günstige Bedingungen: gute Winde, passende Strömung und anderes. Ungünstige Bedingungen können die Tagesleistung bis auf die Hälfte reduzieren (oder im Falle einer Flaute für ein Segelschiff sogar auf 0 senken). Reisen als Spielelement Reisen im Rollenspiel können eine ganz eigene Herausforderung sein. Die vorhergehenden Abschnitte helfen Ihnen, wenn Sie Reisen für die Gruppe selbst ausgestalten oder schnell abhandeln wollen. Möglicherweise möchten Sie die Reise auch mit Zufallselementen ausstatten. Dieser Abschnitt soll Ihnen dabei helfen, Reisen über Land als Spielelement zu verwenden, indem er Ihnen konkrete regeltechnische Möglichkeiten an die Hand gibt, Reisen auszugestalten. Der gesamte Abschnitt ist optional – wenn Ihnen eine andere Reisegestaltung oder eine konkrete Dramaturgie vorschwebt, setzen Sie sich einfach über ihn hinweg. Weiterhin gilt dieser Abschnitt nur für Reisen über Land, nicht für Seereisen. Die erzählerische Rolle einer Reise Reisen auszuspielen kann ein Abenteuer bereichern, an der falschen Stelle aber unnötig in die Länge ziehen. Bevor Sie als Spielleiter eine Reise Ihrer Gruppe planen, sollten Sie sich darüber im Klaren sein, welchen erzählerischen Zweck eine Reise in Ihrem Szenario einnehmen soll. Sprechen Sie dies gegebenenfalls mit Ihren Spielern ab – möglicherweise planen Sie ein langes Wildnisabenteuer, aber Ihre Spieler haben gerade kein Interesse am Ausspielen einer Reise. Vereinfacht werden drei Rollen unterschieden. Die folgenden Angaben zum erzählerischen Zweck können dabei natürlich nur grobe Anhaltspunkte sein. Die Schnellreise Es geht nur um das Ziel. Die Reise dient dem Zweck, die Gruppe von einem Handlungsort zum nächsten zu bringen. Es spielt keine Rolle, was dazwischen geschieht. Eine Reise zwischen zwei Abenteuern, die kurz zu Beginn oder Ende einer der Spielsitzungen abgehandelt wird, gehört meist in diese Kategorie. Aber auch innerhalb von Abenteuern kann es Reisen geben, die keine größere Rolle spielen sollen. Die Erkundungsreise Die Reise steht im Mittelpunkt des Abenteuers. Der Weg ist das Ziel: Das Überleben in der Wildnis, das Zurechtfinden in einer fremden Umgebung, das Erkunden ferner Orte. Es geht nicht nur darum, ans Ziel zu gelangen, sondern auch darum, was man auf dem Weg erlebt. Reisen in Wildnis- und Expeditionsabenteuern fallen oft in diese Kategorie. Im Vergleich zur Schnellreise ist die Erkundungsreise herausfordernder und gefährlicher, aber auch ereignisreicher. Die goldene Mitte Die Reise ist zwar nicht Selbstzweck, sie soll aber auch nicht übersprungen werden. Vielmehr gilt es, einen Mittelweg zu finden: Die Gruppe soll das Gefühl haben, eine weite Reise hinter sich zu haben, die nicht allzu leicht zu bestehen war, aber es soll nicht jede Einzelheit der Reise ausgespielt werden. Erzählerische Rolle und Detailgrad Basierend auf der erzählerischen Rolle der Reise können Sie festlegen, wie detailliert Begegnungen, Planung und Ausspielen erfolgen sollen, wie oft also für Wildnisführung, Lagerbereitung und Versorgung gewürfelt werden muss. Die Angaben hier sind nur Vorschläge – bestimmen Sie das Intervall selbst, basierend auf Ihren Wünschen. * Falls die Reise durch mehrere Zonen geht, wählen Sie die dominierende Zone aus. ** Dies ergibt ein sehr detailliertes Ausspielen. Erhöhen Sie je nach Vorliebe das Intervall auf 3-7 Tage. Lagerbereitung umfasst hierbei alle Aufgaben, die mit dem Suchen und Herrichten eines Lagerplatzes zu tun haben: das eigentliche Finden eines Ortes, der Witterungsschutz, das Errichten eines Feuers und so weiter. Versorgung beschreibt in erster Linie die Versorgung mit Nahrung, aber auch Trinkwasser, Brennholz und andere Verbrauchsgüter werden davon umfasst. Die bei Versorgung angegebene Schwierigkeit ersetzt auch die Grundschwierigkeit (20) bei der Kräuter-, Nahrungs- und Zutatensuche (siehe S. 125). Wildnisführung Viele Gefahren einer Reise können mit einer guten Wildnisführung umgangen werden. Ein erfahrener Wildnisführer plant die Reise nicht nur im Voraus, sondern erkundet auch während der Reise das Gelände, sieht Gefahren voraus und führt die Gruppe über die besten und sichersten Wege. Zur Führung legt der Wildniskundige eine Probe auf Überleben ab. Wie oft die Wildnisführung nötig ist und wie lange sie gilt, hängt von der Art der Reise ab (siehe S. 152). Wildnisführer und Anführer Bei einer Reise ist es nicht nur nötig, sich in der Wildnis auszukennen – dieses Wissen will auch vermittelt und die Reisegruppe koordiniert werden. Ist ein Anführer in der Gruppe, kann dieser den Wildniskundigen nach den Regeln für Zusammenarbeit (S. 21) unterstützen, seine unterstützende Fertigkeit ist hierbei Anführen. Wildnisführung Probe: Einfache Probe (Überleben). Die Schwierigkeit hängt von der Zone ab. Verheerend: Der Wildnisführer verschätzt sich völlig. Nicht nur kann der Spielleiter negative Erfolgsgrade wie unten genannt einsetzen, er hat sich außerdem verirrt, was seiner nächsten Wildnisführungsprobe einen Malus in Höhe von 5 Punkten verleiht oder die zurückgelegte Strecke um (zusätzliche) 50 % verringert. Misslungen: Der Wildnisführer weiß nicht, was ihn erwartet. Negative Erfolgsgrade können vom Spielleiter wie folgt verteilt werden: 1 negativer Erfolgsgrad kann eingesetzt werden, um die zurückgelegte Strecke um 10 % zu reduzieren (maximal auf 50 %). 2 negative Erfolgsgrade können eingesetzt werden, um bei Ereigniswürfen die nächstniedrigere Kategorie zu wählen. Dies muss vor dem Ereigniswurf angesagt werden. Diese Option ist einmal wählbar. 1 negativer Erfolgsgrad kann eingesetzt werden, um Proben zur Lagerleitung und Versorgung jeweils einen Malus in Höhe von 1 Punkt zu erteilen. Diese Option ist beliebig oft wählbar. 1 negativer Erfolgsgrad kann eingesetzt werden, um jedem Abenteurer 1 Stufe des Zustands Erschöpft (S. 168) zu geben. Dieser Zustand benötigt 1 Tag Rast pro Stufe, um sich abzubauen. 1 negativer Erfolgsgrad kann eingesetzt werden, um die Reiserichtung der Wanderer um einen Schritt von der geplanten Richtung abweichen zu lassen (von Nord auf Nordost, von Nordost auf Ost, von Ost auf Südost und so weiter). Diese Option ist bis zu zweimal wählbar. Knapp misslungen: Der Wildnisführer verausgabt sich bei der Suche. Er erleidet 2 Punkte Betäubungsschaden, dafür gilt die Probe als gelungen. Gelungen: Der Wildnisführer schätzt das Gebiet richtig ein. Etwaige erzielte Erfolgsgrade kann er einsetzen wie folgt: 1 Erfolgsgrad kann eingesetzt werden, um die zurückgelegte Strecke um 10 % zu erhöhen (maximal 50 %). 2 Erfolgsgrade können eingesetzt werden, um bei Ereigniswürfen die nächsthöhere oder nächstniedrigere Kategorie zu wählen. Die Erfolgsgrade müssen eingesetzt werden, bevor der Ereigniswurf durchgeführt wird, aber es muss nicht vorher bestimmt werden, in welche Richtung der Wildniskundige die Kategorie verschieben will. Diese Option ist nur einmal wählbar, mit der Meisterschaft Vorausschauender Führer zweimal (in diesem Fall kostet es auch nur 1 Erfolgsgrad). 1 Erfolgsgrad kann eingesetzt werden, um Proben zur Lagerbereitung und Versorgung jeweils einen Bonus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Probe zur Abwehr der Erschöpfung bei einem Gewaltmarsch einen Bonus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar. Herausragend: Der Wildnisführer kann das Gebiet perfekt einschätzen. Er kann nicht nur Erfolgsgrade wie oben genannt einsetzen, sondern hat durch gute Vorausschau Hinweise auf die kommende Strecke. Er erhält auf seine nächste Wildnisführungsprobe einen Bonus in Höhe von 5 Punkten. Ausrüstung und Umstände Gutes Kartenmaterial (leicht bis stark positiv), völlig unbekanntes Territorium (leicht negativ), verlässliche Informationen von Reisenden (leicht positiv) Lagerbereitung und Versorgung Sich in der Wildnis zurechtzufinden, bedeutet auch, geeignete Lagerplätze auszumachen und sich in der Natur versorgen zu können. Lagerbereitung Die Lagerbereitungsprobe gilt für das Finden eines geeigneten Lagerplatzes und die Versorgung mit Verbrauchsgütern wie Wasser und Brennholz. Probe: Einfache Probe (Überleben). Die Schwierigkeit hängt von der Zone ab. Die Probe dauert, wenn nicht anders festgelegt, eine halbe Stunde. Verheerend: Der Wildniskundige findet nur einen schlecht geeigneten Lagerplatz. Der Spielleiter kann nicht nur negative Erfolgsgrade wie unten genannt einsetzen, darüber hinaus lockt der Wildniskundige eine Gefahr an: Ein Ereignis aus dem Feinde- Abschnitt tritt ein. Zusätzlich wird weder Wasser noch Brennholz gefunden. Misslungen: Der Wildniskundige findet nur einen schlecht geeigneten Lagerplatz. Negative Erfolgsgrade können vom Spielleiter wie folgt verteilt werden: 1 Erfolgsgrad kann eingesetzt werden, um die nächtliche Heilung um 1 zu reduzieren (bis zu einem Minimum von 0). 1 Erfolgsgrad kann eingesetzt werden, um der Wahrnehmung-Probe zur Entdeckung des Lagers einen Bonus in Höhe von 1 Punkt zu verleihen. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Wahrnehmung-Probe der Abenteurer zur Erkennung von Gefahren einen Malus in Höhe von 1 Punkt zu erteilen. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Versorgungs-Probe der Abenteurer einen Malus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar. Knapp misslungen: Der Wildniskundige verausgabt sich bei der Suche nach einem Lagerplatz. Er erleidet 2 Punkte Betäubungsschaden, dafür gilt die Probe als gelungen. Gelungen: Der Wildniskundige findet einen idealen Lagerplatz. Etwaige erzielte Erfolgsgrade kann er einsetzen wie folgt: 1 Erfolgsgrad kann eingesetzt werden, um die nächtliche Heilung um 1 zu erhöhen oder Abzüge darauf zu reduzieren (bis zu einem Maximum von +1). 1 Erfolgsgrad kann eingesetzt werden, um der Wahrnehmung-Probe zur Entdeckung des Lagers einen Malus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Wahrnehmung-Probe der Abenteurer zur Erkennung von Gefahren einen Bonus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Versorgungs- Probe der Abenteurer einen Bonus in Höhe von 1 Punkt zu verleihen. Diese Option ist beliebig oft wählbar. Herausragend: Der Wildniskundige findet nicht nur einen idealen Lagerplatz, sondern gewinnt auch wichtige Kenntnisse über das Gebiet. Er kann nicht nur Erfolgsgrade wie oben genannt einsetzen, sondern sein Wurf gilt auch für die Lagerbereitung einer ganzen Woche, solange er sich in der gleichen Zone aufhält. Versorgung Nahrungssuche und Jagd finden Sie auf S. 125 und 122 beschrieben. Die Schwierigkeit für die Probe hängt von der Zone ab. Die Versorgungs-Probe gilt für Nahrung. Zonen Für die Reise werden den Regionen in Lorakis einzelne Zonen zugeordnet. Jede Zone bringt bestimmte eigene Herausforderungen mit sich. In welcher Zone sich die Gruppe befindet, können Sie als Spielleiter anhand der Beschreibung der Region und der Karte einschätzen – gehen Sie hier einfach nach eigenem Ermessen vor. Unter jeder Zone finden Sie Angaben, die das Reisen beeinflussen. Diese gelten, solange sich die Abenteurergruppe in dieser Zone aufhält. Schwierigkeit: Die Schwierigkeit von Überleben-Proben zur Wildnisführung und Lagerbereitung Versorgung: Schwierigkeit von Jagdkunst- und Naturkunde-Proben zur Versorgung Tagesleistung: Modifikation der durchschnittlichen Tagesleistung (siehe S. 151) Ereignisse: Würfeln Sie 1W10 und entnehmen Sie die Kategorie des Ereignisses der Liste am Ende der Zonenbeschreibungen. Zivilisation In der Zivilisation ist der Reisende nie weit von anderen entfernt. Dörfer und Weiler wechseln sich ab. Felder werden bewirtschaftet, in den Wäldern lebt selten Wild und intakte, manchmal bewachte Straßen vereinfachen das Reisen. Schwierigkeit: 15; Versorgung: 25; Tagesleistung: +5 km Ereignisse: 1-2 Feinde, 3 Hindernisse, 4 Kein Ereignis, 5 Reiseglück, 6-10 Freunde Rand der Wildnis Dieses Gebiet wurde der Wildnis noch nicht vollends abgetrotzt. Kleine, wehrhafte Orte verbergen sich hinter Befestigungen. Straßen sind oftmals überwuchert oder schlecht begehbar. Es gibt nur wenige richtige Autoritäten. Schwierigkeit: 20; Versorgung: 20; Tagesleistung: +0 km Ereignisse: 1-3 Feinde, 4-6 Hindernisse, 7 Kein Ereignis, 8 Reiseglück, 9-10 Freunde Wildnis Der Reisende hat die Zivilisation verlassen, weglose Wildnis liegt vor ihm, ob karge Steppe oder undurchdringlicher Wald. Nur wenige Einsiedler und unzivilisierte Stämme leben hier. Schwierigkeit: 25; Versorgung: 20; Tagesleistung: -5 km Ereignisse: 1-3 Feinde, 4-6 Hindernisse, 7-8 Kein Ereignis, 9 Reiseglück, 10 Freunde Gefahrenzone Das Gelände ist unwegsam, trügerisch und gefährlich, zum Beispiel ein Gebirge oder ein Sumpf. Schwierigkeit: 25; Versorgung: 25; Tagesleistung: -15 km Ereignisse: 1-2 Feinde, 3-7 Hindernisse, 8-9 Kein Ereignis, 10 Reiseglück Wüste Eine Wüste, ob nun Eis-, Sand- oder Geröllwüste, zeichnet sich durch extreme Temperaturen und karge Versorgungsmöglichkeiten aus. Nur wahre Experten können hier bestehen. Schwierigkeit: 30; Versorgung: 30; Tagesleistung: -10 km Ereignisse: 1-2 Feinde, 3-5 Hindernisse, 6-9 Kein Ereignis, 10 Freunde Land in Finsternis Einige wenige Gebiete in Lorakis wie die Verheerten Lande sind von einem fürchterlichen Kataklysmus gezeichnet, verdorben und jedem normalen Leben feind. Wer sich in diese Lande wagt, kommt in den meisten Fällen darin um. Schwierigkeit: 40; Versorgung: 40; Tagesleistung: -15 km Ereignisse: 1-4 Feinde, 5-9 Hindernisse, 10 Kein Ereignis Anpassung der Schwierigkeit Die bei den Zonen angegebenen Schwierigkeiten für Wildnisführung, Lagerbereitung und Versorgung sind immer Richtwerte. Besonders schwer zu bewältigende Gegenden (etwa die Berge der Schattenwand) oder schlechte Wetterbedingungen (Schnee- oder Sandstürme) oder ähnliche Fährnisse können die Schwierigkeit um 5 oder sogar 10 Punkte erhöhen, besonders wohnliche Gegenden können sie auch senken. Ereignisse Auf Reisen kann es zu unvorhergesehenen Ereignissen kommen. Der Einfachheit halber werden diese in die Kategorien Feinde, Hindernisse, Reiseglück und Freunde eingeteilt. Häufigkeit von Ereignissen Je nach Gebiet, in dem sich die Gruppe befindet, kann es unterschiedlich häufig zu Begegnungen kommen: In einer Wüste trifft man nun einmal auf weniger Reisende als auf einer gut ausgebauten Straße. Die genaue Häufigkeit von Ereignissen und wann das Ereignis während des Intervalls auftritt, liegt – sofern sie nicht die obigen Würfelmechanismen anhand der Reiseart nutzen wollen – ganz bei Ihnen. Oft ist es ratsam, hier ein wenig Abwechslung walten zu lassen, damit die Spieler die genaue Anzahl der Ereignisse nicht bereits im Vorfeld erfahren. Beachten Sie, dass die Häufigkeit auch stark vom Detailgrad und der erzählerischen Rolle der Reise bestimmt wird: Auf einer Schnellreise treten wesentlich weniger Ereignisse ein als auf einer Erkundungsreise. Ereignisliste In den folgenden Abschnitten finden Sie einige beispielhafte Ereignisse. Generell gilt, dass Sie, wenn Ihnen kein konkretes Beispiel vorschwebt, 2W10 würfeln können, um die Größe des Ereignisses zu bestimmen. Je höher der Wurf, desto spektakulärer (und potenziell gefährlicher) ist das Ereignis. Den Wurf mit 2W10 können Sie auch verwenden, um eine mögliche Schwierigkeit zu bestimmen, indem Sie 12 Punkte hinzuzählen. Beispiele hierfür finden Sie in den jeweiligen Abschnitten. Lassen Sie sich bei den möglichen Ereignissen von der Beschreibung der Regionen und der Kreaturen (S. 263) inspirieren. Sie können auch schon im Vorfeld Ereignistabellen festlegen, auf denen Sie das konkrete Ereignis erwürfeln: In diesem Fall ist es ratsam, die gewöhnlichsten Ereignisse rund um das Durchschnittsergebnis (11) zu positionieren und die Ereignisse spektakulärer zu machen, je höher oder niedriger der Wurf ist. Ereignisse bewältigen Viele Ereignisse stellen die Abenteurer vor Herausforderungen, die bewältigt werden müssen: Ein Weghindernis muss umgangen, eine Gruppe Banditen besänftigt oder bezwungen werden. Welche Fähigkeiten der Abenteurer hier zum Einsatz kommen, hängt von dem Ereignis ab. Je nach Ereignis können Kampffertigkeiten, Heimlichkeit (um eine Gefahr zu umgehen), Athletik (um ein Hindernis zu überwinden) und vieles andere zum Einsatz kommen. Orientieren Sie sich an den Ereignis-Beispielen und der Beschreibung der Fertigkeiten. Feinde Die Abenteurer begegnen einer gefährlichen Kreatur, werden von Wegelagerern überfallen oder scheuchen ein aggressives Wolfsrudel auf. Es drohen Kampf, Gefangennahme oder gar Tod. Je höher der 2W10-Wurf, desto gefährlicher ist die Kreatur: Während ein niedriger Wurf etwa für eine Bande Rattlinge steht, kann ein hoher Wurf schon eine magische oder auf andere Weise außergewöhnliche Kreatur bedeuten. Falls nötig (und keine anderen Werte für die Kreatur existieren), können Sie den 2W10-Wurf auch zur Bestimmung der Schwierigkeit einer Probe, um die Kreatur zu beruhigen oder sich an ihr vorbei zu schleichen verwenden, indem Sie 12 Punkte hinzuzählen. Falls Sie also ein Ergebnis von 11 erwürfelt haben, ist die Schwierigkeit, die Kreatur zu beruhigen, 23. Beispiele: Orkhorde, Rattlingsbande, Wegelagerer, marodierende Wilde, gefährliche Tiere, Monstren Hindernisse Die Abenteurer stoßen auf ein Hindernis, das ihr Vorankommen verzögert. Vielleicht wurde der Weg vom nächtlichen Regen fortgespült, ein Baum liegt quer über der Straße oder die Brücke über die Schlucht ist zerstört. Je höher der 2W10-Wurf, desto schwieriger ist dieses Hindernis zu überwinden: Sie können 12 zum Ergebnis hinzuzählen und den Gesamtwert als Schwierigkeit verwenden. Fällt bei dem 2W10-Wurf beispielsweise eine 13, ist der Weg so nachhaltig zerstört, dass er nur mit Athletik- Proben gegen eine Schwierigkeit von 25 begangen werden kann. Wird das Hindernis nicht umgangen, verliert die Reisegruppe Zeit – von einem halben Tag bis zu mehreren Tagen. Sehr hohe Würfe können ein gefährliches Naturereignis bedeuten, etwa eine Lawine oder einen Steinschlag. Beispiele: Unterspülter Weg, umgestürzte Bäume, zerstörte Brücke, Lawine, Steinschlag, Unwetter Reiseglück Den Abenteurern ist das Glück hold! Irgendeine Form von Ereignis tritt ein, das ihnen eine kleine Erleichterung beschert. Vielleicht stoßen sie unverhofft auf einen wertvollen Fund oder eine Brücke über eine Schlucht, finden reiche Jagdbeute oder eine nützliche Heilpflanze. Die Abenteurer können möglicherweise zusätzliche Wegstrecke zurücklegen oder ein wenig Gewinn machen. Je höher der 2W10-Wurf, desto wertvoller ist der Fund – aber desto schwieriger ist er auch zu erreichen. Sie können 12 Punkte addieren, um die Schwierigkeit zu erhalten. Falls Sie beispielsweise ein Ergebnis von 8 erwürfelt haben, liegt die verlorene Tasche am Grund einer Schlucht und ist nur mit einer Athletik-Probe gegen eine Schwierigkeit von 20 zu erreichen. Beispiele: Verlorene Ausrüstung, Schmuckstücke, Jagdbeute, guter Lagerplatz (erleichtert die Lagerbereitung), wertvolle Pflanze (Heilkraut oder Nahrung), Abkürzungen Freunde Die Abenteurer begegnen auf ihrer Reise freundlich (oder zumindest neutral) gesonnenen Personen. Je nach Situation kann dies einfach nur nette Gesellschaft sein, aber möglicherweise bietet sich auch eine angenehmere Reisegelegenheit, wenn man etwa auf einer Kutsche mitfahren kann, Informationen, Möglichkeiten zum Handel oder gar Unterstützung im Kampf. Ein niedriges Ergebnis bei dem 2W10-Wurf kann hierbei für einfache Reisende stehen, ein hohes Ergebnis für gut ausgerüstete, schlagkräftige Reisegruppen wie andere Abenteurer oder Kämpfer. Beispiele: Fahrende Händler, Reisende, Abenteurergruppen, Karawanen, Forscher, Wildniskundige",
+    "regelbereich": "welt_regeln",
+    "tabellen": [
+     {
+      "titel": "Reisegeschwindigkeit",
+      "kopf": [
+       "Reisender",
+       "Tagesleistung"
+      ],
+      "zeilen": [
+       [
+        "einzelner Reisender, Reisegruppe, Fuhrwerk",
+        "25 km"
+       ],
+       [
+        "Reitergruppe, Kutsche",
+        "40 km"
+       ],
+       [
+        "große Reisegruppe (z.B. Teile eines Heeres)",
+        "20 km"
+       ],
+       [
+        "Eilritt mit Pferdewechsel",
+        "180 km"
+       ],
+       [
+        "Segelschiff (günstiger Wind)",
+        "130 km"
+       ],
+       [
+        "gerudertes Schiff (günstige Strömung)",
+        "70 km"
+       ],
+       [
+        "Gewaltmarsch",
+        "+50 %"
+       ],
+       [
+        "schlechte Umstände (unwegsames Gelände, schlechtes Wetter)",
+        "-5 bis 10 km"
+       ]
+      ],
+      "buch_seite": 151
+     },
+     {
+      "titel": "Erzählerische Rolle und Detailgrad",
+      "kopf": [
+       "Wurf",
+       "Schnellreise",
+       "Goldene Mitte",
+       "Erkundungsreise"
+      ],
+      "zeilen": [
+       [
+        "Wildnisführung",
+        "pro Reise*",
+        "pro Zone",
+        "pro Zone, mindestens pro Woche"
+       ],
+       [
+        "Lagerbereitung",
+        "–",
+        "pro Zone",
+        "pro Tag**"
+       ],
+       [
+        "Versorgung",
+        "–",
+        "pro Zone",
+        "pro Tag**"
+       ],
+       [
+        "Ereignisse",
+        "pro Reise*",
+        "pro Zone",
+        "pro Tag**"
+       ]
+      ],
+      "buch_seite": 153
+     }
+    ],
+    "anwendungen": [
+     {
+      "titel": "Wildnisführung",
+      "probe": "Einfache Probe (Überleben). Die Schwierigkeit hängt von der Zone ab.",
+      "text": "Verheerend: Der Wildnisführer verschätzt sich völlig. Nicht nur kann der Spielleiter negative Erfolgsgrade wie unten genannt einsetzen, er hat sich außerdem verirrt, was seiner nächsten Wildnisführungsprobe einen Malus in Höhe von 5 Punkten verleiht oder die zurückgelegte Strecke um (zusätzliche) 50 % verringert. Misslungen: Der Wildnisführer weiß nicht, was ihn erwartet. Negative Erfolgsgrade können vom Spielleiter wie folgt verteilt werden: 1 negativer Erfolgsgrad kann eingesetzt werden, um die zurückgelegte Strecke um 10 % zu reduzieren (maximal auf 50 %). 2 negative Erfolgsgrade können eingesetzt werden, um bei Ereigniswürfen die nächstniedrigere Kategorie zu wählen. Dies muss vor dem Ereigniswurf angesagt werden. Diese Option ist einmal wählbar. 1 negativer Erfolgsgrad kann eingesetzt werden, um Proben zur Lagerleitung und Versorgung jeweils einen Malus in Höhe von 1 Punkt zu erteilen. Diese Option ist beliebig oft wählbar. 1 negativer Erfolgsgrad kann eingesetzt werden, um jedem Abenteurer 1 Stufe des Zustands Erschöpft (S. 168) zu geben. Dieser Zustand benötigt 1 Tag Rast pro Stufe, um sich abzubauen. 1 negativer Erfolgsgrad kann eingesetzt werden, um die Reiserichtung der Wanderer um einen Schritt von der geplanten Richtung abweichen zu lassen (von Nord auf Nordost, von Nordost auf Ost, von Ost auf Südost und so weiter). Diese Option ist bis zu zweimal wählbar. Knapp misslungen: Der Wildnisführer verausgabt sich bei der Suche. Er erleidet 2 Punkte Betäubungsschaden, dafür gilt die Probe als gelungen. Gelungen: Der Wildnisführer schätzt das Gebiet richtig ein. Etwaige erzielte Erfolgsgrade kann er einsetzen wie folgt: 1 Erfolgsgrad kann eingesetzt werden, um die zurückgelegte Strecke um 10 % zu erhöhen (maximal 50 %). 2 Erfolgsgrade können eingesetzt werden, um bei Ereigniswürfen die nächsthöhere oder nächstniedrigere Kategorie zu wählen. Die Erfolgsgrade müssen eingesetzt werden, bevor der Ereigniswurf durchgeführt wird, aber es muss nicht vorher bestimmt werden, in welche Richtung der Wildniskundige die Kategorie verschieben will. Diese Option ist nur einmal wählbar, mit der Meisterschaft Vorausschauender Führer zweimal (in diesem Fall kostet es auch nur 1 Erfolgsgrad). 1 Erfolgsgrad kann eingesetzt werden, um Proben zur Lagerbereitung und Versorgung jeweils einen Bonus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Probe zur Abwehr der Erschöpfung bei einem Gewaltmarsch einen Bonus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar. Herausragend: Der Wildnisführer kann das Gebiet perfekt einschätzen. Er kann nicht nur Erfolgsgrade wie oben genannt einsetzen, sondern hat durch gute Vorausschau Hinweise auf die kommende Strecke. Er erhält auf seine nächste Wildnisführungsprobe einen Bonus in Höhe von 5 Punkten."
+     },
+     {
+      "titel": "Lagerbereitung",
+      "probe": "Einfache Probe (Überleben). Die Schwierigkeit hängt von der Zone ab. Die Probe dauert, wenn nicht anders festgelegt, eine halbe Stunde.",
+      "text": "Verheerend: Der Wildniskundige findet nur einen schlecht geeigneten Lagerplatz. Der Spielleiter kann nicht nur negative Erfolgsgrade wie unten genannt einsetzen, darüber hinaus lockt der Wildniskundige eine Gefahr an: Ein Ereignis aus dem Feinde- Abschnitt tritt ein. Zusätzlich wird weder Wasser noch Brennholz gefunden. Misslungen: Der Wildniskundige findet nur einen schlecht geeigneten Lagerplatz. Negative Erfolgsgrade können vom Spielleiter wie folgt verteilt werden: 1 Erfolgsgrad kann eingesetzt werden, um die nächtliche Heilung um 1 zu reduzieren (bis zu einem Minimum von 0). 1 Erfolgsgrad kann eingesetzt werden, um der Wahrnehmung-Probe zur Entdeckung des Lagers einen Bonus in Höhe von 1 Punkt zu verleihen. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Wahrnehmung-Probe der Abenteurer zur Erkennung von Gefahren einen Malus in Höhe von 1 Punkt zu erteilen. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Versorgungs-Probe der Abenteurer einen Malus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar. Knapp misslungen: Der Wildniskundige verausgabt sich bei der Suche nach einem Lagerplatz. Er erleidet 2 Punkte Betäubungsschaden, dafür gilt die Probe als gelungen. Gelungen: Der Wildniskundige findet einen idealen Lagerplatz. Etwaige erzielte Erfolgsgrade kann er einsetzen wie folgt: 1 Erfolgsgrad kann eingesetzt werden, um die nächtliche Heilung um 1 zu erhöhen oder Abzüge darauf zu reduzieren (bis zu einem Maximum von +1). 1 Erfolgsgrad kann eingesetzt werden, um der Wahrnehmung-Probe zur Entdeckung des Lagers einen Malus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Wahrnehmung-Probe der Abenteurer zur Erkennung von Gefahren einen Bonus in Höhe von 1 Punkt zu geben. Diese Option ist beliebig oft wählbar. 1 Erfolgsgrad kann eingesetzt werden, um der Versorgungs- Probe der Abenteurer einen Bonus in Höhe von 1 Punkt zu verleihen. Diese Option ist beliebig oft wählbar. Herausragend: Der Wildniskundige findet nicht nur einen idealen Lagerplatz, sondern gewinnt auch wichtige Kenntnisse über das Gebiet. Er kann nicht nur Erfolgsgrade wie oben genannt einsetzen, sondern sein Wurf gilt auch für die Lagerbereitung einer ganzen Woche, solange er sich in der gleichen Zone aufhält."
+     },
+     {
+      "titel": "Gewaltmarsch",
+      "probe": "Am Ende jedes Gewaltmarschtages muss darüber hinaus eine Zähigkeit-Probe gegen die Schwierigkeit der Zone abgelegt werden. Bei Misslingen ist der Reisende überanstrengt: Er erhält 1 Stufe des Zustands Erschöpft (und 1 weitere pro negativem Erfolgsgrad) und 5 Punkte Betäubungsschaden. Jeder weitere Tag, an dem ein Gewaltmarsch durchgeführt wird, erhöht die Schwierigkeit der Probe um 5.",
+      "auswirkungen": {
+       "Verheerend": "Bei Misslingen ist der Reisende überanstrengt: Er erhält 1 Stufe des Zustands Erschöpft (und 1 weitere pro negativem Erfolgsgrad) und 5 Punkte Betäubungsschaden.",
+       "Misslungen": "Bei Misslingen ist der Reisende überanstrengt: Er erhält 1 Stufe des Zustands Erschöpft (und 1 weitere pro negativem Erfolgsgrad) und 5 Punkte Betäubungsschaden.",
+       "Knapp misslungen": "Bei Misslingen ist der Reisende überanstrengt: Er erhält 1 Stufe des Zustands Erschöpft (und 1 weitere pro negativem Erfolgsgrad) und 5 Punkte Betäubungsschaden."
+      }
+     }
+    ],
+    "hinweise": [
+     "Ergänzt am 06.12.2026 aus GRW S. 151–156 (im Datenbestand fehlend)."
+    ],
+    "strukturiert": {
+     "tagesleistung": [
+      {
+       "reisender": "einzelner Reisender, Reisegruppe, Fuhrwerk",
+       "km": 25
+      },
+      {
+       "reisender": "Reitergruppe, Kutsche",
+       "km": 40
+      },
+      {
+       "reisender": "große Reisegruppe (z.B. Teile eines Heeres)",
+       "km": 20
+      },
+      {
+       "reisender": "Eilritt mit Pferdewechsel",
+       "km": 180
+      },
+      {
+       "reisender": "Segelschiff (günstiger Wind)",
+       "km": 130,
+       "see": true
+      },
+      {
+       "reisender": "gerudertes Schiff (günstige Strömung)",
+       "km": 70,
+       "see": true
+      }
+     ],
+     "gewaltmarsch": {
+      "strecke_prozent": 50,
+      "je_weiterem_tag": 5
+     },
+     "schlechte_umstaende_km": {
+      "min": 5,
+      "max": 10
+     },
+     "reise_erschoepfung_rast_tage_je_stufe": 1,
+     "reisekosten": {
+      "kupfer_je_tag": {
+       "ohne_pferd": 25,
+       "mit_pferd": 50
+      },
+      "vermoegen_land_ab": 1,
+      "vermoegen_schiff_ab": 2,
+      "passage_lunar_je_tag": 1,
+      "selbstversorgung_prozent_je_punkt": 5,
+      "selbstversorgung_fertigkeiten": [
+       "grw:fertigkeit:jagdkunst",
+       "grw:fertigkeit:naturkunde"
+      ]
+     },
+     "zonen": [
+      {
+       "name": "Zivilisation",
+       "schwierigkeit": 15,
+       "versorgung": 25,
+       "tagesleistung_km": 5,
+       "ereignisse": [
+        {
+         "von": 1,
+         "bis": 2,
+         "kategorie": "Feinde"
+        },
+        {
+         "von": 3,
+         "bis": 3,
+         "kategorie": "Hindernisse"
+        },
+        {
+         "von": 4,
+         "bis": 4,
+         "kategorie": "Kein Ereignis"
+        },
+        {
+         "von": 5,
+         "bis": 5,
+         "kategorie": "Reiseglück"
+        },
+        {
+         "von": 6,
+         "bis": 10,
+         "kategorie": "Freunde"
+        }
+       ],
+       "beleg": "Schwierigkeit: 15; Versorgung: 25; Tagesleistung: +5 km Ereignisse: 1-2 Feinde, 3 Hindernisse, 4 Kein Ereignis, 5 Reiseglück, 6-10 Freunde"
+      },
+      {
+       "name": "Rand der Wildnis",
+       "schwierigkeit": 20,
+       "versorgung": 20,
+       "tagesleistung_km": 0,
+       "ereignisse": [
+        {
+         "von": 1,
+         "bis": 3,
+         "kategorie": "Feinde"
+        },
+        {
+         "von": 4,
+         "bis": 6,
+         "kategorie": "Hindernisse"
+        },
+        {
+         "von": 7,
+         "bis": 7,
+         "kategorie": "Kein Ereignis"
+        },
+        {
+         "von": 8,
+         "bis": 8,
+         "kategorie": "Reiseglück"
+        },
+        {
+         "von": 9,
+         "bis": 10,
+         "kategorie": "Freunde"
+        }
+       ],
+       "beleg": "Schwierigkeit: 20; Versorgung: 20; Tagesleistung: +0 km Ereignisse: 1-3 Feinde, 4-6 Hindernisse, 7 Kein Ereignis, 8 Reiseglück, 9-10 Freunde"
+      },
+      {
+       "name": "Wildnis",
+       "schwierigkeit": 25,
+       "versorgung": 20,
+       "tagesleistung_km": -5,
+       "ereignisse": [
+        {
+         "von": 1,
+         "bis": 3,
+         "kategorie": "Feinde"
+        },
+        {
+         "von": 4,
+         "bis": 6,
+         "kategorie": "Hindernisse"
+        },
+        {
+         "von": 7,
+         "bis": 8,
+         "kategorie": "Kein Ereignis"
+        },
+        {
+         "von": 9,
+         "bis": 9,
+         "kategorie": "Reiseglück"
+        },
+        {
+         "von": 10,
+         "bis": 10,
+         "kategorie": "Freunde"
+        }
+       ],
+       "beleg": "Schwierigkeit: 25; Versorgung: 20; Tagesleistung: -5 km Ereignisse: 1-3 Feinde, 4-6 Hindernisse, 7-8 Kein Ereignis, 9 Reiseglück, 10 Freunde"
+      },
+      {
+       "name": "Gefahrenzone",
+       "schwierigkeit": 25,
+       "versorgung": 25,
+       "tagesleistung_km": -15,
+       "ereignisse": [
+        {
+         "von": 1,
+         "bis": 2,
+         "kategorie": "Feinde"
+        },
+        {
+         "von": 3,
+         "bis": 7,
+         "kategorie": "Hindernisse"
+        },
+        {
+         "von": 8,
+         "bis": 9,
+         "kategorie": "Kein Ereignis"
+        },
+        {
+         "von": 10,
+         "bis": 10,
+         "kategorie": "Reiseglück"
+        }
+       ],
+       "beleg": "Schwierigkeit: 25; Versorgung: 25; Tagesleistung: -15 km Ereignisse: 1-2 Feinde, 3-7 Hindernisse, 8-9 Kein Ereignis, 10 Reiseglück"
+      },
+      {
+       "name": "Wüste",
+       "schwierigkeit": 30,
+       "versorgung": 30,
+       "tagesleistung_km": -10,
+       "ereignisse": [
+        {
+         "von": 1,
+         "bis": 2,
+         "kategorie": "Feinde"
+        },
+        {
+         "von": 3,
+         "bis": 5,
+         "kategorie": "Hindernisse"
+        },
+        {
+         "von": 6,
+         "bis": 9,
+         "kategorie": "Kein Ereignis"
+        },
+        {
+         "von": 10,
+         "bis": 10,
+         "kategorie": "Freunde"
+        }
+       ],
+       "beleg": "Schwierigkeit: 30; Versorgung: 30; Tagesleistung: -10 km Ereignisse: 1-2 Feinde, 3-5 Hindernisse, 6-9 Kein Ereignis, 10 Freunde"
+      },
+      {
+       "name": "Land in Finsternis",
+       "schwierigkeit": 40,
+       "versorgung": 40,
+       "tagesleistung_km": -15,
+       "ereignisse": [
+        {
+         "von": 1,
+         "bis": 4,
+         "kategorie": "Feinde"
+        },
+        {
+         "von": 5,
+         "bis": 9,
+         "kategorie": "Hindernisse"
+        },
+        {
+         "von": 10,
+         "bis": 10,
+         "kategorie": "Kein Ereignis"
+        }
+       ],
+       "beleg": "Schwierigkeit: 40; Versorgung: 40; Tagesleistung: -15 km Ereignisse: 1-4 Feinde, 5-9 Hindernisse, 10 Kein Ereignis"
+      }
+     ],
+     "zonen_anpassung": [
+      5,
+      10
+     ],
+     "belege": [
+      {
+       "id": "grw:regel:welt-regeln:ueberlandreisen",
+       "text": "Ein Gewaltmarsch erhöht die zurückgelegte Reisestrecke um 50 %."
+      },
+      {
+       "id": "grw:regel:welt-regeln:ueberlandreisen",
+       "text": "Jeder weitere Tag, an dem ein Gewaltmarsch durchgeführt wird, erhöht die Schwierigkeit der Probe um 5."
+      },
+      {
+       "id": "grw:regel:welt-regeln:ueberlandreisen",
+       "text": "Für unwegsames Gelände, schlechtes Wetter und Ähnliches können Sie 5-10 km pro Tag abziehen."
+      },
+      {
+       "id": "grw:regel:welt-regeln:ueberlandreisen",
+       "text": "Der durch Reisen erhaltene Zustand Erschöpft benötigt daher pro Stufe 1 Tag Rast ohne körperliche Anstrengungen, um sich abzubauen."
+      },
+      {
+       "id": "grw:regel:welt-regeln:ueberlandreisen",
+       "text": "Reisendem und Tag 25 Kupferstücke ohne Pferd, 50 Kupferstücke mit."
+      },
+      {
+       "id": "grw:regel:welt-regeln:ueberlandreisen",
+       "text": "Bei einem Vermögen von 1 oder höher fallen für den Abenteurer keine Kosten für standesgemäßes Reisen über Land an."
+      },
+      {
+       "id": "grw:regel:welt-regeln:ueberlandreisen",
+       "text": "Bei einem Vermögen von 2 oder höher sind auch Schiffspassagen in der Ressource inbegriffen."
+      },
+      {
+       "id": "grw:regel:welt-regeln:ueberlandreisen",
+       "text": "Eine Passage kostet etwa 1 Lunar pro Tag der Reise und beinhaltet auch die Verpflegung der Abenteurer."
+      },
+      {
+       "id": "grw:regel:welt-regeln:ueberlandreisen",
+       "text": "Rechnen Sie die höchsten Jagdkunst- und die höchsten Naturkunde-Fertigkeitspunkte der Gruppe zusammen. Für jeden Punkt können Sie 5 % vom Preis abziehen. Die Kosten können dadurch auf 0 sinken."
+      },
+      {
+       "id": "grw:regel:welt-regeln:ueberlandreisen",
+       "text": "Die Kosten einer Seereise können nicht durch Jagdkunst oder Naturkunde gesenkt werden."
+      },
+      {
+       "id": "grw:regel:welt-regeln:ueberlandreisen",
+       "text": "können die Schwierigkeit um 5 oder sogar 10 Punkte erhöhen"
+      },
+      {
+       "id": "grw:regel:welt-regeln:ueberlandreisen",
+       "text": "Weiterhin gilt dieser Abschnitt nur für Reisen über Land, nicht für Seereisen."
+      },
+      {
+       "id": "grw:regel:welt-regeln:ueberlandreisen",
+       "text": "Zonen (Schwierigkeit, Versorgung, Tagesleistung, Ereignisse) und Reisegeschwindigkeit (GRW S. 151, 154–155)"
+      }
+     ]
+    }
+   },
+   "hinweise": [
+    "Ergänzt am 06.12.2026 aus GRW S. 151–156 (im Datenbestand fehlend)."
    ]
   },
   {

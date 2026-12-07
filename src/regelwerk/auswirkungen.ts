@@ -16,6 +16,8 @@ export interface AuswirkungsFolge {
   wert?: number; wuerfel?: string; je_negativem_eg?: number; schadensart?: 'echt' | 'betaeubung';
   /** fortschritt/ergebnis (Abläufe einzelner Anwendungen): Grundwert, je EG (bei ergebnis je `je_eg_schritt` EG), Höchstwert, Einheit, Text */
   je_eg?: number; basis?: number; je_eg_schritt?: number; max?: number; einheit?: string; text?: string;
+  /** Zustand durch Reisen: baut sich nur über Tage der Rast ab (GRW S. 151) */
+  rast_tage?: boolean;
   zustand?: string; stufe?: number;
   fertigkeit?: string; schwierigkeit?: number; einmalig?: boolean; bei_erfolg_gelungen?: boolean;
   malus?: number; kumulativ?: boolean; warten_ticks?: number;

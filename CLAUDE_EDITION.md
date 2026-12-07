@@ -1755,3 +1755,23 @@ kann man nur vorhandene Punkte; der Stand einer erweiterten Probe sinkt jetzt h�
 Regel). Geprüft online: Springen (Weite 3,5 m bei GK 5 → 25, Anlauf 3 m → +3), Klettern (10 m → 4 FP, eigener Fortschritt),
 Handeln und Feilschen vergleichend (EG 2/3/4 → 15/20/25 %), Einstellung (Freundlich → +6), Artefakt identifizieren
 (mit und ohne Artefaktkunde).
+
+## Stand 80 (07.12.2026): Überlandreisen
+
+Das Kapitel „Durch weglose Wildnis: Regeln für Überlandreisen“ (GRW S. 151–156) fehlte im Datenbestand. Es steht jetzt als Regel
+im GRW-Paket: Buchtext und Werte in der neuen Datenseite `Werkzeuge/regelpakete/ueberlandreisen.json`, geprüft in
+`kernregeln.py` (jede Zone, jede Tagesleistung, jede Anwendung gegen den Buchtext). Darin: Reisegeschwindigkeit, Gewaltmarsch
+(+50 % Strecke, Zähigkeit gegen die Zone, +5 je weiterem Tag), Reisekosten (25/50 Kupferstücke je Reisendem und Tag, Passage 1 Lunar,
+Vermögen ab 1 bzw. 2), Selbstversorgung (5 % je Punkt aus höchster Jagdkunst und Naturkunde; Sparsame Reise 10 %), sechs Zonen mit
+Schwierigkeit, Versorgung, Tagesleistung und Ereignistabelle, Wildnisführung, Lagerbereitung.
+
+Editor: Unter „Umgebung“ lässt sich die Zone der Reise wählen. Dann stehen dort Schwierigkeit, Versorgung und Tagesleistung, Knöpfe
+für Wildnisführung, Lagerbereitung, Gewaltmarsch und Nahrungssuche (öffnen den Würfeldialog mit Anwendung und Schwierigkeit der Zone),
+ein Ereigniswurf (1W10 nach der Tabelle der Zone), Tagesleistung nach Reisendem, Gewaltmarsch und schlechten Umständen sowie
+Reisekosten mit Selbstversorgung (Vorschlag: eigene Fertigkeitspunkte) und Vermögen. Gewaltmarsch misslungen gibt Erschöpft 1 + 1 je
+negativem EG und 5 Betäubungsschaden; diese Erschöpfung durch Reisen baut sich nicht durch Pausen ab, sondern mit dem Knopf
+„Ein Tag Rast“ um 1 Stufe je Tag. Neues Modul `regelwerk/reisen.ts`.
+
+Nicht umgesetzt (Spielleitung): Einsatz der Erfolgsgrade bei Wildnisführung und Lagerbereitung (nur als Text), Ereignisse selbst.
+
+Tests: reisen.test.tsx (8).
