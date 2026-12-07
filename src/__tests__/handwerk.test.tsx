@@ -123,21 +123,22 @@ describe('Ressourcen (GRW S. 24, 75)', () => {
 });
 
 let stand: CharacterState | null = null;
-const Huelle: React.FC = () => {
+const Huelle: React.FC<{ meisterschaften?: string[]; fertigkeit?: string }> = ({ meisterschaften = [], fertigkeit = 'Handwerk' }) => {
   const { state, dispatch } = useCharacterState();
   const calc = useCalculations(state);
   stand = state;
+  React.useEffect(() => { for (const n of meisterschaften) dispatch({ type: 'ADD_MASTERY', payload: { skill: fertigkeit, mastery: { id: n, name: n, tier: 1, cost: 0, isFree: true, isCreationBonus: false, source: 'GRW' } } }); }, []);
   return <CharacterContext.Provider value={{ state, dispatch, calc }}><PlaySessionProvider><Werkstatt onClose={() => {}} /></PlaySessionProvider></CharacterContext.Provider>;
 };
 
 describe('Werkstatt', () => {
   it('Breitschwert der Qualität 2 herstellen: Projekt, Fortschritt, fertigstellen', () => {
     localStorage.clear();
-    render(<Huelle />);
+    render(<Huelle meisterschaften={['Geselle']} />);
     fireEvent.change(screen.getByTestId('werkstatt-suche'), { target: { value: 'Breitschw' } });
     fireEvent.click(screen.getAllByTestId('werkstatt-treffer')[0]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'mehr' })[2]); // Schaden +1
-    fireEvent.click(screen.getAllByRole('button', { name: 'mehr' })[2]); // Schaden +2
+    fireEvent.click(screen.getAllByRole('button', { name: 'mehr' })[3]); // Schaden +1 (0: negative Qualität)
+    fireEvent.click(screen.getAllByRole('button', { name: 'mehr' })[3]); // Schaden +2
     expect(screen.getByTestId('herstellen-werte').textContent).toContain('gegen 24, 4 Fortschrittspunkte');
     fireEvent.click(screen.getByTestId('herstellen-start'));
     expect(stand!.playState.erweiterteProben![0]).toMatchObject({ schwierigkeit: 24, zielFp: 4, projekt: { art: 'herstellen', qualitaet: 2 } });
@@ -148,6 +149,41 @@ describe('Werkstatt', () => {
     const it = stand!.inventory!.find((i) => i.name.startsWith('Breitschwert (Qualität 2'))!;
     expect(it).toMatchObject({ damage: '1W6+6', qualitaet: 2 });
     expect(stand!.playState.erweiterteProben).toBeUndefined();
+  });
+  it('Stand 83: ohne Geselle keine Qualität 1; Meisterwerk, Sparfuchs, Effizienz, Wunderarbeiter', () => {
+    localStorage.clear();
+    const { unmount } = render(<Huelle />);
+    fireEvent.change(screen.getByTestId('werkstatt-suche'), { target: { value: 'Breitschw' } });
+    fireEvent.click(screen.getAllByTestId('werkstatt-treffer')[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'mehr' })[3]);
+    expect(screen.getByTestId('herstellen-werte').textContent).toMatch(/höchstens 0 \(ohne Geselle\)/);
+    expect((screen.getByTestId('herstellen-start') as HTMLButtonElement).disabled).toBe(true);
+    unmount();
+    render(<Huelle meisterschaften={['Geselle', 'Fachmann', 'Meister', 'Meisterwerk', 'Sparfuchs', 'Effizienz', 'Wunderarbeiter']} />);
+    fireEvent.change(screen.getByTestId('werkstatt-suche'), { target: { value: 'Breitschw' } });
+    fireEvent.click(screen.getAllByTestId('werkstatt-treffer')[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'mehr' })[3]);
+    const t = screen.getByTestId('herstellen-werte').textContent!;
+    expect(t).toMatch(/1 \(fertig 2 durch Meisterwerk\) · höchstens 6 \(Meister\)/);
+    expect(t).toMatch(/gegen 22, 2 Fortschrittspunkte, je Probe 1\/3 Tag/);
+    expect(t).toMatch(/\(Sparfuchs\)/);
+    fireEvent.click(screen.getByTestId('zeit-halbieren'));
+    expect(screen.getByTestId('herstellen-werte').textContent).toMatch(/gegen 25, 2 Fortschrittspunkte, je Probe 1\/6 Tag/);
+  });
+  it('Stand 83: negative Qualität und improvisierte Gegenstände', () => {
+    localStorage.clear();
+    render(<Huelle />);
+    fireEvent.change(screen.getByTestId('impro-name'), { target: { value: 'Leiter' } });
+    fireEvent.click(screen.getByTestId('impro-eg').parentElement!.querySelectorAll('button')[1]);
+    expect(screen.getByTestId('impro-eg').textContent).toBe('1');
+    fireEvent.click(screen.getByTestId('impro-eintragen'));
+    const it = stand!.inventory!.find((i) => i.name === 'Leiter (improvisiert)')!;
+    expect(it.qualitaet).toBe(-2);
+    expect(it.desc).toMatch(/2 Einsätze/);
+    fireEvent.change(screen.getByTestId('werkstatt-suche'), { target: { value: 'Breitschw' } });
+    fireEvent.click(screen.getAllByTestId('werkstatt-treffer')[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'mehr' })[0]);
+    expect(screen.getByTestId('herstellen-werte').textContent).toMatch(/gegen 18, 1 Fortschrittspunkte/);
   });
   it('Kräuter suchen: Ergebnis ins Inventar', () => {
     localStorage.clear();

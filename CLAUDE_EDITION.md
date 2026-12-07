@@ -1810,3 +1810,23 @@ Tests: anwendungen.test.tsx (+3).
 Neue Module `regelwerk/startausruestung.ts`, `regelwerk/gruppiert.ts`.
 
 Tests: startausruestung.test.tsx (7).
+
+## Stand 83 (07.12.2026): Handel, Herstellung, Zeitraum erweiterter Proben
+
+- Handel (GRW S. 110, 132): Feilscher senkt beim Kaufen im Inventar den Preis um 10 % (Feld `haendlerpreis_prozent`, kaufmännisch
+  gerundet). Schwarzmarkt: beim Handeln und Feilschen lässt sich „Schwarzmarkt“ ankreuzen, dann 10 % + 10 % je EG (Feld
+  `handeln_schwarzmarkt`). Investition: neuer Ablauf bei Diplomatie, nur mit der Meisterschaft Investor (Probe gegen 35 nach drei
+  Monaten; Gewinn 5 % + 5 % je EG, knapp Geld zurück, −5 % je negativem EG, verheerend alles verloren).
+- Herstellung (GRW S. 103, 111–112, 141–143): Qualitätsgrenze nach Geselle (2), Fachmann (4), Meister (6); ohne Geselle nur Qualität 0
+  (mit Hausregeln Warnung). Meisterwerk gibt eine Stufe dazu, die Schwierigkeit, Material und FP nicht erhöht (bis 7). Sparfuchs:
+  Material ein Viertel. Effizienz: drei Proben am Tag (je Probe 1/3 Tag). Wunderarbeiter: −3 auf die Probe, halbe Zeit. Geschickte
+  Rettung: bei verheerendem Ergebnis Material (2 × Qualität Lunare, mindestens 5) statt Verlust der Arbeit, nur −EG an FP. Negative
+  Qualität: einstellbar statt Verbesserungen (leichtere Probe, Preis −10 % je Stufe). Improvisieren: neue Regel „Improvisierte
+  Gegenstände“ (GRW S. 143, im Datenbestand fehlend): Probe gegen 20, 15/30/60 Minuten, Qualität −2, Einsätze 1 + EG.
+  Alchemie mit denselben Meisterschaften (Grenze, Meisterwerk, Sparfuchs, Effizienz).
+- Erweiterte Proben (GRW S. 19): Zeitraum je Einzelprobe beim Anlegen (aus der Anwendung vorbelegt, z. B. Klettern 1 Minute);
+  angezeigt mit „bisher n × Zeitraum“; Projekte der Werkstatt mit Zeitraum je Probe.
+- Zauber verzögern (15 Ticks) bleibt bei der Tickleiste.
+Neues Modul `regelwerk/handel.ts`.
+
+Tests: handwerk.test.tsx (+2), anwendungen.test.tsx (+4).

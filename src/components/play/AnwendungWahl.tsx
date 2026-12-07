@@ -10,7 +10,7 @@ import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { regelIdsErmitteln } from '../../regelwerk/ids';
 import {
   anlaufBonus, anwendungen, artefaktSchwierigkeit, einstellungen, einstellungQuelle, istSozialeFertigkeit, luftAnhalten,
-  sprungSchwierigkeit, zielFpFuer, zonenSchwierigkeit, teilnehmerSchwierigkeit, meisterschaftsFeld, gruppenModifikator,
+  sprungSchwierigkeit, zielFpFuer, zonenSchwierigkeit, teilnehmerSchwierigkeit, meisterschaftsFeld, gruppenModifikator, ergebnisErsatz,
 } from '../../regelwerk/anwendungen';
 import { reiseregeln, zone as zoneNach } from '../../regelwerk/reisen';
 import type { ProbenArt } from './Probenart';
@@ -33,7 +33,11 @@ export const AnwendungWahl: React.FC<{
   initialTitel?: string;
   /** Faktor für Geld und Bonus nach dem Aufwand (Darbietung) */
   onAufwand?: (faktor: number) => void;
-}> = ({ fertigkeit, schwierigkeit, titel, setTitel, setSchwierigkeit, setArt, onBonus, onZielFp, initialTitel, onAufwand }) => {
+  /** Ersatzwerte des Ergebnisses durch eine Meisterschaft (Schwarzmarkt) */
+  onErsatz?: (e: { basis: number; je_eg: number } | null) => void;
+  /** Zeitraum je Einzelprobe einer erweiterten Probe */
+  onZeitraum?: (z: string | null) => void;
+}> = ({ fertigkeit, schwierigkeit, titel, setTitel, setSchwierigkeit, setArt, onBonus, onZielFp, initialTitel, onAufwand, onErsatz, onZeitraum }) => {
   const ctx = useContext(CharacterContext);
   const liste = useMemo(() => anwendungen(fertigkeit), [fertigkeit]);
   const sozial = useMemo(() => istSozialeFertigkeit(fertigkeit), [fertigkeit]);
@@ -61,6 +65,8 @@ export const AnwendungWahl: React.FC<{
   const gm = p?.meisterschaft_feld ? meisterschaftsFeld(p.meisterschaft_feld, msIds) : null;
   const aus = ctx?.calc?.currentAttributes?.AUS ?? 0;
   const gruppenWert = gm && gruppe !== '' ? gruppenModifikator(gm, Number(gruppe) || 0, aus) : 0;
+  const ersatz = p?.ergebnis_meisterschaft_feld ? ergebnisErsatz(p.ergebnis_meisterschaft_feld, msIds) : null;
+  const [ersatzAn, setErsatzAn] = useState(false);
 
   const anlaufWert = p ? anlaufBonus(p, Number(anlauf) || 0) : 0;
   const ein = stufen.find((s) => s.name === einstellung);
@@ -78,10 +84,11 @@ export const AnwendungWahl: React.FC<{
   const hatMeisterschaft = (id?: string) => !id || msIds.includes(id);
 
   const waehle = (t: string | null) => {
-    setTitel(t); setWeite(''); setAnlauf(''); setStrecke(''); setQualitaet(''); setLuftProbe(1); setTag(1); setTeilnehmer(''); setGruppe(''); onZielFp(null);
+    setTitel(t); setWeite(''); setAnlauf(''); setStrecke(''); setQualitaet(''); setLuftProbe(1); setTag(1); setTeilnehmer(''); setGruppe(''); setErsatzAn(false); onErsatz?.(null); onZielFp(null);
     const n0 = liste.find((x) => x.titel === t);
     const std = n0?.probe.aufwand?.findIndex((x) => x.faktor === 1) ?? -1;
     setAufwand(std); onAufwand?.(n0?.probe.aufwand?.[std]?.faktor ?? 1);
+    onZeitraum?.(n0?.probe.art === 'erweitert' && n0.probe.dauer ? n0.probe.dauer.replace(/ je Probe$/, '') : null);
     const n = liste.find((x) => x.titel === t);
     if (!n) { setArt('einfach'); return; }
     setArt(n.probe.art);
@@ -167,6 +174,12 @@ export const AnwendungWahl: React.FC<{
               Weitere Teilnehmer ({gm.name})
               <input type="number" min={0} value={gruppe} className={feld} data-testid="anwendung-gruppe-zahl" onChange={(e) => setGruppe(e.target.value)} />
               <span>allein {vz(gm.allein_bonus)}; bis {gm.teilnehmer_je_ausstrahlung * aus} ohne Malus (AUS {aus}), darüber −{gm.malus_je_weiterem} je weiterem</span>
+            </label>
+          )}
+          {ersatz && (
+            <label className="flex items-center gap-2" data-testid="anwendung-ersatz">
+              <input type="checkbox" checked={ersatzAn} onChange={(e) => { setErsatzAn(e.target.checked); onErsatz?.(e.target.checked ? ersatz : null); }} data-testid="anwendung-ersatz-an" />
+              {ersatz.name}: Ergebnis {ersatz.basis} % + {ersatz.je_eg} % je EG
             </label>
           )}
           {p.aufwand && (

@@ -29,6 +29,8 @@ import type { InventoryItem } from '../../types';
 import { toast } from 'react-hot-toast';
 import { ReliktKarte } from '../../components/relikte/ReliktKarte';
 import { Startausruestung } from './Startausruestung';
+import { haendlerpreis } from '../../regelwerk/handel';
+import { aktiverKatalog, meisterschaftId } from '../../regelwerk/bruecke';
 import { erschaffungsVermoegen, startvermoegen } from '../../regelwerk/grwListen';
 import { bezahlen, geldInTelare, preisInTelare, telareText } from '../../regelwerk/geld';
 
@@ -173,14 +175,18 @@ export const InventoryView: React.FC = () => {
       toast(`'${name}' hat keinen lesbaren Preis – kein Geld abgezogen.`);
       return '';
     }
-    const kosten = einzel * menge;
+    // Feilscher u. ä. (GRW S. 110): Preise bei Händlern gesenkt
+    const kk = aktiverKatalog();
+    const msIds = kk ? Object.entries(state.masteries ?? {}).flatMap(([f, ms]) => ms.map((m) => meisterschaftId(kk, m.name, f)).filter((x): x is string => !!x)) : [];
+    const rabatt = haendlerpreis(einzel * menge, msIds);
+    const kosten = rabatt ? rabatt.telare : einzel * menge;
     const neu = bezahlen(money, kosten);
     if (!neu) {
       toast.error(`Nicht genug Geld für '${name}': ${telareText(kosten)} nötig, ${telareText(geldInTelare(money))} vorhanden.`);
       return false;
     }
     dispatch({ type: 'SET_MONEY', payload: neu });
-    return ` (gekauft für ${telareText(kosten)})`;
+    return ` (gekauft für ${telareText(kosten)}${rabatt ? `, ${rabatt.name} ${rabatt.prozent} %` : ''})`;
   };
 
   // Handle Add Catalog item

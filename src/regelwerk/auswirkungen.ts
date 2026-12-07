@@ -20,6 +20,10 @@ export interface AuswirkungsFolge {
   rast_tage?: boolean;
   /** Wert mit dem Aufwandsfaktor der Anwendung (Darbietung: einfache Aufführung halbiert, komplexe verdoppelt) */
   mit_aufwand?: boolean;
+  /** Werte durch eine Meisterschaft ersetzbar (Schwarzmarkt) */
+  meisterschaft_ersatz?: boolean;
+  /** Ergebnis „alles“ (Investition verheerend: ganz verloren) */
+  alles?: boolean;
   zustand?: string; stufe?: number;
   fertigkeit?: string; schwierigkeit?: number; einmalig?: boolean; bei_erfolg_gelungen?: boolean;
   malus?: number; kumulativ?: boolean; warten_ticks?: number;

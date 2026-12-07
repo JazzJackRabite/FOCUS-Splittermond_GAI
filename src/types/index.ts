@@ -198,8 +198,12 @@ export interface ErweiterteProbe {
   gescheitert?: boolean;
   /** Anwendung mit eigenem Ablauf (Klettern, Tauchen, Schlösser …): Titel, Fortschritt nach ihren Folgen */
   anwendung?: string;
+  /** Zeitraum je Einzelprobe (GRW S. 19), z. B. „1 Minute“, „1/3 Tag“ */
+  zeitraum?: string;
   /** Projekt der Werkstatt (GRW S. 125, 143–144, 255): eigene Regeln für den Fortschritt, Ergebnis als Gegenstand */
-  projekt?: { art: 'herstellen' | 'alchemie' | 'artefakt' | 'zutaten'; qualitaet: number; name: string; ergebnis?: InventoryItem; materialTelare?: number };
+  projekt?: { art: 'herstellen' | 'alchemie' | 'artefakt' | 'zutaten'; qualitaet: number; name: string; ergebnis?: InventoryItem; materialTelare?: number;
+    /** Geschickte Rettung (GRW S. 112): Lunare, um ein verheerendes Ergebnis zu ignorieren */
+    rettungL?: number };
 }
 
 // ============================================================

@@ -4,7 +4,8 @@
  * Strukturgeber (auch einmalige), Affinität beim Zaubern. Alle Zahlen kommen aus dem Paket.
  */
 import type { Katalog } from './katalog';
-import { aktiverKatalog } from './bruecke';
+import { aktiverKatalog, norm } from './bruecke';
+import { quelleText } from './relikte';
 import { probenregeln, type ProbenErgebnis } from './proben';
 import { verheerendAbEg } from './patzer';
 
@@ -24,6 +25,7 @@ const ID = {
   objekte: 'grw:regel:objektregeln:werte-unbelebter-objekte',
   verfuegbarkeit: 'grw:regel:ausruestungsregeln:qualitaet-preis-und-verfuegbarkeit',
   zaubermods: 'grw:regel:magie-regeln:modifikatoren',
+  improvisiert: 'grw:regel:herstellung-regeln:improvisierte-gegenstaende',
 } as const;
 
 // Artefaktregel: der Eintrag mit Auslösung und Preisen der einmaligen Strukturgeber (GRW S. 254–255)
@@ -164,11 +166,62 @@ export function herstellRegeln(qualitaet: number, faelschung = false, k: Katalog
   return { schwierigkeit: s.schwierigkeit_grund + jeS * qualitaet, zielFp: Math.max(s.fp_mindestens, jeF * qualitaet), verlauf: s.verlauf };
 }
 
-/** Materialkosten in Telaren: ein Drittel des Preises, mit vorhandenem Material ein Zehntel */
-export function materialkosten(preisTelare: number, vorhanden = false, k: Katalog | null = aktiverKatalog()): number | null {
+/** Materialkosten in Telaren: ein Drittel des Preises (Sparfuchs: eigener Teiler), mit vorhandenem Material ein Zehntel */
+export function materialkosten(preisTelare: number, vorhanden = false, k: Katalog | null = aktiverKatalog(), teiler?: number | null): number | null {
   const s = strukt(k, ID.herstellen);
   if (!s) return null;
-  return Math.ceil(preisTelare / (vorhanden ? s.material_vorhanden_teiler : s.material_teiler));
+  return Math.ceil(preisTelare / (vorhanden ? s.material_vorhanden_teiler : teiler ?? s.material_teiler));
+}
+
+/** Herstellen nach den Meisterschaften des Helden in einer Fertigkeit (GRW S. 103, 111–112) */
+export interface HerstellMeisterschaften {
+  /** höchste herstellbare Qualität (Geselle, Fachmann, Meister); 0 ohne */
+  qualitaetBis: number;
+  qualitaetQuelle: string | null;
+  /** Meisterwerk: zusätzliche Stufen, die nicht in Schwierigkeit, Material und FP eingehen, bis zu einer Qualität */
+  zusatz: { stufen: number; bis: number; name: string } | null;
+  /** Proben je Tag (Effizienz) */
+  probenJeTag: number;
+  effizienz: string | null;
+  materialTeiler: number | null;
+  sparfuchs: string | null;
+  /** Malus, um die Zeit zu halbieren (Wunderarbeiter) */
+  wunderMalus: number | null;
+  wunderarbeiter: string | null;
+  /** verheerendes Ergebnis gegen Material ignorieren (Geschickte Rettung) */
+  rettung: { lunareJeQualitaet: number; mindestens: number; name: string } | null;
+}
+
+export function herstellMeisterschaften(fertigkeit: string, meisterschaftsIds: string[], k: Katalog | null = aktiverKatalog()): HerstellMeisterschaften | null {
+  const s = strukt(k, ID.herstellen);
+  if (!k || !s) return null;
+  const f = k.nachTyp('fertigkeit').find((x) => norm(x.name) === norm(fertigkeit));
+  const ms = meisterschaftsIds.map((i) => k.get(i)).filter((e): e is NonNullable<typeof e> => !!e && e.typ === 'meisterschaft' && (!f || e.daten.fertigkeit === f.id));
+  const st = (e: (typeof ms)[number]) => (e.daten.strukturiert ?? {}) as Record<string, any>;
+  const raus: HerstellMeisterschaften = { qualitaetBis: 0, qualitaetQuelle: null, zusatz: null, probenJeTag: s.proben_je_tag ?? 2, effizienz: null, materialTeiler: null, sparfuchs: null,
+    wunderMalus: null, wunderarbeiter: null, rettung: null };
+  for (const e of ms) {
+    const d = st(e);
+    if (typeof d.herstellen_qualitaet_bis === 'number' && d.herstellen_qualitaet_bis > raus.qualitaetBis) { raus.qualitaetBis = d.herstellen_qualitaet_bis; raus.qualitaetQuelle = e.name; }
+    if (d.zusatz_qualitaet) raus.zusatz = { stufen: d.zusatz_qualitaet.stufen, bis: d.zusatz_qualitaet.bis, name: e.name };
+    if (typeof d.proben_je_tag === 'number' && d.proben_je_tag > raus.probenJeTag) { raus.probenJeTag = d.proben_je_tag; raus.effizienz = e.name; }
+    if (typeof d.material_teiler === 'number') { raus.materialTeiler = d.material_teiler; raus.sparfuchs = e.name; }
+    if (typeof d.zeit_halbieren_malus === 'number') { raus.wunderMalus = d.zeit_halbieren_malus; raus.wunderarbeiter = e.name; }
+    if (d.verheerend_abwenden) raus.rettung = { lunareJeQualitaet: d.verheerend_abwenden.lunare_je_qualitaet, mindestens: d.verheerend_abwenden.mindestens, name: e.name };
+  }
+  return raus;
+}
+
+/** Zeitraum einer Einzelprobe als Bruchteil eines Tages („1/2 Tag“, „1/3 Tag“, mit halbierter Zeit „1/6 Tag“) */
+export function zeitraumJeProbe(probenJeTag: number, halbiert = false): string {
+  return `1/${probenJeTag * (halbiert ? 2 : 1)} Tag`;
+}
+
+/** Improvisierte Gegenstände (GRW S. 143) */
+export function improvisiertRegeln(k: Katalog | null = aktiverKatalog()) {
+  const e = k?.get(ID.improvisiert);
+  const s = e?.daten.strukturiert as { schwierigkeit: number; dauer: { name: string; minuten: number }[]; qualitaet: number; malus: number; haltbarkeit_teiler: number; einsaetze_je_eg: number } | undefined;
+  return e && s && k ? { ...s, quelle: quelleText(k, e) } : null;
 }
 
 export interface Fortschritt { fp: number; allesVerloren: boolean; knapp?: { fp: number; materialL?: number; fokus?: number; haltbarkeit?: number }; halbeZeit?: boolean; patzertabelle?: boolean; unfall?: boolean }

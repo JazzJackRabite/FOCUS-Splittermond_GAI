@@ -19,7 +19,7 @@
  },
  "abhaengigkeiten": [],
  "statistik": {
-  "eintraege": 1557,
+  "eintraege": 1558,
   "nach_typ": {
    "abstammung": 17,
    "alchemikum": 14,
@@ -43,7 +43,7 @@
    "objektzustand": 3,
    "qualitaetspreis": 9,
    "rasse": 5,
-   "regel": 247,
+   "regel": 248,
    "ressource": 10,
    "ruestung": 10,
    "schild": 5,
@@ -58,7 +58,7 @@
    "zustand": 17
   },
   "nach_aktion": {
-   "neu": 1557
+   "neu": 1558
   }
  },
  "eintraege": [
@@ -10065,9 +10065,78 @@
     },
     "anwendungen_strukturiert": [
      {
+      "titel": "Investition",
+      "probe": {
+       "art": "einfach",
+       "schwierigkeiten": [
+        {
+         "name": "Investition",
+         "wert": 35
+        }
+       ],
+       "dauer": "nach Ablauf von drei Monaten",
+       "beleg_aus": "grw:meisterschaft:diplomatie:investor",
+       "beleg": "Nach Ablauf von drei Monaten macht der Abenteurer eine Probe auf Diplomatie. Die Schwierigkeit ist 35."
+      },
+      "probe_text": "Nach Ablauf von drei Monaten macht der Abenteurer eine Probe auf Diplomatie. Die Schwierigkeit ist 35.",
+      "auswirkungen": {},
+      "folgen": {
+       "Verheerend": [
+        {
+         "art": "ergebnis",
+         "alles": true,
+         "text": "Investition",
+         "einheit": "ganz verloren",
+         "beleg": "Bei einem verheerenden Fehlschlag verliert er alles."
+        }
+       ],
+       "Misslungen": [
+        {
+         "art": "ergebnis",
+         "basis": 0,
+         "je_negativem_eg": -5,
+         "text": "Investition",
+         "einheit": "%",
+         "beleg": "Bei einem Misserfolg verliert er für jeden negativen Erfolgsgrad 5 % seiner Investition."
+        }
+       ],
+       "Knapp misslungen": [
+        {
+         "art": "ergebnis",
+         "basis": 0,
+         "text": "Investition",
+         "einheit": "% (Geld zurück)",
+         "beleg": "Ist die Probe knapp misslungen, erhält der Abenteurer sein Geld zurück."
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "ergebnis",
+         "basis": 5,
+         "je_eg": 5,
+         "text": "Gewinn",
+         "einheit": "%",
+         "beleg": "Er erhält bei Erfolg 5 % Gewinn (+5% pro Erfolgsgrad)."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "ergebnis",
+         "basis": 5,
+         "je_eg": 5,
+         "text": "Gewinn",
+         "einheit": "%",
+         "beleg": "Er erhält bei Erfolg 5 % Gewinn (+5% pro Erfolgsgrad)."
+        }
+       ]
+      },
+      "meisterschaft": "grw:meisterschaft:diplomatie:investor"
+     },
+     {
       "titel": "Handeln und Feilschen",
       "probe": {
        "art": "vergleichend",
+       "ergebnis_meisterschaft_feld": "handeln_schwarzmarkt",
        "beleg": "Handeln und Feilschen wird wie ein Schlagabtausch im sozialen Konflikt (siehe S. 146) behandelt, die verwendeten Fertigkeiten sind nach Wahl Diplomatie oder Redegewandtheit."
       },
       "probe_text": null,
@@ -10105,6 +10174,7 @@
          "basis": 5,
          "je_eg": 5,
          "max": 50,
+         "meisterschaft_ersatz": true,
          "einheit": "%",
          "text": "Preis zu deinen Gunsten",
          "beleg": "Der Preis verändert sich um 5 % + 5 % pro Erfolgsgrad zugunsten des Abenteurers (maximal 50 %)."
@@ -10116,6 +10186,7 @@
          "basis": 5,
          "je_eg": 5,
          "max": 50,
+         "meisterschaft_ersatz": true,
          "einheit": "%",
          "text": "Preis zu deinen Gunsten (Einstellung +1 Stufe)",
          "beleg": "Der Preis verändert sich um 5 % + 5 % pro Erfolgsgrad zugunsten des Abenteurers (maximal 50 %)."
@@ -12923,6 +12994,7 @@
       "titel": "Handeln und Feilschen",
       "probe": {
        "art": "vergleichend",
+       "ergebnis_meisterschaft_feld": "handeln_schwarzmarkt",
        "beleg": "Handeln und Feilschen wird wie ein Schlagabtausch im sozialen Konflikt (siehe S. 146) behandelt, die verwendeten Fertigkeiten sind nach Wahl Diplomatie oder Redegewandtheit."
       },
       "probe_text": null,
@@ -12960,6 +13032,7 @@
          "basis": 5,
          "je_eg": 5,
          "max": 50,
+         "meisterschaft_ersatz": true,
          "einheit": "%",
          "text": "Preis zu deinen Gunsten",
          "beleg": "Der Preis verändert sich um 5 % + 5 % pro Erfolgsgrad zugunsten des Abenteurers (maximal 50 %)."
@@ -12971,6 +13044,7 @@
          "basis": 5,
          "je_eg": 5,
          "max": 50,
+         "meisterschaft_ersatz": true,
          "einheit": "%",
          "text": "Preis zu deinen Gunsten (Einstellung +1 Stufe)",
          "beleg": "Der Preis verändert sich um 5 % + 5 % pro Erfolgsgrad zugunsten des Abenteurers (maximal 50 %)."
@@ -18188,6 +18262,15 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Alchemist arbeitet besonders schnell. Er kann bei der Herstellung von Tränken drei Proben am Tag ablegen, benötigt also ein Drittel eines Tages für eine Probe (statt eines halben Tages).",
+    "strukturiert": {
+     "proben_je_tag": 3,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:alchemie:effizienz",
+       "text": "benötigt also ein Drittel eines Tages für eine Probe (statt eines halben Tages)"
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -18221,6 +18304,15 @@
       "text": "Geselle"
      }
     },
+    "strukturiert": {
+     "herstellen_qualitaet_bis": 4,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:alchemie:fachmann",
+       "text": "Alchemika der Gegenstandsqualität 3 und 4"
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -18247,6 +18339,15 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Alchemist kann Alchemika der Gegenstandsqualität 1 und 2 herstellen.",
+    "strukturiert": {
+     "herstellen_qualitaet_bis": 2,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:alchemie:geselle",
+       "text": "Alchemika der Gegenstandsqualität 1 und 2"
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -18279,6 +18380,15 @@
       "hat": "grw:meisterschaft:alchemie:fachmann",
       "text": "Fachmann"
      }
+    },
+    "strukturiert": {
+     "herstellen_qualitaet_bis": 6,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:alchemie:meister",
+       "text": "Alchemika der Gegenstandsqualität 5 und 6"
+      }
+     ]
     },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
@@ -18313,6 +18423,18 @@
       "text": "Meister"
      }
     },
+    "strukturiert": {
+     "zusatz_qualitaet": {
+      "stufen": 1,
+      "bis": 7
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:alchemie:meisterwerk",
+       "text": "die er bei der Berechnung von Schwierigkeit, Materialkosten und benötigten Fortschrittspunkten nicht berücksichtigen muss"
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -18339,6 +18461,15 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Alchemist kann sehr gut mit Material haushalten. Die Herstellungskosten sinken auf ein Viertel des fertigen Preises (statt eines Drittels).",
+    "strukturiert": {
+     "material_teiler": 4,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:alchemie:sparfuchs",
+       "text": "Die Herstellungskosten sinken auf ein Viertel des fertigen Preises (statt eines Drittels)."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -18371,6 +18502,15 @@
       "hat": "grw:meisterschaft:alchemie:effizienz",
       "text": "Effizienz"
      }
+    },
+    "strukturiert": {
+     "zeit_halbieren_malus": 3,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:alchemie:wunderarbeiter",
+       "text": "einen Malus in Höhe von 3 Punkten in Kauf nehmen"
+      }
+     ]
     },
     "wirkungen_strukturiert": [
      {
@@ -21539,6 +21679,15 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Die Preise bei Händlern sind für den Abenteurer um 10 % gesenkt.",
+    "strukturiert": {
+     "haendlerpreis_prozent": -10,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:diplomatie:feilscher",
+       "text": "Die Preise bei Händlern sind für den Abenteurer um 10 % gesenkt."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 0,
@@ -21861,6 +22010,15 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Edelhandwerker arbeitet besonders schnell. Er kann bei der Herstellung von Gegenständen drei Proben pro Tag ablegen, benötigt also ein Drittel eines Tages für eine Probe (statt eines halben Tages).",
+    "strukturiert": {
+     "proben_je_tag": 3,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:edelhandwerk:effizienz",
+       "text": "benötigt also ein Drittel eines Tages für eine Probe (statt eines halben Tages)"
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -21895,6 +22053,15 @@
       "bezug": "jeweiligen Schwerpunkt",
       "meisterschaft_name": "Geselle"
      }
+    },
+    "strukturiert": {
+     "herstellen_qualitaet_bis": 4,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:edelhandwerk:fachmann",
+       "text": "Gegenstände der Gegenstandsqualität 3 und 4"
+      }
+     ]
     },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
@@ -21941,6 +22108,18 @@
       ]
      }
     },
+    "strukturiert": {
+     "verheerend_abwenden": {
+      "lunare_je_qualitaet": 2,
+      "mindestens": 5
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:edelhandwerk:geschickte-rettung",
+       "text": "kann er Materialkosten in Höhe der doppelten Gegenstandsqualität in Lunaren aufwenden (mindestens 5), um das verheerende Ergebnis zu ignorieren"
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -21967,6 +22146,15 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Edelhandwerker kann bis zu 2 EG bei passenden Proben ansammeln und Gegenstände der Gegenstandsqualität 1 und 2 herstellen und reparieren. Die Meisterschaft muss für einen bestimmten Schwerpunkt gewählt werden und gilt nur im Zusammenhang mit diesem. Der Besitz des Schwerpunktes ist keine Voraussetzung für die Wahl dieser Meisterschaft. Die Meisterschaft ist mehrfach wählbar.",
+    "strukturiert": {
+     "herstellen_qualitaet_bis": 2,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:edelhandwerk:geselle",
+       "text": "Gegenstände der Gegenstandsqualität 1 und 2"
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
     "mehrfach_waehlbar": {
@@ -22005,6 +22193,15 @@
       "bezug": "jeweiligen Schwerpunkt",
       "meisterschaft_name": "Fachmann"
      }
+    },
+    "strukturiert": {
+     "herstellen_qualitaet_bis": 6,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:edelhandwerk:meister",
+       "text": "Gegenstände der Gegenstandsqualität 5 und 6"
+      }
+     ]
     },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
@@ -22045,6 +22242,18 @@
       "meisterschaft_name": "Meister"
      }
     },
+    "strukturiert": {
+     "zusatz_qualitaet": {
+      "stufen": 1,
+      "bis": 7
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:edelhandwerk:meisterwerk",
+       "text": "die er bei der Berechnung von Schwierigkeit, Materialkosten und benötigten Fortschrittspunkten nicht berücksichtigen muss"
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
     "mehrfach_waehlbar": {
@@ -22075,6 +22284,15 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Handwerker kann besonders gut mit Material haushalten. Die Herstellungskosten sinken auf ein Viertel des fertigen Preises (statt eines Drittels).",
+    "strukturiert": {
+     "material_teiler": 4,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:edelhandwerk:sparfuchs",
+       "text": "Die Herstellungskosten sinken auf ein Viertel des fertigen Preises (statt eines Drittels)."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -22107,6 +22325,15 @@
       "hat": "grw:meisterschaft:edelhandwerk:effizienz",
       "text": "Effizienz"
      }
+    },
+    "strukturiert": {
+     "zeit_halbieren_malus": 3,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:edelhandwerk:wunderarbeiter",
+       "text": "einen Malus in Höhe von 3 Punkten in Kauf nehmen"
+      }
+     ]
     },
     "wirkungen_strukturiert": [
      {
@@ -24875,6 +25102,15 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Handwerker arbeitet besonders schnell. Er kann bei der Herstellung von Gegenständen drei Proben pro Tag ablegen, benötigt also nur ein Drittel eines Tages für eine Probe (statt eines halben Tages).",
+    "strukturiert": {
+     "proben_je_tag": 3,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:handwerk:effizienz",
+       "text": "benötigt also nur ein Drittel eines Tages für eine Probe (statt eines halben Tages)"
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -24909,6 +25145,15 @@
       "bezug": "jeweiligen Schwerpunkt",
       "meisterschaft_name": "Geselle"
      }
+    },
+    "strukturiert": {
+     "herstellen_qualitaet_bis": 4,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:handwerk:fachmann",
+       "text": "Gegenstände der Gegenstandsqualität 3 und 4"
+      }
+     ]
     },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
@@ -24955,6 +25200,18 @@
       ]
      }
     },
+    "strukturiert": {
+     "verheerend_abwenden": {
+      "lunare_je_qualitaet": 2,
+      "mindestens": 5
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:handwerk:geschickte-rettung",
+       "text": "kann er Materialkosten in Höhe der doppelten Gegenstandsqualität in Lunaren aufwenden (mindestens 5), um das verheerende Ergebnis zu ignorieren"
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -24981,6 +25238,15 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Handwerker kann bis zu 2 EG bei passenden Proben ansammeln und Gegenstände der Gegenstandsqualität 1 und 2 herstellen und reparieren. Die Meisterschaft muss für einen bestimmten Schwerpunkt gewählt werden und gilt nur im Zusammenhang mit diesem. Der Besitz des Schwerpunktes ist keine Voraussetzung für die Wahl dieser Meisterschaft. Die Meisterschaft ist mehrfach wählbar.",
+    "strukturiert": {
+     "herstellen_qualitaet_bis": 2,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:handwerk:geselle",
+       "text": "Gegenstände der Gegenstandsqualität 1 und 2"
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
     "mehrfach_waehlbar": {
@@ -25019,6 +25285,15 @@
       "bezug": "jeweiligen Schwerpunkt",
       "meisterschaft_name": "Fachmann"
      }
+    },
+    "strukturiert": {
+     "herstellen_qualitaet_bis": 6,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:handwerk:meister",
+       "text": "Gegenstände der Gegenstandsqualität 5 und 6"
+      }
+     ]
     },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
@@ -25059,6 +25334,18 @@
       "meisterschaft_name": "Meister"
      }
     },
+    "strukturiert": {
+     "zusatz_qualitaet": {
+      "stufen": 1,
+      "bis": 7
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:handwerk:meisterwerk",
+       "text": "die er bei der Berechnung von Schwierigkeit, Materialkosten und benötigten Fortschrittspunkten nicht berücksichtigen muss"
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
     "mehrfach_waehlbar": {
@@ -25089,6 +25376,15 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Handwerker kann besonders gut mit Material haushalten. Die Herstellungskosten sinken auf ein Viertel des fertigen Preises (statt eines Drittels).",
+    "strukturiert": {
+     "material_teiler": 4,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:handwerk:sparfuchs",
+       "text": "Die Herstellungskosten sinken auf ein Viertel des fertigen Preises (statt eines Drittels)."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -25121,6 +25417,15 @@
       "hat": "grw:meisterschaft:handwerk:effizienz",
       "text": "Effizienz"
      }
+    },
+    "strukturiert": {
+     "zeit_halbieren_malus": 3,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:handwerk:wunderarbeiter",
+       "text": "einen Malus in Höhe von 3 Punkten in Kauf nehmen"
+      }
+     ]
     },
     "wirkungen_strukturiert": [
      {
@@ -31943,6 +32248,18 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Abenteurer kennt sich damit aus, Diebesgut zu verkaufen oder illegale Dinge zu kaufen. Kauft oder verkauft er auf dem Schwarzmarkt, verändert er den Preis bei Gelingen um 10 % +10 % pro Erfolgsgrad statt um 5 % (siehe S. 110).",
+    "strukturiert": {
+     "handeln_schwarzmarkt": {
+      "basis": 10,
+      "je_eg": 10
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:strassenkunde:schwarzmarkt",
+       "text": "Kauft oder verkauft er auf dem Schwarzmarkt, verändert er den Preis bei Gelingen um 10 % +10 % pro Erfolgsgrad statt um 5 % (siehe S. 110)."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 1,
@@ -82915,8 +83232,13 @@
       {
        "id": "grw:regel:herstellung-regeln:gegenstaende-herstellen",
        "text": "Die Schwierigkeit beträgt aber nur 20 zuzüglich der einfachen (vorgetäuschten) Gegenstandsqualität, und es müssen auch nur Fortschrittspunkte in Höhe der einfachen (vorgetäuschten) Gegenstandsqualität angesammelt werden."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-herstellen",
+       "text": "Eine einzelne Probe benötigt üblicherweise einen halben Tag"
       }
-     ]
+     ],
+     "proben_je_tag": 2
     }
    },
    "hinweise": [
@@ -83312,6 +83634,80 @@
    },
    "hinweise": [
     "Ergänzt am 06.11.2026 (Herstellung, Gegenstandsqualität und Verbesserungen; Wirkungen von Strukturgebern; Anlass: Relikte im Editor)."
+   ]
+  },
+  {
+   "id": "grw:regel:herstellung-regeln:improvisierte-gegenstaende",
+   "typ": "regel",
+   "aktion": "neu",
+   "name": "Improvisierte Gegenstände",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     143
+    ],
+    "pdf_seiten": [
+     144
+    ],
+    "alt_id": null,
+    "kategorie_in_datenbank": "herstellung_regeln"
+   },
+   "daten": {
+    "text": "Er ist am anderen Ufer! Schnell, baut ein Floß! Manchmal kommt es nicht darauf an, ein möglichst perfektes Werkstück zu schaffen, manchmal muss es einfach nur schnell gehen. Eine Leiter muss gebaut werden, um eine Mauer zu überwinden, ein Floß, um auf die andere Seite des Flusses zu gelangen, oder die Tür muss notdürftig vernagelt werden, bevor die Orks ins Haus stürmen. Vielleicht sind nicht die geeigneten Mittel zur Hand, um ein belastbares Werk zu schaffen. In einem solchen Fall kann ein Handwerker improvisieren und das Beste aus seiner Situation machen. Für improvisierte Gegenstände gelten folgende Richtlinien: Die Probe, um einen improvisierten Gegenstand herzustellen, hat immer eine Schwierigkeit von 20. Sie dauert zwischen 15 Minuten (kleine, einfache Gegenstände, etwa ein Knüppel), 30 Minuten (mittlere Gegenstände, etwa eine Leiter) und 1 Stunde (ein Floß, eine größere Tür). Improvisierte Gegenstände haben die Werte ihrer normalen Gegenstücke, aber immer eine Gegenstandsqualität von -2. Ihr Einsatz erhält daher üblicherweise einen Malus in Höhe von 1 Punkt auf die jeweilige Probe. Die Haltbarkeit (siehe S. 179) improvisierter Gegenstände gegen bewusste Zerstörung ist halbiert. Vor allem aber halten improvisierte Gegenstände auch unter guten Bedingungen nicht lange: Nach ihrem Einsatzzweck sind sie nicht mehr verwendbar. Ein improvisiertes Floß hilft also bei der Flussüberquerung, fällt danach aber auseinander, ein Knüppel ist nach einem Kampf so beschädigt, dass man ihn wegwerfen muss. Überschüssige Erfolgsgrade bei der Herstellungsprobe ermöglichen pro Erfolgsgrad einen weiteren Einsatz.",
+    "regelbereich": "herstellung_regeln",
+    "hinweise": [
+     "Ergänzt am 07.12.2026 aus GRW S. 143 (im Datenbestand fehlend)."
+    ],
+    "strukturiert": {
+     "schwierigkeit": 20,
+     "dauer": [
+      {
+       "name": "kleiner, einfacher Gegenstand",
+       "minuten": 15
+      },
+      {
+       "name": "mittlerer Gegenstand",
+       "minuten": 30
+      },
+      {
+       "name": "großer Gegenstand",
+       "minuten": 60
+      }
+     ],
+     "qualitaet": -2,
+     "malus": 1,
+     "haltbarkeit_teiler": 2,
+     "einsaetze_je_eg": 1,
+     "belege": [
+      {
+       "id": "grw:regel:herstellung-regeln:improvisierte-gegenstaende",
+       "text": "Die Probe, um einen improvisierten Gegenstand herzustellen, hat immer eine Schwierigkeit von 20."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:improvisierte-gegenstaende",
+       "text": "Sie dauert zwischen 15 Minuten (kleine, einfache Gegenstände, etwa ein Knüppel), 30 Minuten (mittlere Gegenstände, etwa eine Leiter) und 1 Stunde (ein Floß, eine größere Tür)."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:improvisierte-gegenstaende",
+       "text": "Improvisierte Gegenstände haben die Werte ihrer normalen Gegenstücke, aber immer eine Gegenstandsqualität von -2."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:improvisierte-gegenstaende",
+       "text": "Ihr Einsatz erhält daher üblicherweise einen Malus in Höhe von 1 Punkt auf die jeweilige Probe."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:improvisierte-gegenstaende",
+       "text": "Die Haltbarkeit (siehe S. 179) improvisierter Gegenstände gegen bewusste Zerstörung ist halbiert."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:improvisierte-gegenstaende",
+       "text": "Überschüssige Erfolgsgrade bei der Herstellungsprobe ermöglichen pro Erfolgsgrad einen weiteren Einsatz."
+      }
+     ]
+    }
+   },
+   "hinweise": [
+    "Ergänzt am 07.12.2026 aus GRW S. 143 (im Datenbestand fehlend)."
    ]
   },
   {

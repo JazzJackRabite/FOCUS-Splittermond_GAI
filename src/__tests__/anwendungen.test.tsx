@@ -12,8 +12,9 @@ import { DEFAULT_STATE, useCharacterState } from '../hooks/useCharacterState';
 import { useCalculations } from '../hooks/useCalculations';
 import {
   anlaufBonus, anwendung, anwendungen, anwendungsFortschritt, artefaktSchwierigkeit, einstellungen, ergebnisWert, istSozialeFertigkeit,
-  luftAnhalten, sprungSchwierigkeit, zielFpFuer, teilnehmerSchwierigkeit, mitAufwand, meisterschaftsFeld, gruppenModifikator,
+  luftAnhalten, sprungSchwierigkeit, zielFpFuer, teilnehmerSchwierigkeit, mitAufwand, meisterschaftsFeld, gruppenModifikator, ergebnisErsatz,
 } from '../regelwerk/anwendungen';
+import { haendlerpreis } from '../regelwerk/handel';
 import { erfolgsgrade, erweiterteProbeEintragen } from '../regelwerk/proben';
 
 describe('Daten der Anwendungen', () => {
@@ -59,6 +60,12 @@ describe('Daten der Anwendungen', () => {
     expect(anwendung('Heimlichkeit', 'Hinterhalt')!.probe.art).toBe('vergleichend');
     const gm = meisterschaftsFeld('hinterhalt', ['grw:meisterschaft:heimlichkeit:hinterhalt'])!;
     expect([gruppenModifikator(gm, 0, 3), gruppenModifikator(gm, 6, 3), gruppenModifikator(gm, 8, 3)]).toEqual([3, 0, -2]);
+  });
+  it('Stand 83: Schwarzmarkt, Investition, Feilscher', () => {
+    expect(ergebnisErsatz('handeln_schwarzmarkt', ['grw:meisterschaft:strassenkunde:schwarzmarkt'])).toMatchObject({ basis: 10, je_eg: 10 });
+    expect(anwendung('Diplomatie', 'Investition')!.meisterschaftName).toBe('Investor');
+    expect(haendlerpreis(1000, ['grw:meisterschaft:diplomatie:feilscher'])).toMatchObject({ telare: 900, prozent: -10 });
+    expect(haendlerpreis(1000, [])).toBeNull();
   });
   it('Einstellung', () => {
     expect(einstellungen().map((e) => e.wert)).toEqual([-8, -6, -4, -2, 0, 2, 4, 6, 8]);
@@ -113,6 +120,22 @@ describe('Würfeldialog', () => {
     expect(t).toMatch(/^Verdienst: \d+ Kupfermünzen \(2W10 ×0,5\)$/);
     expect(Number(t.match(/\d+/)![0])).toBeLessThanOrEqual(10);
     expect(screen.getByTestId('auswirkung-bonus').textContent).toMatch(/^\+2 merken/);
+  });
+  it('Schwarzmarkt: 10 % + 10 % je EG', () => {
+    render(<Rahmen><AuswirkungAnzeige fertigkeit="Diplomatie" differenz={7} eg={2} patzer={false} anwendungTitel="Handeln und Feilschen" ergebnisErsatz={{ basis: 10, je_eg: 10 }} /></Rahmen>);
+    expect(screen.getByTestId('auswirkung-ergebnis').textContent).toBe('Preis zu deinen Gunsten: 30 %');
+  });
+  it('Investition: Verlust je negativem EG, verheerend alles', () => {
+    const { unmount } = render(<Rahmen><AuswirkungAnzeige fertigkeit="Diplomatie" differenz={-7} eg={-2} patzer={false} anwendungTitel="Investition" /></Rahmen>);
+    expect(screen.getByTestId('auswirkung-ergebnis').textContent).toBe('Investition: -10 %');
+    unmount();
+    render(<Rahmen><AuswirkungAnzeige fertigkeit="Diplomatie" differenz={-20} eg={-6} patzer={false} anwendungTitel="Investition" /></Rahmen>);
+    expect(screen.getByTestId('auswirkung-ergebnis').textContent).toBe('Investition: ganz verloren');
+  });
+  it('Zeitraum je Einzelprobe aus der Anwendung', () => {
+    render(<Rahmen><RollModal wuerfelnder="held" skillName="Athletik" baseValue={8} onClose={() => {}} /></Rahmen>);
+    fireEvent.click(screen.getByTestId('anwendung-1'));
+    expect((screen.getByTestId('erweitert-zeitraum') as HTMLInputElement).value).toBe('1 Minute');
   });
   it('Auswirkung einer Anwendung: Handeln mit Preisnachlass', () => {
     render(<Rahmen><AuswirkungAnzeige fertigkeit="Diplomatie" differenz={9} eg={3} patzer={false} anwendungTitel="Handeln und Feilschen" /></Rahmen>);

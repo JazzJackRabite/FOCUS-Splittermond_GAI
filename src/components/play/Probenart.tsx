@@ -47,15 +47,19 @@ interface WahlProps {
   /** gewählte Anwendung mit eigenem Ablauf und daraus berechnete Fortschrittspunkte */
   anwendungTitel?: string | null;
   zielVorschlag?: number | null;
+  /** Zeitraum je Einzelprobe aus der Anwendung (GRW S. 19) */
+  zeitraumVorschlag?: string | null;
 }
 
-export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit, setSchwierigkeit, fertigkeit, attributsumme, vorhabenId, setVorhabenId, mitVorhaben, anwendungTitel, zielVorschlag }) => {
+export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit, setSchwierigkeit, fertigkeit, attributsumme, vorhabenId, setVorhabenId, mitVorhaben, anwendungTitel, zielVorschlag, zeitraumVorschlag }) => {
   const stufen = schwierigkeitsstufen();
   const vr = vergleichsRegeln(), zr = zusammenarbeitRegeln(), er = erweiterteRegeln();
   const { liste, setze } = useErweiterte();
   const eigene = liste.filter((p) => p.fertigkeit === fertigkeit && !p.projekt);
   const [ziel, setZiel] = useState('');
   useEffect(() => { if (zielVorschlag) setZiel(String(zielVorschlag)); }, [zielVorschlag]);
+  const [zeitraum, setZeitraum] = useState('');
+  useEffect(() => { setZeitraum(zeitraumVorschlag ?? ''); }, [zeitraumVorschlag]);
   const arten: { id: ProbenArt; text: string; da: boolean; titel: string }[] = [
     { id: 'einfach', text: 'Einfach', da: true, titel: 'Einzelne Probe gegen die Schwierigkeit' },
     { id: 'vergleichend', text: 'Vergleichend', da: !!vr, titel: 'Vergleichende Probe (GRW S. 20): Ergebnis des Kontrahenten eintragen' },
@@ -66,7 +70,7 @@ export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit,
   const anlegen = () => {
     const z = parseInt(ziel, 10);
     if (!(z > 0) || schwierigkeit === null) return;
-    const p: ErweiterteProbe = { id: generateId(), fertigkeit, schwierigkeit, zielFp: z, fp: 0, proben: 0, ...(anwendungTitel ? { anwendung: anwendungTitel } : {}), ...(er?.hoechstzahlAusAttributen && attributsumme ? { hoechstzahl: attributsumme } : {}) };
+    const p: ErweiterteProbe = { id: generateId(), fertigkeit, schwierigkeit, zielFp: z, fp: 0, proben: 0, ...(anwendungTitel ? { anwendung: anwendungTitel } : {}), ...(zeitraum.trim() ? { zeitraum: zeitraum.trim() } : {}), ...(er?.hoechstzahlAusAttributen && attributsumme ? { hoechstzahl: attributsumme } : {}) };
     setze([...liste, p]);
     setVorhabenId(p.id);
     setZiel('');
@@ -113,6 +117,7 @@ export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit,
                 {vorhaben.fp}/{vorhaben.zielFp} FP · Probe {vorhaben.proben}{vorhaben.hoechstzahl ? `/${vorhaben.hoechstzahl}` : ''}
                 {vorhaben.gescheitert ? ' · verheerend misslungen' : vorhaben.fp >= vorhaben.zielFp ? ' · geschafft' : vorhaben.hoechstzahl && vorhaben.proben >= vorhaben.hoechstzahl ? ' · keine Probe mehr' : ''}
               </div>
+              {vorhaben.zeitraum && <div className="text-xs text-leise" data-testid="erweitert-zeit">Je Probe {vorhaben.zeitraum}; bisher {vorhaben.proben} × {vorhaben.zeitraum}</div>}
               <label className="flex items-center gap-2 text-xs text-leise" title="Vergleichende erweiterte Probe (GRW S. 20–21): Fortschrittspunkte des Kontrahenten">
                 FP des Kontrahenten
                 <input type="number" value={vorhaben.gegnerFp ?? ''} placeholder="—" data-testid="erweitert-gegner"
@@ -129,6 +134,9 @@ export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit,
               <label className="text-xs text-leise">Benötigte FP</label>
               <input type="number" min={1} value={ziel} onChange={(e) => setZiel(e.target.value)} data-testid="erweitert-ziel"
                 className="w-16 bg-flaeche border border-rahmen rounded-knopf px-2 py-0.5 text-schrift" />
+              <label className="text-xs text-leise" title="Zeitraum je Einzelprobe (GRW S. 19)">je Probe</label>
+              <input value={zeitraum} onChange={(e) => setZeitraum(e.target.value)} placeholder="z. B. 1 Stunde" data-testid="erweitert-zeitraum"
+                className="w-28 bg-flaeche border border-rahmen rounded-knopf px-2 py-0.5 text-schrift" />
               <Knopf eng className="text-xs" disabled={schwierigkeit === null || !(parseInt(ziel, 10) > 0)} onClick={anlegen} data-testid="erweitert-anlegen">
                 Anlegen{schwierigkeit !== null ? ` (gg. ${schwierigkeit})` : ''}
               </Knopf>

@@ -38,6 +38,8 @@ export interface AnwendungsProbe {
   einstellung?: boolean;
   /** Feld einer Meisterschaft, die den Ablauf verändert (Hinterhalt) */
   meisterschaft_feld?: string;
+  /** Feld einer Meisterschaft, die das Ergebnis ändert (Schwarzmarkt beim Handeln: `basis`, `je_eg`) */
+  ergebnis_meisterschaft_feld?: string;
   beleg: string;
 }
 
@@ -113,6 +115,16 @@ export function meisterschaftsFeld(feld: string, meisterschaftIds: string[], k: 
     const e = k?.get(id);
     const v = (e?.daten.strukturiert as Record<string, unknown> | undefined)?.[feld] as GruppenMeisterschaft | undefined;
     if (v && typeof v.allein_bonus === 'number') return { ...v, name: e!.name };
+  }
+  return null;
+}
+
+/** Ersatzwerte für Ergebnisse aus einer Meisterschaft des Helden (Schwarzmarkt: 10 % + 10 % je EG) */
+export function ergebnisErsatz(feld: string, meisterschaftIds: string[], k: Katalog | null = aktiverKatalog()): { basis: number; je_eg: number; name: string } | null {
+  for (const id of meisterschaftIds) {
+    const e = k?.get(id);
+    const v = (e?.daten.strukturiert as Record<string, unknown> | undefined)?.[feld] as { basis?: number; je_eg?: number } | undefined;
+    if (e && v && typeof v.basis === 'number') return { basis: v.basis, je_eg: v.je_eg ?? 0, name: e.name };
   }
   return null;
 }

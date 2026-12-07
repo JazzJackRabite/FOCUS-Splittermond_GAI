@@ -26,7 +26,9 @@ export const AuswirkungAnzeige: React.FC<{
   erweitert?: boolean;
   /** Faktor für Geld und Bonus nach dem Aufwand (Darbietung) */
   aufwandFaktor?: number;
-}> = ({ fertigkeit, differenz, eg, patzer, onWiederholen, anwendungTitel, erweitert, aufwandFaktor = 1 }) => {
+  /** Ersatzwerte für Ergebnisse durch eine Meisterschaft (Schwarzmarkt) */
+  ergebnisErsatz?: { basis: number; je_eg: number } | null;
+}> = ({ fertigkeit, differenz, eg, patzer, onWiederholen, anwendungTitel, erweitert, aufwandFaktor = 1, ergebnisErsatz }) => {
   const ctx = useContext(CharacterContext);
   const session = usePlaySessionOptional();
   const [erledigt, setErledigt] = useState<Set<number>>(new Set());
@@ -38,7 +40,7 @@ export const AuswirkungAnzeige: React.FC<{
   const allgemein = auswirkung(fertigkeit, stufe);
   // Anwendung mit Text oder Folgen für diese Stufe ersetzt die allgemeine Auswirkung; sonst gilt diese (nicht bei erweiterten Proben)
   const a = aw && (awText || awFolgen.length)
-    ? { text: awText ?? allgemein?.text ?? '', folgen: awFolgen.filter((f) => f.art !== 'fortschritt'), quelle: `${aw.titel}, ${aw.quelle}` }
+    ? { text: awText ?? (aw.meisterschaft ? '' : allgemein?.text ?? ''), folgen: awFolgen.filter((f) => f.art !== 'fortschritt'), quelle: `${aw.titel}, ${aw.quelle}` }
     : erweitert || aw?.aus ? null : allgemein;
   if (!a) return null;
   const fertig = (i: number) => setErledigt((s) => new Set(s).add(i));
@@ -101,7 +103,9 @@ export const AuswirkungAnzeige: React.FC<{
               setGewuerfelt((s) => ({ ...s, [i]: f.mit_aufwand ? mitAufwand(w, aufwandFaktor) : w }));
             }}>{f.text}: {ausdruck} {f.einheit} würfeln</Knopf>;
         }
-        const w = f.mit_aufwand ? mitAufwand(ergebnisWert(f, eg), aufwandFaktor) : ergebnisWert(f, eg);
+        if (f.alles) return <span className="font-bold" data-testid="auswirkung-ergebnis">{f.text}: {f.einheit}</span>;
+        const fe = f.meisterschaft_ersatz && ergebnisErsatz ? { ...f, basis: ergebnisErsatz.basis, je_eg: ergebnisErsatz.je_eg } : f;
+        const w = f.mit_aufwand ? mitAufwand(ergebnisWert(fe, eg), aufwandFaktor) : ergebnisWert(fe, eg);
         return <span className="font-bold" data-testid="auswirkung-ergebnis">{f.text}: {String(w).replace('.', ',')} {f.einheit}</span>;
       }
       default: return null;

@@ -262,6 +262,8 @@ export const RollModal: React.FC<RollModalProps> = ({
   const [anwendungBonus, setAnwendungBonus] = useState<AnwendungsBonus>({ wert: 0, labels: [] });
   const [zielVorschlag, setZielVorschlag] = useState<number | null>(null);
   const [aufwandFaktor, setAufwandFaktor] = useState(1);
+  const [zeitraumVorschlag, setZeitraumVorschlag] = useState<string | null>(null);
+  const [ergebnisErsatz, setErgebnisErsatz] = useState<{ basis: number; je_eg: number } | null>(null);
   const [vorhabenId, setVorhabenId] = useState<string | null>(null);
   // wirksame Schwierigkeit (Helfende: gesenkt); bei der vergleichenden Probe ist sie das Ergebnis des Kontrahenten
   const effS = wirksameSchwierigkeit(probenArt, schwierigkeit);
@@ -630,10 +632,10 @@ export const RollModal: React.FC<RollModalProps> = ({
         )}
         {wuerfelnder === 'held' && !abwehr && (
           <AnwendungWahl fertigkeit={fertigkeit ?? skillName} schwierigkeit={schwierigkeit} titel={anwendungTitel} setTitel={setAnwendungTitel} setArt={setProbenArt}
-            setSchwierigkeit={(n) => { setSchwierigkeit(n); setSchwierigkeitStr(String(n)); }} onBonus={setAnwendungBonus} onZielFp={setZielVorschlag} initialTitel={initialAnwendung} onAufwand={setAufwandFaktor} />
+            setSchwierigkeit={(n) => { setSchwierigkeit(n); setSchwierigkeitStr(String(n)); }} onBonus={setAnwendungBonus} onZielFp={setZielVorschlag} initialTitel={initialAnwendung} onAufwand={setAufwandFaktor} onErsatz={setErgebnisErsatz} onZeitraum={setZeitraumVorschlag} />
         )}
 
-        <ProbenartWahl art={probenArt} setArt={setProbenArt} schwierigkeit={schwierigkeit} anwendungTitel={anwendungTitel} zielVorschlag={zielVorschlag}
+        <ProbenartWahl art={probenArt} setArt={setProbenArt} schwierigkeit={schwierigkeit} anwendungTitel={anwendungTitel} zielVorschlag={zielVorschlag} zeitraumVorschlag={zeitraumVorschlag}
           setSchwierigkeit={(n) => { setSchwierigkeit(n); setSchwierigkeitStr(String(n)); }}
           fertigkeit={fertigkeit ?? skillName} attributsumme={attributsumme} vorhabenId={vorhabenId} setVorhabenId={setVorhabenId}
           mitVorhaben={wuerfelnder === 'held' && !abwehr} />
@@ -848,7 +850,7 @@ export const RollModal: React.FC<RollModalProps> = ({
 
             {!abwehr && auswirkungsWurf && wuerfelnder !== 'begleiter' && (
               <AuswirkungAnzeige fertigkeit={fertigkeit ?? skillName} differenz={auswirkungsWurf.differenz} eg={auswirkungsWurf.eg} patzer={auswirkungsWurf.patzer}
-                anwendungTitel={anwendungTitel} erweitert={probenArt === 'erweitert'} aufwandFaktor={aufwandFaktor}
+                anwendungTitel={anwendungTitel} erweitert={probenArt === 'erweitert'} aufwandFaktor={aufwandFaktor} ergebnisErsatz={ergebnisErsatz}
                 onWiederholen={(malus, kumulativ) => {
                   // erneuter Versuch (GRW S. 106–139): Malus auf den Zusatz-Modifikator, kumulativ bei jedem weiteren Versuch
                   if (!kumulativ && wiederholt) { setResult(null); return; }
