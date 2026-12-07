@@ -3,7 +3,8 @@ import React from 'react';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { CharacterContext } from '../../context/CharacterContext';
-import { DEFAULT_STATE } from '../../hooks/useCharacterState';
+import { baseCharacterReducer, DEFAULT_STATE } from '../../hooks/useCharacterState';
+import { validateCharacterImport } from '../../utils/importValidation';
 import { SystemanpassungenWahl } from '../../components/common/SystemanpassungenWahl';
 import { Katalog } from '../katalog';
 import { basisAusDateien } from './hilfen';
@@ -107,5 +108,13 @@ describe('Wahl in den Einstellungen', () => {
     zeige(['kein_erbarmen']);
     expect((screen.getByTestId('sysanp-nur_sterbliche') as HTMLInputElement).checked).toBe(true);
     expect((screen.getByTestId('sysanp-wer_blutet_stirbt') as HTMLInputElement).disabled).toBe(true);
+  });
+});
+
+describe('Speichern und Laden', () => {
+  it('die Wahl übersteht Laden des Charakters und Import', () => {
+    const s = baseCharacterReducer(DEFAULT_STATE, { type: 'LOAD_STATE', payload: { ...DEFAULT_STATE, systemanpassungen: ['magie_ueberall'] } });
+    expect(s.systemanpassungen).toEqual(['magie_ueberall']);
+    expect(validateCharacterImport({ ...DEFAULT_STATE, systemanpassungen: ['kein_erbarmen', 3] }).systemanpassungen).toEqual(['kein_erbarmen']);
   });
 });

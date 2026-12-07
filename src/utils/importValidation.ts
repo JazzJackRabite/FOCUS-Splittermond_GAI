@@ -597,6 +597,7 @@ export function validateCharacterImport(data: unknown): Partial<CharacterState> 
   }
 
   if (typeof data.schwaechenHg === 'number' && Number.isFinite(data.schwaechenHg)) result.schwaechenHg = data.schwaechenHg;
+  if (Array.isArray(data.systemanpassungen)) result.systemanpassungen = data.systemanpassungen.filter((x: unknown): x is string => typeof x === 'string');
 
   if (typeof data.creationFinalized === 'boolean') {
     result.creationFinalized = data.creationFinalized;

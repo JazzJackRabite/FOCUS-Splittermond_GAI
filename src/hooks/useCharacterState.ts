@@ -149,7 +149,7 @@ export function baseCharacterReducer(
         'skillsBase', 'skillsXp', 'masteries',
         'strengthsList', 'resourcesList', 'weaknessesList', 'languagesList',
         'spellsList', 'playState', 'inventory', 'money', 'advancementLog', 'creationFinalized',
-        'ignoreEncumbrance', 'erschaffung', 'begleiter', 'relikte', 'regelIds', 'schwaechenHg',
+        'ignoreEncumbrance', 'erschaffung', 'begleiter', 'relikte', 'regelIds', 'schwaechenHg', 'systemanpassungen',
       ];
       const safePayload: Partial<CharacterState> = {};
       for (const key of KNOWN_KEYS) {
@@ -1517,6 +1517,7 @@ function hydrateState(): CharacterState {
     ...(Array.isArray(saved.relikte) ? { relikte: saved.relikte as CharacterState['relikte'] } : {}),
     ...(saved.regelIds && typeof saved.regelIds === 'object' ? { regelIds: saved.regelIds as CharacterState['regelIds'] } : {}),
     ...(typeof saved.schwaechenHg === 'number' ? { schwaechenHg: saved.schwaechenHg } : {}),
+    ...(Array.isArray(saved.systemanpassungen) ? { systemanpassungen: (saved.systemanpassungen as unknown[]).filter((x): x is string => typeof x === 'string') } : {}),
   };
   return referenceCharacterResources(raw);
 }

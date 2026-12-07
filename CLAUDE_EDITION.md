@@ -1879,3 +1879,9 @@ Online-Prüfung (Testfigur Selesha, Kein Erbarmen + Magie ist überall!): LP-Lei
 Katalog ohne Überlagerung lasen (`bruecke.ts` las die Variable statt `aktiverKatalog()`); die Splitterpunkte standen auf 5 von 0.
 Jetzt lesen alle Funktionen der Brücke den überlagerten Katalog, und mit „Nur gewöhnliche Sterbliche“ wird der Stand der
 Splitterpunkte auf 0 gesetzt.
+
+### Stand 85.2 (07.12.2026): Systemanpassungen werden gespeichert
+
+Online-Nachprüfung von 85.1: Nach dem Neuladen war die Wahl verschwunden, weil das Laden aus dem Browser-Speicher, das Wechseln des
+Charakters (`LOAD_STATE`) und der Import nur bekannte Felder übernehmen. `systemanpassungen` steht jetzt in allen drei Listen.
+Test: systemanpassungen.test.tsx (7).
