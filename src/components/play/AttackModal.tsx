@@ -1,4 +1,5 @@
 import { erzwungeneWurfart } from '../../regelwerk/zustaende';
+import { KreaturContext } from '../../context/KreaturContext';
 import { gelegenheitsangriff, schildSchadenFolge, schildManoever } from '../../regelwerk/spieltisch';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Marke, Wahlknopf, useEscape } from '../../fundament';
 import { waffenAttribute } from '../../regelwerk/ausruestung';
@@ -362,7 +363,9 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const [isCrit, setIsCrit] = useState<boolean>(false);
   const [rollTypeWahl, setRollType] = useState<RollType>('standard');
   // Angsterfüllt/Rasend erzwingen die Wurfart (Feld `wurfart` des Zustands, GRW S. 168)
-  const wurfZwang = useMemo(() => erzwungeneWurfart(conditions), [conditions]);
+  const kreatur = useContext(KreaturContext);
+  // Kreaturen ohne Taktiker würfeln nur Standardwürfe (GRW S. 263)
+  const wurfZwang = useMemo(() => erzwungeneWurfart(conditions) ?? (kreatur?.nurStandardwurf ? { art: 'standard' as const, zustand: kreatur.nurStandardwurf } : null), [conditions, kreatur]);
   const rollType: RollType = wurfZwang?.art ?? rollTypeWahl;
   const [isRolling, setIsRolling] = useState<boolean>(false);
   const [extraSPBonus, setExtraSPBonus] = useState<number>(0);
@@ -1015,7 +1018,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 ))}
               </div>
             </div>
-            {wurfZwang && <p className="text-xs text-schaden mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : 'Risikowurf'} erlaubt.</p>}
+            {wurfZwang && <p className="text-xs text-schaden mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : wurfZwang.art === 'risk' ? 'Risikowurf' : 'Standardwurf'} erlaubt.</p>}
 
             {/* Total calculation formula bar */}
             <div className="bg-seite p-2.5 rounded-knopf border border-rahmen flex items-center justify-between text-xs tabular-nums flex-wrap gap-2">

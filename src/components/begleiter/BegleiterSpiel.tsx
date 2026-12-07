@@ -22,6 +22,8 @@ import { HealModal } from '../play/HealModal';
 import type { RollEntry } from '../play/DiceLog';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { betaeubungsimmun, fokusFrei, gesundheitsfelder, gesundheitsstufen, lebenslage, schadenEintragen, type BegleiterZustand } from '../../regelwerk/vitals';
+import { feiglingSchwierigkeit, kreaturWerte, kreaturWundabzug, kreaturZustaende } from '../../regelwerk/kreaturmerkmale';
+import { KreaturContext } from '../../context/KreaturContext';
 import type { Begleiter, Spell, StatusCondition } from '../../types';
 import type { Wertekasten } from '../../regelwerk/begleiter';
 import { generateId } from '../../utils/id';
@@ -73,7 +75,11 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
   const k = aktiverKatalog();
   const z: BegleiterZustand = b.zustand ?? {};
   const { stufen, quelle } = useMemo(() => gesundheitsstufen(k, angaben.merkmale), [k, angaben.merkmale]);
-  const lage = lebenslage(angaben.lp, stufen, z);
+  // Merkmale der Kreatur (GRW S. 263–265): Wundabzug, Erschöpfung, Resistenzen, Feigling, Wurfarten
+  const kw = useMemo(() => (b.art === 'gefolge' ? { ...kreaturWerte(angaben.merkmale, k), nurStandardwurf: null } : kreaturWerte(angaben.merkmale, k)), [k, angaben.merkmale, b.art]);
+  const lageRoh = lebenslage(angaben.lp, stufen, z);
+  const lage = { ...lageRoh, wundabzug: kreaturWundabzug(lageRoh.wundabzug, kw) };
+  const zustaendeWirksam = kreaturZustaende(z.zustaende ?? [], kw);
   const [probe, setProbe] = useState<{ name: string; wert: number } | null>(null);
   const [angriff, setAngriff] = useState<AttackTargetConfig | null>(null);
   const [zauber, setZauber] = useState<{ spell: Spell; wert: number } | null>(null);
@@ -107,12 +113,13 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
   const fokus = z.fokus ?? {};
   const modale = (
     <OhneCharakterBoni>
+    <KreaturContext.Provider value={kw}>
       {probe && (
         <RollModal wuerfelnder="begleiter" skillName={`${angaben.name}: ${probe.name}`} baseValue={probe.wert} woundPenalty={lage.wundabzug} healthLevelName={lage.stufenName}
-          conditions={z.zustaende ?? []} splitterPoints={0} onClose={() => setProbe(null)} onRecordRoll={wurfLog} />
+          conditions={zustaendeWirksam} splitterPoints={0} onClose={() => setProbe(null)} onRecordRoll={wurfLog} />
       )}
       {angriff && (
-        <AttackModal angreifer="begleiter" target={angriff} conditions={z.zustaende ?? []} woundPenalty={lage.wundabzug} splitterpunkte={0} onClose={() => setAngriff(null)} onSpendSplitterpunkt={() => {}}
+        <AttackModal angreifer="begleiter" target={angriff} conditions={zustaendeWirksam} woundPenalty={lage.wundabzug} splitterpunkte={0} onClose={() => setAngriff(null)} onSpendSplitterpunkt={() => {}}
           onRecordRoll={wurfLog}
           onAttackSuccess={r => {
             log('combat', `Angriff getroffen: ${r.weapon.name} (${r.eg} EG)${r.damageRoll ? ` · ${r.damageRoll.netDamage} Schaden` : ''}`,
@@ -131,7 +138,7 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
           }} />
       )}
       {zauber && (
-        <CastSpellModal zaubernder="begleiter" spell={zauber.spell} conditions={z.zustaende ?? []} schoolSkillTotal={zauber.wert} schoolSkillName={zauber.spell.school}
+        <CastSpellModal zaubernder="begleiter" spell={zauber.spell} conditions={zustaendeWirksam} schoolSkillTotal={zauber.wert} schoolSkillName={zauber.spell.school}
           availableFocus={Math.max(0, fokusFrei(angaben.fo, z) - fokusDurchZustaende(angaben.fo, zustandswerte(z.zustaende ?? [])))} maxFO={angaben.fo}
           focusState={{ exhausted: fokus.erschoepft ?? 0, channeled: fokus.kanalisiert ?? 0, consumed: fokus.verzehrt ?? 0 }}
           woundPenalty={lage.wundabzug} splitterpunkte={0} onSpendSplitterpunkt={() => {}} onClose={() => setZauber(null)} onRecordRoll={wurfLog}
@@ -148,7 +155,7 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
           }} />
       )}
       {lpModal === 'schaden' && (
-        <TakeDamageModal begleiter={angaben.name} aktiveZustaende={z.zustaende ?? []} stufen={stufen} maxLP={angaben.lp} derivedSR={zahlSR} armorSR={0} currentSplitterPoints={0} activeTempHP={0}
+        <TakeDamageModal begleiter={angaben.name} resistenzen={kw.resistenzen} aktiveZustaende={zustaendeWirksam} stufen={stufen} maxLP={angaben.lp} derivedSR={zahlSR} armorSR={0} currentSplitterPoints={0} activeTempHP={0}
           currentHealthSlots={gesundheitsfelder(lage.gesamt, z)} onClose={() => setLpModal(null)}
           onApplyDamage={({ kind, amount, note }) => {
             if (amount <= 0) return;
@@ -157,9 +164,16 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
               return;
             }
             const art = kind;
-            setze(schadenEintragen(lage.gesamt, z, art, amount));
+            const neu = schadenEintragen(lage.gesamt, z, art, amount);
+            setze(neu);
             const text = art === 'consumed' ? 'Schaden' : art === 'exhausted' ? 'Betäubungsschaden' : 'kanalisierter Schaden';
             log('damage', `${amount} ${text} erlitten`, note, { text: `−${amount} LP`, variant: 'danger' });
+            // Feigling (GRW S. 264): bei jeder verlorenen Gesundheitsstufe eine Probe
+            const nachher = lebenslage(angaben.lp, stufen, neu);
+            if (kw.feigling && !nachher.ausser && nachher.stufe > lage.stufe) {
+              const sw = feiglingSchwierigkeit(kw, nachher.stufe);
+              if (sw !== null) { log('misc', `${kw.feigling.quelle}: ${kw.feigling.fertigkeit} gegen ${sw}, sonst flieht es`); toast(`${angaben.name} (${kw.feigling.quelle}): ${kw.feigling.fertigkeit}-Probe gegen ${sw}, bei Misslingen flieht es.`, { id: `feigling:${b.id}:${nachher.stufe}` }); }
+            }
           }} />
       )}
       {lpModal === 'heilen' && (
@@ -174,6 +188,7 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
             if (summe > 0) log('heal', `${summe} LP geheilt${healMethod && healMethod !== 'manual' ? ` (${healMethod.replace('_', ' ')})` : ''}`, note, { text: `+${summe} LP`, variant: 'success' });
           }} />
       )}
+    </KreaturContext.Provider>
     </OhneCharakterBoni>
   );
 

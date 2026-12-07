@@ -1,4 +1,5 @@
 import { erzwungeneWurfart } from '../../regelwerk/zustaende';
+import { KreaturContext } from '../../context/KreaturContext';
 import React, { useState, useEffect, useRef, useMemo, useContext } from 'react';
 import { X, Sparkles, Zap, Check } from 'lucide-react';
 import DiceIcon from '../ui/DiceIcon';
@@ -176,7 +177,9 @@ export const RollModal: React.FC<RollModalProps> = ({
 }) => {
   const [rollTypeWahl, setRollType] = useState<RollType>('standard');
   // Angsterfüllt/Rasend erzwingen die Wurfart (Feld `wurfart` des Zustands, GRW S. 168)
-  const wurfZwang = useMemo(() => erzwungeneWurfart(conditions), [conditions]);
+  const kreatur = useContext(KreaturContext);
+  // Kreaturen ohne Taktiker würfeln nur Standardwürfe (GRW S. 263)
+  const wurfZwang = useMemo(() => erzwungeneWurfart(conditions) ?? (kreatur?.nurStandardwurf ? { art: 'standard' as const, zustand: kreatur.nurStandardwurf } : null), [conditions, kreatur]);
   const rollType: RollType = wurfZwang?.art ?? rollTypeWahl;
   const charCtx = useContext(CharacterContext);
   const hg = charCtx?.calc?.heldengrad?.nr ?? 1;
@@ -660,7 +663,7 @@ export const RollModal: React.FC<RollModalProps> = ({
             {rollType === 'risk' && '4W10, niedrigste 2 prüfen (Patzer?), sonst höchste 2 addieren.'}
             {grossmeister && ' Großmeister: +1 W10 (zählt nicht für Patzer, sonst gelten die besten Würfel).'}
           </p>
-          {wurfZwang && <p className="text-xs text-schaden mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : 'Risikowurf'} erlaubt.</p>}
+          {wurfZwang && <p className="text-xs text-schaden mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : wurfZwang.art === 'risk' ? 'Risikowurf' : 'Standardwurf'} erlaubt.</p>}
         </div>
 
         {/* Vor dem Wurf: Gunst des reichen Mannes (beiseitegelegte Würfel), Freundschaft der Trabanten (geliehene Punkte) */}

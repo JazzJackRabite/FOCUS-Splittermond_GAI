@@ -1830,3 +1830,19 @@ Tests: startausruestung.test.tsx (7).
 Neues Modul `regelwerk/handel.ts`.
 
 Tests: handwerk.test.tsx (+2), anwendungen.test.tsx (+4).
+
+## Stand 84 (07.12.2026): Merkmale von Kreaturen
+
+Beim Würfeln der Begleiter (Tiere, Wesen, Untote, Golems; nicht Gefolge, das als Mensch würfelt) wirken die Merkmale aus dem
+Werteblock (GRW S. 263–265, Felder `strukturiert` an den Monstermerkmalen; neue Regel „Erläuterung der Werteangaben“, im Datenbestand
+fehlend):
+- Risiko- und Sicherheitswurf nur mit Taktiker, sonst nur Standardwurf (Proben, Angriffe, Zauber).
+- Dämmersicht (Licht 2 Stufen besser, nicht in Finsternis) und Dunkelsicht (keine Lichtabzüge) statt der Stärken des Helden.
+- Erschöpfungsresistenz senkt Erschöpft um ihre Stufe; Schmerzimmunität: keine Wundabzüge; Schmerzresistenz: 1 weniger.
+- Resistenz gegen eine Schadensart senkt den Schaden um ihre Stufe, Verwundbarkeit verdoppelt ihn vor der Schadensreduktion
+  (Schadensdialog der Begleiter).
+- Feigling: verliert das Wesen eine Gesundheitsstufe, erscheint die Entschlossenheit-Probe gegen 15, 20 bzw. 25.
+- Konzentrationsstärke: +3 auf Entschlossenheit als wählbarer Bonus, wenn die Konzentration gestört wird.
+Neue Module `regelwerk/kreaturmerkmale.ts`, `context/KreaturContext.tsx`.
+
+Tests: kreatur.test.tsx (4).

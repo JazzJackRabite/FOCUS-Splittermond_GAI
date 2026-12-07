@@ -340,15 +340,15 @@
    "erscheinungsjahr": 2017,
    "regionalband": false,
    "datei": "grw.srp.json",
-   "sha256": "3d870339d261d06763165e98848d89d028cb36d80c21df490475bd56f3c9a535",
-   "bytes": 3168148,
+   "sha256": "c343b529f2714a3d33f894e9187973ccf1cf2e9497bc998b5d60841fb9f9efab",
+   "bytes": 3175236,
    "basis": true,
    "pflicht": true,
    "abhaengigkeiten": [],
    "optionale_pakete": [],
    "referenziert_pakete": [],
    "ladereihenfolge": 0,
-   "eintraege": 1558,
+   "eintraege": 1559,
    "nach_typ": {
     "abstammung": 17,
     "alchemikum": 14,
@@ -372,7 +372,7 @@
     "objektzustand": 3,
     "qualitaetspreis": 9,
     "rasse": 5,
-    "regel": 248,
+    "regel": 249,
     "ressource": 10,
     "ruestung": 10,
     "schild": 5,
@@ -387,7 +387,7 @@
     "zustand": 17
    },
    "nach_aktion": {
-    "neu": 1558
+    "neu": 1559
    }
   }
  ],

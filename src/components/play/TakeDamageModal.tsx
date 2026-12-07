@@ -106,13 +106,15 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
   const [schadensart, setSchadensart] = useState('');
   const resistenz = resistenzen.filter((r) => r.schadensart === schadensart);
   const resistenzSumme = resistenz.reduce((n, r) => n + r.wert, 0);
+  // Verwundbarkeit (Kreaturmerkmal, GRW S. 265): Schaden der Art vervielfacht, vor Abzug der Schadensreduktion
+  const faktor = resistenz.reduce((f, r) => f * (r.faktor ?? 1), 1);
   const [wuchtBonus, setWuchtBonus] = useState(0);
   const watt = wattiertMinderung(ruestungsMerkmale, wuchtBonus);
   const damageAfterSR = useMemo(() => {
-    const vor = Math.max(0, rawDamage - (watt?.minderung ?? 0) - resistenzSumme);
+    const vor = Math.max(0, rawDamage * faktor - (watt?.minderung ?? 0) - resistenzSumme);
     if (!applySR) return vor;
     return Math.max(0, vor - effectiveSR);
-  }, [rawDamage, applySR, effectiveSR, watt?.minderung, resistenzSumme]);
+  }, [rawDamage, applySR, effectiveSR, watt?.minderung, resistenzSumme, faktor]);
 
   const finalDamage = useMemo(() => {
     let dmg = damageAfterSR;
@@ -340,7 +342,8 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
                   <span className="font-bold text-gold uppercase tracking-wider">Schadensart:</span>
                   <Wahlknopf gewaehlt={!schadensart} className="text-xs" onClick={() => setSchadensart('')}>andere</Wahlknopf>
                   {arten.map((a) => <Wahlknopf key={a} gewaehlt={schadensart === a} className="text-xs" data-testid={`schadensart-${a}`} onClick={() => setSchadensart(a)}>{a}</Wahlknopf>)}
-                  {resistenzSumme > 0 && <span data-testid="resistenz">−{resistenzSumme} ({resistenz.map((r) => `${r.quelle} ${r.wert}`).join(', ')})</span>}
+                  {resistenzSumme > 0 && <span data-testid="resistenz">−{resistenzSumme} ({resistenz.filter((r) => r.wert).map((r) => `${r.quelle} ${r.wert}`).join(', ')})</span>}
+                  {faktor !== 1 && <span data-testid="schaden-faktor">×{faktor} ({resistenz.filter((r) => r.faktor).map((r) => r.quelle).join(', ')})</span>}
                 </div>
               )}
               {wattiertMinderung(ruestungsMerkmale, 1) && (

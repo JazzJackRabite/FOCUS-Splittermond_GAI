@@ -1,4 +1,5 @@
 import { erzwungeneWurfart } from '../../regelwerk/zustaende';
+import { KreaturContext } from '../../context/KreaturContext';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf, useEscape } from '../../fundament';
 import { Mondgabe } from './Mondgabe';
 import { CharacterContext } from '../../context/CharacterContext';
@@ -291,7 +292,9 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const [isCrit, setIsCrit] = useState<boolean>(false);
   const [rollTypeWahl, setRollType] = useState<RollType>('standard');
   // Angsterfüllt/Rasend erzwingen die Wurfart (Feld `wurfart` des Zustands, GRW S. 168)
-  const wurfZwang = useMemo(() => erzwungeneWurfart(conditions), [conditions]);
+  const kreatur = useContext(KreaturContext);
+  // Kreaturen ohne Taktiker würfeln nur Standardwürfe (GRW S. 263)
+  const wurfZwang = useMemo(() => erzwungeneWurfart(conditions) ?? (kreatur?.nurStandardwurf ? { art: 'standard' as const, zustand: kreatur.nurStandardwurf } : null), [conditions, kreatur]);
   const rollType: RollType = wurfZwang?.art ?? rollTypeWahl;
   const [isRolling, setIsRolling] = useState<boolean>(false);
   const [extraSPBonus, setExtraSPBonus] = useState<number>(0);
@@ -1142,7 +1145,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       </Wahlknopf>
                     ))}
                   </div>
-                  {wurfZwang && <p className="text-xs text-schaden mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : 'Risikowurf'} erlaubt.</p>}
+                  {wurfZwang && <p className="text-xs text-schaden mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : wurfZwang.art === 'risk' ? 'Risikowurf' : 'Standardwurf'} erlaubt.</p>}
                 </div>
 
                 {sperre && <p className="text-xs text-schaden" data-testid="zauber-sperre">{sperre}</p>}

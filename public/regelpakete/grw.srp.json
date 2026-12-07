@@ -19,7 +19,7 @@
  },
  "abhaengigkeiten": [],
  "statistik": {
-  "eintraege": 1558,
+  "eintraege": 1559,
   "nach_typ": {
    "abstammung": 17,
    "alchemikum": 14,
@@ -43,7 +43,7 @@
    "objektzustand": 3,
    "qualitaetspreis": 9,
    "rasse": 5,
-   "regel": 248,
+   "regel": 249,
    "ressource": 10,
    "ruestung": 10,
    "schild": 5,
@@ -58,7 +58,7 @@
    "zustand": 17
   },
   "nach_aktion": {
-   "neu": 1558
+   "neu": 1559
   }
  },
  "eintraege": [
@@ -66970,6 +66970,16 @@
     "hinweise": [
      "Ergänzt am 02.11.2026 (Monstermerkmale des Grundregelwerks als Verweisziel)."
     ],
+    "strukturiert": {
+     "licht_stufen_besser": 2,
+     "nicht_ab_stufe": 5,
+     "belege": [
+      {
+       "id": "grw:monstermerkmal:daemmersicht",
+       "text": "Die vorherrschenden Lichtverhältnisse gelten für es als um 2 Stufen verbessert, sofern nicht Finsternis herrscht."
+      }
+     ]
+    },
     "regelgruppe": "grw:monstermerkmal:daemmersicht"
    },
    "hinweise": [
@@ -66997,6 +67007,15 @@
     "hinweise": [
      "Ergänzt am 02.11.2026 (Monstermerkmale des Grundregelwerks als Verweisziel)."
     ],
+    "strukturiert": {
+     "keine_lichtabzuege": true,
+     "belege": [
+      {
+       "id": "grw:monstermerkmal:dunkelsicht",
+       "text": "Es erleidet niemals Abzüge durch mangelnde Lichtverhältnisse."
+      }
+     ]
+    },
     "regelgruppe": "grw:monstermerkmal:dunkelsicht"
    },
    "hinweise": [
@@ -67025,6 +67044,18 @@
      "Ergänzt am 02.11.2026 (Monstermerkmale des Grundregelwerks als Verweisziel)."
     ],
     "hat_stufe_oder_wert": true,
+    "strukturiert": {
+     "zustand_stufen_senken": {
+      "zustand": "grw:zustand:erschoepft",
+      "je_merkmalsstufe": 1
+     },
+     "belege": [
+      {
+       "id": "grw:monstermerkmal:erschoepfungsresistenz",
+       "text": "Der Zustand Erschöpft gilt als um so viele Stufen gesenkt, wie die Stufe des Merkmals beträgt."
+      }
+     ]
+    },
     "regelgruppe": "grw:monstermerkmal:erschoepfungsresistenz"
    },
    "hinweise": [
@@ -67079,6 +67110,26 @@
     "hinweise": [
      "Ergänzt am 02.11.2026 (Monstermerkmale des Grundregelwerks als Verweisziel)."
     ],
+    "strukturiert": {
+     "gesundheitsstufe_verloren_probe": {
+      "fertigkeit": "grw:fertigkeit:entschlossenheit",
+      "schwierigkeiten": [
+       15,
+       20,
+       25
+      ]
+     },
+     "belege": [
+      {
+       "id": "grw:monstermerkmal:feigling",
+       "text": "Jedes mal, wenn es eine Gesundheitsstufe verliert, muss es eine Entschlossenheit-Probe ablegen (Schwierigkeit 15 bei der ersten Stufe, 20 bei der zweiten, 25 bei der dritten und jeder weiteren)."
+      },
+      {
+       "id": "grw:monstermerkmal:feigling",
+       "text": "Bei Misslingen flieht das Wesen, sofern ihm dies möglich ist."
+      }
+     ]
+    },
     "regelgruppe": "grw:monstermerkmal:feigling"
    },
    "hinweise": [
@@ -67351,6 +67402,18 @@
     "hinweise": [
      "Ergänzt am 02.11.2026 (Monstermerkmale des Grundregelwerks als Verweisziel)."
     ],
+    "strukturiert": {
+     "konzentration_bonus": {
+      "fertigkeit": "grw:fertigkeit:entschlossenheit",
+      "wert": 3
+     },
+     "belege": [
+      {
+       "id": "grw:monstermerkmal:konzentrationsstaerke",
+       "text": "Es erhält einen Bonus in Höhe von 3 Punkten auf Entschlossenheit-Proben, wenn seine Konzentration (etwa beim Vorbereiten von Zaubern oder für den Erhalt kanalisierter Zauber) gestört wird."
+      }
+     ]
+    },
     "regelgruppe": "grw:monstermerkmal:konzentrationsstaerke"
    },
    "hinweise": [
@@ -67407,6 +67470,15 @@
     ],
     "parameter": "[Schadensart]",
     "hat_stufe_oder_wert": true,
+    "strukturiert": {
+     "schaden_gesenkt_je_merkmalsstufe": 1,
+     "belege": [
+      {
+       "id": "grw:monstermerkmal:resistenz-gegen",
+       "text": "Wird es von einer entsprechenden Schadensart (etwa Feuerschaden oder Lichtschaden) betroffen, gilt dieser als um so viele Punkte gesenkt, wie die Stufe des Merkmals beträgt."
+      }
+     ]
+    },
     "regelgruppe": "grw:monstermerkmal:resistenz-gegen"
    },
    "hinweise": [
@@ -67434,6 +67506,15 @@
     "hinweise": [
      "Ergänzt am 02.11.2026 (Monstermerkmale des Grundregelwerks als Verweisziel)."
     ],
+    "strukturiert": {
+     "keine_wundabzuege": true,
+     "belege": [
+      {
+       "id": "grw:monstermerkmal:schmerzimmunitaet",
+       "text": "Es erleidet keinerlei Wundabzüge."
+      }
+     ]
+    },
     "regelgruppe": "grw:monstermerkmal:schmerzimmunitaet"
    },
    "hinweise": [
@@ -67460,7 +67541,16 @@
     "beschreibung": "Schmerzen können dem Wesen wenig anhaben. Wundabzüge (siehe S. 172) sind für ihn stets um 1 Punkt verringert.",
     "hinweise": [
      "Ergänzt am 02.11.2026 (Monstermerkmale des Grundregelwerks als Verweisziel)."
-    ]
+    ],
+    "strukturiert": {
+     "wundabzug_minderung": 1,
+     "belege": [
+      {
+       "id": "grw:monstermerkmal:schmerzresistenz",
+       "text": "Wundabzüge (siehe S. 172) sind für ihn stets um 1 Punkt verringert."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 02.11.2026 (Monstermerkmale des Grundregelwerks als Verweisziel)."
@@ -67519,6 +67609,15 @@
     "hinweise": [
      "Ergänzt am 02.11.2026 (Monstermerkmale des Grundregelwerks als Verweisziel)."
     ],
+    "strukturiert": {
+     "risiko_und_sicherheitswurf": true,
+     "belege": [
+      {
+       "id": "grw:monstermerkmal:taktiker",
+       "text": "Das Wesen ist in der Lage, Risiko- und Sicherheitswürfe einzusetzen."
+      }
+     ]
+    },
     "regelgruppe": "grw:monstermerkmal:taktiker"
    },
    "hinweise": [
@@ -67599,6 +67698,20 @@
      "Ergänzt am 02.11.2026 (Monstermerkmale des Grundregelwerks als Verweisziel)."
     ],
     "parameter": "[Schadensart]",
+    "strukturiert": {
+     "schaden_faktor": 2,
+     "vor_schadensreduktion": true,
+     "belege": [
+      {
+       "id": "grw:monstermerkmal:verwundbarkeit-gegen",
+       "text": "Erhält es Schadenspunkte dieser bestimmten Art (etwa durch Feuerschaden oder Lichtschaden), werden sie verdoppelt."
+      },
+      {
+       "id": "grw:monstermerkmal:verwundbarkeit-gegen",
+       "text": "Diese Verdopplung geschieht vor Abzug der Schadensreduktion."
+      }
+     ]
+    },
     "regelgruppe": "grw:monstermerkmal:verwundbarkeit-gegen"
    },
    "hinweise": [
@@ -91455,6 +91568,42 @@
    "hinweise": [
     "Ergänzt am 02.11.2026 (Regeltexte zu Zuständen, Sprachen und Währung).",
     "Die einzelnen Sprachen stehen in der Kategorie „sprachen“."
+   ]
+  },
+  {
+   "id": "grw:regel:welt-regeln:erlaeuterung-der-werteangaben",
+   "typ": "regel",
+   "aktion": "neu",
+   "name": "Erläuterung der Werteangaben",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     263
+    ],
+    "pdf_seiten": [
+     264
+    ],
+    "alt_id": null,
+    "kategorie_in_datenbank": "welt_regeln"
+   },
+   "daten": {
+    "text": "Erläuterung der Werteangaben Die Beschreibungen aller Gegner und Monster sind nach dem gleichen Schema aufgebaut. Nach einer kurzen Beschreibung der Kreatur werden die wertetechnischen Angaben in einem Kasten aufgelistet. Diese folgen dem größtenteils üblichen Muster, das auch von Abenteurern bekannt ist. Bei den angegebenen Fertigkeiten ist dabei zu beachten, dass hier stets der komplette Fertigkeitswert inklusive der Attributsboni und eventueller anderer Boni angegeben ist. Bei den Fertigkeiten, Meisterschaften und Zaubern werden nur jene genannt, die für die Interaktion mit dem Wesen möglicherweise bedeutsam sind. Weitere passende Meisterschaften oder Zauber können vom Spielleiter nach eigenem Ermessen hinzugefügt werden. Sollten Meisterschaften nur feste Boni auf Fertigkeitswerte oder abgeleitete Werte verleihen, sind diese mit einem Sternchen (*) markiert und bereits eingerechnet (dies gilt auch für bereits eingerechnete Auswirkungen von Merkmalen von Waffen; die Beschreibungen der Waffenmerkmale finden Sie auf S. 186). Bei Meisterschaften, für die eigentlich Fertigkeitspunkte benötigt würden, ist bei den Gegnern und Monstern meist eine feste Schwierigkeit angegeben. Zwei Besonderheiten von Gegnern und Monstern sind der Typus und die Merkmale. Der Typus bezeichnet zusammenfassende Schlagworte, die ähnliche Arten von Wesen klassifizieren. Diese können etwa für bestimmte Zauber und Meisterschaften von Relevanz sein. Ein Wesen kann auch mehrere Typen besitzen (und mitunter sind bestimmte Typen sogar nur Unterteilungen von anderen Typen). Die Merkmale hingegen sind spezielle Eigenschaften von Gegnern, ähnlich den Stärken bei Abenteurern. Sie können aber auch spezielle Einschränkungen darstellen. Die Merkmale werden im Folgenden näher erläutert. Bitte beachten Sie, dass Kreaturen üblicherweise keine Risiko- und Sicherheitswürfe einsetzen, es sei denn, sie besitzen das Merkmal Taktiker. Der Monstergrad ist eine grobe Klassifizierung der Gegner und Monster, an der Sie sich als Spielleiter orientieren können, um die Herausforderungen für ihre Spielgruppe festzulegen. Mehr zum Monstergrad erfahren Sie auf Seite 265 Bei manchen Kreaturen und Gegnern ist zusätzlich Beute angegeben. Dabei handelt es sich um Gegenstände und Körperteile, die sich bei passenden Händlern in Geld umsetzen lassen. In Klammern ist dabei stets der Preis angegeben – dieser gilt jedoch nur beim Verkauf an interessierte Käufer. Sollte nur an Zwischenhändler verkauft werden, kann der Spielleiter den Erlös entsprechend bis auf die Hälfte reduzieren. Mitunter ist darüber hinaus eine Probe angegeben, die zur Verarbeitung und",
+    "regelbereich": "welt_regeln",
+    "hinweise": [
+     "Ergänzt am 07.12.2026 aus GRW S. 263 (im Datenbestand fehlend)."
+    ],
+    "strukturiert": {
+     "kreaturen_nur_standardwurf": true,
+     "belege": [
+      {
+       "id": "grw:regel:welt-regeln:erlaeuterung-der-werteangaben",
+       "text": "Bitte beachten Sie, dass Kreaturen üblicherweise keine Risiko- und Sicherheitswürfe einsetzen, es sei denn, sie besitzen das Merkmal Taktiker."
+      }
+     ]
+    }
+   },
+   "hinweise": [
+    "Ergänzt am 07.12.2026 aus GRW S. 263 (im Datenbestand fehlend)."
    ]
   },
   {

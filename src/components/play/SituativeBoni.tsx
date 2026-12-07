@@ -2,6 +2,7 @@ import { Auswahl, Wahlknopf } from '../../fundament';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { CharacterContext } from '../../context/CharacterContext';
+import { KreaturContext } from '../../context/KreaturContext';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { bausteineAktiv, reliktSchwerpunktBoni } from '../../regelwerk/relikte';
 import { grwFertigkeitsattribute, schwerpunktBonusJe } from '../../regelwerk/grwListen';
@@ -33,6 +34,8 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
   const vorgemerkt = ctx?.state?.playState?.vorgemerkteBoni;
   const umgebung = heldCtx?.state?.playState?.umgebung;
   const zustaende = heldCtx?.state?.playState?.conditions;
+  // würfelt eine Kreatur (Begleiter): ihre Merkmale statt der Stärken des Helden (GRW S. 264–265)
+  const kreatur = useContext(KreaturContext);
   const boni = useMemo(() => {
     const k = aktiverKatalog();
     const aus = k && liste ? situativeBoni(k, liste, art, fertigkeit, attribute) : [];
@@ -55,8 +58,8 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
     const um: (SituativerBonus & { auto?: boolean })[] = [];
     if (umgebung && art !== 'abwehr') {
       const lq = sonderlagen(k).quellen;
-      const lv = ctx?.state ? lichtVerbesserung(ctx.state, k) : null;
-      const l = wirksameLichtstufe(umgebung, k, lv);
+      const lv = kreatur ? kreatur.licht : ctx?.state ? lichtVerbesserung(ctx.state, k) : null;
+      const l = kreatur?.keineLichtabzuege ? null : wirksameLichtstufe(umgebung, k, lv);
       // Geblendet: Zustand und Licht zusammen höchstens −12 (Feld `mit_licht_hoechstens`, GRW S. 168)
       const sg = l && l.modifikator < 0 ? sichtObergrenze(zustaende ?? [], k) : null;
       const licht = l ? (sg ? Math.min(0, Math.max(l.modifikator, sg.grenze - sg.zustandsMalus)) : l.modifikator) : 0;
@@ -77,8 +80,13 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
       .filter((b) => !b.fertigkeiten.length || b.fertigkeiten.some((f) => norm(f) === norm(fertigkeit)))
       .map((b) => ({ id: `vorgemerkt:${b.id}`, quelle: b.quelle, wert: b.wert, text: b.wert > 0 ? `+${b.wert}` : String(b.wert), auto: b.wert < 0,
         bedingung: [b.bedingung, DAUER[b.dauer]].filter(Boolean).join('; '), beleg: b.quelle }));
-    return [...aus, ...rel, ...sp, ...um, ...gkB, ...vb] as SituativerBonus[];
-  }, [vorgemerkt, gk, liste, art, fertigkeit, attribute, relikte, inventar, masteries, umgebung, zustaende, attributeDesWurfs?.join(','), ctx?.state?.strengthsList]);
+    // Konzentrationsstärke der Kreatur: Bonus auf Entschlossenheit, wenn die Konzentration gestört wird
+    const kz: SituativerBonus[] = [];
+    const kon = kreatur?.konzentration;
+    if (kon && norm(fertigkeit).endsWith(norm(kon.fertigkeit))) kz.push({ id: 'kreatur:konzentration', quelle: kon.quelle, wert: kon.wert, text: `+${kon.wert}`,
+      bedingung: 'wenn die Konzentration gestört wird', beleg: kon.quelle });
+    return [...aus, ...rel, ...sp, ...um, ...gkB, ...vb, ...kz] as SituativerBonus[];
+  }, [vorgemerkt, gk, liste, art, fertigkeit, attribute, relikte, inventar, masteries, umgebung, zustaende, attributeDesWurfs?.join(','), ctx?.state?.strengthsList, kreatur]);
   const autoIds = boni.filter((b) => (b as { auto?: boolean }).auto).map((b) => b.id).join('|');
   const [gewaehlt, setGewaehlt] = useState<Set<string>>(() => new Set(autoIds ? autoIds.split('|') : []));
   useEffect(() => { if (autoIds) setGewaehlt((g) => new Set([...g, ...autoIds.split('|')])); }, [autoIds]);

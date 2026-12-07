@@ -200,7 +200,7 @@ export function parierBehinderung(merkmalText: string | undefined, k: Katalog | 
 }
 
 // ---------------------------------------------------------------- Schadensarten (GRW S. 175)
-export interface Resistenz { schadensart: string; wert: number; quelle: string }
+export interface Resistenz { schadensart: string; wert: number; quelle: string; /** Verwundbarkeit: Schaden dieser Art vervielfacht, vor der Schadensreduktion */ faktor?: number }
 /** Senkungen des Schadens einer Art aus Stärken und Meisterschaften (Wirkung `schaden_gesenkt` mit `schadensart`) */
 export function schadensResistenzen(wirkungen: CharakterWirkung[] | undefined): Resistenz[] {
   return (wirkungen ?? []).filter((w) => w.wirkung.art === 'schaden_gesenkt' && typeof w.wirkung.wert === 'number' && w.wirkung.schadensart)
