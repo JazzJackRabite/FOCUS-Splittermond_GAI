@@ -1913,3 +1913,15 @@ Kanalisierte Zauber nach GRW S. 195–196 (Regel „Kanalisierte Zauber“ jetzt
 Immunitäten der Kreaturen (GRW S. 264): Betäubungsimmunität (Bewusstlos, Schlafend) und Körperlos (Blutend, Fallschaden) –
 solche Zustände sind bei Begleitern nicht wählbar und wirken nicht; Giftimmunität wird angezeigt.
 Tests: kanalisiert.test.tsx (5).
+
+## Stand 88 (09.12.2026): Meisterschaften beim Angriff, mehrere Ziele
+
+- Meisterschaften der Fertigkeit, mit der angegriffen wird, wirken im Angriffsdialog (Daten in `strukturiert` bzw.
+  `wirkungen_strukturiert`): Unerbittlich verleiht Scharf 2 bzw. 3 oder erhöht ein vorhandenes Scharf um 1 bzw. 2 (nur Nahkampf);
+  Gezielte Treffer / Gezielte Schüsse ignorieren Schadensreduktion im Schadenswurf (Gezielte Schüsse II insgesamt 3, nicht
+  zusätzlich zu I); Belagerungsschütze lässt die Deckung eine Stufe niedriger zählen.
+- Mehrere Ziele (GRW S. 160): Bei einem Manöver mit weiteren Zielen (z. B. Rundumschlag) wählt man, wie viele weitere Ziele
+  getroffen wurden; EG für die übrigen Meisterschafts-Manöver und für freie Manöver zählen dann je Ziel
+  (`manoever_regeln.mehrere_ziele`).
+Offen: Kampf mit zwei Waffen (abwechselnde Angriffe, halbierte WGS) und Kampf gegen Kolosse hängen an der Tickleiste.
+Tests: kampfmeisterschaften.test.ts (5).

@@ -41,6 +41,7 @@ import {
   manoeverRegeln,
   wuchtangriffJeEg,
   kombiniereManoever,
+  egBeiMehrerenZielen,
   manoeverHinzufuegbar,
   type AngreiferWerte,
   type CombatManeuver,
@@ -147,6 +148,7 @@ import { erfolgsgrade, wurfgrenzen } from '../../regelwerk/proben';
 import { grundreichweiteVon, ignoriertSituation, kampfsituationen, positionsModifikator, positionsNamen, reichweitenEg, sonderlagen, vorbereitungsBonus } from '../../regelwerk/kampflage';
 import { liegtLautZustaenden } from '../../regelwerk/zustandswerte';
 import { meisterschaftsIdsVon, merkmalSchaden, waffenMerkmale } from '../../regelwerk/merkmale';
+import { deckungWeniger, merkmaleDurchMeisterschaften, srIgnorierenDurchMeisterschaften } from '../../regelwerk/kampfmeisterschaften';
 import { KAMPFPOSITION_LIEGEND } from '../../regelwerk/zustaende';
 
 
@@ -204,8 +206,14 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const nahkampf = isMeleeWeapon(skillName, weapon.category);
   const wuchtJeEg = useMemo(() => wuchtangriffJeEg(weapon.attributes), [weapon.attributes]);
   // Merkmale der Waffe aus den Paketen (GRW S. 186, Grimoires)
-  const merkmalListe = useMemo(() => waffenMerkmale(weapon.attributes), [weapon.attributes]);
   const meisterschaftIds = useMemo(() => meisterschaftsIdsVon(characterMasteries), [characterMasteries]);
+  // Meisterschaften, die Merkmale der Waffe verleihen oder erhöhen (z. B. Scharf), SR ignorieren, Deckung senken (Paket)
+  const merkmalAusMs = useMemo(() => merkmaleDurchMeisterschaften(waffenMerkmale(weapon.attributes),
+    { fertigkeit: skillName, nahkampf: isMeleeWeapon(skillName, weapon.category), schaden: weapon.damage, meisterschaftIds }),
+  [weapon.attributes, weapon.damage, weapon.category, skillName, meisterschaftIds]);
+  const merkmalListe = merkmalAusMs.merkmale;
+  const srMs = useMemo(() => srIgnorierenDurchMeisterschaften(skillName, meisterschaftIds), [skillName, meisterschaftIds]);
+  const deckungMs = useMemo(() => deckungWeniger(skillName, meisterschaftIds), [skillName, meisterschaftIds]);
   const [merkmalLage, setMerkmalLage] = useState<{ zweihaendig: boolean; beritten: boolean; ziel_ruestung_ohne_primitiv: boolean }>({ zweihaendig: false, beritten: false, ziel_ruestung_ohne_primitiv: false });
   const mkSchaden = useMemo(() => merkmalSchaden(merkmalListe, {
     zweihaendig: merkmalLage.zweihaendig, beritten: merkmalLage.beritten, zielRuestungOhnePrimitiv: merkmalLage.ziel_ruestung_ohne_primitiv, meisterschaftIds,
@@ -219,6 +227,10 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     setGewaehlteManoever((g) => (g.every((m) => availableManeuvers.some((a) => a.id === m.id)) ? g : g.filter((m) => availableManeuvers.some((a) => a.id === m.id))));
   }, [availableManeuvers]);
   const kombi = useMemo(() => kombiniereManoever(gewaehlteManoever, regeln), [gewaehlteManoever, regeln]);
+  // Weitere Ziele (z. B. Rundumschlag): EG für die übrigen Manöver je Ziel getrennt (GRW S. 160)
+  const weitereZieleMax = kombi.manoever.reduce((n, m) => n + (m.zusaetzlicheZiele ?? 0), 0);
+  const [weitereZiele, setWeitereZiele] = useState(0);
+  const ziele = 1 + Math.min(weitereZiele, weitereZieleMax);
   const schildId = useMemo(() => schildManoever(kombi.manoever.map((m) => m.regelId)), [kombi.manoever]);
   const [schildHaerte, setSchildHaerte] = useState(0);
   const [schildAngeschlagen, setSchildAngeschlagen] = useState(false);
@@ -288,7 +300,10 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     return t;
   }, [eigenePosition, zielPosition, art, weapon.name, lage, taktischeVorteile, nahkampf, ueberzahl, vorbereitungTicks, kampfgetuemmel, scharfschuetze]);
   const situationPresetBonus = lageTeile.reduce((s, t) => s + t.wert, 0);
-  const egDeckung = !nahkampf && lage.deckung && deckung !== 'keine' ? lage.deckung[deckung] : 0;
+  // Belagerungsschütze u. ä.: Deckung zählt Stufen niedriger (keine < leicht < schwer)
+  const DECKUNGEN = ['keine', 'leicht', 'schwer'] as const;
+  const deckungWirksam = DECKUNGEN[Math.max(0, DECKUNGEN.indexOf(deckung) - (nahkampf ? 0 : deckungMs.stufen))];
+  const egDeckung = !nahkampf && lage.deckung && deckungWirksam !== 'keine' ? lage.deckung[deckungWirksam] : 0;
   const grundreichweite = nahkampf ? 0 : grundreichweiteVon(weapon.range);
   const reichweite = useMemo(
     () => reichweitenEg(Number(entfernung.replace(',', '.')) || 0, grundreichweite, nahkampf ? undefined : lage.reichweite),
@@ -406,7 +421,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const [patzerErgebnis, setPatzerErgebnis] = useState<PatzerErgebnis | null>(null);
   const totalEgAvailable = Math.max(0, egGesamt - egReichweite - egDeckung);
   // Jedes angesagte Meisterschafts-Manöver kostet EG; reichen sie nicht, ist es ein Streiftreffer und alle EG verfallen
-  const manoeverKosten = kombi.egKosten;
+  const manoeverKosten = ziele > 1 ? egBeiMehrerenZielen(kombi.manoever, ziele, 0, regeln).meisterschaft : kombi.egKosten;
   const streiftreffer = trifft && totalEgAvailable < manoeverKosten;
   const freieEg = streiftreffer ? 0 : Math.max(0, totalEgAvailable - manoeverKosten);
   // Streiftreffer: Schaden senken oder stattdessen selbst Betäubungsschaden nehmen; ohne Schaden nur Betäubung (GRW S. 161)
@@ -414,7 +429,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const streifOhneSchaden = kombi.damageMultiplier === 0;
   const streifBetaeubung = streiftreffer && (streifBetaeubungGewaehlt || streifOhneSchaden);
   const streifBetaeubungPunkte = streifBetaeubung ? kombi.angesagt * regeln.streiftrefferBetaeubung : 0;
-  const totalEgAllocated = egDamageSpent + egStoerendSpent + (betaeubungsschlag ? (betaeubung?.eg ?? 1) : 0) + egManoeverExtra;
+  const totalEgAllocated = egBeiMehrerenZielen(kombi.manoever, ziele, egDamageSpent + egStoerendSpent + (betaeubungsschlag ? (betaeubung?.eg ?? 1) : 0), regeln).frei + egManoeverExtra;
   const remainingEG = Math.max(0, freieEg - totalEgAllocated);
   // Nach dem Wurf ist nichts vorbelegt: Die Spieler verteilen die EG selbst; vor dem Schadenswurf fragt der Dialog nach.
   const [egNachfrage, setEgNachfrage] = useState(false);
@@ -520,6 +535,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
       egBonusDamage: egBonus + extraSpellDmg,
       damageMultiplier: kombi.damageMultiplier,
       targetArmorReduction: targetArmor,
+      // Meisterschaften der Fertigkeit, die Schadensreduktion ignorieren (zählt zusätzlich zu Merkmalen, GRW S. 95–101)
+      armorPenetrationEG: srMs.wert,
       maneuverConditions: streiftreffer ? [] : kombi.zustaende,
       stunDamage: betaeubungsschlag && !streiftreffer,
       streiftrefferAbzug: streiftreffer && !streifBetaeubung ? kombi.angesagt * regeln.streiftrefferSchaden : 0,
@@ -784,6 +801,13 @@ export const AttackModal: React.FC<AttackModalProps> = ({
               </div>
             )}
 
+            {(merkmalAusMs.posten.length > 0 || srMs.wert > 0 || (deckungMs.stufen > 0 && !nahkampf)) && (
+              <ul className="text-xs text-leise list-disc pl-4" data-testid="angriff-meisterschaften">
+                {merkmalAusMs.posten.map((t) => <li key={t}>{t}</li>)}
+                {srMs.wert > 0 && <li>{srMs.quellen.join(', ')}: {srMs.wert} SR ignoriert</li>}
+                {deckungMs.stufen > 0 && !nahkampf && <li>{deckungMs.quelle}: Deckung zählt {deckungMs.stufen} Stufe niedriger</li>}
+              </ul>
+            )}
             {merkmalListe.length > 0 && (
               <div className="pt-2 border-t border-rahmen space-y-2 text-xs" data-testid="waffenmerkmale">
                 <div className="text-leise">Merkmale der Waffe</div>
@@ -985,6 +1009,17 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     {m.hoechstensGk && <span> Nur gegen Ziele bis Größenklasse {m.hoechstensGk}.</span>}
                   </div>
                 ))}
+                {weitereZieleMax > 0 && (
+                  <div className="flex flex-wrap items-center gap-1" data-testid="weitere-ziele">
+                    <span className="text-leise">Weitere Ziele getroffen:</span>
+                    {Array.from({ length: weitereZieleMax + 1 }, (_, n) => (
+                      <Wahlknopf key={n} gewaehlt={Math.min(weitereZiele, weitereZieleMax) === n} className="text-xs" onClick={() => setWeitereZiele(n)}>{n}</Wahlknopf>
+                    ))}
+                    {ziele > 1 && regeln.mehrereZiele.egJeZiel && (
+                      <span className="text-leise">– EG für weitere Manöver je Ziel ({ziele}×), Meisterschafts-Manöver dabei einmal je Gegner (GRW S. 160)</span>
+                    )}
+                  </div>
+                )}
                 {kombi.angesagt > 1 && (
                   <div data-testid="manoever-kombination">
                     Zusammen: {kombi.egKosten} EG, gegen {WIDERSTAND_TEXT[kombi.widerstand]}

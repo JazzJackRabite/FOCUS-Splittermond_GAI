@@ -27623,6 +27623,30 @@
     "schwelle": 2,
     "manoever": false,
     "beschreibung": "Angriffe des Abenteurers richten beim Gegner zuverlässig hohen Schaden an. Seine Nahkampfangriffe mit Kettenwaffen erhalten das Merkmal Scharf 2 bei allen Waffen mit mehreren Schadenswürfeln und Scharf 3 bei Waffen mit nur einem Schadenswürfel. Hat die Waffe bereits das Merkmal Scharf, erhöht es sich um 1 bzw. 2 Punkte.",
+    "strukturiert": {
+     "merkmal_erhoehen": {
+      "merkmal": "grw:merkmal:scharf",
+      "nur_nahkampf": true,
+      "ohne": {
+       "mehrere_wuerfel": 2,
+       "ein_wuerfel": 3
+      },
+      "plus": {
+       "mehrere_wuerfel": 1,
+       "ein_wuerfel": 2
+      }
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:kettenwaffen:unerbittlich",
+       "text": "Seine Nahkampfangriffe mit Kettenwaffen erhalten das Merkmal Scharf 2 bei allen Waffen mit mehreren Schadenswürfeln und Scharf 3 bei Waffen mit nur einem Schadenswürfel."
+      },
+      {
+       "id": "grw:meisterschaft:kettenwaffen:unerbittlich",
+       "text": "Hat die Waffe bereits das Merkmal Scharf, erhöht es sich um 1 bzw. 2 Punkte."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 2,
@@ -30286,6 +30310,15 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Für den Abenteurer zählt die Deckung von Zielen, die er mit Schusswaffen angreift, um eine Stufe niedriger.",
+    "strukturiert": {
+     "deckung_stufen_weniger": 1,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schusswaffen:belagerungsschuetze",
+       "text": "Für den Abenteurer zählt die Deckung von Zielen, die er mit Schusswaffen angreift, um eine Stufe niedriger."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -30361,6 +30394,15 @@
       "hat": "grw:meisterschaft:schusswaffen:gezielte-schuesse-i",
       "text": "Gezielte Schüsse I"
      }
+    },
+    "strukturiert": {
+     "sr_ignorieren_insgesamt": true,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schusswaffen:gezielte-schuesse-ii",
+       "text": "Die präzisen Schusswaffen-Fernkampfangriffe des Abenteurers erlauben es ihm, bis zu insgesamt 3 Punkte Schadensreduktion beim Gegner zu ignorieren."
+      }
+     ]
     },
     "wirkungen_strukturiert": [
      {
@@ -85382,6 +85424,10 @@
       "schadenseinschraenkung_gilt_fuer_angriff": true,
       "je_manoever_einmal": true
      },
+     "mehrere_ziele": {
+      "eg_je_ziel": true,
+      "meisterschaftsmanoever_je_gegner": true
+     },
      "belege": [
       "Der Effekt solcher Manöver tritt nur dann ein, wenn für jedes angesagte Manöver 1 Erfolgsgrad erzielt und verwendet wird",
       "muss der Kämpfer seinen verursachten Schaden um 2 Punkte für jedes angesagte Manöver senken",
@@ -85392,7 +85438,10 @@
       "um die Entschlossenheit-Probe seines Gegners gegen die Unterbrechung (siehe S. 167) jeweils um zusätzliche 3 Punkte zu erschweren",
       "Es können mehrere Manöver gleichzeitig genutzt werden, sofern sie sich in der Kampfsituation glaubwürdig kombinieren lassen und alle Manöver gegen denselben Widerstandswert gehen",
       "Sollten in einer Kombination Manöver angewendet werden, die Einschränkungen in Bezug auf Schaden haben (also etwa den Schaden halbieren), gilt dies für alle Manöver bzw. den gesamten Angriff",
-      "Jedes Meisterschafts-Manöver kann nur einmal pro Nahkampfangriff gegen denselben Gegner eingesetzt werden"
+      "Jedes Meisterschafts-Manöver kann nur einmal pro Nahkampfangriff gegen denselben Gegner eingesetzt werden",
+      "Richtet sich ein Nahkampfangriff gegen mehrere Ziele, müssen Erfolgsgrade für freie Manöver für jedes Ziel getrennt erbracht werden, sofern nichts explizit anderes gesagt wird.",
+      "Richtet sich ein Nahkampfangriff gegen mehrere Ziele, müssen Erfolgsgrade für Meisterschafts-Manöver auch für jedes Ziel getrennt erbracht werden.",
+      "Allerdings ist es in diesen Fällen möglich, auch ein Meisterschafts-Manöver mehrfach einzusetzen und zwar einmal für jeden Gegner."
      ]
     },
     "kampfsituationen": {

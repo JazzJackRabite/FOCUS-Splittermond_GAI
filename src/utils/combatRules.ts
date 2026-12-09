@@ -149,6 +149,8 @@ export interface ManoeverRegeln {
   freie: FreiesManoever[];
   /** Kombination mehrerer Meisterschafts-Manöver (GRW S. 161); ohne Paket nur ein Manöver je Angriff */
   kombination: { mehrere: boolean; gleicherWiderstand: boolean; schadenFuerAngriff: boolean; jeManoeverEinmal: boolean };
+  /** Angriff gegen mehrere Ziele (GRW S. 160): EG für Manöver je Ziel getrennt, Meisterschafts-Manöver einmal je Gegner */
+  mehrereZiele: { egJeZiel: boolean; meisterschaftJeGegner: boolean };
   quelle: string;
 }
 
@@ -166,6 +168,7 @@ export function manoeverRegeln(k: Katalog | null = aktiverKatalog()): ManoeverRe
       schadenFuerAngriff: r?.kombination?.schadenseinschraenkung_gilt_fuer_angriff ?? true,
       jeManoeverEinmal: r?.kombination?.je_manoever_einmal ?? true,
     },
+    mehrereZiele: { egJeZiel: !!r?.mehrere_ziele?.eg_je_ziel, meisterschaftJeGegner: !!r?.mehrere_ziele?.meisterschaftsmanoever_je_gegner },
     quelle: 'GRW S. 161',
   };
 }
@@ -186,6 +189,19 @@ export function wuchtangriffJeEg(waffenMerkmale: string | undefined, k: Katalog 
     }
   }
   return grund;
+}
+
+/**
+ * EG-Kosten bei mehreren Zielen (GRW S. 160): Manöver, die selbst weitere Ziele treffen, zählen einmal; alle übrigen Manöver je Ziel.
+ * Freie Manöver ebenso je Ziel (`freieEg` = EG für ein Ziel).
+ */
+export function egBeiMehrerenZielen(manoever: CombatManeuver[], ziele: number, freieEg: number, regeln: ManoeverRegeln = manoeverRegeln()): { meisterschaft: number; frei: number } {
+  const n = regeln.mehrereZiele.egJeZiel ? Math.max(1, ziele) : 1;
+  const meister = manoever.filter((m) => m.type === 'mastery');
+  return {
+    meisterschaft: meister.reduce((s, m) => s + (m.egCost ?? 0) * (m.zusaetzlicheZiele ? 1 : n), 0),
+    frei: freieEg * n,
+  };
 }
 
 /** Mehrere angesagte Meisterschafts-Manöver zu einem Angriff zusammengefasst (GRW S. 161) */
