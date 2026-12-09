@@ -1901,3 +1901,15 @@ Schaden, Ausrüstung bis Last 6, Geste und Formel fehlen, Mondzeichen bleibt, Op
   Spielleitung markiert.
 Offen: Die Werte der Optionalregel stehen auf der Karte, ersetzen aber nicht die Werte auf dem Bogen und in den Würfeldialogen.
 Tests: tiergestalt.test.tsx (9).
+
+## Stand 87 (09.12.2026): Kanalisierte Zauber, Immunitäten der Kreaturen
+
+Kanalisierte Zauber nach GRW S. 195–196 (Regel „Kanalisierte Zauber“ jetzt mit `strukturiert`):
+- Wirkungsweite je Zauber MYS + 10 m in der Übersicht der kanalisierten Zauber.
+- Erreicht der Held Verletzt, Schwer verletzt oder Todgeweiht, während Zauber kanalisiert sind, erscheint die Probe auf
+  Entschlossenheit gegen 15 (Gelingen: 1 Zauber + 1 je EG bleiben; Misslingen: alle enden) mit Würfelknopf.
+- Mit Schlafend oder Bewusstlos: Hinweis und „Alle beenden“.
+- Im Zauberdialog: Hinweis, wenn derselbe Zauber schon kanalisiert ist (keine Stapelung auf dasselbe Ziel).
+Immunitäten der Kreaturen (GRW S. 264): Betäubungsimmunität (Bewusstlos, Schlafend) und Körperlos (Blutend, Fallschaden) –
+solche Zustände sind bei Begleitern nicht wählbar und wirken nicht; Giftimmunität wird angezeigt.
+Tests: kanalisiert.test.tsx (5).

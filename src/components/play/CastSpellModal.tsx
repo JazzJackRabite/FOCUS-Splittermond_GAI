@@ -68,6 +68,7 @@ import { kampfsituationen, positionsModifikator, positionsNamen, positionsQuelle
 import { affinitaet, handwerkQuelle } from '../../regelwerk/handwerk';
 import { gesteFormelMalus, herausragendFokusSparen, patzerSenkung } from '../../regelwerk/zaubervorgang';
 import { tiergestaltRegeln } from '../../regelwerk/tiergestalt';
+import { kanalRegeln } from '../../regelwerk/kanalisiert';
 import { zauberSperre } from '../../regelwerk/spieltisch';
 import { regelverstoss } from '../../fundament/hausregeln';
 
@@ -1115,6 +1116,11 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                     {[0, ...Array.from({ length: aff.max - aff.min + 1 }, (_, i) => aff.min + i)].map((n) => (
                       <Wahlknopf key={n} gewaehlt={affinitaetMod === n} className="text-xs" onClick={() => setAffinitaetMod(n)}>{n ? `+${n}` : '–'}</Wahlknopf>
                     ))}
+                  </div>
+                )}
+                {grundkosten.isChanneled && kanalRegeln()?.keineStapelung && !!tierHeld?.state.playState.channeledSpells?.some((z) => z.name === spell.name) && (
+                  <div className="text-xs text-leise" data-testid="zauber-keine-stapelung">
+                    {spell.name} ist schon kanalisiert: auf dasselbe Ziel wirkt nur der Zauber mit den meisten Erfolgsgraden ({kanalRegeln()!.quelle}).
                   </div>
                 )}
                 {!spell.probeFertigkeit && gesteFormelMalus(false, false) !== null && (

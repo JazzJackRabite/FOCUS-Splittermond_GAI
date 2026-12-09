@@ -1,3 +1,4 @@
+import { KanalHinweis } from './KanalHinweis';
 import { heiltraenke, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
 import { fokusDurchZustaende, mitZustaenden, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
 import { alchemikaGrenze, gswImGelaende, schadensResistenzen } from '../../regelwerk/spieltisch';
@@ -1056,11 +1057,13 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 ) : (
                   <div className="text-[11px] text-leise italic">Keine kanalisierten Zauber aktiv</div>
                 )}
+                <KanalHinweis />
               </div>
             </div>
           ) : (
             /* ── Volle Ansicht für Tab Kampf & Magie ── */
             <>
+              <KanalHinweis />
               {/* Focus slot visualization */}
               {maxFO > 0 && (
                 <div className="space-y-2">

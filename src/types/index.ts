@@ -173,6 +173,8 @@ export interface PlayState {
   segenRegenerationen?: number;
   /** laufende erweiterte Proben (GRW S. 19–21): Fortschrittspunkte über mehrere Proben */
   erweiterteProben?: ErweiterteProbe[];
+  /** Gesundheitsstufen erreicht, während Zauber kanalisiert waren: Probe auf Entschlossenheit offen (GRW S. 195) */
+  kanalProbe?: string[];
   /** Tiergestalt (GRW S. 218): Wesen, Zauber, Schaden der Tiergestalt; Schaden des Helden ruht bis zur Rückverwandlung */
   tiergestalt?: { gestalt: string; zauber: string; zustand: { schaden?: number; betaeubung?: number; kanalisiert?: number }; optional?: boolean };
   /** wirkende Gifte (GRW S. 175–176): eingetragene Zustandsstufen, damit ein Gegengift sie aufheben kann */
@@ -444,6 +446,7 @@ export type CharacterAction =
   | { type: 'SET_RACE'; payload: { race: string; racialStrengths: ItemEntry[]; keptStrengths: ItemEntry[] } }
   | { type: 'SET_MOON_SIGN'; payload: string }
   | { type: 'SET_SYSTEMANPASSUNGEN'; payload: string[] }
+  | { type: 'PLAY_KANAL_PROBE'; payload: string[] | null }
   | { type: 'PLAY_TIERGESTALT_BEGINN'; payload: { gestalt: string; zauber: string; gesamtHeld: number; gesamtTier: number; optional?: boolean } }
   | { type: 'PLAY_TIERGESTALT_ZUSTAND'; payload: { schaden?: number; betaeubung?: number; kanalisiert?: number } }
   | { type: 'PLAY_TIERGESTALT_OPTIONAL'; payload: boolean }

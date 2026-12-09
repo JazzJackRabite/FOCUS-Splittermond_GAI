@@ -66942,6 +66942,18 @@
     "hinweise": [
      "Ergänzt am 02.11.2026 (Monstermerkmale des Grundregelwerks als Verweisziel)."
     ],
+    "strukturiert": {
+     "immun_zustaende": [
+      "grw:zustand:bewusstlos",
+      "grw:zustand:schlafend"
+     ],
+     "belege": [
+      {
+       "id": "grw:monstermerkmal:betaeubungsimmunitaet",
+       "text": "Es ist immun gegen Betäubungsschaden und die Zustände Bewusstlos und Schlafend."
+      }
+     ]
+    },
     "betaeubungsimmun": true,
     "regelgruppe": "grw:monstermerkmal:betaeubungsimmunitaet"
    },
@@ -67265,6 +67277,15 @@
     "hinweise": [
      "Ergänzt am 02.11.2026 (Monstermerkmale des Grundregelwerks als Verweisziel)."
     ],
+    "strukturiert": {
+     "immun_gift": true,
+     "belege": [
+      {
+       "id": "grw:monstermerkmal:giftimmunitaet",
+       "text": "Das Wesen ist immun gegen die Auswirkungen von Giften."
+      }
+     ]
+    },
     "regelgruppe": "grw:monstermerkmal:giftimmunitaet"
    },
    "hinweise": [
@@ -67347,6 +67368,18 @@
     "hinweise": [
      "Ergänzt am 02.11.2026 (Monstermerkmale des Grundregelwerks als Verweisziel)."
     ],
+    "strukturiert": {
+     "immun_zustaende": [
+      "grw:zustand:blutend"
+     ],
+     "immun_fallschaden": true,
+     "belege": [
+      {
+       "id": "grw:monstermerkmal:koerperlos",
+       "text": "Körperlose Wesen sind immun gegen Fallschaden und den Zustand Blutend."
+      }
+     ]
+    },
     "regelgruppe": "grw:monstermerkmal:koerperlos"
    },
    "hinweise": [
@@ -88355,7 +88388,55 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "magie_regeln"
+    "regelbereich": "magie_regeln",
+    "strukturiert": {
+     "wirkungsweite": {
+      "attribut": "Mystik",
+      "plus_m": 10
+     },
+     "entschlossenheit": {
+      "fertigkeit": "grw:fertigkeit:entschlossenheit",
+      "schwierigkeit": 15,
+      "stufen": [
+       "Verletzt",
+       "Schwer verletzt",
+       "Todgeweiht"
+      ],
+      "gelungen_zauber": 1,
+      "je_eg_zauber": 1
+     },
+     "keine_stapelung": true,
+     "enden_bei_zustaende": [
+      "grw:zustand:schlafend",
+      "grw:zustand:bewusstlos"
+     ],
+     "belege": [
+      {
+       "id": "grw:regel:magie-regeln:kanalisierte-zauber",
+       "text": "Diese Wirkungsweite beträgt für jeden kanalisierten Zauber MYS + 10 m."
+      },
+      {
+       "id": "grw:regel:magie-regeln:kanalisierte-zauber",
+       "text": "Jedes Mal wenn ein Zauberer eine der Gesundheitsstufen Verletzt, Schwer Verletzt oder Todgeweiht erreicht, muss er eine Probe auf Entschlossenheit gegen 15 ablegen."
+      },
+      {
+       "id": "grw:regel:magie-regeln:kanalisierte-zauber",
+       "text": "Bei Gelingen kann er einen kanalisierten Zauber aktiv halten, ebenso wie einen weiteren Zauber pro Erfolgsgrad."
+      },
+      {
+       "id": "grw:regel:magie-regeln:kanalisierte-zauber",
+       "text": "Bei Misslingen brechen alle Zauber ab."
+      },
+      {
+       "id": "grw:regel:magie-regeln:kanalisierte-zauber",
+       "text": "Eine Stapelung auf dasselbe Objekt oder dieselbe Person zur Erhöhung der Wirkung funktioniert jedoch nicht, es wirkt nur der Zauber mit den meisten Erfolgsgraden."
+      },
+      {
+       "id": "grw:regel:magie-regeln:kanalisierte-zauber",
+       "text": "Im Schlaf (also auch mit dem Zustand Schlafend) oder mit dem Zustand Bewusstlos können kanalisierte Zauber nicht aufrechterhalten werden."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."

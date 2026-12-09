@@ -1,10 +1,11 @@
 import { regelverstoss } from './fundament/hausregeln';
 import { pruefeErschaffungImEditor } from './regelwerk/erschaffungEditor';
-import { lpKaestchen } from './regelwerk/schadenUndHeilung';
+import { lpKaestchen, standardGesundheitsstufen } from './regelwerk/schadenUndHeilung';
+import { erreichteProbenstufen } from './regelwerk/kanalisiert';
 import { aktiverKatalog, setzeSystemanpassungen } from './regelwerk/bruecke';
 import { anpassungsWirkungen } from './regelwerk/systemanpassungen';
 import { Knopf, Reiter } from './fundament';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Toaster, toast } from 'react-hot-toast';
 import { Users, Settings, RotateCcw } from 'lucide-react';
 
@@ -117,6 +118,15 @@ const App: React.FC = () => {
   useEffect(() => {
     if (typeof spAnpassung === 'number' && state.playState.splitterPoints > spAnpassung) dispatch({ type: 'PLAY_SET_SPLITTER', payload: spAnpassung });
   }, [spAnpassung, state.playState.splitterPoints, dispatch]);
+
+  // Kanalisierte Zauber (GRW S. 195): neue Gesundheitsstufe mit Probe auf Entschlossenheit erreicht → Hinweis im Spielmodus
+  const stufeVorher = useRef(calc.currentHealthLevelName);
+  useEffect(() => {
+    const vorher = stufeVorher.current; stufeVorher.current = calc.currentHealthLevelName;
+    if ((state.playState.channeledSpells ?? []).length === 0) return;
+    const neu = erreichteProbenstufen(vorher, calc.currentHealthLevelName, standardGesundheitsstufen().map((x) => x.name));
+    if (neu.length) dispatch({ type: 'PLAY_KANAL_PROBE', payload: neu });
+  }, [calc.currentHealthLevelName, state.playState.channeledSpells, dispatch]);
 
   // Lebenspunkte je Stufe geändert (Stärke Robust, Konstitution …): Kästchen mitziehen, erlittener Schaden bleibt
   useEffect(() => {

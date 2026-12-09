@@ -40,12 +40,17 @@ export interface KreaturWerte {
   resistenzen: Resistenz[];
   feigling: { fertigkeit: string; schwierigkeiten: number[]; quelle: string } | null;
   konzentration: { fertigkeit: string; wert: number; quelle: string } | null;
+  /** Zustände, gegen die das Wesen immun ist (Name des Zustands, Merkmal) */
+  immunZustaende: { zustand: string; quelle: string }[];
+  /** immun gegen Gift bzw. Fallschaden: Merkmal */
+  immunGift: string | null;
+  immunFallschaden: string | null;
 }
 
 /** Wirkungen der Merkmale einer Kreatur */
 export function kreaturWerte(merkmale: string[], k: Katalog | null = aktiverKatalog()): KreaturWerte {
   const w: KreaturWerte = { nurStandardwurf: null, licht: null, keineLichtabzuege: null, erschoepftSenken: null, keineWundabzuege: null, wundabzugMinderung: null,
-    resistenzen: [], feigling: null, konzentration: null };
+    resistenzen: [], feigling: null, konzentration: null, immunZustaende: [], immunGift: null, immunFallschaden: null };
   if (!k) return w;
   const gelesen = merkmale.map((m) => merkmalLesen(m, k)).filter((x): x is Merkmal => !!x);
   const st = (m: Merkmal) => (m.eintrag.daten.strukturiert ?? {}) as Record<string, any>;
@@ -70,6 +75,9 @@ export function kreaturWerte(merkmale: string[], k: Katalog | null = aktiverKata
       const f = k.get(d.gesundheitsstufe_verloren_probe.fertigkeit)?.name;
       if (f) w.feigling = { fertigkeit: f, schwierigkeiten: d.gesundheitsstufe_verloren_probe.schwierigkeiten, quelle: name(m) };
     }
+    for (const z of (d.immun_zustaende ?? []) as string[]) { const n = k.get(z)?.name; if (n) w.immunZustaende.push({ zustand: n, quelle: name(m) }); }
+    if (d.immun_gift) w.immunGift = name(m);
+    if (d.immun_fallschaden) w.immunFallschaden = name(m);
     if (d.konzentration_bonus) {
       const f = k.get(d.konzentration_bonus.fertigkeit)?.name;
       if (f) w.konzentration = { fertigkeit: f, wert: d.konzentration_bonus.wert, quelle: name(m) };
@@ -85,11 +93,13 @@ export function kreaturWundabzug(wundabzug: number, w: KreaturWerte): number {
   return wundabzug;
 }
 
-/** Zustände, wie sie zählen: Erschöpft um die Stufen der Erschöpfungsresistenz gesenkt (Liste bleibt unverändert) */
+/** Zustände, wie sie zählen: ohne die, gegen die das Wesen immun ist; Erschöpft um die Stufen der Erschöpfungsresistenz gesenkt (Liste bleibt unverändert) */
 export function kreaturZustaende<Z extends { key: string; level?: number }>(zustaende: Z[], w: KreaturWerte): Z[] {
   const s = w.erschoepftSenken;
-  if (!s) return zustaende;
-  return zustaende.flatMap((z) => (z.key === s.zustand ? ((z.level ?? 1) - s.stufen > 0 ? [{ ...z, level: (z.level ?? 1) - s.stufen }] : []) : [z]));
+  // Immunität gegen Zustände (Betäubungsimmunität, Körperlos): solche Zustände wirken nicht
+  const ohne = (w.immunZustaende ?? []).length ? zustaende.filter((z) => !w.immunZustaende.some((i) => i.zustand === z.key)) : zustaende;
+  if (!s) return ohne;
+  return ohne.flatMap((z) => (z.key === s.zustand ? ((z.level ?? 1) - s.stufen > 0 ? [{ ...z, level: (z.level ?? 1) - s.stufen }] : []) : [z]));
 }
 
 /** Feigling: Schwierigkeit der Probe, wenn das Wesen seine n-te Gesundheitsstufe verliert (ab 1) */

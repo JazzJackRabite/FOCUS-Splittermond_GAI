@@ -276,6 +276,8 @@ export function baseCharacterReducer(
         ],
       };
 
+    case 'PLAY_KANAL_PROBE':
+      return { ...state, playState: { ...state.playState, kanalProbe: action.payload?.length ? action.payload : undefined } };
     // Tiergestalt (GRW S. 218): Schaden anteilig hin und zurück
     case 'PLAY_TIERGESTALT_BEGINN': {
       const sl = state.playState.healthSlots;

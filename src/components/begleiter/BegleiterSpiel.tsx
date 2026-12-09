@@ -192,7 +192,7 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
     </OhneCharakterBoni>
   );
 
-  return { aktionen, modale, lage, stufenQuelle: quelle, setze, log, zustand: z, schadenModal: () => setLpModal('schaden'), heilenModal: () => setLpModal('heilen') };
+  return { aktionen, modale, lage, stufenQuelle: quelle, setze, log, zustand: z, kw, schadenModal: () => setLpModal('schaden'), heilenModal: () => setLpModal('heilen') };
 }
 
 /** Zustände eines Begleiters: dieselbe Zustandsliste wie beim Abenteurer, Abzüge über getConditionMalus */
@@ -202,6 +202,14 @@ const BegleiterZustaende: React.FC<{ spiel: ReturnType<typeof useBegleiterSpiel>
   const [stufe, setStufe] = useState(1);
   const liste = z.zustaende ?? [];
   const mitStufe = zustandHatStufe(wahl);
+  // Immunitäten aus den Merkmalen (GRW S. 264): solche Zustände sind nicht wählbar
+  const kwImmun = spiel.kw;
+  const immun = (n: string) => kwImmun?.immunZustaende?.find((i) => i.zustand === n);
+  const immunText = [
+    ...(kwImmun?.immunZustaende ?? []).map((i) => `${i.zustand} (${i.quelle})`),
+    ...(kwImmun?.immunGift ? [`Gift (${kwImmun.immunGift})`] : []),
+    ...(kwImmun?.immunFallschaden ? [`Fallschaden (${kwImmun.immunFallschaden})`] : []),
+  ];
   const hinzu = () => {
     if (!wahl) return;
     const neu: StatusCondition = { id: generateId(), key: wahl, ...(mitStufe ? { level: Math.max(1, stufe) } : {}) };
@@ -226,16 +234,17 @@ const BegleiterZustaende: React.FC<{ spiel: ReturnType<typeof useBegleiterSpiel>
       </div>
       {(() => {
         // Wirkung der Zustände (Zahlen aus den Paketeinträgen); im Wertekasten sind sie eingerechnet, hier steht die Erklärung
-        const zw = zustandswerte(liste);
+        const zw = zustandswerte(kwImmun ? kreaturZustaende(liste, kwImmun) : liste);
         const teile = (['VTD', 'GW', 'KW', 'GSW', 'INI', 'SR'] as const).map((w) => zustandsErklaerung(w, zw) && `${w}: ${zw.erklaerung[w]!.join(', ')}`).filter(Boolean);
         if (zw.erklaerung.FO) teile.push(`Fokus: ${zw.erklaerung.FO.join(', ')}`);
         teile.push(...zw.hinweise);
         return teile.length ? <p className="text-xs text-leise" data-testid="begleiter-zustandswerte">In die Werte eingerechnet – {teile.join(' · ')}</p> : null;
       })()}
+      {immunText.length > 0 && <p className="text-xs text-leise" data-testid="begleiter-immun">Immun: {immunText.join(', ')} (GRW S. 264)</p>}
       <div className="flex flex-wrap gap-2 items-end">
         <Auswahl beschriftung="Zustand hinzufügen" beschriftungVerborgen value={wahl} onChange={e => setWahl(e.target.value)}>
           <option value="">Zustand wählen …</option>
-          {alleZustaende().map(c => <option key={c} value={c} title={`Quelle: ${zustandQuelle(c)}`}>{c}</option>)}
+          {alleZustaende().map(c => <option key={c} value={c} disabled={!!immun(c)} title={immun(c) ? `immun (${immun(c)!.quelle})` : `Quelle: ${zustandQuelle(c)}`}>{c}{immun(c) ? ' (immun)' : ''}</option>)}
         </Auswahl>
         {mitStufe && <Eingabe beschriftung="Stufe" beschriftungVerborgen type="number" min={1} max={5} className="w-20" value={stufe} onChange={e => setStufe(Number(e.target.value) || 1)} />}
         <Knopf disabled={!wahl} onClick={hinzu}><Plus size={14} aria-hidden />Zustand</Knopf>
