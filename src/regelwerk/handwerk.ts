@@ -4,7 +4,7 @@
  * Strukturgeber (auch einmalige), Affinität beim Zaubern. Alle Zahlen kommen aus dem Paket.
  */
 import type { Katalog } from './katalog';
-import { aktiverKatalog, norm } from './bruecke';
+import { aktiverKatalog, fertigkeitId, meisterschaftId, norm } from './bruecke';
 import { quelleText } from './relikte';
 import { probenregeln, type ProbenErgebnis } from './proben';
 import { verheerendAbEg } from './patzer';
@@ -360,7 +360,13 @@ export function verfuegbarkeitMitQualitaet(grund: string | undefined, qualitaet:
 }
 
 // ---------------------------------------------------------------- Strukturgeber, auch einmalige
-export interface ArtefaktWirkung { name: string; kosten: number; voraussetzung: string; art: 'gw' | 'kw' | 'zauber'; grad?: number; je?: number; hoechstens?: number; nur_strukturgeber?: boolean }
+export interface ArtefaktWirkung {
+  name: string; kosten: number; voraussetzung: string; art: 'gw' | 'kw' | 'zauber'; grad?: number; je?: number; hoechstens?: number; nur_strukturgeber?: boolean;
+  /** formale Voraussetzung: eine der Meisterschaften (in einer der Fertigkeiten), Zauber bekannt */
+  voraussetzung_formal?: { meisterschaft_eine?: string[]; in_fertigkeiten?: string[]; zauber_bekannt?: boolean };
+  /** Fertigkeiten, mit denen die Fortschrittspunkte dieser Wirkung erzielt werden; „schule_des_zaubers“ = Magieschule des Zaubers */
+  fertigkeiten?: string[] | 'schule_des_zaubers';
+}
 export function artefaktRegeln(k: Katalog | null = aktiverKatalog()) {
   const s = strukt(k, 'artefakte');
   return s ? { namen: s.namen as { strukturgeber: string; einmalig: string }, wirkungen: s.wirkungen as ArtefaktWirkung[], qMin: s.qualitaet_min as number, qMax: s.qualitaet_max as number, preiseStrukturgeber: s.preise_strukturgeber as { qualitaet: number; aufschlag_l: number }[],
@@ -380,6 +386,59 @@ export function artefaktQualitaet(gw: number, kw: number, zauberGrade: number[],
   if (kw > (w('kw')?.hoechstens ?? 0)) fehler.push(`Körperlicher Widerstand höchstens +${w('kw')?.hoechstens}`);
   if (q > r.qMax) fehler.push(`Artefaktqualität höchstens ${r.qMax}`);
   return { qualitaet: q, fehler };
+}
+
+/** Gewählte Wirkungen eines Artefakts: Widerstandsboni und verankerte Zauber (Name, Grad, Magieschule im Editor) */
+export interface ArtefaktWahl { gw: number; kw: number; zauber: { name: string; grad: number; schule: string }[] }
+
+/**
+ * Fortschrittspunkte je Fertigkeit (GRW S. 255: „Wie viele Fortschrittspunkte mit welcher Magieschule erzielt werden müssen, hängt von
+ * der benötigten Qualität ab“): je Wirkung Kosten × FP je Qualität.
+ */
+export function artefaktAnteile(w: ArtefaktWahl, k: Katalog | null = aktiverKatalog()): { fertigkeiten: string[]; fp: number; text: string }[] {
+  const r = artefaktRegeln(k);
+  if (!r || !k) return [];
+  const je = r.herstellung.fp_je_qualitaet ?? 0;
+  const name = (id: string) => k.get(id)?.name ?? id;
+  const out: { fertigkeiten: string[]; fp: number; text: string }[] = [];
+  for (const art of ['gw', 'kw'] as const) {
+    const n = w[art]; const x = r.wirkungen.find((y) => y.art === art);
+    if (n > 0 && x && Array.isArray(x.fertigkeiten)) out.push({ fertigkeiten: x.fertigkeiten.map(name), fp: n * x.kosten * je, text: `${art === 'gw' ? 'GW' : 'KW'} +${n}` });
+  }
+  for (const z of w.zauber) {
+    const x = r.wirkungen.find((y) => y.art === 'zauber' && y.grad === z.grad);
+    if (x) out.push({ fertigkeiten: x.fertigkeiten === 'schule_des_zaubers' ? [z.schule] : (x.fertigkeiten ?? []).map(name), fp: x.kosten * je, text: z.name });
+  }
+  return out;
+}
+
+/** Fehlende Voraussetzungen der Herstellung (GRW S. 254) */
+export function artefaktVoraussetzungen(w: ArtefaktWahl, masteries: Record<string, { name: string }[]>, bekannteZauber: string[], k: Katalog | null = aktiverKatalog()): string[] {
+  const r = artefaktRegeln(k);
+  if (!r || !k) return [];
+  const hat = (ids: string[], in_?: string[]) => Object.entries(masteries).some(([f, l]) => {
+    const fid = fertigkeitId(k, f);
+    if (in_?.length && (!fid || !in_.includes(fid))) return false;
+    return l.some((m) => { const id = meisterschaftId(k, m.name, f); return !!id && ids.includes(id); });
+  });
+  const fehlt: string[] = [];
+  const gewaehlt: ArtefaktWirkung[] = [
+    ...(['gw', 'kw'] as const).filter((a) => w[a] > 0).map((a) => r.wirkungen.find((x) => x.art === a)).filter((x): x is ArtefaktWirkung => !!x),
+  ];
+  for (const x of gewaehlt) if (x.voraussetzung_formal?.meisterschaft_eine && !hat(x.voraussetzung_formal.meisterschaft_eine, x.voraussetzung_formal.in_fertigkeiten)) fehlt.push(`${x.name}: ${x.voraussetzung}`);
+  for (const z of w.zauber) {
+    const x = r.wirkungen.find((y) => y.art === 'zauber' && y.grad === z.grad); const f = x?.voraussetzung_formal;
+    if (!x || !f) continue;
+    if (f.zauber_bekannt && !bekannteZauber.includes(z.name)) fehlt.push(`${z.name}: Kenntnis des Zaubers`);
+    if (f.meisterschaft_eine && !hat(f.meisterschaft_eine)) fehlt.push(`${z.name}: Meisterschaft ${f.meisterschaft_eine.map((i) => k.get(i)?.name ?? i).join(' oder ')}`);
+  }
+  return [...new Set(fehlt)];
+}
+
+/** Zeit je Einzelprobe (Strukturgeber bzw. einmaliger Strukturgeber) */
+export function artefaktZeit(art: 'strukturgeber' | 'einmalig', k: Katalog | null = aktiverKatalog()): string | null {
+  const z = artefaktRegeln(k)?.herstellung.zeit_je_probe;
+  return z ? z[art] ?? null : null;
 }
 
 export function einmaligPreis(grad: number, k: Katalog | null = aktiverKatalog()): number | null {

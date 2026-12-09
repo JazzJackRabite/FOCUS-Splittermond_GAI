@@ -212,6 +212,8 @@ export function situativeBoni(k: Katalog, liste: CharakterWirkung[], art: WurfAr
     // Manöver-Wirkungen stecken in der Manöverauswahl des Angriffs; hier nur bedingte Wirkungen
     if (cw.status !== 'bedingt') return;
     const w = cw.wirkung;
+    // Wirkungen mit Einsatz (Splitterpunkt nachträglich, Feld `einsatz`) stehen im Splitterpunkte-Bereich des Würfeldialogs
+    if ((w as { einsatz?: unknown }).einsatz) return;
     const roh = wertAlsZahl(w.wert, attribute);
     const zahl = roh === null ? null : (w.art === 'malus' ? -roh : roh);
     let passt = false; let nurHinweis = false;

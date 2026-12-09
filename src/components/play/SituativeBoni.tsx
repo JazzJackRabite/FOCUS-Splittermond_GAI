@@ -1,3 +1,4 @@
+import { meisterschaftsWahl } from '../../regelwerk/meisterschaftseinsatz';
 import { Auswahl, Wahlknopf } from '../../fundament';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Sparkles } from 'lucide-react';
@@ -38,7 +39,13 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
   const kreatur = useContext(KreaturContext);
   const boni = useMemo(() => {
     const k = aktiverKatalog();
-    const aus = k && liste ? situativeBoni(k, liste, art, fertigkeit, attribute) : [];
+    const aus = (k && liste ? situativeBoni(k, liste, art, fertigkeit, attribute) : []).map((b) => {
+      // Meisterschaft mit Wahl (Tierkenner, Feind …): gewählte Art bzw. gewählten Typus anzeigen (Notiz der Meisterschaft)
+      const mid = b.id.split('#')[0]; const name = k?.get(mid)?.name;
+      if (!k || !name || !meisterschaftsWahl(mid, k)) return b;
+      const gewaehlt = Object.values(masteries ?? {}).flat().filter((m) => m.name === name && m.userNote).map((m) => m.userNote!);
+      return { ...b, bedingung: [b.bedingung, gewaehlt.length ? `gewählt: ${gewaehlt.join(', ')}` : 'Art bzw. Typus bei der Meisterschaft wählen'].filter(Boolean).join('; ') };
+    });
     // Schwerpunkt-Boni aus Relikten (Verbesserung der Gegenstandsqualität) für Proben, Angriffe und Zauberproben
     // (Magieschulen haben Schwerpunkte wie andere Fertigkeiten; der Bonus erscheint, wenn die Schule im Schwerpunkt steht)
     const rel = k && relikte?.length ? reliktSchwerpunktBoni(relikte, inventar ?? [], bausteineAktiv(k), fertigkeit) : [];

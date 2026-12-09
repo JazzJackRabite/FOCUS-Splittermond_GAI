@@ -1,6 +1,7 @@
 /**
  * Bedingte Wirkungen beim Würfeln: passende Boni je Wurf, anklickbar im Probendialog.
  */
+import { begabtFuer } from '../meisterschaftseinsatz';
 import React from 'react';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -95,10 +96,9 @@ describe('Probendialog', () => {
 });
 
 describe('Attributwerte als Bonus', () => {
-  it('Begabter Späher: Bonus in Höhe der Intuition mit Splitterpunkt', () => {
+  it('Begabter Späher: Bonus in Höhe der Intuition mit Splitterpunkt – im Splitterpunkte-Bereich, nicht unter den situativen Boni (Stand 89)', () => {
     const l = wirkungenDesCharakters(K, ['grw:meisterschaft:wahrnehmung:begabter-spaeher']);
-    const b = situativeBoni(K, l, 'probe', 'Wahrnehmung', { INT: 3 });
-    expect(b.map(x => [x.quelle, x.wert])).toEqual([['Begabter Späher', 3]]);
-    expect(situativeBoni(K, l, 'probe', 'Wahrnehmung').map(x => x.wert)).toEqual([null]);
+    expect(situativeBoni(K, l, 'probe', 'Wahrnehmung', { INT: 3 })).toEqual([]);
+    expect(begabtFuer('Wahrnehmung', ['grw:meisterschaft:wahrnehmung:begabter-spaeher'], { INT: 3 }, K)).toEqual([{ quelle: 'Begabter Späher', attribut: 'INT', wert: 3, splitterpunkte: 1 }]);
   });
 });

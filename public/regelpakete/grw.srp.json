@@ -18234,7 +18234,11 @@
        }
       ],
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -20032,6 +20036,18 @@
       "text": "Schwerpunkt Magische Kreaturen"
      }
     },
+    "strukturiert": {
+     "wahl": {
+      "art": "frei",
+      "mehrfach_neu": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:arkane-kunde:jaeger-des-uebernatuerlichen",
+       "text": "Der Abenteurer wählt eine konkrete Art magischer Wesen aus (Wesen mit mindestens MYS 1 ohne den Typus Humanoid)."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [
      {
       "art": "bonus",
@@ -20187,6 +20203,26 @@
     "schwelle": 2,
     "manoever": false,
     "beschreibung": "Der Abenteurer kann in die Zukunft blicken, indem er Karten legt, Knochen wirft, die Gestirne betrachtet oder andere Quellen heranzieht. Dies dauert 10 Minuten. Nach einer erfolgreichen Probe auf Arkane Kunde (Schwierigkeit 20) erhält er einen Bonus in Höhe von 1 Punkt (+1 pro Erfolgsgrad), den er in den nächsten 24 Stunden für einen einzigen Wurf nachträglich einsetzen kann. Er kann auch einem Gefährten weissagen. Erst wenn die Weissagung eingetreten ist (also der Bonus genutzt wurde) oder die Zeit verstrichen ist, kann der Abenteurer eine neue Weissagung treffen.",
+    "strukturiert": {
+     "weissagung": {
+      "schwierigkeit": 20,
+      "bonus": 1,
+      "je_eg": 1,
+      "dauer": "24h",
+      "einmalig": true,
+      "fuer_gefaehrten": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:arkane-kunde:wahrsager",
+       "text": "Nach einer erfolgreichen Probe auf Arkane Kunde (Schwierigkeit 20) erhält er einen Bonus in Höhe von 1 Punkt (+1 pro Erfolgsgrad), den er in den nächsten 24 Stunden für einen einzigen Wurf nachträglich einsetzen kann."
+      },
+      {
+       "id": "grw:meisterschaft:arkane-kunde:wahrsager",
+       "text": "Er kann auch einem Gefährten weissagen."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 4,
@@ -21209,7 +21245,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Abenteurer kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seiner Ausstrahlung für die aktuelle Darbietung-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -21982,7 +22022,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Edelhandwerker kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seines Verstandes für die aktuelle Edelhandwerk-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -22393,7 +22437,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Abenteurer kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seines Verstandes für die aktuelle Empathie-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -22707,7 +22755,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Abenteurer kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seiner Willenskraft auf die aktuelle Entschlossenheit-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -24054,7 +24106,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Abenteurer kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seiner Beweglichkeit für die aktuelle Fingerfertigkeit-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -24382,7 +24438,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Abenteurer kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seines Verstandes auf die aktuelle Geschichte und Mythen-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -24562,6 +24622,18 @@
       },
       "text": "Schwerpunkt Legendäre Kreaturen"
      }
+    },
+    "strukturiert": {
+     "wahl": {
+      "art": "frei",
+      "mehrfach_neu": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:geschichte-und-mythen:jaeger-des-sagenhaften",
+       "text": "Der Abenteurer wählt eine konkrete Art von Sagenkreatur aus (Wesen des Typus Geisterwesen, Monster, Untoter oder Feenwesen)."
+      }
+     ]
     },
     "wirkungen_strukturiert": [
      {
@@ -25074,7 +25146,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Handwerker kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seines Verstandes für die aktuelle Handwerk-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -25485,7 +25561,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Abenteurer kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seines Verstandes für die aktuelle Heilkunde-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -25955,7 +26035,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Abenteurer kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seiner Beweglichkeit für die aktuelle Heimlichkeit-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -26861,7 +26945,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Abenteurer kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seines Verstandes für die aktuelle Jagdkunst-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -27044,6 +27132,30 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Abenteurer wählt einen der folgenden Typen aus: Bärenartiger, Fisch, Großwild, Hundeartiger, Insekt, Katzenartiger, Kleinwild, Reptil, Spinnentier, Vogel. Gegen Wesen, die den Typus Tier und diesen Typus aufweisen, erhält er einen Bonus in Höhe von 3 Punkten auf Angriffe. Diese Meisterschaft kann mehrfach gewählt werden. Jedes Mal muss ein neuer Typus gewählt werden.",
+    "strukturiert": {
+     "wahl": {
+      "art": "typus",
+      "optionen": [
+       "Bärenartiger",
+       "Fisch",
+       "Großwild",
+       "Hundeartiger",
+       "Insekt",
+       "Katzenartiger",
+       "Kleinwild",
+       "Reptil",
+       "Spinnentier",
+       "Vogel"
+      ],
+      "mehrfach_neu": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:jagdkunst:tierkenner",
+       "text": "Der Abenteurer wählt einen der folgenden Typen aus: Bärenartiger, Fisch, Großwild, Hundeartiger, Insekt, Katzenartiger, Kleinwild, Reptil, Spinnentier, Vogel."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [
      {
       "art": "bonus",
@@ -28141,7 +28253,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Abenteurer kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seines Verstandes für die aktuelle Länderkunde-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -28710,6 +28826,18 @@
     "schwelle": 2,
     "manoever": false,
     "beschreibung": "Der Abenteurer wählt eine bestimmte Art intelligenter Kreaturen aus (VER mindestens 2; Spielerrassen aus dem Grundregelwerk sind nicht wählbar). Gegen diese erhält er einen Bonus in Höhe von 3 Punkten auf Angriffe. Diese Meisterschaft kann mehrfach gewählt werden. Jedes Mal muss eine neue Art gewählt werden.",
+    "strukturiert": {
+     "wahl": {
+      "art": "frei",
+      "mehrfach_neu": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:naturkunde:feind",
+       "text": "Der Abenteurer wählt eine bestimmte Art intelligenter Kreaturen aus (VER mindestens 2; Spielerrassen aus dem Grundregelwerk sind nicht wählbar)."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [
      {
       "art": "bonus",
@@ -28752,6 +28880,30 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Abenteurer wählt einen Typus aus der folgenden Liste aus: Bärenartiger, Fisch, Großwild, Hundeartiger, Insekt, Katzenartiger, Kleinwild, Reptil, Spinnentier, Vogel. Gegen Wesen, die den Typus Tier und diesen Typus besitzen, erhält er einen Bonus in Höhe von 3 Punkten auf alle Proben auf Naturkunde, Wahrnehmung, Jagdkunst und Heimlichkeit. Diese Meisterschaft kann mehrfach gewählt werden. Jedes Mal muss ein neuer Typus gewählt werden.",
+    "strukturiert": {
+     "wahl": {
+      "art": "typus",
+      "optionen": [
+       "Bärenartiger",
+       "Fisch",
+       "Großwild",
+       "Hundeartiger",
+       "Insekt",
+       "Katzenartiger",
+       "Kleinwild",
+       "Reptil",
+       "Spinnentier",
+       "Vogel"
+      ],
+      "mehrfach_neu": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:naturkunde:jaeger",
+       "text": "Der Abenteurer wählt einen Typus aus der folgenden Liste aus: Bärenartiger, Fisch, Großwild, Hundeartiger, Insekt, Katzenartiger, Kleinwild, Reptil, Spinnentier, Vogel."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [
      {
       "art": "bonus",
@@ -29325,7 +29477,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Abenteurer kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seiner Ausstrahlung auf die aktuelle Redegewandtheit-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -29906,6 +30062,26 @@
       "hat": "grw:meisterschaft:schicksalsmagie:vorahnung",
       "text": "Vorahnung"
      }
+    },
+    "strukturiert": {
+     "weissagung": {
+      "schwierigkeit": 20,
+      "bonus": 1,
+      "je_eg": 1,
+      "dauer": "24h",
+      "einmalig": true,
+      "fuer_gefaehrten": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schicksalsmagie:wahrsager",
+       "text": "Nach einer erfolgreichen Probe auf Schicksalsmagie (Schwierigkeit 20) erhält er einen Bonus in Höhe von 1 Punkt (+1 pro Erfolgsgrad), den er in den nächsten 24 Stunden für einen einzigen Wurf nachträglich einsetzen kann."
+      },
+      {
+       "id": "grw:meisterschaft:schicksalsmagie:wahrsager",
+       "text": "Er kann auch einem Gefährten weissagen."
+      }
+     ]
     },
     "wirkungen_text_bleibt": [
      {
@@ -30976,7 +31152,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Abenteurer kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seiner Stärke für die aktuelle Schwimmen-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -31180,7 +31360,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Abenteurer kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seiner Konstitution für die aktuelle Seefahrt-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -32099,7 +32283,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Abenteurer kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seiner Intuition auf die aktuelle Straßenkunde-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -33705,7 +33893,11 @@
       "bedingung": "Splitterpunkt nachträglich ausgegeben",
       "beleg": "Der Abenteurer kann einen Splitterpunkt nachträglich ausgeben, um einen Bonus in Höhe seiner Intuition für die aktuelle Wahrnehmung-Probe zu erhalten.",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "nachtraeglich": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -34908,6 +35100,18 @@
       "hat": "grw:meisterschaft:zaehigkeit:wachsamkeit",
       "text": "Wachsamkeit"
      }
+    },
+    "strukturiert": {
+     "zustand_dauer_halbiert": [
+      "grw:zustand:benommen",
+      "grw:zustand:bewusstlos"
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:zaehigkeit:dickschaedel",
+       "text": "Die Dauer der Zustände Benommen und Bewusstlos ist für ihn halbiert."
+      }
+     ]
     },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
@@ -93076,7 +93280,20 @@
        "art": "gw",
        "je": 1,
        "hoechstens": 3,
-       "nur_strukturgeber": true
+       "nur_strukturgeber": true,
+       "voraussetzung_formal": {
+        "meisterschaft_eine": [
+         "grw:meisterschaft:allgemeine-magiemeisterschaften:zauberfinger"
+        ],
+        "in_fertigkeiten": [
+         "grw:fertigkeit:bannmagie",
+         "grw:fertigkeit:schutzmagie"
+        ]
+       },
+       "fertigkeiten": [
+        "grw:fertigkeit:bannmagie",
+        "grw:fertigkeit:schutzmagie"
+       ]
       },
       {
        "name": "+1 auf körperlichen Widerstand, maximal +3",
@@ -93085,49 +93302,110 @@
        "art": "kw",
        "je": 1,
        "hoechstens": 3,
-       "nur_strukturgeber": true
+       "nur_strukturgeber": true,
+       "voraussetzung_formal": {
+        "meisterschaft_eine": [
+         "grw:meisterschaft:allgemeine-magiemeisterschaften:zauberfinger"
+        ],
+        "in_fertigkeiten": [
+         "grw:fertigkeit:bannmagie",
+         "grw:fertigkeit:schutzmagie"
+        ]
+       },
+       "fertigkeiten": [
+        "grw:fertigkeit:bannmagie",
+        "grw:fertigkeit:schutzmagie"
+       ]
       },
       {
        "name": "Zauberverankerung des Zaubergrades 0",
        "kosten": 1,
        "voraussetzung": "Kenntnis des Zaubers, Meisterschaft Zauberfinger oder Schriftrollen erstellen I",
        "art": "zauber",
-       "grad": 0
+       "grad": 0,
+       "voraussetzung_formal": {
+        "zauber_bekannt": true,
+        "meisterschaft_eine": [
+         "grw:meisterschaft:allgemeine-magiemeisterschaften:zauberfinger",
+         "grw:meisterschaft:arkane-kunde:schriftrollen-erstellen-i"
+        ]
+       },
+       "fertigkeiten": "schule_des_zaubers"
       },
       {
        "name": "Zauberverankerung des Zaubergrades 1",
        "kosten": 2,
        "voraussetzung": "Kenntnis des Zaubers, Meisterschaft Zauberfinger oder Schriftrollen erstellen I",
        "art": "zauber",
-       "grad": 1
+       "grad": 1,
+       "voraussetzung_formal": {
+        "zauber_bekannt": true,
+        "meisterschaft_eine": [
+         "grw:meisterschaft:allgemeine-magiemeisterschaften:zauberfinger",
+         "grw:meisterschaft:arkane-kunde:schriftrollen-erstellen-i"
+        ]
+       },
+       "fertigkeiten": "schule_des_zaubers"
       },
       {
        "name": "Zauberverankerung des Zaubergrades 2",
        "kosten": 3,
        "voraussetzung": "Kenntnis des Zaubers, Meisterschaft Wunderwirker oder Schriftrollen erstellen II",
        "art": "zauber",
-       "grad": 2
+       "grad": 2,
+       "voraussetzung_formal": {
+        "zauber_bekannt": true,
+        "meisterschaft_eine": [
+         "grw:meisterschaft:allgemeine-magiemeisterschaften:wunderwirker",
+         "grw:meisterschaft:arkane-kunde:schriftrollen-erstellen-ii"
+        ]
+       },
+       "fertigkeiten": "schule_des_zaubers"
       },
       {
        "name": "Zauberverankerung des Zaubergrades 3",
        "kosten": 4,
        "voraussetzung": "Kenntnis des Zaubers, Meisterschaft Wunderwirker oder Schriftrollen erstellen II",
        "art": "zauber",
-       "grad": 3
+       "grad": 3,
+       "voraussetzung_formal": {
+        "zauber_bekannt": true,
+        "meisterschaft_eine": [
+         "grw:meisterschaft:allgemeine-magiemeisterschaften:wunderwirker",
+         "grw:meisterschaft:arkane-kunde:schriftrollen-erstellen-ii"
+        ]
+       },
+       "fertigkeiten": "schule_des_zaubers"
       },
       {
        "name": "Zauberverankerung des Zaubergrades 4",
        "kosten": 5,
        "voraussetzung": "Kenntnis des Zaubers, Meisterschaft Artefaktmeister oder Schriftrollen erstellen III",
        "art": "zauber",
-       "grad": 4
+       "grad": 4,
+       "voraussetzung_formal": {
+        "zauber_bekannt": true,
+        "meisterschaft_eine": [
+         "grw:meisterschaft:allgemeine-magiemeisterschaften:artefaktmeister",
+         "grw:meisterschaft:arkane-kunde:schriftrollen-erstellen-iii"
+        ]
+       },
+       "fertigkeiten": "schule_des_zaubers"
       },
       {
        "name": "Zauberverankerung des Zaubergrades 5",
        "kosten": 6,
        "voraussetzung": "Kenntnis des Zaubers, Meisterschaft Artefaktmeister oder Schriftrollen erstellen III",
        "art": "zauber",
-       "grad": 5
+       "grad": 5,
+       "voraussetzung_formal": {
+        "zauber_bekannt": true,
+        "meisterschaft_eine": [
+         "grw:meisterschaft:allgemeine-magiemeisterschaften:artefaktmeister",
+         "grw:meisterschaft:arkane-kunde:schriftrollen-erstellen-iii"
+        ]
+       },
+       "fertigkeiten": "schule_des_zaubers"
       }
      ],
      "preise_strukturgeber": [
@@ -93214,7 +93492,14 @@
        "gelungen": {
         "fp": 1,
         "fp_je_eg": 1
+       },
+       "herausragend": {
+        "halbe_zeit": true
        }
+      },
+      "zeit_je_probe": {
+       "strukturgeber": "ein halber Tag",
+       "einmalig": "1 Stunde"
       }
      },
      "ausloesen": {
@@ -93252,6 +93537,22 @@
       {
        "id": "grw:regel:zauber-regeln:artefakte-und-schriftrollen",
        "text": "Probe: Einfache Probe (Arkane Kunde). Die Schwierigkeit ist die Schwierigkeit des verankerten Zaubers."
+      },
+      {
+       "id": "grw:regel:zauber-regeln:artefakte-und-schriftrollen",
+       "text": "Eine einzelne Probe benötigt einen halben Tag für einen Strukturgeber, 1 Stunde für eine Schriftrolle."
+      },
+      {
+       "id": "grw:regel:zauber-regeln:artefakte-und-schriftrollen",
+       "text": "Herausragend: Die Probe gelingt zusätzlich in der halben Zeit."
+      },
+      {
+       "id": "grw:regel:zauber-regeln:artefakte-und-schriftrollen",
+       "text": "Wie viele Fortschrittspunkte mit welcher Magieschule erzielt werden müssen, hängt von der benötigten Qualität ab."
+      },
+      {
+       "id": "grw:regel:zauber-regeln:artefakte-und-schriftrollen",
+       "text": "Der Handwerker verliert nicht nur jeglichen Fortschritt, sondern auch das Rohmaterial und muss auf der Tabelle für verheerende Misserfolge bei Zaubern würfeln (siehe S. 199)."
       }
      ]
     }

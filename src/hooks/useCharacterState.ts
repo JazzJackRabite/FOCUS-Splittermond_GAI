@@ -454,6 +454,11 @@ export function baseCharacterReducer(
       };
     }
 
+    case 'SET_MASTERY_NOTE': {
+      const { skill, id, note } = action.payload;
+      const liste = state.masteries[skill] ?? [];
+      return { ...state, masteries: { ...state.masteries, [skill]: liste.map((m) => (m.id === id ? { ...m, userNote: note || undefined } : m)) } };
+    }
     case 'REMOVE_MASTERY_BY_ID': {
       const { skill, id } = action.payload;
       const current = state.masteries[skill] ?? [];

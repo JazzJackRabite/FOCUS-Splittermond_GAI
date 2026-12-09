@@ -1,3 +1,5 @@
+import { begabtFuer, weissagungFuer } from '../../regelwerk/meisterschaftseinsatz';
+import { meisterschaftsIdsVon } from '../../regelwerk/merkmale';
 import { erzwungeneWurfart } from '../../regelwerk/zustaende';
 import { KreaturContext } from '../../context/KreaturContext';
 import React, { useState, useEffect, useRef, useMemo, useContext } from 'react';
@@ -308,6 +310,12 @@ export const RollModal: React.FC<RollModalProps> = ({
   // Mondzeichen-Gabe (einmal je Probe): ersetztes Wurfergebnis oder Bonus
   const [mondGenutzt, setMondGenutzt] = useState(false);
   const [mondBonus, setMondBonus] = useState(0);
+  // Meisterschaften mit Einsatz (GRW S. 103–137): Splitterpunkt nachträglich für einen Attributsbonus; Weissagung vormerken
+  const msIdsEinsatz = useMemo(() => (charCtx && wuerfelnder === 'held' ? meisterschaftsIdsVon(charCtx.state.masteries) : new Set<string>()), [charCtx, wuerfelnder]);
+  const begabt = useMemo(() => begabtFuer(fertigkeit ?? skillName, msIdsEinsatz, charCtx?.calc?.currentAttributes ?? {}), [fertigkeit, skillName, msIdsEinsatz, charCtx]);
+  const weissagung = useMemo(() => weissagungFuer(fertigkeit ?? skillName, msIdsEinsatz), [fertigkeit, skillName, msIdsEinsatz]);
+  const [begabtBonus, setBegabtBonus] = useState<{ quelle: string; wert: number } | null>(null);
+  const [weissagungVorgemerkt, setWeissagungVorgemerkt] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Clean up timeout on unmount
@@ -322,7 +330,7 @@ export const RollModal: React.FC<RollModalProps> = ({
     .reduce((sum, m) => sum + m.malus, 0);
 
   const splinterModifier = splinterBonusSpent ? spPunkte : 0;
-  const effectiveModifier = conditionMalusTotal + situativ.summe + extraModifier + splinterModifier + spellBonusTotal + mondBonus + anwendungBonus.wert;
+  const effectiveModifier = conditionMalusTotal + situativ.summe + extraModifier + splinterModifier + spellBonusTotal + mondBonus + (begabtBonus?.wert ?? 0) + anwendungBonus.wert;
   const diceCount = (rollType === 'risk' ? 4 : 2) + (grossmeister ? 1 : 0);
 
   const toggleModifier = (id: string) => {
@@ -404,7 +412,7 @@ export const RollModal: React.FC<RollModalProps> = ({
   const handleRoll = () => {
     setSplinterBonusSpent(false);
     setMondGenutzt(false);
-    setMondBonus(0);
+    setMondBonus(0); setBegabtBonus(null); setWeissagungVorgemerkt(false);
     executeRoll(false);
   };
 
@@ -795,6 +803,14 @@ export const RollModal: React.FC<RollModalProps> = ({
                   </Wahlknopf>
                 )}
 
+                {begabt.map((b) => (
+                  <Wahlknopf key={b.quelle} gewaehlt={begabtBonus?.quelle === b.quelle} className="text-xs" data-testid="sp-begabt"
+                    disabled={!!begabtBonus || splitterPoints < b.splitterpunkte || b.wert <= 0}
+                    title={`Splitterpunkt nachträglich: Bonus in Höhe von ${b.attribut} auf diese Probe (Meisterschaft ${b.quelle})`}
+                    onClick={() => { onSpendSplitterPoint(`${b.quelle} (${skillName})`, b.splitterpunkte); setBegabtBonus({ quelle: b.quelle, wert: b.wert }); }}>
+                    {b.quelle}: +{b.wert} ({b.splitterpunkte} SP)
+                  </Wahlknopf>
+                ))}
                 {wuerfelnder === 'held' && (
                   <Mondgabe art={rollType} ergebnis={result} wundabzug={woundPenalty} splitterpunkte={splitterPoints} genutzt={mondGenutzt}
                     onEinsatz={(grund, a) => {
@@ -809,6 +825,17 @@ export const RollModal: React.FC<RollModalProps> = ({
             </div>
             )}
 
+            {weissagung && egResult && egResult.eg >= 0 && effS !== null && effS >= weissagung.schwierigkeit && charCtx && (
+              <div className="mt-2 text-xs flex flex-wrap items-center gap-2" data-testid="weissagung">
+                <span className="text-leise">{weissagung.quelle}: Bonus {weissagung.bonus + weissagung.jeEg * Math.max(0, egResult.eg)} für einen späteren Wurf ({weissagung.dauer === '24h' ? '24 Stunden' : weissagung.dauer}{weissagung.einmalig ? ', einmal' : ''}{weissagung.fuerGefaehrten ? '; auch für einen Gefährten' : ''})</span>
+                <Knopf art="sekundaer" eng disabled={weissagungVorgemerkt} onClick={() => {
+                  const wert = weissagung.bonus + weissagung.jeEg * Math.max(0, egResult.eg);
+                  charCtx.dispatch({ type: 'PLAY_FELDER', payload: { vorgemerkteBoni: [...(charCtx.state.playState.vorgemerkteBoni ?? []),
+                    { id: `weissagung-${Date.now()}`, quelle: weissagung.quelle, wert, dauer: weissagung.dauer as never, fertigkeiten: [], bedingung: weissagung.einmalig ? 'einmal, nachträglich' : undefined }] } });
+                  setWeissagungVorgemerkt(true);
+                }}>{weissagungVorgemerkt ? 'Vorgemerkt' : 'Vormerken'}</Knopf>
+              </div>
+            )}
             {/* EG block – only when Schwierigkeit was provided */}
             {egResult && (
               <div className="mt-3 pt-3 border-t border-rahmen space-y-1">

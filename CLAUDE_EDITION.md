@@ -1925,3 +1925,21 @@ Tests: kanalisiert.test.tsx (5).
   (`manoever_regeln.mehrere_ziele`).
 Offen: Kampf mit zwei Waffen (abwechselnde Angriffe, halbierte WGS) und Kampf gegen Kolosse hängen an der Tickleiste.
 Tests: kampfmeisterschaften.test.ts (5).
+
+## Stand 89 (09.12.2026): Meisterschaften mit Einsatz oder Wahl, Strukturgeber herstellen
+
+Meisterschaften (GRW S. 103–137), Daten in `wirkungen_strukturiert` (`einsatz`) bzw. `strukturiert`:
+- „Begabter …“ (17 Meisterschaften): Splitterpunkt nachträglich ausgeben, Bonus in Höhe des Attributs – als Knopf im
+  Splitterpunkte-Bereich des Würfeldialogs nach dem Wurf; nicht mehr unter den situativen Boni (dort ging es ohne Splitterpunkt).
+- Wahrsager: nach gelungener Probe gegen 20 Bonus 1 + 1 je EG für einen späteren Wurf vormerken (24 Stunden, einmal).
+- Dickschädel: Hinweis bei Benommen/Bewusstlos, dass die Dauer halbiert ist (Erschöpft in 15 Minuten gab es schon).
+- Tierkenner, Jäger (Typus aus der Liste), Jäger des Übernatürlichen/Sagenhaften, Feind (freie Art): Wahl bei der Meisterschaft
+  im Charakterbogen; schon gewählte Typen sind gesperrt; der situative Bonus nennt die Wahl.
+Strukturgeber und Schriftrollen herstellen (GRW S. 254–255):
+- Voraussetzungen formal geprüft (Zauberfinger in Bann- oder Schutzmagie; Kenntnis des Zaubers und eine der Meisterschaften),
+  mit Hausregel-Sperre.
+- Fortschrittspunkte je Magieschule (Kosten × 2 je Wirkung, wie im Beispiel des Buchs), Wahl der Schule je Probe im Projekt.
+- Zeit je Probe (halber Tag bzw. 1 Stunde), halbe Zeit bei herausragendem Gelingen, Fokus je Probe aus Widerstand und
+  Zauberkosten, bei verheerendem Ergebnis Wurf auf die Patzertabelle der Zauberer.
+Offen: Willensanstrengung (30 Ticks) und Vorsicht II (Fallen entschärfen) bleiben Hinweise.
+Tests: meisterschaftseinsatz.test.tsx (5), strukturgeber.test.ts (3), situativ.test.tsx angepasst.

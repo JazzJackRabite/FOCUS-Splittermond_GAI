@@ -2,6 +2,7 @@ import { schwellenwert } from '../../regelwerk/grwListen';
 import React from 'react';
 import { Knopf } from '../../fundament';
 import { SourceBadge } from '../ui/SourceBadge';
+import { MeisterschaftsWahl } from './MeisterschaftsWahl';
 
 import { getMasteryDescription } from '../../utils/gameResourceManager';
 import { hatGrossmeister } from '../../regelwerk/bruecke';
@@ -263,6 +264,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
                         page={m.page}
                         tooltipData={{ title: m.name, description }}
                       />
+                      <MeisterschaftsWahl m={m} skill={name} vergeben={sortedMasteries.filter((x) => x.name === m.name && x.id !== m.id).map((x) => x.userNote ?? '')} />
                     </div>
                     {canRemoveMastery && (
                       <Knopf

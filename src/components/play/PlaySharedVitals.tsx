@@ -1,3 +1,5 @@
+import { dauerHalbiert } from '../../regelwerk/meisterschaftseinsatz';
+import { meisterschaftsIdsVon } from '../../regelwerk/merkmale';
 import { KanalHinweis } from './KanalHinweis';
 import { heiltraenke, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
 import { fokusDurchZustaende, mitZustaenden, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
@@ -422,6 +424,8 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
   };
 
   // Zustände: ein gemeinsamer Bereich für die Reiter „Spielen“ und „Kampf & Magie“
+  // Meisterschaften, die die Dauer aktiver Zustände halbieren (z. B. Dickschädel, GRW S. 137)
+  const halbiert = dauerHalbiert(meisterschaftsIdsVon(state.masteries)).filter((h) => conditions.some((c) => c.key === h.zustand));
   const zustandsbereich = (
     <div className="pt-1.5 border-t border-rahmen space-y-1.5">
       <div className="flex items-center justify-between">
@@ -442,6 +446,12 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           {conditions.length} aktiv
         </span>
       </div>
+
+      {halbiert.length > 0 && (
+        <div className="text-[11px] text-leise" data-testid="dauer-halbiert">
+          {halbiert.map((h) => `${h.quelle}: Dauer von ${h.zustand} halbiert`).join(' · ')}
+        </div>
+      )}
 
       {/* Dezente Schnellauswahl */}
       {showMinimalConditionPicker && (

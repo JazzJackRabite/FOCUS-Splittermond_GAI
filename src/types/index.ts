@@ -207,7 +207,9 @@ export interface ErweiterteProbe {
   /** Projekt der Werkstatt (GRW S. 125, 143–144, 255): eigene Regeln für den Fortschritt, Ergebnis als Gegenstand */
   projekt?: { art: 'herstellen' | 'alchemie' | 'artefakt' | 'zutaten'; qualitaet: number; name: string; ergebnis?: InventoryItem; materialTelare?: number;
     /** Geschickte Rettung (GRW S. 112): Lunare, um ein verheerendes Ergebnis zu ignorieren */
-    rettungL?: number };
+    rettungL?: number;
+    /** Strukturgeber (GRW S. 255): Fortschrittspunkte je Magieschule und Fokus je Probe */
+    anteile?: { fertigkeiten: string[]; fp: number; text: string }[]; fokusJeProbe?: number };
 }
 
 // ============================================================
@@ -460,6 +462,7 @@ export type CharacterAction =
   | { type: 'SET_SKILLS_XP'; payload: Record<string, number> }
   | { type: 'ADD_MASTERY'; payload: { skill: string; mastery: Mastery } }
   | { type: 'REMOVE_MASTERY_BY_ID'; payload: { skill: string; id: string } }
+  | { type: 'SET_MASTERY_NOTE'; payload: { skill: string; id: string; note: string } }
   | { type: 'REMOVE_MASTERY_BY_IDX'; payload: { skill: string; idx: number } }
   | { type: 'ADD_SPELL'; payload: Spell }
   | { type: 'REMOVE_SPELL_BY_IDX'; payload: number }
