@@ -1885,3 +1885,19 @@ Splitterpunkte auf 0 gesetzt.
 Online-Nachprüfung von 85.1: Nach dem Neuladen war die Wahl verschwunden, weil das Laden aus dem Browser-Speicher, das Wechseln des
 Charakters (`LOAD_STATE`) und der Import nur bekannte Felder übernehmen. `systemanpassungen` steht jetzt in allen drei Listen.
 Test: systemanpassungen.test.tsx (7).
+
+## Stand 86 (09.12.2026): Tiergestalt
+
+Verwandlung in Tiergestalt nach GRW S. 218–219 im Spielmodus (Reiter Spielen, rechte Spalte). Neue Regel
+`grw:regel:magie-regeln:tiergestalt` (im Datenbestand fehlend) mit `strukturiert`: Formen je Zauber (Kleintier-, Tier-, Vogel-,
+Bestienform; Typus, Größenklasse, Monstergrad als Einzelgegner nach S. 265, flugfähig über das Merkmal Fliegend), anteiliger
+Schaden, Ausrüstung bis Last 6, Geste und Formel fehlen, Mondzeichen bleibt, Optionalregel „Werteveränderungen in Tiergestalt“.
+- Wesen aus allen geladenen Paketen (auch Grimoires), gefiltert nach der Form.
+- Beim Verwandeln geht der Schaden des Helden anteilig auf das Wesen über (kaufmännisch gerundet), die Leiste des Helden ruht;
+  bei der Rückverwandlung umgekehrt. Schaden und Betäubung der Tiergestalt werden auf der Karte geführt.
+- Im Zauberdialog sind „ohne Geste“ und „ohne Formel“ in Tiergestalt vorgewählt.
+- Optionalregel auf Wunsch: Attribute, abgeleitete Werte, Fertigkeiten, Meisterschaften, Merkmale (ohne Feenblut, Geist, Untot,
+  Feigling, Taktiker) und Angriffe vom Tier, geistige Werte und Magieschulen vom Helden; übrige Fertigkeiten als Entscheid der
+  Spielleitung markiert.
+Offen: Die Werte der Optionalregel stehen auf der Karte, ersetzen aber nicht die Werte auf dem Bogen und in den Würfeldialogen.
+Tests: tiergestalt.test.tsx (9).

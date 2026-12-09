@@ -1,0 +1,183 @@
+/**
+ * Tiergestalt (GRW S. 218–219). Datenseite: Werkzeuge/regelpakete/kernregeln.py (Regel zur Tiergestalt, id TIERGESTALT_ID,
+ * `strukturiert`: `formen` je Zauber, `fliegend_merkmal`, `schaden_anteilig`, `ausruestung_last_hoechstens`, `geste_formel_fehlen`, `mondzeichen_behalten`,
+ * `optional` = Optionalregel „Werteveränderungen in Tiergestalt“ mit `vom_tier` und `behalten`).
+ * Wesen kommen aus dem Katalog (Typ kreatur/tier mit Wertekasten, auch aus Grimoires). Ohne Paket: keine Formen.
+ */
+import type { Katalog } from './katalog';
+import type { Eintrag } from './typen';
+import { aktiverKatalog } from './bruecke';
+import { typusListe, wertekasten } from './begleiter';
+import { gesundheitsstufen, type BegleiterZustand } from './vitals';
+
+export const TIERGESTALT_ID = 'grw:regel:magie-regeln:tiergestalt';
+
+export interface Form {
+  zauber: string; typus: string[]; gk_von: number; gk_bis: number; monstergrad_bis: number;
+  /** true = nur flugfähige, false = nur nicht flugfähige, null = beides */
+  fliegend: boolean | null;
+  belege: { id: string; text: string }[];
+}
+export interface TiergestaltRegeln {
+  formen: (Form & { name: string })[];
+  schadenAnteilig: boolean; lastHoechstens: number | null; gesteFormelFehlen: boolean; mondzeichenBehalten: boolean; angeboreneMagieNicht: boolean;
+  optional: {
+    vomTier: { attribute: string[]; werte: string[]; merkmaleAusser: string[]; fertigkeiten: boolean; meisterschaften: boolean; koerperlicheAngriffe: boolean };
+    behalten: { attribute: string[]; werte: string[]; magieschulen: boolean; zauber: boolean };
+    andereFertigkeitenSpielleitung: boolean;
+  } | null;
+}
+
+export function tiergestaltRegeln(k: Katalog | null = aktiverKatalog()): TiergestaltRegeln | null {
+  const s = k?.get(TIERGESTALT_ID)?.daten.strukturiert;
+  if (!k || !s || !Array.isArray(s.formen)) return null;
+  const o = s.optional;
+  return {
+    formen: s.formen.map((f: Form) => ({ ...f, name: k.get(f.zauber)?.name ?? f.zauber })),
+    schadenAnteilig: !!s.schaden_anteilig,
+    lastHoechstens: typeof s.ausruestung_last_hoechstens === 'number' ? s.ausruestung_last_hoechstens : null,
+    gesteFormelFehlen: !!s.geste_formel_fehlen,
+    mondzeichenBehalten: !!s.mondzeichen_behalten,
+    angeboreneMagieNicht: !!s.angeborene_magie_nicht,
+    optional: o ? {
+      vomTier: {
+        attribute: o.vom_tier?.attribute ?? [], werte: o.vom_tier?.werte ?? [], merkmaleAusser: o.vom_tier?.merkmale_ausser ?? [],
+        fertigkeiten: !!o.vom_tier?.fertigkeiten, meisterschaften: !!o.vom_tier?.meisterschaften, koerperlicheAngriffe: !!o.vom_tier?.koerperliche_angriffe,
+      },
+      behalten: { attribute: o.behalten?.attribute ?? [], werte: o.behalten?.werte ?? [], magieschulen: !!o.behalten?.magieschulen, zauber: !!o.behalten?.zauber },
+      andereFertigkeitenSpielleitung: !!o.andere_fertigkeiten_spielleitung,
+    } : null,
+  };
+}
+
+/** Monstergrad als Einzelgegner (Wert vor dem Spiegelstrich, GRW S. 265); „0-“ liegt unter 0 */
+export function monstergradEinzel(text: unknown): number | null {
+  const m = String(text ?? '').match(/^\s*(\d+)\s*(-)?\s*\//) ?? String(text ?? '').match(/^\s*(\d+)\s*(-)?\s*$/);
+  if (!m) return null;
+  return Number(m[1]) - (m[2] ? 0.5 : 0);
+}
+
+const merkmalTexte = (e: Eintrag): string[] => {
+  const d = e.daten.werte_berechnet ?? e.daten;
+  if (Array.isArray(d.merkmale_refs)) return d.merkmale_refs.map((m: { text: string }) => m.text);
+  return String(d.felder?.merkmale ?? '').split(',').map((x: string) => x.trim()).filter(Boolean);
+};
+const merkmalIds = (e: Eintrag): string[] => {
+  const d = e.daten.werte_berechnet ?? e.daten;
+  return Array.isArray(d.merkmale_refs) ? d.merkmale_refs.map((m: { id: string }) => m.id).filter(Boolean) : [];
+};
+
+export interface Gestalt { id: string; name: string; quelle: string; gk: number | null; monstergrad: number | null; typus: string[]; fliegend: boolean; eintrag: Eintrag }
+
+function gestaltAus(k: Katalog, e: Eintrag): Gestalt | null {
+  const w = wertekasten(e);
+  if (!w?.abgeleitete_werte) return null;
+  const gk = Number.parseInt(String(w.abgeleitete_werte.GK ?? ''), 10);
+  // flugfähig: Merkmal aus dem Paket (`fliegend_merkmal`)
+  const fliegendId: string | undefined = k.get(TIERGESTALT_ID)?.daten.strukturiert?.fliegend_merkmal;
+  return {
+    id: e.id, name: e.name, quelle: k.pakete[e.quelle.paket]?.kuerzel ?? e.quelle.paket,
+    gk: Number.isFinite(gk) ? gk : null, monstergrad: monstergradEinzel(w.felder?.monstergrad), typus: typusListe(e),
+    fliegend: !!fliegendId && merkmalIds(e).includes(fliegendId), eintrag: e,
+  };
+}
+
+/** Passt das Wesen zur Form? Mit Gründen, wenn nicht */
+export function gestaltPasst(f: Form, g: Gestalt): { passt: boolean; gruende: string[] } {
+  const gruende: string[] = [];
+  if (!f.typus.some((t) => g.typus.includes(t))) gruende.push(`Typus ${f.typus.join(' oder ')}`);
+  if (g.gk === null || g.gk < f.gk_von || g.gk > f.gk_bis) gruende.push(f.gk_von === f.gk_bis ? `Größenklasse ${f.gk_bis}` : `Größenklasse ${f.gk_von}–${f.gk_bis}`);
+  if (g.monstergrad === null || g.monstergrad > f.monstergrad_bis) gruende.push(`Monstergrad bis ${f.monstergrad_bis}`);
+  if (f.fliegend === true && !g.fliegend) gruende.push('flugfähig');
+  if (f.fliegend === false && g.fliegend) gruende.push('nicht flugfähig');
+  return { passt: gruende.length === 0, gruende };
+}
+
+/** Wesen, in die die Form verwandeln kann (alle Pakete), nach Name */
+export function moeglicheGestalten(zauber: string, k: Katalog | null = aktiverKatalog()): Gestalt[] {
+  const r = tiergestaltRegeln(k); const f = r?.formen.find((x) => x.zauber === zauber);
+  if (!k || !f) return [];
+  return Object.values(k.eintraege)
+    .filter((e) => e.typ === 'kreatur' || e.typ === 'tier')
+    .map((e) => gestaltAus(k, e)).filter((g): g is Gestalt => !!g && gestaltPasst(f, g).passt)
+    .sort((a, b) => a.name.localeCompare(b.name, 'de') || a.quelle.localeCompare(b.quelle, 'de'));
+}
+
+export function gestalt(id: string, k: Katalog | null = aktiverKatalog()): Gestalt | null {
+  const e = k?.get(id);
+  return k && e ? gestaltAus(k, e) : null;
+}
+
+/** Lebenspunkte je Gesundheitsstufe und Stufen des Wesens */
+export function gestaltLeben(g: Gestalt, k: Katalog | null = aktiverKatalog()): { lp: number; stufen: ReturnType<typeof gesundheitsstufen>['stufen'] } {
+  const lp = Number.parseInt(String(wertekasten(g.eintrag)?.abgeleitete_werte?.LP ?? ''), 10);
+  return { lp: Number.isFinite(lp) ? lp : 0, stufen: gesundheitsstufen(k, merkmalTexte(g.eintrag)).stufen };
+}
+
+/** Schaden anteilig übertragen (GRW S. 218): jede Schadensart im gleichen Verhältnis, kaufmännisch gerundet (GRW S. 11) */
+export function anteilig(z: BegleiterZustand, gesamtVon: number, gesamtNach: number): BegleiterZustand {
+  if (gesamtVon <= 0 || gesamtNach <= 0) return { schaden: 0, betaeubung: 0, kanalisiert: 0 };
+  const r = (n?: number) => Math.trunc(((n ?? 0) / gesamtVon) * gesamtNach + 0.5);
+  const schaden = Math.min(gesamtNach, r(z.schaden));
+  const betaeubung = Math.min(gesamtNach - schaden, r(z.betaeubung));
+  const kanalisiert = Math.min(gesamtNach - schaden - betaeubung, r(z.kanalisiert));
+  return { schaden, betaeubung, kanalisiert };
+}
+
+/** Am Körper getragene Ausrüstung: Last und Grenze (GRW S. 218) */
+export function ausruestungInTiergestalt(items: { weight?: number; quantity?: number; equipped?: boolean }[], k: Katalog | null = aktiverKatalog()): { last: number; hoechstens: number | null; zuViel: boolean } {
+  const hoechstens = tiergestaltRegeln(k)?.lastHoechstens ?? null;
+  const last = items.filter((i) => i.equipped).reduce((n, i) => n + (Number(i.weight) || 0) * Math.max(1, Number(i.quantity) || 1), 0);
+  return { last, hoechstens, zuViel: hoechstens !== null && last > hoechstens };
+}
+
+export interface WertInTiergestalt { kuerzel: string; wert: string; quelle: 'tier' | 'held' }
+export interface FertigkeitInTiergestalt { name: string; wert: number; quelle: 'tier' | 'held' | 'spielleitung' }
+export interface WerteInTiergestalt {
+  attribute: WertInTiergestalt[]; abgeleitet: WertInTiergestalt[];
+  fertigkeiten: FertigkeitInTiergestalt[]; meisterschaften: string[]; merkmale: string[]; ohneMerkmale: string[];
+  waffen: NonNullable<ReturnType<typeof wertekasten>>['waffen'];
+}
+
+/**
+ * Optionalregel „Werteveränderungen in Tiergestalt“ (GRW S. 218–219): körperliche Werte, Fertigkeiten, Meisterschaften, Merkmale (mit
+ * Ausnahmen) und Angriffe vom Tier; geistige Werte, Magieschulen und Zauber vom Helden. Nichts wird neu berechnet.
+ * Fertigkeiten, die das Tier nicht hat, behält der Held nach Entscheid der Spielleitung (Markierung „spielleitung“).
+ */
+export function werteInTiergestalt(
+  g: Gestalt,
+  held: { attribute: Record<string, number>; abgeleitet: Record<string, number | string>; fertigkeiten: Record<string, number> },
+  k: Katalog | null = aktiverKatalog(),
+): WerteInTiergestalt | null {
+  const o = tiergestaltRegeln(k)?.optional; const w = wertekasten(g.eintrag);
+  if (!k || !o || !w) return null;
+  const tA = w.attribute ?? {}; const tW = w.abgeleitete_werte ?? {};
+  const attr = (kz: string) => tA[kz] ?? tA[kz.replace('STÄ', 'STA')] ?? '';
+  const attribute: WertInTiergestalt[] = [
+    ...o.vomTier.attribute.map((kz) => ({ kuerzel: kz, wert: String(attr(kz)), quelle: 'tier' as const })),
+    ...o.behalten.attribute.map((kz) => ({ kuerzel: kz, wert: String(held.attribute[kz] ?? held.attribute[kz.replace('STÄ', 'STA')] ?? ''), quelle: 'held' as const })),
+  ];
+  const abgeleitet: WertInTiergestalt[] = [
+    ...o.vomTier.werte.map((kz) => ({ kuerzel: kz, wert: String(tW[kz] ?? ''), quelle: 'tier' as const })),
+    ...o.behalten.werte.map((kz) => ({ kuerzel: kz, wert: String(held.abgeleitet[kz] ?? ''), quelle: 'held' as const })),
+  ];
+  const d = g.eintrag.daten.werte_berechnet ?? g.eintrag.daten;
+  const istSchule = (name: string) => Object.values(k.eintraege).some((e) => e.typ === 'fertigkeit' && e.name === name && e.daten.kategorie === 'Magieschule');
+  const tierF: FertigkeitInTiergestalt[] = (Array.isArray(d.fertigkeiten_refs) ? d.fertigkeiten_refs : [])
+    .map((f: { id: string; wert: number; text: string }) => ({ name: k.get(f.id)?.name ?? f.text.replace(/\s*-?\d+\s*$/, ''), wert: Number(f.wert) || 0, quelle: 'tier' as const }))
+    .filter((f: FertigkeitInTiergestalt) => !istSchule(f.name));
+  const schulen = Object.entries(held.fertigkeiten).filter(([n]) => istSchule(n)).map(([name, wert]) => ({ name, wert, quelle: 'held' as const }));
+  const andere = o.andereFertigkeitenSpielleitung
+    ? Object.entries(held.fertigkeiten).filter(([n]) => !istSchule(n) && !tierF.some((t) => t.name === n)).map(([name, wert]) => ({ name, wert, quelle: 'spielleitung' as const }))
+    : [];
+  const ausser = new Set(o.vomTier.merkmaleAusser);
+  const refs: { id?: string; text: string }[] = Array.isArray(d.merkmale_refs) ? d.merkmale_refs : merkmalTexte(g.eintrag).map((text) => ({ text }));
+  return {
+    attribute, abgeleitet,
+    fertigkeiten: [...tierF, ...schulen, ...andere],
+    meisterschaften: o.vomTier.meisterschaften && Array.isArray(d.meisterschaften_refs) ? d.meisterschaften_refs.map((m: { text: string }) => m.text) : [],
+    merkmale: refs.filter((m) => !m.id || !ausser.has(m.id)).map((m) => m.text),
+    ohneMerkmale: refs.filter((m) => m.id && ausser.has(m.id)).map((m) => m.text),
+    waffen: o.vomTier.koerperlicheAngriffe ? w.waffen ?? [] : [],
+  };
+}

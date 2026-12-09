@@ -173,6 +173,8 @@ export interface PlayState {
   segenRegenerationen?: number;
   /** laufende erweiterte Proben (GRW S. 19–21): Fortschrittspunkte über mehrere Proben */
   erweiterteProben?: ErweiterteProbe[];
+  /** Tiergestalt (GRW S. 218): Wesen, Zauber, Schaden der Tiergestalt; Schaden des Helden ruht bis zur Rückverwandlung */
+  tiergestalt?: { gestalt: string; zauber: string; zustand: { schaden?: number; betaeubung?: number; kanalisiert?: number }; optional?: boolean };
   /** wirkende Gifte (GRW S. 175–176): eingetragene Zustandsstufen, damit ein Gegengift sie aufheben kann */
   vergiftungen?: { id: string; name: string; grad: number; dauer?: string; anteile: { id: string; stufe?: number }[]; heilkunde?: boolean }[];
   /** Krankheiten (GRW S. 176–178): Phase (null = noch nicht ausgebrochen), Ruhephasen im Intervall, Wirkungen der Phase */
@@ -442,6 +444,10 @@ export type CharacterAction =
   | { type: 'SET_RACE'; payload: { race: string; racialStrengths: ItemEntry[]; keptStrengths: ItemEntry[] } }
   | { type: 'SET_MOON_SIGN'; payload: string }
   | { type: 'SET_SYSTEMANPASSUNGEN'; payload: string[] }
+  | { type: 'PLAY_TIERGESTALT_BEGINN'; payload: { gestalt: string; zauber: string; gesamtHeld: number; gesamtTier: number; optional?: boolean } }
+  | { type: 'PLAY_TIERGESTALT_ZUSTAND'; payload: { schaden?: number; betaeubung?: number; kanalisiert?: number } }
+  | { type: 'PLAY_TIERGESTALT_OPTIONAL'; payload: boolean }
+  | { type: 'PLAY_TIERGESTALT_ENDE'; payload: { gesamtHeld: number; gesamtTier: number } }
   | { type: 'SET_HOME_REGION'; payload: string }
   | { type: 'MOD_ATTR_BASE'; payload: { key: keyof AttrMap; delta: number } }
   | { type: 'TOGGLE_RACE_BONUS'; payload: string }

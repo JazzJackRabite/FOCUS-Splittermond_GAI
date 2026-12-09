@@ -67,6 +67,7 @@ import { probenregeln, wurfgrenzen } from '../../regelwerk/proben';
 import { kampfsituationen, positionsModifikator, positionsNamen, positionsQuelle, sonderlagen } from '../../regelwerk/kampflage';
 import { affinitaet, handwerkQuelle } from '../../regelwerk/handwerk';
 import { gesteFormelMalus, herausragendFokusSparen, patzerSenkung } from '../../regelwerk/zaubervorgang';
+import { tiergestaltRegeln } from '../../regelwerk/tiergestalt';
 import { zauberSperre } from '../../regelwerk/spieltisch';
 import { regelverstoss } from '../../fundament/hausregeln';
 
@@ -252,8 +253,11 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const aff = affinitaet();
   const [affinitaetMod, setAffinitaetMod] = useState(0);
   // Geste oder Formel nicht möglich (gefesselt, geknebelt): −6 bzw. −12 (GRW S. 198)
-  const [ohneGeste, setOhneGeste] = useState(false);
-  const [ohneFormel, setOhneFormel] = useState(false);
+  // In Tiergestalt fehlen Geste und Formel (GRW S. 218) – vorgewählt, nicht für Begleiter
+  const tierHeld = useContext(CharacterContext); const tierBegleiter = useContext(KreaturContext);
+  const inTiergestalt = !!tierHeld?.state.playState.tiergestalt && !tierBegleiter && !!tiergestaltRegeln()?.gesteFormelFehlen;
+  const [ohneGeste, setOhneGeste] = useState(inTiergestalt);
+  const [ohneFormel, setOhneFormel] = useState(inTiergestalt);
   const gfMalus = gesteFormelMalus(ohneGeste, ohneFormel) ?? 0;
   const [spellTargetNote, setSpellTargetNote] = useState<string>('');
   const [showSpellDetails, setShowSpellDetails] = useState<boolean>(false);

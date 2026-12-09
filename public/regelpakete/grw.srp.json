@@ -19,7 +19,7 @@
  },
  "abhaengigkeiten": [],
  "statistik": {
-  "eintraege": 1560,
+  "eintraege": 1561,
   "nach_typ": {
    "abstammung": 17,
    "alchemikum": 14,
@@ -43,7 +43,7 @@
    "objektzustand": 3,
    "qualitaetspreis": 9,
    "rasse": 5,
-   "regel": 250,
+   "regel": 251,
    "ressource": 10,
    "ruestung": 10,
    "schild": 5,
@@ -58,7 +58,7 @@
    "zustand": 17
   },
   "nach_aktion": {
-   "neu": 1560
+   "neu": 1561
   }
  },
  "eintraege": [
@@ -88539,6 +88539,234 @@
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
+   ]
+  },
+  {
+   "id": "grw:regel:magie-regeln:tiergestalt",
+   "typ": "regel",
+   "aktion": "neu",
+   "name": "Verwandlung in Tiergestalt",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     218,
+     219
+    ],
+    "pdf_seiten": [
+     219,
+     220
+    ],
+    "alt_id": null,
+    "kategorie_in_datenbank": "magie_regeln"
+   },
+   "daten": {
+    "text": "Verwandlung in Tiergestalt Mit verschiedenen Zaubern ist es möglich, sich in die Gestalt eines Tieres zu verwandeln. Hierfür gelten einige besondere Regeln, die sie im Folgenden erläutert finden. Kleintierform Tiere bis Größenklasse 1 und Monstergrad 1 Tierform Tiere bis Größenklasse 5 und Monstergrad 2 Vogelform Vögel bis Größenklasse 1 und Monstergrad 2 Bestienform Monster oder Tiere der Größenklasse 2-7 bis Monstergrad 3 Oft ist die Verwandlung nur von Interesse, um sich spezieller Fähigkeiten des Tieres zu bedienen. Etwa kann die Verwandlung in einen kleinen Affen genutzt werden, um eine Wand heraufzuklettern, während eine Vogelgestalt einen Zauberer fliegen lassen kann. In solchen Fällen sind die Werte in verwandelter Gestalt oft nicht bedeutsam, sodass der Spielleiter solche Aktionen, die für das Tier eine Leichtigkeit sind, ohne Probe gelingen lassen sollte. Ein in einen Hai verwandelter Abenteurer muss entsprechend keine Schwimmen-Proben ablegen, um sich fortzubewegen – und auch die Luft muss er nicht anhalten, da er über die Kiemen seiner Tiergestalt atmet. Lebenspunkte und Schaden Erlittener Schaden bleibt bei der Verwandlung anteilig erhalten. Ein Zauberer, dem bei Verwandlung die Hälfte seiner Lebenspunkte fehlen, fehlen in Tiergestalt die Hälfte der Lebenspunkte des Tieres und umgekehrt. Zauberei in Tiergestalt In Tiere verwandelte Zauberer behalten ihre magischen Fähigkeiten vollständig bei und können auch in Tiergestalt Zauber wirken (jedoch gegebenenfalls mit veränderten Attributen). Da sie jedoch in Tierform nicht die nötige Geste und Formel vollführen können (auch sprechende oder sehr geschickte Tiere können dies nicht mit der nötigen Präzision und Intonation), müssen sie die entsprechenden Mali in Kauf nehmen (siehe S. 198). Etwaige angeborene magische Fähigkeiten der Kreatur, in die der Zauberer sich verwandelt hat, werden nicht übernommen. Mondsplitter Ein verwandelter Splitterträger behält sein Mondzeichen ohne Einschränkung und kann auch weiterhin Splitterpunkte einsetzen. Ausrüstung Am Körper getragene Ausrüstung wird bei der Verwandlung bis zu einer Last von insgesamt 6 mit in die Tiergestalt verwandelt. Zu schwere oder überschüssige Ausrüstungsgegenstände bleiben zurück. Optionalregel: Werteveränderungen in Tiergestalt Es mag auch Fälle geben – gerade bei oft verwendeten oder bei für den Kampf genutzten Tiergestalten – in denen die Frage von Interesse ist, welche Werte ein in ein Tier verwandelter Zauberer genau besitzt. Sollte dies in Ihrer Spielrunde der Fall sein, können Sie dafür die folgenden Optionalregeln benutzen. Attribute und abgeleitete Werte Ein Zauberer in Tiergestalt übernimmt die körperlichen Fähigkeiten des Tieres vollständig. Dazu zählen die Attribute Beweglichkeit, Konstitution und Stärke sowie die abgeleiteten Werte Größenklasse, Geschwindigkeit, Lebenspunkte, Verteidigung, Schadensreduktion und Körperlicher Widerstand sowie sämtliche körperlichen Angriffsarten. Alle anderen Attribute (Ausstrahlung, Intuition, Mystik, Verstand und Willenskraft) und abgeleiteten Werte (Fokus, Geistiger Widerstand, Initiative) behält der Zauberer aus seiner eigentlichen Gestalt. Aus Gründen der Einfachheit werden diese Werte dabei nicht neu berechnet (so wird etwa beim Körperlichen Widerstand ignoriert, dass der Abenteurer seine alte Willenskraft behält, die möglicherweise von der des Tieres abweicht). Dies dient auch der Tatsache, dass sich abgeleitete Werte von Tieren nicht immer wie die von Abenteurern berechnen (siehe auch S. 263), sodass eine „Umrechnung“ hier nicht immer einfach möglich ist. Instinkte Bei der Verwandlung in ein Tier behält ein Abenteurer wie dargestellt zwar seine geistigen Fähigkeiten größtenteils, unterliegt zum Teil jedoch auch den Instinkten des Tieres – sei es der Jagdinstinkt eines Raubtiers oder der Fortpflanzungstrieb. Sollte ein verwandelter Zauberer in seiner Tiergestalt gegen die Instinkte des Tieres handeln wollen (etwa wenn er in eine Katze verwandelt ist und ein potenzielles Beutetier vorbeiläuft, dass er nicht verfolgen möchte), kann der Spielleiter dies je nach Kontext als leicht bis stark negativen Umstand auf eine etwaige Entschlossenheit-Probe behandeln. Merkmale In Tiergestalt übernimmt der Zauberer alle Merkmale des Tieres außer Feenblut, Geist, Untot, Feigling und Taktiker. Konnte der Zauberer vor seiner Verwandlung Risiko- und Sicherheitswürfe einsetzen, kann er das auch nach der Verwandlung. War er dazu nicht in der Lage (etwa aufgrund von Zuständen oder weil es sich nicht um einen Abenteurer handelt), dann kann er dies auch in Tiergestalt nicht tun. Fertigkeiten Der Zauberer übernimmt sämtliche Fertigkeiten und Meisterschaften, die bei der Tiergestalt angegeben sind. Der Einfachheit halber wird der gesamte Fertigkeitswert übernommen, auch wenn dieser aufgrund anderer Attributswerte möglicherweise abweichen würde. Fertigkeiten, die das Tier nicht besitzt, besonders reine Wissensbereiche wie Geschichte und Mythen, kann der Zauberer möglicherweise beibehalten. Im Einzelfall obliegt es dem Spielleiter, hier nach Glaubwürdigkeit zu entscheiden: Ein Zauberer in Gestalt eines Eichhörnchens kann sicherlich nicht schmieden, sich aber durchaus noch an gelesene Bücher erinnern. Dies gilt auch für Meisterschaften, die der Abenteurer besitzt. Fertigkeitswerte in Magieschulen sowie Zauber werden vollständig beibehalten, etwaige Schulen der Tiergestalt werden nicht übernommen. Auch hier wird der Einfachheit halber auf die alten Werte geprobt, unabhängig etwaiger Veränderungen von Attributswerten. Vereinfachte Zusammenfassung Vom Tier übernommen werden… Beweglichkeit Konstitution Stärke Größenklasse Geschwindigkeit Lebenspunkte Verteidigung Schadensreduktion Körperlicher Widerstand Merkmale (mit obigen Ausnahmen) Fertigkeitswerte (außer Magieschulen) Meisterschaften Körperliche Angriffsarten „Realistischere“ Darstellung Wie oben ausgeführt, wird aus Gründen der Einfachheit und der schnellen Abwicklung in dieser Optionalregel darauf verzichtet, Fertigkeitswerte neu zu berechnen anhand der geänderten Attribute. Sie können natürlich auch diese Arbeit auf sich nehmen, dies sollte jedoch aufgrund des nötigen Zeitaufwands nur mit Zustimmung des Spielleiters und der gesamten Spielgruppe geschehen. Auch empfiehlt es sich, so einen Weg höchstens bei besonders wichtigen oder oft genutzten Tiergestalten zu gehen. Von Ursprungsgestalt beibehalten werden… Ausstrahlung Intuition Mystik Verstand Willenskraft Fokus Geistiger Widerstand Magieschulen Zauber Mondzeichen/Mondgaben/Splitterpunkte Initiative Wurfoptionen",
+    "regelbereich": "magie_regeln",
+    "hinweise": [
+     "Ergänzt am 09.12.2026 aus GRW S. 218–219 (im Datenbestand fehlend)."
+    ],
+    "strukturiert": {
+     "formen": [
+      {
+       "zauber": "grw:zauber:kleintierform",
+       "typus": [
+        "Tier"
+       ],
+       "gk_von": 1,
+       "gk_bis": 1,
+       "monstergrad_bis": 1,
+       "fliegend": false,
+       "belege": [
+        {
+         "id": "grw:regel:magie-regeln:tiergestalt",
+         "text": "Kleintierform Tiere bis Größenklasse 1 und Monstergrad 1"
+        },
+        {
+         "id": "grw:zauber:kleintierform",
+         "text": "Der Zauberer verwandelt sich in ein nicht flugfähiges Wesen des Typus Tier der Größenklasse 1, sowie bis maximal Monstergrad (als Einzelgegner) 1."
+        }
+       ]
+      },
+      {
+       "zauber": "grw:zauber:tierform",
+       "typus": [
+        "Tier"
+       ],
+       "gk_von": 1,
+       "gk_bis": 5,
+       "monstergrad_bis": 2,
+       "fliegend": false,
+       "belege": [
+        {
+         "id": "grw:regel:magie-regeln:tiergestalt",
+         "text": "Tierform Tiere bis Größenklasse 5 und Monstergrad 2"
+        },
+        {
+         "id": "grw:zauber:tierform",
+         "text": "Der Zauberer verwandelt sich in ein nicht flugfähiges Wesen des Typus Tier der Größenklasse 1 bis 5 sowie bis maximal Monstergrad (als Einzelgegner) 2."
+        }
+       ]
+      },
+      {
+       "zauber": "grw:zauber:vogelform",
+       "typus": [
+        "Tier"
+       ],
+       "gk_von": 1,
+       "gk_bis": 1,
+       "monstergrad_bis": 2,
+       "fliegend": true,
+       "belege": [
+        {
+         "id": "grw:regel:magie-regeln:tiergestalt",
+         "text": "Vogelform Vögel bis Größenklasse 1 und Monstergrad 2"
+        },
+        {
+         "id": "grw:zauber:vogelform",
+         "text": "Der Zauberer verwandelt sich in ein flugfähiges Wesen des Typus Tier der Größenklasse 1 bis maximal Monstergrad (als Einzelgegner) 2."
+        }
+       ]
+      },
+      {
+       "zauber": "grw:zauber:bestienform",
+       "typus": [
+        "Monster",
+        "Tier"
+       ],
+       "gk_von": 2,
+       "gk_bis": 7,
+       "monstergrad_bis": 3,
+       "fliegend": null,
+       "belege": [
+        {
+         "id": "grw:regel:magie-regeln:tiergestalt",
+         "text": "Bestienform Monster oder Tiere der Größenklasse 2-7 bis Monstergrad 3"
+        },
+        {
+         "id": "grw:zauber:bestienform",
+         "text": "Der Zauberer verwandelt sich in ein Wesen des Typus Monster oder Tier der Größenklasse 2-7."
+        },
+        {
+         "id": "grw:zauber:bestienform",
+         "text": "Es können nur Kreaturen bis Monstergrad (als Einzelgegner) 3 gewählt werden."
+        }
+       ]
+      }
+     ],
+     "fliegend_merkmal": "grw:monstermerkmal:fliegend",
+     "monstergrad_einzelgegner": true,
+     "schaden_anteilig": true,
+     "ausruestung_last_hoechstens": 6,
+     "geste_formel_fehlen": true,
+     "mondzeichen_behalten": true,
+     "angeborene_magie_nicht": true,
+     "optional": {
+      "vom_tier": {
+       "attribute": [
+        "BEW",
+        "KON",
+        "STÄ"
+       ],
+       "werte": [
+        "GK",
+        "GSW",
+        "LP",
+        "VTD",
+        "SR",
+        "KW"
+       ],
+       "merkmale_ausser": [
+        "grw:monstermerkmal:feenblut",
+        "grw:monstermerkmal:geist",
+        "grw:monstermerkmal:untot",
+        "grw:monstermerkmal:feigling",
+        "grw:monstermerkmal:taktiker"
+       ],
+       "fertigkeiten": true,
+       "meisterschaften": true,
+       "koerperliche_angriffe": true
+      },
+      "behalten": {
+       "attribute": [
+        "AUS",
+        "INT",
+        "MYS",
+        "VER",
+        "WIL"
+       ],
+       "werte": [
+        "FO",
+        "GW",
+        "INI"
+       ],
+       "magieschulen": true,
+       "zauber": true,
+       "mondzeichen": true,
+       "wurfoptionen": true
+      },
+      "nicht_neu_berechnen": true,
+      "andere_fertigkeiten_spielleitung": true,
+      "belege": [
+       {
+        "id": "grw:regel:magie-regeln:tiergestalt",
+        "text": "Dazu zählen die Attribute Beweglichkeit, Konstitution und Stärke sowie die abgeleiteten Werte Größenklasse, Geschwindigkeit, Lebenspunkte, Verteidigung, Schadensreduktion und Körperlicher Widerstand sowie sämtliche körperlichen Angriffsarten."
+       },
+       {
+        "id": "grw:regel:magie-regeln:tiergestalt",
+        "text": "Alle anderen Attribute (Ausstrahlung, Intuition, Mystik, Verstand und Willenskraft) und abgeleiteten Werte (Fokus, Geistiger Widerstand, Initiative) behält der Zauberer aus seiner eigentlichen Gestalt."
+       },
+       {
+        "id": "grw:regel:magie-regeln:tiergestalt",
+        "text": "In Tiergestalt übernimmt der Zauberer alle Merkmale des Tieres außer Feenblut, Geist, Untot, Feigling und Taktiker."
+       },
+       {
+        "id": "grw:regel:magie-regeln:tiergestalt",
+        "text": "Konnte der Zauberer vor seiner Verwandlung Risiko- und Sicherheitswürfe einsetzen, kann er das auch nach der Verwandlung."
+       },
+       {
+        "id": "grw:regel:magie-regeln:tiergestalt",
+        "text": "Der Zauberer übernimmt sämtliche Fertigkeiten und Meisterschaften, die bei der Tiergestalt angegeben sind."
+       },
+       {
+        "id": "grw:regel:magie-regeln:tiergestalt",
+        "text": "Im Einzelfall obliegt es dem Spielleiter, hier nach Glaubwürdigkeit zu entscheiden:"
+       },
+       {
+        "id": "grw:regel:magie-regeln:tiergestalt",
+        "text": "Fertigkeitswerte in Magieschulen sowie Zauber werden vollständig beibehalten, etwaige Schulen der Tiergestalt werden nicht übernommen."
+       }
+      ]
+     },
+     "belege": [
+      {
+       "id": "grw:regel:magie-regeln:tiergestalt",
+       "text": "Erlittener Schaden bleibt bei der Verwandlung anteilig erhalten."
+      },
+      {
+       "id": "grw:regel:magie-regeln:tiergestalt",
+       "text": "Ein Zauberer, dem bei Verwandlung die Hälfte seiner Lebenspunkte fehlen, fehlen in Tiergestalt die Hälfte der Lebenspunkte des Tieres und umgekehrt."
+      },
+      {
+       "id": "grw:regel:magie-regeln:tiergestalt",
+       "text": "Am Körper getragene Ausrüstung wird bei der Verwandlung bis zu einer Last von insgesamt 6 mit in die Tiergestalt verwandelt."
+      },
+      {
+       "id": "grw:regel:magie-regeln:tiergestalt",
+       "text": "Da sie jedoch in Tierform nicht die nötige Geste und Formel vollführen können (auch sprechende oder sehr geschickte Tiere können dies nicht mit der nötigen Präzision und Intonation), müssen sie die entsprechenden Mali in Kauf nehmen (siehe S. 198)."
+      },
+      {
+       "id": "grw:regel:magie-regeln:tiergestalt",
+       "text": "Ein verwandelter Splitterträger behält sein Mondzeichen ohne Einschränkung und kann auch weiterhin Splitterpunkte einsetzen."
+      },
+      {
+       "id": "grw:regel:magie-regeln:tiergestalt",
+       "text": "Etwaige angeborene magische Fähigkeiten der Kreatur, in die der Zauberer sich verwandelt hat, werden nicht übernommen."
+      }
+     ]
+    }
+   },
+   "hinweise": [
+    "Ergänzt am 09.12.2026 aus GRW S. 218–219 (im Datenbestand fehlend)."
    ]
   },
   {

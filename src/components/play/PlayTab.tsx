@@ -6,6 +6,7 @@ import { usePlaySession } from '../../context/PlaySessionContext';
 import { PlaySharedVitals } from './PlaySharedVitals';
 import { RastMitBegleitern } from '../begleiter/rast';
 import { WirkungenKarte } from './WirkungenKarte';
+import { Tiergestalt } from './Tiergestalt';
 import { SourceBadge } from '../ui/SourceBadge';
 
 import { isSkillAffectedByBehinderung } from '../../utils/conditionModifiers';
@@ -288,6 +289,9 @@ export const PlayTab: React.FC = () => {
 
           {/* ── Wirkungen aus Stärken und Meisterschaften (nur mit Regelpaketen) ── */}
           <WirkungenKarte />
+
+          {/* ── Tiergestalt (GRW S. 218) ── */}
+          <Tiergestalt />
 
           {/* ── Attribute (würfelbar 2W10 + Attr) ── */}
           <div className="bg-flaeche rounded-karte border border-rahmen p-5">

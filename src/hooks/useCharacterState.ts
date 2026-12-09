@@ -1,3 +1,4 @@
+import { anteilig } from '../regelwerk/tiergestalt';
 import { lpKaestchen, standardGesundheitsstufen, sterbestand, sterberegeln } from '../regelwerk/schadenUndHeilung';
 import { istZustand, zustandHatStufe, nachPause, ohneNatuerlicheHeilung } from '../regelwerk/zustaende';
 import { useReducer, useEffect } from 'react';
@@ -275,6 +276,32 @@ export function baseCharacterReducer(
         ],
       };
 
+    // Tiergestalt (GRW S. 218): Schaden anteilig hin und zurück
+    case 'PLAY_TIERGESTALT_BEGINN': {
+      const sl = state.playState.healthSlots;
+      const zaehl = (t: string) => sl.filter((x) => x.type === t).length;
+      const zustand = anteilig({ schaden: zaehl('consumed'), betaeubung: zaehl('exhausted'), kanalisiert: zaehl('channeled') }, action.payload.gesamtHeld, action.payload.gesamtTier);
+      return { ...state, playState: { ...state.playState, tiergestalt: { gestalt: action.payload.gestalt, zauber: action.payload.zauber, zustand, optional: action.payload.optional } } };
+    }
+    case 'PLAY_TIERGESTALT_ZUSTAND': {
+      const t = state.playState.tiergestalt;
+      return t ? { ...state, playState: { ...state.playState, tiergestalt: { ...t, zustand: { ...action.payload } } } } : state;
+    }
+    case 'PLAY_TIERGESTALT_OPTIONAL': {
+      const t = state.playState.tiergestalt;
+      return t ? { ...state, playState: { ...state.playState, tiergestalt: { ...t, optional: action.payload } } } : state;
+    }
+    case 'PLAY_TIERGESTALT_ENDE': {
+      const t = state.playState.tiergestalt;
+      if (!t) return state;
+      const z = anteilig(t.zustand, action.payload.gesamtTier, action.payload.gesamtHeld);
+      const n = state.playState.healthSlots.length;
+      const healthSlots = Array.from({ length: n }, (_, i) => ({
+        type: (i < (z.schaden ?? 0) ? 'consumed' : i < (z.schaden ?? 0) + (z.betaeubung ?? 0) ? 'exhausted'
+          : i < (z.schaden ?? 0) + (z.betaeubung ?? 0) + (z.kanalisiert ?? 0) ? 'channeled' : 'empty') as HealthSlot['type'],
+      }));
+      return { ...state, playState: { ...state.playState, healthSlots, tiergestalt: undefined } };
+    }
     case 'SET_SYSTEMANPASSUNGEN':
       return { ...state, systemanpassungen: action.payload.length ? [...action.payload] : undefined };
     case 'SET_MOON_SIGN':
