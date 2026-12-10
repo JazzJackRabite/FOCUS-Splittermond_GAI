@@ -1960,3 +1960,10 @@ Begabter Späher, Wahrsager, Tierkenner, Feind; Morgenstern und Kurzbogen). Onli
 - Wahrsager stand zusätzlich als situativer Bonus +1 in allen Würfen: Die Wirkung trägt im Paket jetzt `einsatz.weissagung`.
 - Die Weissagung blieb nach dem Einsatz 24 Stunden stehen: Vorgemerkte Boni mit `einmal` werden beim Einsetzen verbraucht.
 - Die Wahl bei Tierkenner, Jäger und Feind stand nur in der Fertigkeitenzeile, nicht in der Liste „Gelernte Fähigkeiten“: jetzt dort.
+
+### Stand 89.3 (10.12.2026): gewählte Art im situativen Bonus
+
+Online-Nachprüfung von 89.2: Wahl bei Tierkenner (Hundeartiger) und Feind (Orks) in „Gelernte Fähigkeiten“ gespeichert; Wuchtangriff
+mit drei Zielen bei 1 verbleibenden EG gesperrt; Wahrsager nicht mehr als situativer Bonus; neue Weissagung nach dem Einsetzen
+verbraucht. Befund: Der situative Bonus fand die Wahl nicht, weil der Name am Charakter die Schwelle trägt („Tierkenner (S1)“) –
+jetzt Vergleich über die ID der Meisterschaft. Test: meisterschaftseinsatz.test.tsx (6).

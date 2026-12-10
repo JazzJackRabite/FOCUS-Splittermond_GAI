@@ -8,6 +8,7 @@ import { begabtFuer, dauerHalbiert, meisterschaftsWahl, weissagungFuer } from '.
 import { baseCharacterReducer, DEFAULT_STATE } from '../../hooks/useCharacterState';
 import { CharacterContext } from '../../context/CharacterContext';
 import { MeisterschaftsWahl } from '../../components/skills/MeisterschaftsWahl';
+import { useSituativeBoni } from '../../components/play/SituativeBoni';
 import type { CharacterState, Mastery } from '../../types';
 
 describe('Meisterschaften mit Einsatz', () => {
@@ -52,5 +53,20 @@ describe('Meisterschaften mit Einsatz', () => {
     expect((sel.querySelector('option[value="Vogel"]') as HTMLOptionElement).disabled).toBe(true);
     fireEvent.change(sel, { target: { value: 'Fisch' } });
     expect(aktionen).toEqual([{ type: 'SET_MASTERY_NOTE', payload: { skill: 'Jagdkunst', id: 'm2', note: 'Fisch' } }]);
+  });
+});
+
+describe('Gewählte Art im situativen Bonus', () => {
+  it('Name mit Schwelle („Tierkenner (S1)“): Wahl wird über die ID gefunden', () => {
+    const k = aktiverKatalog()!;
+    const m: Mastery = { id: 'm1', name: 'Tierkenner (S1)', tier: 1, cost: 0, isFree: false, isCreationBonus: false, source: 'GRW', userNote: 'Vogel' };
+    const state: CharacterState = { ...DEFAULT_STATE, masteries: { Jagdkunst: [m] } };
+    const liste = wirkungenDesCharakters(k, ['grw:meisterschaft:jagdkunst:tierkenner']);
+    const Zeige = () => { const b = useSituativeBoni('angriff', 'Klingenwaffen'); return <div data-testid="b">{b.boni.map((x) => x.bedingung).join('|')}</div>; };
+    render(
+      <CharacterContext.Provider value={{ state, dispatch: () => {}, calc: { wirkungen: { liste } } as never }}>
+        <Zeige />
+      </CharacterContext.Provider>);
+    expect(screen.getByTestId('b').textContent).toContain('gewählt: Vogel');
   });
 });
