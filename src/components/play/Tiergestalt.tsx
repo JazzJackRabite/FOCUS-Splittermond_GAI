@@ -45,7 +45,7 @@ export const Tiergestalt: React.FC = () => {
     const k = aktiverKatalog();
     const kat = grwFertigkeitsKategorien(k);
     const fert = Object.fromEntries([...kat.GENERAL, ...kat.MAGIC].map((n) => [n, calc?.getSkillValue(n) ?? 0]).filter(([, v]) => (v as number) > 0));
-    const werte = t.optional && calc ? werteInTiergestalt(g, { attribute: calc.currentAttributes, abgeleitet: calc.derived as unknown as Record<string, number>, fertigkeiten: fert as Record<string, number> }) : null;
+    const werte = t.optional && calc ? werteInTiergestalt(g, { attribute: calc.currentAttributes, abgeleitet: { ...(calc.derived as unknown as Record<string, number>), FO: calc.maxFO }, fertigkeiten: fert as Record<string, number> }) : null;
     return (
       <div className="bg-flaeche rounded-karte border border-rahmen p-5 space-y-3" data-testid="tiergestalt">
         <div className="flex justify-between items-center border-b border-gold pb-2">

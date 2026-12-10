@@ -1943,3 +1943,9 @@ Strukturgeber und Schriftrollen herstellen (GRW S. 254–255):
   Zauberkosten, bei verheerendem Ergebnis Wurf auf die Patzertabelle der Zauberer.
 Offen: Willensanstrengung (30 Ticks) und Vorsicht II (Fallen entschärfen) bleiben Hinweise.
 Tests: meisterschaftseinsatz.test.tsx (5), strukturgeber.test.ts (3), situativ.test.tsx angepasst.
+
+### Stand 89.1 (10.12.2026): Fokus in Tiergestalt
+
+Online-Prüfung der Stände 86–89 (Testfigur Selesha): Tiergestalt (Wolf, Schaden 5/18 → 10 von 35 beim Helden), Hinweis zur
+Entschlossenheit nach Verletzt mit Würfeldialog, Wirkungsweite, Voraussetzung beim Strukturgeber wie vorgesehen. Befund: Die Werte der
+Optionalregel zeigten den Fokus ohne Stärken (14 statt 24). Jetzt steht dort der Höchstwert des Helden.
