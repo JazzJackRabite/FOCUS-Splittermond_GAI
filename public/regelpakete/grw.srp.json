@@ -20241,7 +20241,10 @@
       "pro_eg": 1,
       "gilt": "bedingt",
       "alle_proben": true,
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "weissagung": true
+      }
      }
     ],
     "wirkung_erkannt": true
@@ -30101,7 +30104,10 @@
       "pro_eg": 1,
       "alle_proben": true,
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "weissagung": true
+      }
      }
     ],
     "wirkung_erkannt": true

@@ -2,6 +2,8 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { aktiverKatalog } from '../bruecke';
+import { situativeBoni, wirkungenDesCharakters } from '../wirkungen';
 import { begabtFuer, dauerHalbiert, meisterschaftsWahl, weissagungFuer } from '../meisterschaftseinsatz';
 import { baseCharacterReducer, DEFAULT_STATE } from '../../hooks/useCharacterState';
 import { CharacterContext } from '../../context/CharacterContext';
@@ -19,6 +21,9 @@ describe('Meisterschaften mit Einsatz', () => {
     expect(weissagungFuer('Arkane Kunde', ['grw:meisterschaft:arkane-kunde:wahrsager'])).toEqual(
       { quelle: 'Wahrsager', schwierigkeit: 20, bonus: 1, jeEg: 1, dauer: '24h', einmalig: true, fuerGefaehrten: true });
     expect(weissagungFuer('Schicksalsmagie', ['grw:meisterschaft:arkane-kunde:wahrsager'])).toBeNull();
+    // kein situativer Bonus mehr (der Bonus kommt über die Weissagung)
+    const k = aktiverKatalog()!;
+    expect(situativeBoni(k, wirkungenDesCharakters(k, ['grw:meisterschaft:arkane-kunde:wahrsager']), 'probe', 'Wahrnehmung', {})).toEqual([]);
   });
 
   it('Dickschädel: Dauer von Benommen und Bewusstlos halbiert', () => {

@@ -28,6 +28,7 @@ import { ErschaffungRegelwerk } from '../../components/creation/ErschaffungRegel
 import type { ConfirmDialogState } from '../../hooks/useModals';
 import type { RaceData } from '../../types';
 import { anpassungsWirkungen } from '../../regelwerk/systemanpassungen';
+import { MeisterschaftsWahl } from '../../components/skills/MeisterschaftsWahl';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { gratisStaerkeDerKultur, grwAttribute, grwFertigkeitsKategorien, grwFertigkeitsattribute, grwHeimatregionen, grwMondzeichen, grwRassen, grwSprachen, grwStaerken } from '../../regelwerk/grwListen';
 
@@ -623,6 +624,10 @@ export function CreationView() {
                                         : m.desc,
                                     }}
                                   />
+                                  <div className="mt-1">
+                                    <MeisterschaftsWahl m={m} skill={m.skill ?? group.skill}
+                                      vergeben={group.items.filter((x) => x.name === m.name && x.id !== m.id).map((x) => x.userNote ?? '')} />
+                                  </div>
                                 </div>
                                 <div className="text-leise no-print flex items-center gap-2">
                                   <span>{m.cost} EP</span>

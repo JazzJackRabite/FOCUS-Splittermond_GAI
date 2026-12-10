@@ -296,7 +296,7 @@ export const RollModal: React.FC<RollModalProps> = ({
   useEffect(() => () => {
     const c = charRef.current; const weg = verbrauchtRef.current;
     const vb = c?.state.playState.vorgemerkteBoni ?? [];
-    const einmal = (b: { id: string; dauer: string }) => weg.has(b.id) && (b.dauer === 'einmalig' || b.dauer === 'naechste');
+    const einmal = (b: { id: string; dauer: string; einmal?: boolean }) => weg.has(b.id) && (b.dauer === 'einmalig' || b.dauer === 'naechste' || !!b.einmal);
     if (c && vb.some(einmal)) c.dispatch({ type: 'PLAY_FELDER', payload: { vorgemerkteBoni: vb.filter((b) => !einmal(b)) } });
   }, []);
   useEffect(() => setKnappMisslungen(false), [result]);
@@ -831,7 +831,7 @@ export const RollModal: React.FC<RollModalProps> = ({
                 <Knopf art="sekundaer" eng disabled={weissagungVorgemerkt} onClick={() => {
                   const wert = weissagung.bonus + weissagung.jeEg * Math.max(0, egResult.eg);
                   charCtx.dispatch({ type: 'PLAY_FELDER', payload: { vorgemerkteBoni: [...(charCtx.state.playState.vorgemerkteBoni ?? []),
-                    { id: `weissagung-${Date.now()}`, quelle: weissagung.quelle, wert, dauer: weissagung.dauer as never, fertigkeiten: [], bedingung: weissagung.einmalig ? 'einmal, nachträglich' : undefined }] } });
+                    { id: `weissagung-${Date.now()}`, quelle: weissagung.quelle, wert, dauer: weissagung.dauer as never, fertigkeiten: [], einmal: weissagung.einmalig, bedingung: weissagung.einmalig ? 'einmal, nachträglich' : undefined }] } });
                   setWeissagungVorgemerkt(true);
                 }}>{weissagungVorgemerkt ? 'Vorgemerkt' : 'Vormerken'}</Knopf>
               </div>

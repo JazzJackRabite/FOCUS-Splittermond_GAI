@@ -136,6 +136,8 @@ export interface VorgemerkterBonus {
   /** Fertigkeiten (Namen im Editor); leer = jede passende Probe */
   fertigkeiten: string[];
   bedingung?: string;
+  /** nur für einen einzigen Wurf (z. B. Weissagung): wird beim Einsetzen verbraucht, auch wenn die Dauer länger ist */
+  einmal?: boolean;
 }
 
 /** Malus auf alle Proben bis Tagesende (z. B. Aktive Abwehr mit Entschlossenheit verheerend, GRW S. 138) */

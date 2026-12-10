@@ -1949,3 +1949,14 @@ Tests: meisterschaftseinsatz.test.tsx (5), strukturgeber.test.ts (3), situativ.t
 Online-Prüfung der Stände 86–89 (Testfigur Selesha): Tiergestalt (Wolf, Schaden 5/18 → 10 von 35 beim Helden), Hinweis zur
 Entschlossenheit nach Verletzt mit Würfeldialog, Wirkungsweite, Voraussetzung beim Strukturgeber wie vorgesehen. Befund: Die Werte der
 Optionalregel zeigten den Fokus ohne Stärken (14 statt 24). Jetzt steht dort der Höchstwert des Helden.
+
+### Stand 89.2 (10.12.2026): Befunde der Prüfung mit einer Testfigur
+
+Testfigur „Test Meisterschaften“ (Keira mit Unerbittlich, Belagerungsschütze, Gezielte Schüsse I, Gezielte Treffer, Rundumschlag,
+Begabter Späher, Wahrsager, Tierkenner, Feind; Morgenstern und Kurzbogen). Online in Ordnung: Scharf 3 (Morgenstern, ein Würfel),
+2 SR ignoriert, Deckung schwer zählt wie leicht, weitere Ziele bei Rundumschlag, Begabter Späher (+4 für 1 SP), Weissagung
+(Bonus 1 + 4 EG = 5, im nächsten Wurf angeboten). Befunde und Korrekturen:
+- Mit mehreren Zielen ließen sich freie Manöver über die EG hinaus verteilen (4 von 2 EG): Ein Punkt kostet jetzt je Ziel.
+- Wahrsager stand zusätzlich als situativer Bonus +1 in allen Würfen: Die Wirkung trägt im Paket jetzt `einsatz.weissagung`.
+- Die Weissagung blieb nach dem Einsatz 24 Stunden stehen: Vorgemerkte Boni mit `einmal` werden beim Einsetzen verbraucht.
+- Die Wahl bei Tierkenner, Jäger und Feind stand nur in der Fertigkeitenzeile, nicht in der Liste „Gelernte Fähigkeiten“: jetzt dort.

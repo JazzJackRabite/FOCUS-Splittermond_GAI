@@ -431,6 +431,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const streifBetaeubungPunkte = streifBetaeubung ? kombi.angesagt * regeln.streiftrefferBetaeubung : 0;
   const totalEgAllocated = egBeiMehrerenZielen(kombi.manoever, ziele, egDamageSpent + egStoerendSpent + (betaeubungsschlag ? (betaeubung?.eg ?? 1) : 0), regeln).frei + egManoeverExtra;
   const remainingEG = Math.max(0, freieEg - totalEgAllocated);
+  // EG je freiem Manöver bei mehreren Zielen (GRW S. 160): ein Punkt kostet so viele EG, wie Ziele getroffen sind
+  const egJePunkt = egBeiMehrerenZielen(kombi.manoever, ziele, 1, regeln).frei;
   // Nach dem Wurf ist nichts vorbelegt: Die Spieler verteilen die EG selbst; vor dem Schadenswurf fragt der Dialog nach.
   const [egNachfrage, setEgNachfrage] = useState(false);
   const verteileStandard = (_eg: number, _erfolg: boolean) => {
@@ -1283,7 +1285,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                   text={`+${wuchtJeEg} Schaden je EG${wuchtJeEg > 1 ? ' (Merkmal der Waffe)' : ''}`}
                   wert={egDamageSpent}
                   setze={setEgDamageSpent}
-                  mehrMoeglich={remainingEG > 0}
+                  mehrMoeglich={remainingEG >= egJePunkt}
                   testid="eg-wucht"
                 />
 
@@ -1294,7 +1296,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     text={`Entschlossenheit des Ziels gegen Unterbrechung +${stoerend.je_eg?.entschlossenheit_erschwert} je EG`}
                     wert={egStoerendSpent}
                     setze={setEgStoerendSpent}
-                    mehrMoeglich={remainingEG > 0}
+                    mehrMoeglich={remainingEG >= egJePunkt}
                     testid="eg-stoerend"
                   />
                 )}
@@ -1309,7 +1311,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     <Knopf
                       art={betaeubungsschlag ? 'erholung' : 'neutral'}
                       aria-pressed={betaeubungsschlag}
-                      disabled={!betaeubungsschlag && remainingEG < (betaeubung.eg ?? 1)}
+                      disabled={!betaeubungsschlag && remainingEG < (betaeubung.eg ?? 1) * egJePunkt}
                       onClick={() => setBetaeubungsschlag((v) => !v)}
                       data-testid="eg-betaeubung"
                     >
