@@ -137,8 +137,8 @@ describe('Werkstatt', () => {
     render(<Huelle meisterschaften={['Geselle']} />);
     fireEvent.change(screen.getByTestId('werkstatt-suche'), { target: { value: 'Breitschw' } });
     fireEvent.click(screen.getAllByTestId('werkstatt-treffer')[0]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'mehr' })[3]); // Schaden +1 (0: negative Qualität)
-    fireEvent.click(screen.getAllByRole('button', { name: 'mehr' })[3]); // Schaden +2
+    fireEvent.click(screen.getAllByRole('button', { name: / erhöhen$/ })[3]); // Schaden +1 (0: negative Qualität)
+    fireEvent.click(screen.getAllByRole('button', { name: / erhöhen$/ })[3]); // Schaden +2
     expect(screen.getByTestId('herstellen-werte').textContent).toContain('gegen 24, 4 Fortschrittspunkte');
     fireEvent.click(screen.getByTestId('herstellen-start'));
     expect(stand!.playState.erweiterteProben![0]).toMatchObject({ schwierigkeit: 24, zielFp: 4, projekt: { art: 'herstellen', qualitaet: 2 } });
@@ -159,14 +159,14 @@ describe('Werkstatt', () => {
     const { unmount } = render(<Huelle />);
     fireEvent.change(screen.getByTestId('werkstatt-suche'), { target: { value: 'Breitschw' } });
     fireEvent.click(screen.getAllByTestId('werkstatt-treffer')[0]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'mehr' })[3]);
+    fireEvent.click(screen.getAllByRole('button', { name: / erhöhen$/ })[3]);
     expect(screen.getByTestId('herstellen-werte').textContent).toMatch(/höchstens 0 \(ohne Geselle\)/);
     expect((screen.getByTestId('herstellen-start') as HTMLButtonElement).disabled).toBe(true);
     unmount();
     render(<Huelle meisterschaften={['Geselle', 'Fachmann', 'Meister', 'Meisterwerk', 'Sparfuchs', 'Effizienz', 'Wunderarbeiter']} />);
     fireEvent.change(screen.getByTestId('werkstatt-suche'), { target: { value: 'Breitschw' } });
     fireEvent.click(screen.getAllByTestId('werkstatt-treffer')[0]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'mehr' })[3]);
+    fireEvent.click(screen.getAllByRole('button', { name: / erhöhen$/ })[3]);
     const t = screen.getByTestId('herstellen-werte').textContent!;
     expect(t).toMatch(/1 \(fertig 2 durch Meisterwerk\) · höchstens 6 \(Meister\)/);
     expect(t).toMatch(/gegen 22, 2 Fortschrittspunkte, je Probe 1\/3 Tag/);
@@ -186,7 +186,7 @@ describe('Werkstatt', () => {
     expect(it.desc).toMatch(/2 Einsätze/);
     fireEvent.change(screen.getByTestId('werkstatt-suche'), { target: { value: 'Breitschw' } });
     fireEvent.click(screen.getAllByTestId('werkstatt-treffer')[0]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'mehr' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: / erhöhen$/ })[0]);
     expect(screen.getByTestId('herstellen-werte').textContent).toMatch(/gegen 18, 1 Fortschrittspunkte/);
   });
   it('Kräuter suchen: Ergebnis ins Inventar', () => {

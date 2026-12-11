@@ -419,7 +419,7 @@ export function baseCharacterReducer(
         const entry = createLogEntry(
           'skill',
           isIncrease ? `Fertigkeit gesteigert: ${key}` : `Fertigkeit gesenkt: ${key}`,
-          `Wert von ${prevTotal} auf ${nextTotal} ${isIncrease ? 'erhöht' : 'gesenkt'} (${newXp} EP-Punkte)`,
+          `Wert von ${prevTotal} auf ${nextTotal} ${isIncrease ? 'erhöht' : 'gesenkt'} (${cost} EP; ${newXp} Punkt${newXp === 1 ? '' : 'e'} mit EP gesteigert)`,
           isIncrease ? -cost : cost,
         );
 
@@ -869,6 +869,9 @@ export function baseCharacterReducer(
           newConditions = [...newConditions, { id: generateId(), key: 'Bewusstlos' }];
         }
       }
+
+      // schon bewusstlos (derselbe Treffer oder vorher): keine Probe gegen Wundschock mehr
+      if (newConditions.some((c) => c.key === 'Bewusstlos')) wundschock = undefined;
 
       return {
         ...state,

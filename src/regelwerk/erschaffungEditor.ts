@@ -125,10 +125,11 @@ export function bauAusEditor(k: Katalog, state: CharacterState): { bau: Bau; hin
   modulTeil(wahl.kultur); modulTeil(wahl.abstammung);
   // Systemanpassung „Magie ist überall!“ (GRW S. 262): eine kostenlose Magieschule mit 6 Punkten – von der Schule mit den meisten Punkten abziehen
   const freiSchule = anpassungsWirkungen(k).freie_magieschule_punkte;
+  const kostenlos: Record<string, number> = {};
   if (freiSchule) {
     const schulen = Object.keys(rest).filter(i => istSchule(i) && rest[i] > 0).sort((a, b) => rest[b] - rest[a]);
-    if (schulen.length && rest[schulen[0]] >= freiSchule) rest[schulen[0]] -= freiSchule;
-    else hinweise.push(`Systemanpassung „${anpassungsWirkungen(k).quellen.freie_magieschule_punkte}“: eine Magieschule erhält ${freiSchule} kostenlose Punkte – noch keine Magieschule hat so viele.`);
+    if (schulen.length && rest[schulen[0]] >= freiSchule) { rest[schulen[0]] -= freiSchule; kostenlos[schulen[0]] = freiSchule; }
+    else hinweise.push(`Systemanpassung „${anpassungsWirkungen(k).quellen.freie_magieschule_punkte}“: eine Magieschule erhält ${freiSchule} kostenlose Punkte – noch keine Magieschule hat so viele eigene Punkte (ohne die Punkte aus Kultur und Abstammung)${schulen.length ? `; am meisten: ${k.get(schulen[0])?.name} mit ${rest[schulen[0]]}` : ''}.`);
   }
   const kulturFrei = !wahl.kultur?.modul; const abstFrei = !wahl.abstammung?.modul;
   const K3 = S.kultur_frei, K4 = S.abstammung_frei, K5 = S.ausbildung_frei, K7 = S.schritt_7;
@@ -280,6 +281,7 @@ export function bauAusEditor(k: Katalog, state: CharacterState): { bau: Bau; hin
     abstammung: abstFrei ? { frei: { fertigkeiten: verteilung.abstammung, ressourcen: abstRes } } : { modul: wahl.abstammung!.modul, wahl: wahl.abstammung!.wahl },
     ausbildung: { frei: { fertigkeiten: verteilung.ausbildung, ressourcen: ausbRes, staerken: ausbSt, meisterschaften: erschaffungsM.map(m => m.id) } },
     schritt7: { staerken: s7St, ressourcen: s7Res, fertigkeiten: verteilung.schritt7 },
+    ...(Object.keys(kostenlos).length ? { kostenlos: { fertigkeiten: kostenlos } } : {}),
     ep,
     freie_meisterschaften: freieM,
     freie_zauber: freieZ,

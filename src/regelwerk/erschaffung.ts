@@ -21,6 +21,8 @@ export interface Bau {
   abstammung?: { modul: string; wahl?: ModulWahl } | { frei: { fertigkeiten?: Punkte; ressourcen?: Punkte } };
   ausbildung?: { frei: { fertigkeiten?: Punkte; ressourcen?: Punkte; staerken?: string[]; meisterschaften?: string[] } };
   schritt7?: { staerken?: string[]; ressourcen?: Punkte; fertigkeiten?: Punkte };
+  /** Punkte außerhalb der Schritte (Systemanpassung „Magie ist überall!“: kostenlose Magieschule, GRW S. 262) */
+  kostenlos?: { fertigkeiten?: Punkte };
   /** meisterschaften: allgemeine Meisterschaften (Meisterschaftsgruppe) mit der Fertigkeit, für die sie gelten ({ id, fuer }) */
   ep?: { attribute?: Punkte; fertigkeiten?: Punkte; staerken?: string[]; meisterschaften?: Array<string | FreieMeisterschaft>; zauber?: string[]; ressourcen?: Punkte; sprachen?: number };
   freie_meisterschaften?: Array<string | FreieMeisterschaft>;
@@ -199,6 +201,7 @@ export function pruefeErschaffung(kat: Katalog, bau: Bau): { charakter: Erschaff
     const fz = x.fertigkeiten ?? {};
     if (summe(fz) !== K7.fertigkeitspunkte) f(`Schritt 7: ${summe(fz)} statt ${K7.fertigkeitspunkte} Fertigkeitspunkte`);
     add(fert, fz);
+    add(fert, bau.kostenlos?.fertigkeiten);
     for (const [i, v] of Object.entries(fert)) if (v > K7.fertigkeit_hoechstwert_spielbeginn) f(`Fertigkeit ${i} = ${v} vor Start-Erfahrung, höchstens ${K7.fertigkeit_hoechstwert_spielbeginn}`);
     for (const i of new Set(meist)) {
       const e = g(i);

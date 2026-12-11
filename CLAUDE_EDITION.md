@@ -2027,3 +2027,20 @@ Tests: stand91.test.tsx (5); referenz_grw.json (Erschaffung) neu aus dem Python-
   passte nicht mehr in die 8 Ressourcenpunkte. Rüstungstabelle S. 188 und „Büchenschütze“ (Zhoujiang S. 123) stehen so im Buch;
   die Voraussetzung zeigt im Paket auf Büchsenschütze.
 Tests: stand92.test.tsx (4), handwerk.test.tsx angepasst.
+
+## Stand 93 (11.12.2026): zweite Testrunde mit fünf Charakteren (je 500 EP)
+
+- „Magie ist überall!“ (GRW S. 262) ab der Erschaffung: Die 6 kostenlosen Punkte der Magieschule zählen jetzt für die freie
+  Meisterschaft und die freien Zauber der Erschaffung (vorher Fehler „freie Meisterschaft … nicht zulässig“ und „keine passende
+  Magieschule“). Bauplan-Feld `kostenlos.fertigkeiten`. Der Hinweis nennt, dass Punkte aus Kultur und Abstammung nicht zählen.
+- Wundschock: keine Probe mehr, wenn derselbe Treffer (oder ein früherer) schon bewusstlos macht.
+- Werkstatt: Reicht das Geld für das Material nicht, bleiben Gegenstand und Verbesserungen ausgewählt. Die Zähler heißen für
+  Vorlesehilfen „… erhöhen“/„… verringern“ statt „mehr“/„weniger“.
+- Steigerungsprotokoll: „(N EP-Punkte)“ bei Fertigkeiten ersetzt durch die Kosten und die Zahl der mit EP gesteigerten Punkte.
+- Rufzauber-Prüfung (Stand 92) greift nur mit dem neu gebauten Grimoire „Die Magie“ (Feld `wesen_stufe`); im Browser lag noch die
+  Fassung vom 02.11. Neu importieren.
+- Geprüft, ohne Befund: zweihändig/Schild, Dialoge mit Escape, Allgemeine Meisterschaften je Fertigkeit, Kraftvoller Rundumschlag,
+  „das andere“ der Abstammung, Einstellung durch Attraktivität/Diplomat, Tiergestalt, Fokus ×4, Zauber-EP halbiert, vier
+  Gesundheitsstufen, Heiltränke ×10, Ruhephase KON ×1, keine natürliche Heilung beim Sterben, Materialkosten (auch Sparfuchs),
+  Qualität 2 mit Waffenschaden +2, Meister-Voraussetzung Fachmann, eine Attributsteigerung je Heldengrad.
+Tests: stand93.test.tsx (4), handwerk.test.tsx angepasst.
