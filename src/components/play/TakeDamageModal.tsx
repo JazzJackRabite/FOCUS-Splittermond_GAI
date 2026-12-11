@@ -627,7 +627,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
           >
             <Check size={16} />
             <span>
-              {finalDamage} {damageKind === 'consumed' ? 'echten' : damageKind === 'exhausted' ? 'Betäubungs-' : 'kanalis.'} Schaden anwenden
+              {finalDamage} {damageKind === 'consumed' ? 'echten Schaden' : damageKind === 'exhausted' ? 'Betäubungsschaden' : 'kanalisierten Schaden'} anwenden
             </span>
           </Knopf>
         </div>

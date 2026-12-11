@@ -2074,3 +2074,22 @@ Tests: stand94.test.tsx (5), relikte.test.tsx angepasst.
   Hinweis in der Auswahl „Einmal pro Heldengrad: schon N× bei Heldengrad H“; Sperre im Editor (Hausregeln: Warnung).
   FUNDAMENT Teil 1, Punkt 9.
 Tests: stand94.test.tsx (+2).
+
+## Stand 95 (11.12.2026): vierte Testrunde mit fünf Charakteren (je 500 EP)
+
+- Nachgeprüft (online, Stand 94.1): Schwächen entfallen mit „Nur gewöhnliche Sterbliche“; Reserven nur einmal im Jahr;
+  Relikt mit eingetipptem Grundgegenstand (Kampfstab) hat Schaden 1W10+3, frei benannter Grundgegenstand mit Waffenschaden
+  wird gesperrt; Patzer-Text „misslungen trotz …“; „einmal pro Heldengrad“: Rassenstärke sperrt die zweite Wahl bei der
+  Erschaffung, ab Heldengrad 2 eine weitere Wahl, die dritte gesperrt.
+- „Nur gewöhnliche Sterbliche“: Im Spielmodus entfallen Splittergaben, „Neue Spielsitzung“, Splitterpunkt einsetzen und
+  Schwächen-Splitterpunkte; ein Hinweis nennt die Systemanpassung (GRW S. 262).
+- Schadensdialog: „5 Betäubungsschaden anwenden“ statt „5 Betäubungs- Schaden anwenden“.
+- Archetypen: Abweichung des Bogens ohne doppelten Punkt.
+- Geprüft, ohne Befund: Schattenmagie kanalisiert, Ruhephase beendet kanalisierte Zauber; Feilscher −10 % beim Kauf;
+  Überlandreise (Zone, Tagesleistung, Kosten, Vermögen deckt); Ausbildung/Schritt 7 mit Grenze +3 und freie Meisterschaft
+  nach Senken unter 6 gesperrt; Natürliche Waffe (echter Schaden nach Wahl), Umklammern, Kampf-Patzertabelle (3 Ticks);
+  Verschnaufpause heilt Betäubungsschaden; Golem über der Ressource gesperrt, Kauf ohne Geld gesperrt, Golem über Ressource
+  Golem; Strukturgeber mit Zauberverankerung; Archetyp laden, Start-Erfahrung, Heiltrank aus dem Gepäck abgezogen.
+- Hinweis: Der Bogen von Eshi lässt eine freie Meisterschaft (Alchemie, 6 Punkte) und einen freien Zauber (Stärkungsmagie
+  Grad 1) offen; der Editor zeigt sie als offen an.
+Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.

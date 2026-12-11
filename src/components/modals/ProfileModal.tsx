@@ -315,7 +315,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
                         ))}
                         {preset.bogenHinweise.length > 0 && (
                           <div data-testid="bogen-hinweise">
-                            <strong>Abweichung des Bogens:</strong> {preset.bogenHinweise.join('; ')}. Der Editor rechnet nach den Regeln.
+                            <strong>Abweichung des Bogens:</strong> {preset.bogenHinweise.map((h) => h.replace(/\.\s*$/, '')).join('; ')}. Der Editor rechnet nach den Regeln.
                           </div>
                         )}
                       </div>

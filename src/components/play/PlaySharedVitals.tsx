@@ -39,6 +39,7 @@ import { wuerfelAusdruck } from '../../regelwerk/patzer';
 import { zustaendeFuerAbzuege } from '../../regelwerk/staerkenfelder';
 import { regelIdsErmitteln } from '../../regelwerk/ids';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
+import { anpassungsWirkungen } from '../../regelwerk/systemanpassungen';
 import { FocusCostModal } from './FocusCostModal';
 import { FocusRegenModal } from './FocusRegenModal';
 import { getActiveSpellModifiers, zauberHoechstbonus } from '../../utils/magicRules';
@@ -177,6 +178,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
     heldengrad,
     totalHandicap = 0,
   } = calc;
+  const ohneSplitter = anpassungsWirkungen(aktiverKatalog()).splitterpunkte === 0;
 
   const { healthSlots, focus, splitterPoints, channeledSpells, dyingLevel } = playState;
   const [abwehrOffen, setAbwehrOffen] = useState(false);
@@ -1350,6 +1352,12 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
             <Rauten wert={splitterPoints} von={maxSplitter} beschriftung={`${splitterPoints} von ${maxSplitter} Splitterpunkten`} className="my-3" />
           </div>
 
+          {/* „Nur gewöhnliche Sterbliche“ (GRW S. 262): keine Splitterpunkte einsetzen oder erlangen */}
+          {ohneSplitter ? (
+            <p className="text-xs text-leise pt-2 border-t border-rahmen mt-3" data-testid="sp-entfaellt">
+              Entfällt: {anpassungsWirkungen(aktiverKatalog()).quellen.splitterpunkte} – Splitterpunkte werden weder eingesetzt noch erlangt (GRW S. 262).
+            </p>
+          ) : (<>
           {/* Splittergabe Widerstand und neue Spielsitzung (GRW S. 81) */}
           <div className="flex flex-col gap-2 pt-2 border-t border-rahmen mt-3">
             <Splittergaben />
@@ -1455,6 +1463,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
               </div>
             )}
           </div>
+          </>)}
         </div>
       </div>
 

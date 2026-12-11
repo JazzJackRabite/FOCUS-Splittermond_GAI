@@ -104,7 +104,7 @@ describe('TakeDamageModal (GRW S. 172–173 & S. 81)', () => {
     fireEvent.change(noteInput, { target: { value: 'Ork-Keule' } });
 
     // Submit
-    fireEvent.click(screen.getByRole('button', { name: /5 Betäubungs- Schaden anwenden/i }));
+    fireEvent.click(screen.getByRole('button', { name: /5 Betäubungsschaden anwenden/i }));
 
     expect(onApplyDamage).toHaveBeenCalledWith({
       kind: 'exhausted',
