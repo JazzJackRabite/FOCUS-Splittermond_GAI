@@ -1990,4 +1990,4 @@ stirbt“ (35 → 28 LP, Heiltränke 50 L und 100 L) und „Magie ist überall!�
 - Beim Scheitern zeigte der Knopf „2 → 0 FP, gescheitert“, eingetragen wurden 2 FP: Jetzt steht dort nur „gescheitert“.
 - Der Hinweis zur gruppierten Fertigkeit sagte „mit dieser Meisterschaft“, auch ohne Meisterschaft: Jetzt „ohne Meisterschaft im Schwerpunkt“.
 - Die Eintragsnamen-Prüfung fand ein Wort aus einem Grimoire in Kommentaren und im Test: Die Meisterschaft kommt im Test aus dem Paket.
-Offen: Heiltränke aus Grimoires behalten ihren Preis (die Änderung gilt nur den Einträgen des GRW-Pakets).
+Entscheidung des Projektinhabers (11.12.2026): Der zehnfache Preis gilt nur für die Heiltränke des GRW-Pakets; Heiltränke aus Grimoires bleiben unverändert.
