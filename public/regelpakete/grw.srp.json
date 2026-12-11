@@ -26682,7 +26682,8 @@
       "beleg": "Wenn ein Kenner dieser Meisterschaft mit dem Manöver Rundumschlag mit einer Hiebwaffe trifft, erleidet jedes Ziel 2 Punkte Schaden mehr.",
       "quelle_wirkung": "erfassung",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "bei_manoever": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:rundumschlag"
      }
     ],
     "wirkung_erkannt": true

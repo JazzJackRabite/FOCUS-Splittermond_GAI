@@ -7,7 +7,7 @@
 import type { Katalog } from './katalog';
 import type { Eintrag } from './typen';
 import { gesperrteDienste, verfuegbareDienste, type GesperrterDienst, type VerfuegbarerDienst } from './dienste';
-import { meisterschaftId } from './bruecke';
+import { idNachName, meisterschaftId } from './bruecke';
 import { erfuellt, type BedingungsCharakter, type Traeger } from './bedingungen';
 import type { Ergebnis } from './typen';
 import type { Begleiter, Mastery } from '../types';
@@ -212,4 +212,26 @@ export function istReittier(k: Katalog, b: Begleiter): boolean {
 export function wesenStufe(e: Eintrag | undefined): number | null {
   const s = Number(e?.daten.beschwoerbares_wesen_stufe);
   return Number.isFinite(s) && s > 0 ? s : null;
+}
+
+/**
+ * Höchste Stufe eines Wesens, die der Charakter mit seinen Rufzaubern rufen kann (Die Magie: „[Wesen] rufen“ ruft ein Wesen mit dem
+ * Merkmal Beschwörbares Wesen N oder niedriger; Paketfelder `wesen_stufe` und `beschwoerung` je Schule). betroffen: Es gibt Rufzauber
+ * für den Typus des Wesens; sonst prüft der Editor nichts.
+ */
+export function rufbareStufe(k: Katalog, wesen: Eintrag | undefined, zauber: { name: string; school?: string }[]): { betroffen: boolean; hoechstens: number } {
+  if (!wesen) return { betroffen: false, hoechstens: 0 };
+  const roh = wesen.daten.typus;
+  const typen = (Array.isArray(roh) ? roh : String(wesen.daten.typus_text ?? roh ?? '').split(',')).map((x: unknown) => String(x).trim()).filter(Boolean);
+  type Ruf = { schule: string; fertigkeit: string };
+  const ruf = (e: Eintrag | undefined) => (e?.daten.beschwoerung ?? []) as Ruf[];
+  const betroffen = Object.values(k.eintraege).some((e) => e.typ === 'zauber' && e.daten.wesen_stufe && ruf(e).some((b) => typen.includes(b.schule)));
+  let hoechstens = 0;
+  for (const z of zauber) {
+    const id = idNachName(k, 'zauber', z.name); const e = id ? k.get(id) : undefined;
+    const w = Number(e?.daten.wesen_stufe?.wert);
+    if (!e || !Number.isFinite(w)) continue;
+    if (ruf(e).some((b) => typen.includes(b.schule) && (!z.school || k.get(b.fertigkeit)?.name === z.school))) hoechstens = Math.max(hoechstens, w);
+  }
+  return { betroffen, hoechstens };
 }

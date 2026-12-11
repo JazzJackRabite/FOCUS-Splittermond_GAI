@@ -23,6 +23,8 @@ export interface Besitzer {
   gefolgePunkte: number; maxFertigkeit: number;
   /** Nekromant: Meisterschaften für mehrfache Verstärkung und Abnormitäten, bekannte Zauber */
   nekromant: boolean; meisterDerAbnormitaeten: boolean; mehrfachMit: string; zauber: string[];
+  /** bekannte Zauber mit Magieschule (Rufzauber für beschworene Wesen) */
+  zauberMitSchule: { name: string; school?: string }[];
   /** Golems: Ressourcen Golem, Meisterschaft Konstrukteur */
   golemPunkte: number[]; konstrukteur: boolean;
 }
@@ -61,6 +63,7 @@ export function besitzerBerechnen(k: Katalog, state: BesitzerStand, calc: Besitz
       maxFertigkeit: Number((calc as { heldengrad?: { maxSkill?: number } } | undefined)?.heldengrad?.maxSkill) || (heldengrade(k)?.[0]?.maxSkill ?? 0),
       ...nekro,
       zauber: (state.spellsList ?? []).map(s => s.name),
+      zauberMitSchule: (state.spellsList ?? []).map(s => ({ name: s.name, school: s.school })),
       golemPunkte: ressource('golem'),
       konstrukteur: msIds.some(i => i.endsWith(':konstrukteur')),
     };

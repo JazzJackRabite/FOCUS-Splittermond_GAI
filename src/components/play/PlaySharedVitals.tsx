@@ -1,7 +1,7 @@
 import { dauerHalbiert, einsaetzeImSpiel } from '../../regelwerk/meisterschaftseinsatz';
 import { meisterschaftsIdsVon } from '../../regelwerk/merkmale';
 import { KanalHinweis } from './KanalHinweis';
-import { heiltraenke, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
+import { heiltraenke, standardGesundheitsstufen, sterberegeln } from '../../regelwerk/schadenUndHeilung';
 import { fokusDurchZustaende, mitZustaenden, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
 import { alchemikaGrenze, gswImGelaende, schadensResistenzen } from '../../regelwerk/spieltisch';
 import { DAUER } from './SituativeBoni';
@@ -568,6 +568,17 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           title="Klicken, um Zustand-Schnellauswahl zu öffnen"
         >
           Keine aktiven Zustände
+        </div>
+      )}
+      {state.playState.wundschock && (
+        // Probe gegen Wundschock nach dem ersten echten Punkt auf der letzten Gesundheitsstufe (GRW S. 172–173)
+        <div className="rounded-knopf border border-schaden bg-schaden-grund p-2 space-y-1 text-[11px] text-schrift" data-testid="wundschock">
+          <div>Wundschock: Probe auf {state.playState.wundschock.fertigkeit} gegen {state.playState.wundschock.schwierigkeit}, misslungen bewusstlos ({sterberegeln()?.quelle}).</div>
+          <div className="flex flex-wrap gap-1">
+            {session && <Knopf art="sekundaer" eng onClick={() => session.openFolgeprobe(state.playState.wundschock!.fertigkeit, state.playState.wundschock!.schwierigkeit)}>Probe würfeln</Knopf>}
+            <Knopf art="neutral" eng data-testid="wundschock-gelungen" onClick={() => dispatch({ type: 'PLAY_WUNDSCHOCK', payload: null })}>Gelungen</Knopf>
+            <Knopf art="gefahr" eng data-testid="wundschock-misslungen" onClick={() => dispatch({ type: 'PLAY_WUNDSCHOCK', payload: { misslungen: true } })}>Misslungen: bewusstlos</Knopf>
+          </div>
         </div>
       )}
       {(() => {

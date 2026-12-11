@@ -16,7 +16,7 @@ import { PatzerWurf } from '../../components/play/PatzerWurf';
 import type { ProbenErgebnis } from '../../regelwerk/proben';
 import { aktiverKatalog, meisterschaftId } from '../../regelwerk/bruecke';
 import { alleAusruestung, type AusruestungsItem } from '../../regelwerk/ausruestung';
-import { preisInTelare, telareText } from '../../regelwerk/geld';
+import { bezahlen, geldInTelare, preisInTelare, telareText } from '../../regelwerk/geld';
 import {
   alchemieRegeln, alchemikumPreis, ausruestungsHerstellung, magieschulenMitPunkten, alchemikumQualitaet, artefaktProjekt, artefaktQualitaet, artefaktRegeln, artefaktAnteile, artefaktVoraussetzungen, artefaktZeit, einschaetzenRegeln, handwerkQuelle,
   herstellRegeln, herstellMeisterschaften, improvisiertRegeln, qualitaetsRegeln, zeitraumJeProbe, komplexitaet, kraeuterErgebnis, kraeuterRegeln, kraeuterSchwierigkeit, materialkosten, nahrungErgebnis, nahrungRegeln,
@@ -66,7 +66,18 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     dispatch({ type: 'PLAY_FELDER', payload: { erweiterteProben: alle.length ? alle : undefined } });
   };
   const protokoll = (title: string, description?: string) => session.logEintrag({ category: 'misc', title, description });
-  const neuesProjekt = (p: Omit<ErweiterteProbe, 'id' | 'fp' | 'proben'>) => { setzeProjekte([...projekte, { ...p, id: generateId(), fp: 0, proben: 0 }]); protokoll(`Projekt begonnen: ${p.projekt?.name}`, `gegen ${p.schwierigkeit}, ${p.zielFp} Fortschrittspunkte`); };
+  const neuesProjekt = (p: Omit<ErweiterteProbe, 'id' | 'fp' | 'proben'>) => {
+    // Materialkosten werden beim Beginn bezahlt (GRW S. 143–144); reicht das Geld nicht, ist das ein Regelverstoß
+    const m = p.projekt?.materialTelare ?? 0;
+    if (m > 0) {
+      const geld = state.money ?? { solare: 0, lunare: 0, telare: 0 };
+      const neu = bezahlen(geld, m);
+      if (!neu && regelverstoss(`Nicht genug Geld für das Material: ${telareText(m)} nötig, ${telareText(geldInTelare(geld))} vorhanden.`)) return;
+      if (neu) dispatch({ type: 'SET_MONEY', payload: neu });
+    }
+    setzeProjekte([...projekte, { ...p, id: generateId(), fp: 0, proben: 0 }]);
+    protokoll(`Projekt begonnen: ${p.projekt?.name}`, [`gegen ${p.schwierigkeit}, ${p.zielFp} Fortschrittspunkte`, m > 0 ? `Material ${telareText(m)} bezahlt` : ''].filter(Boolean).join('; '));
+  };
 
   const meisterIds = useMemo(() => (k ? Object.entries(state.masteries ?? {}).flatMap(([f, ms]) => ms.map((m) => meisterschaftId(k, m.name, f, (m as { regelId?: string }).regelId)).filter((x): x is string => !!x)) : []), [k, state.masteries]);
 
@@ -297,7 +308,7 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 <Zeile k="Gegenstandsqualität">{q}{qErgebnis !== q ? ` (fertig ${qErgebnis} durch ${hm?.zusatz?.name})` : ''} · höchstens {qGrenze}{hm?.qualitaetQuelle ? ` (${hm.qualitaetQuelle})` : ' (ohne Geselle)'}</Zeile>
                 {hr && <Zeile k="Probe">{handwerk} gegen {hr.schwierigkeit}, {hr.zielFp} Fortschrittspunkte{zeitraum ? `, je Probe ${zeitraum}` : ''}</Zeile>}
                 <Zeile k="Preis des fertigen Gegenstands">{telareText(faelschung ? vorlage.grund : preisFertig)}</Zeile>
-                {material !== null && <Zeile k="Materialkosten">{telareText(material)}{hm?.sparfuchs && !vorhanden ? ` (${hm.sparfuchs})` : ''}</Zeile>}
+                {material !== null && <Zeile k="Materialkosten (beim Beginn bezahlt)">{telareText(material)}{hm?.sparfuchs && !vorhanden ? ` (${hm.sparfuchs})` : ''}</Zeile>}
                 {vorlage.verf && <Zeile k="Verfügbarkeit beim Kauf">{verfuegbarkeitMitQualitaet(vorlage.verf, faelschung ? 0 : q)}</Zeile>}
                 {kx && <Zeile k="Komplexität">{kx.name}{kx.meisterschaft ? `: Meisterschaft ${kx.meisterschaft} im passenden Schwerpunkt` : kx.anleitung ? ': Anleitung nötig' : ''}</Zeile>}
                 {[...qFehler, ...(q > qGrenze ? [`Qualität höchstens ${qGrenze}${hm?.qualitaetQuelle ? ` mit ${hm.qualitaetQuelle}` : ' ohne Meisterschaft Geselle'} (im passenden Schwerpunkt)${hausregeln ? ' – Hausregel' : ''}`] : [])].map((f) => <div key={f} className="text-xs text-schrift border border-schaden rounded-knopf px-2">{f}</div>)}

@@ -75,3 +75,21 @@ export function deckungWeniger(fertigkeit: string, meisterschaftIds: Iterable<st
   }
   return { stufen, quelle };
 }
+
+/**
+ * Zusatzschaden, der mit einem angesagten Manöver kommt (Kraftvoller Rundumschlag: je Ziel +2, GRW S. 97): Wirkungen mit
+ * `art` „zusatzschaden“, fester Zahl und `bei_manoever` (Meisterschafts-ID des Manövers); nur Meisterschaften der Fertigkeit.
+ */
+export function zusatzschadenBeiManoever(
+  fertigkeit: string, meisterschaftIds: Iterable<string>, manoeverIds: string[], k: Katalog | null = aktiverKatalog(),
+): { wert: number; quellen: string[] } {
+  if (!k || !manoeverIds.length) return { wert: 0, quellen: [] };
+  let wert = 0; const quellen: string[] = [];
+  for (const e of vonFertigkeit(k, meisterschaftIds, fertigkeit)) {
+    for (const w of (e.daten.wirkungen_strukturiert ?? []) as { art?: string; wert?: unknown; bei_manoever?: string }[]) {
+      if (w.art !== 'zusatzschaden' || typeof w.wert !== 'number' || !w.bei_manoever || !manoeverIds.includes(w.bei_manoever)) continue;
+      wert += w.wert; quellen.push(`${e.name} +${w.wert}`);
+    }
+  }
+  return { wert, quellen };
+}

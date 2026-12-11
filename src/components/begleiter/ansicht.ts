@@ -5,7 +5,7 @@
  */
 import { Bot, Feather, PawPrint, Skull, Sparkles, Users, type LucideIcon } from 'lucide-react';
 import {
-  abrichtungen as alleAbrichtungen, istReittier, kreaturStufe, potenzial, potenzialVerbraucht, wertekasten, wesenStufe, type Wertekasten,
+  abrichtungen as alleAbrichtungen, istReittier, kreaturStufe, potenzial, potenzialVerbraucht, rufbareStufe, wertekasten, wesenStufe, type Wertekasten,
 } from '../../regelwerk/begleiter';
 import { baukastenArt, wesenBaukastenWerte } from '../../regelwerk/wesenBaukasten';
 import { alsWertekasten } from '../../regelwerk/modifikationen';
@@ -84,6 +84,11 @@ export function begleiterAnsicht(k: Katalog, b: Begleiter, besitzer: Besitzer): 
     const tw = b.art === 'tier' ? tierWerte(k, b, bk ? bk.werte : tierGrundwerte(k, e), besitzer.msIds) : null;
     const w = tw?.geaendert && tw.werte ? alsWertekasten(tw.werte) : bk?.werte ? alsWertekasten(bk.werte) : e ? wertekasten(e) : null;
     const a: Ansicht = { ...leer, w, fertigkeiten: ausText(w), hinweise: [...(bk?.hinweise ?? []).map(h => h.text), ...(tw?.hinweise ?? [])] };
+    if (b.art === 'wesen' && e && !bk) {
+      // Rufzauber: Stufe des Wesens höchstens die des bekannten „[Wesen] rufen“ seiner Schule (Die Magie)
+      const ws = wesenStufe(e); const rs = rufbareStufe(k, e, besitzer.zauberMitSchule);
+      if (ws !== null && rs.betroffen && ws > rs.hoechstens) a.hinweise.push(rufHinweis(ws, rs.hoechstens));
+    }
     if (b.art === 'tier') {
       const st = bk ? bk.stufe : e ? kreaturStufe(e) : null;
       if (istReittier(k, b)) a.kurz.push({ text: 'Reittier' });
@@ -193,3 +198,15 @@ export function begleiterAnsicht(k: Katalog, b: Begleiter, besitzer: Besitzer): 
   };
 }
 
+
+export const rufHinweis = (stufe: number, hoechstens: number) =>
+  `Das Wesen hat Stufe ${stufe}; die bekannten Rufzauber reichen ${hoechstens ? `bis Stufe ${hoechstens}` : 'für keine Stufe'}.`;
+
+/** Stufe des Wesens über den bekannten Rufzaubern (null: passt oder wird nicht geprüft) */
+export function rufFehlt(k: Katalog, b: Begleiter, besitzer: Besitzer): { stufe: number; hoechstens: number } | null {
+  if (b.art !== 'wesen') return null;
+  const e = k.get(b.id);
+  if (!e || baukastenArt(e)) return null;
+  const ws = wesenStufe(e); const rs = rufbareStufe(k, e, besitzer.zauberMitSchule);
+  return ws !== null && rs.betroffen && ws > rs.hoechstens ? { stufe: ws, hoechstens: rs.hoechstens } : null;
+}

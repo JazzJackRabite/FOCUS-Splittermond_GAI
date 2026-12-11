@@ -496,6 +496,8 @@ export interface DamageRollInput {
   maneuverConditions?: string[];
   /** fester Zusatzschaden des Manövers (z. B. Stärke beim Würgegriff) */
   maneuverFixedDamage?: number;
+  /** fester Zusatzschaden nach einer Halbierung (je Ziel, z. B. Kraftvoller Rundumschlag) */
+  zusatzNachHalbierung?: number;
   /** Betäubungsschlag: profaner Schaden wird Betäubungsschaden (GRW S. 161) */
   stunDamage?: boolean;
   /** Streiftreffer: Abzug in Punkten (2 je angesagtem Manöver, GRW S. 161); Manöverwirkungen entfallen */
@@ -580,7 +582,8 @@ export function executeAttackDamageRoll(input: DamageRollInput): DamageRollResul
   const multiplier = input.damageMultiplier ?? 1;
   const abzug = Math.max(0, input.streiftrefferAbzug ?? 0);
   // halber Schaden kaufmännisch gerundet (GRW S. 11); kein Schaden bleibt 0
-  const grossDamage = multiplier === 0 ? 0 : Math.max(0, Math.round(rawSum * multiplier) - abzug);
+  const nachHalb = Math.max(0, input.zusatzNachHalbierung ?? 0);
+  const grossDamage = multiplier === 0 ? 0 : Math.max(0, Math.round(rawSum * multiplier) - abzug + nachHalb);
 
   // Armor calculations
   const rawArmor = Math.max(0, input.targetArmorReduction ?? 0);
@@ -607,7 +610,7 @@ export function executeAttackDamageRoll(input: DamageRollInput): DamageRollResul
   const bonusPart = parsed.bonus !== 0 ? (parsed.bonus > 0 ? ` + ${parsed.bonus}` : ` - ${Math.abs(parsed.bonus)}`) : '';
   const egPart = input.egBonusDamage > 0 ? ` + ${input.egBonusDamage} Bonus` : '';
   const manPart = (maneuverDice.length > 0 ? ` + Manöver [${maneuverDice.join(', ')}]${maneuverBonus ? ` + ${maneuverBonus}` : ''}` : '') + (fest ? ` + ${fest} Manöver` : '');
-  const multPart = (multiplier === 0.5 ? ' halbiert' : multiplier === 0 ? ' kein Schaden' : multiplier !== 1 ? ` × ${multiplier}` : '') + (abzug ? ` − ${abzug} Streiftreffer` : '');
+  const multPart = (multiplier === 0.5 ? ' halbiert' : multiplier === 0 ? ' kein Schaden' : multiplier !== 1 ? ` × ${multiplier}` : '') + (abzug ? ` − ${abzug} Streiftreffer` : '') + (nachHalb && multiplier !== 0 ? ` + ${nachHalb} Meisterschaft` : '');
   const armorPart = rawArmor > 0
     ? ` - ${effectiveArmor} RS${armorPen > 0 ? ` (${rawArmor} - ${armorPen} durchdrungen)` : ''}`
     : '';

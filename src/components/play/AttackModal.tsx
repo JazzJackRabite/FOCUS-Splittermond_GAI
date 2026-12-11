@@ -148,7 +148,7 @@ import { erfolgsgrade, wurfgrenzen } from '../../regelwerk/proben';
 import { grundreichweiteVon, ignoriertSituation, kampfsituationen, positionsModifikator, positionsNamen, reichweitenEg, sonderlagen, vorbereitungsBonus } from '../../regelwerk/kampflage';
 import { liegtLautZustaenden } from '../../regelwerk/zustandswerte';
 import { meisterschaftsIdsVon, merkmalSchaden, waffenMerkmale } from '../../regelwerk/merkmale';
-import { deckungWeniger, merkmaleDurchMeisterschaften, srIgnorierenDurchMeisterschaften } from '../../regelwerk/kampfmeisterschaften';
+import { deckungWeniger, merkmaleDurchMeisterschaften, srIgnorierenDurchMeisterschaften, zusatzschadenBeiManoever } from '../../regelwerk/kampfmeisterschaften';
 import { KAMPFPOSITION_LIEGEND } from '../../regelwerk/zustaende';
 
 
@@ -227,6 +227,9 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     setGewaehlteManoever((g) => (g.every((m) => availableManeuvers.some((a) => a.id === m.id)) ? g : g.filter((m) => availableManeuvers.some((a) => a.id === m.id))));
   }, [availableManeuvers]);
   const kombi = useMemo(() => kombiniereManoever(gewaehlteManoever, regeln), [gewaehlteManoever, regeln]);
+  // Zusatzschaden, der mit dem angesagten Manöver kommt (Kraftvoller Rundumschlag, GRW S. 97)
+  const manoeverZusatz = useMemo(() => zusatzschadenBeiManoever(skillName, meisterschaftIds, kombi.manoever.map((m) => m.regelId).filter((x): x is string => !!x)),
+    [skillName, meisterschaftIds, kombi.manoever]);
   // Weitere Ziele (z. B. Rundumschlag): EG für die übrigen Manöver je Ziel getrennt (GRW S. 160)
   const weitereZieleMax = kombi.manoever.reduce((n, m) => n + (m.zusaetzlicheZiele ?? 0), 0);
   const [weitereZiele, setWeitereZiele] = useState(0);
@@ -534,6 +537,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
       // Beim Streiftreffer bleiben die Effekte der Manöver aus; Schadenseinschränkungen (halber Schaden) gelten für den ganzen Angriff weiter
       maneuverExtraFormulas: streiftreffer ? [] : kombi.extraDamageFormulas,
       maneuverFixedDamage: streiftreffer ? 0 : kombi.fixedExtraDamage,
+      zusatzNachHalbierung: streiftreffer ? 0 : manoeverZusatz.wert,
       egBonusDamage: egBonus + extraSpellDmg,
       damageMultiplier: kombi.damageMultiplier,
       targetArmorReduction: targetArmor,
@@ -1000,6 +1004,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
               })}
             </div>
 
+            {manoeverZusatz.wert > 0 && <div className="text-xs text-schrift" data-testid="manoever-zusatzschaden">Zusatzschaden beim Manöver: {manoeverZusatz.quellen.join(', ')}</div>}
             {/* Beschreibung und Voraussetzungen der angesagten Manöver (aus dem Paket) */}
             {kombi.angesagt > 0 && (
               <div className="bg-seite p-2.5 rounded-knopf border border-rahmen text-xs text-schrift mt-1 space-y-1">

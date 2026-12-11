@@ -276,6 +276,13 @@ export function baseCharacterReducer(
         ],
       };
 
+    case 'PLAY_WUNDSCHOCK': {
+      // Probe gegen Wundschock erledigt; misslungen: bewusstlos (GRW S. 172–173)
+      const conds = state.playState.conditions ?? [];
+      const bewusstlos = action.payload?.misslungen && !conds.some((c) => c.key === 'Bewusstlos');
+      return { ...state, playState: { ...state.playState, wundschock: undefined,
+        ...(bewusstlos ? { conditions: [...conds, { id: generateId(), key: 'Bewusstlos' }] } : {}) } };
+    }
     case 'PLAY_KANAL_PROBE':
       return { ...state, playState: { ...state.playState, kanalProbe: action.payload?.length ? action.payload : undefined } };
     // Tiergestalt (GRW S. 218): Schaden anteilig hin und zurück
@@ -837,8 +844,11 @@ export function baseCharacterReducer(
       // Gesundheitsstufe, weitere (Bewusstlos, höhere Sterbe-Stufe), wenn dort alle LP verloren sind; darüber hinaus tot
       let newDyingLevel = state.playState.dyingLevel;
       let newConditions = state.playState.conditions;
+      let wundschock = state.playState.wundschock;
       if (mLP && mLP > 0) {
         const st = sterbestand(newSlots, mLP);
+        // erster echter Punkt auf der letzten Stufe: Probe gegen Wundschock (Kernregel „Sterben“, misslungen bewusstlos)
+        if (st.stufe > 0 && !(newDyingLevel > 0)) { const p = sterberegeln()?.probe; if (p) wundschock = p; }
         if (st.stufe > newDyingLevel) {
           newDyingLevel = st.stufe;
           for (const z of st.zustaende) {
@@ -867,6 +877,7 @@ export function baseCharacterReducer(
           healthSlots: newSlots,
           dyingLevel: newDyingLevel,
           conditions: newConditions,
+          wundschock,
           tempHP: nextTempHP,
           tempHPUsed: nextTempHPUsed,
           focus: currentFocus,

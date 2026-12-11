@@ -127,7 +127,7 @@ const Huelle: React.FC<{ meisterschaften?: string[]; fertigkeit?: string }> = ({
   const { state, dispatch } = useCharacterState();
   const calc = useCalculations(state);
   stand = state;
-  React.useEffect(() => { for (const n of meisterschaften) dispatch({ type: 'ADD_MASTERY', payload: { skill: fertigkeit, mastery: { id: n, name: n, tier: 1, cost: 0, isFree: true, isCreationBonus: false, source: 'GRW' } } }); }, []);
+  React.useEffect(() => { dispatch({ type: 'SET_MONEY', payload: { solare: 0, lunare: 50, telare: 0 } }); for (const n of meisterschaften) dispatch({ type: 'ADD_MASTERY', payload: { skill: fertigkeit, mastery: { id: n, name: n, tier: 1, cost: 0, isFree: true, isCreationBonus: false, source: 'GRW' } } }); }, []);
   return <CharacterContext.Provider value={{ state, dispatch, calc }}><PlaySessionProvider><Werkstatt onClose={() => {}} /></PlaySessionProvider></CharacterContext.Provider>;
 };
 
@@ -142,6 +142,10 @@ describe('Werkstatt', () => {
     expect(screen.getByTestId('herstellen-werte').textContent).toContain('gegen 24, 4 Fortschrittspunkte');
     fireEvent.click(screen.getByTestId('herstellen-start'));
     expect(stand!.playState.erweiterteProben![0]).toMatchObject({ schwierigkeit: 24, zielFp: 4, projekt: { art: 'herstellen', qualitaet: 2 } });
+    // Materialkosten beim Beginn bezahlt (GRW S. 143–144)
+    const mat = stand!.playState.erweiterteProben![0].projekt!.materialTelare!;
+    expect(mat).toBeGreaterThan(0);
+    expect(stand!.money!.lunare * 100 + stand!.money!.telare).toBe(5000 - mat);
     fireEvent.change(screen.getByTestId('projekt-probe-wert'), { target: { value: '33' } }); // 3 EG → 4 FP
     fireEvent.click(screen.getByTestId('projekt-eintragen'));
     expect(screen.getByTestId('projekt-stand').textContent).toContain('4/4 FP');

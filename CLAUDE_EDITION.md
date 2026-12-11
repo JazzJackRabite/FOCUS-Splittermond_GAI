@@ -2013,3 +2013,17 @@ Grenzen je Heldengrad, freie Meisterschaften ab 6/9/12, Regelprüfung je Erschaf
 Offen: Wundschock-Probe nur als Hinweis; Kraftvoller Rundumschlag als anklickbarer Bonus; Materialkosten der Werkstatt werden nicht
 abgezogen; Stufe beschworener Wesen nicht gegen den Rufzauber geprüft.
 Tests: stand91.test.tsx (5); referenz_grw.json (Erschaffung) neu aus dem Python-Lader.
+
+## Stand 92 (11.12.2026): offene Punkte aus dem Testlauf
+
+- Wundschock (GRW S. 172–173): Beim ersten echten Punkt auf der letzten Gesundheitsstufe steht im Spielmodus die Probe auf Zähigkeit
+  gegen 20 offen, mit „Probe würfeln“, „Gelungen“ und „Misslungen: bewusstlos“ (Werte aus der Kernregel „Sterben“).
+- Kraftvoller Rundumschlag (GRW S. 97): +2 Schaden je Ziel automatisch, wenn Rundumschlag mit einer Hiebwaffe angesagt ist; nach der
+  Halbierung des Rundumschlags gerechnet (Paket: `bei_manoever` an der Wirkung).
+- Werkstatt: Materialkosten werden beim Beginn des Projekts bezahlt; reicht das Geld nicht, gesperrt (mit Hausregeln Warnung).
+- Beschworene Wesen: Stufe höchstens die der bekannten Rufzauber ihrer Schule („[Wesen] rufen“ ruft Beschwörbares Wesen N oder
+  niedriger; Grimoire-Feld `wesen_stufe` mit Belegsatz aus der Wirkung). Hinweis in der Übersicht, Erstellen gesperrt.
+- Geprüft, kein Fehler: Abstammung Händler gibt „Kontakte oder Vermögen 2“ und „das andere 1“ – Vermögen 2 war richtig; die Zuflucht
+  passte nicht mehr in die 8 Ressourcenpunkte. Rüstungstabelle S. 188 und „Büchenschütze“ (Zhoujiang S. 123) stehen so im Buch;
+  die Voraussetzung zeigt im Paket auf Büchsenschütze.
+Tests: stand92.test.tsx (4), handwerk.test.tsx angepasst.
