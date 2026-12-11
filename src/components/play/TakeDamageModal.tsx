@@ -262,7 +262,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
               >
                 -5
               </Knopf>
-              <Knopf nurSymbol aria-label="weniger"
+              <Knopf nurSymbol aria-label="Schaden verringern"
                 onClick={() => setRawDamage((d) => Math.max(0, d - 1))}
               >
                 <Minus size={14} />
@@ -280,7 +280,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
                 />
               </div>
 
-              <Knopf nurSymbol aria-label="mehr"
+              <Knopf nurSymbol aria-label="Schaden erhöhen"
                 onClick={() => setRawDamage((d) => d + 1)}
               >
                 <Plus size={14} />

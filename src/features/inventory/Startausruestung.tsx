@@ -87,10 +87,18 @@ export const Startausruestung: React.FC = () => {
       {reserven && reserven.telare > 0 && (
         <div className="flex flex-wrap items-center gap-2" data-testid="reserven">
           <span>Verfügbares Geld aus den Reserven: <strong className="text-schrift">{reserven.text}</strong> – {reserven.jeJahr}× im Jahr, mit dem Spielleiter abzusprechen; danach {reserven.monate} Monate Lebensstil {reserven.stufenTiefer} Stufe tiefer ({reserven.quelle})</span>
-          <Knopf className="text-xs" data-testid="reserven-pluendern" onClick={() => {
-            dispatch({ type: 'SET_MONEY', payload: einzahlen(state.money ?? { solare: 0, lunare: 0, telare: 0 }, reserven.telare) });
-            toast.success(`Reserven angegriffen: +${reserven.text}`);
-          }}>Reserven angreifen</Knopf>
+          {!state.playState.reservenGepluendert ? (
+            <Knopf className="text-xs" data-testid="reserven-pluendern" onClick={() => {
+              dispatch({ type: 'SET_MONEY', payload: einzahlen(state.money ?? { solare: 0, lunare: 0, telare: 0 }, reserven.telare) });
+              dispatch({ type: 'PLAY_FELDER', payload: { reservenGepluendert: true } });
+              toast.success(`Reserven angegriffen: +${reserven.text}`);
+            }}>Reserven angreifen</Knopf>
+          ) : (
+            <>
+              <span data-testid="reserven-genutzt">In diesem Jahr schon angegriffen.</span>
+              <Knopf className="text-xs" data-testid="reserven-neues-jahr" onClick={() => dispatch({ type: 'PLAY_FELDER', payload: { reservenGepluendert: undefined } })}>Neues Jahr</Knopf>
+            </>
+          )}
         </div>
       )}
     </div>

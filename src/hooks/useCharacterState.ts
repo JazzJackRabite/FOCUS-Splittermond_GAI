@@ -764,6 +764,8 @@ export function baseCharacterReducer(
           tempHP: 0,
           tempHPUsed: 0,
           lpModifier: state.playState.lpModifier ?? 0,
+          // einmal im Jahr (GRW S. 77): übersteht das Zurücksetzen des Spielstands
+          ...(state.playState.reservenGepluendert ? { reservenGepluendert: true } : {}),
         },
       };
     }

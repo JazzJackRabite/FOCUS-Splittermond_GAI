@@ -253,22 +253,22 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
                           <Knopf art="primaer"
                             onClick={() => handleSwitchProfile(p.id)}
                             className="bg-gold hover:bg-gold-hell text-seite p-2 rounded-knopf text-xs font-bold flex items-center gap-1 border border-erschoepft cursor-pointer"
-                            title="Zu diesem Profil wechseln"
+                            title="Zu diesem Profil wechseln" aria-label={`${p.name} laden`}
                           >
                             <Check size={14} /> Laden
                           </Knopf>
                         )}
-                        <Knopf nurSymbol onClick={() => handleGenerateProfilePDF(p.id)} title="PDF-Charakterbogen generieren" aria-label="PDF-Charakterbogen generieren">
+                        <Knopf nurSymbol onClick={() => handleGenerateProfilePDF(p.id)} title="PDF-Charakterbogen generieren" aria-label={`PDF-Charakterbogen von ${p.name} generieren`}>
                           <BookOpenText size={16} />
                         </Knopf>
-                        <Knopf nurSymbol onClick={() => handleExportProfile(p.id, p.name)} title="Charakter (JSON) exportieren" aria-label="Charakter (JSON) exportieren">
+                        <Knopf nurSymbol onClick={() => handleExportProfile(p.id, p.name)} title="Charakter (JSON) exportieren" aria-label={`${p.name} als JSON exportieren`}>
                           <Download size={16} />
                         </Knopf>
-                        <Knopf nurSymbol onClick={() => handleDuplicateProfile(p.id)} title="Duplizieren" aria-label="Duplizieren">
+                        <Knopf nurSymbol onClick={() => handleDuplicateProfile(p.id)} title="Duplizieren" aria-label={`${p.name} duplizieren`}>
                           <Copy size={16} />
                         </Knopf>
                         {profiles.length > 1 && (
-                          <Knopf art="gefahr" nurSymbol onClick={() => handleDeleteProfile(p.id)} title="Löschen" aria-label="Löschen">
+                          <Knopf art="gefahr" nurSymbol onClick={() => handleDeleteProfile(p.id)} title="Löschen" aria-label={`${p.name} löschen`}>
                             <Trash2 size={16} />
                           </Knopf>
                         )}

@@ -1,5 +1,5 @@
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf } from '../../fundament';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { Sun, Moon, RotateCcw, Heart, Sparkles, X, Check, Clock } from 'lucide-react';
 import type { ItemEntry, Mastery } from '../../types';
 import { regelverstoss } from '../../fundament/hausregeln';
@@ -7,6 +7,7 @@ import { ruheregeln, ruhephasenRegeneration, ruhewirkungen, type Ruhewirkung } f
 import { pausenZustandstext } from '../../regelwerk/zustaende';
 import { anpassungsWirkungen } from '../../regelwerk/systemanpassungen';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
+import { CharacterContext } from '../../context/CharacterContext';
 
 export interface VerschnaufpauseOptions {
   healAllStun: boolean;
@@ -51,6 +52,8 @@ export const RestSection: React.FC<RestSectionProps> = ({
   ruhephaseHinweise = [],
   ohneHeilung = [],
 }) => {
+  // laufende Krankheiten (GRW S. 176): Ausbruch und Auskurieren hängen an Ruhephasen; Hinweis, sie einzutragen
+  const krankheitenOffen = useContext(CharacterContext)?.state.playState.krankheiten ?? [];
   const [mitBegleitern, setMitBegleitern] = useState(true);
   const mit = begleiterAnzahl > 0 && mitBegleitern;
   // Pausenregeln und Ruhewirkungen aus dem Paket (regelwerk/spielwirkungen.ts): keine Namen von Stärken oder Meisterschaften im Code
@@ -297,6 +300,11 @@ export const RestSection: React.FC<RestSectionProps> = ({
                 {sysAnp.wundfieber ? ` Unversorgte offene Wunde: Wundfieber wie ${sysAnp.wundfieber.wie}${sysAnp.wundfieber.seite ? ` (GRW S. ${sysAnp.wundfieber.seite})` : ''}, Phase ${sysAnp.wundfieber.phase} zusätzlich ${sysAnp.wundfieber.zusatz}.` : ''}
               </p>
             ) : null}
+            {krankheitenOffen.length > 0 && (
+              <p className="text-xs text-schaden leading-relaxed" data-testid="rast-krankheit">
+                Krankheit: {krankheitenOffen.map((x) => `${x.name} (${x.phase === null ? 'Ausbruch nach der ersten Ruhephase' : 'Ruhephasen bis zur Auskurieren-Probe zählen'})`).join(', ')} – unter „Umwelt, Gift, Krankheit“ eintragen (GRW S. 176).
+              </p>
+            )}
             {regeln.ruhephasenJeTag > 0 && (
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span id="ruhephasen-heute" className={`tabular-nums ${ruhephasenHeute >= regeln.ruhephasenJeTag ? 'text-gold font-bold' : 'text-leise'}`}>

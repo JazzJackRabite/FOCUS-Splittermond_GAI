@@ -169,6 +169,9 @@ export function kostenVon(b: BausteinInfo, w: ReliktBaustein): number {
 
 const merkmalNamen = (attributes?: string) => String(attributes ?? '').split(/,\s*/).map(s => s.replace(/\s*\(?\d+\)?\s*$/, '').trim().toLowerCase()).filter(Boolean);
 
+/** Felder, die einen Wert des Grundgegenstands verändern */
+const WERT_AUS_BASIS = new Set(['schaden', 'wgs', 'sr', 'behinderung', 'tick_zuschlag']);
+
 export interface ReliktPruefung { verwendet: number; warnungen: string[] }
 
 /** Prüft ein Relikt gegen den Baukasten. Nur Warnungen. */
@@ -201,6 +204,13 @@ export function pruefeRelikt(relikt: Relikt, bausteine: BausteinInfo[], bk: Bauk
   for (const [v, namen] of varianten) if (namen.length > 1) W.push(`${v === 'material' ? 'Material' : v}: nur eine Variante wählbar (${namen.join(', ')}).`);
   // Merkmale über ihrem Höchstwert (z. B. Scharf je nach Schadenswürfel)
   if (basis) for (const t of reliktWerte(relikt, bausteine, basis).ueberHoechstwert) W.push(t);
+  // Wertänderungen (Schaden, WGS, SR …) brauchen den Ausgangswert eines Grundgegenstands aus dem Katalog
+  // (basis === null: im Editor ausdrücklich keiner gefunden; undefined: nicht geprüft)
+  else if (basis === null) {
+    const ohneBasis = new Set<string>();
+    for (const { a, baustein } of reliktAenderungen(relikt, bausteine)) if (WERT_AUS_BASIS.has(a.feld)) ohneBasis.add(baustein.name);
+    for (const n of ohneBasis) W.push(`${n}: ändert einen Wert des Grundgegenstands – ohne Grundgegenstand aus dem Katalog fehlt der Ausgangswert.`);
+  }
   // Stufe 3: Beseelung (Punkte und Kräfte) und Chronik des Wachsens
   if (relikt.beseelung) {
     const bs = pruefeBeseelung(opt.k ?? null, relikt.beseelung);

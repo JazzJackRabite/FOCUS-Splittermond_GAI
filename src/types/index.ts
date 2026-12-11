@@ -177,6 +177,8 @@ export interface PlayState {
   segenRegenerationen?: number;
   /** laufende erweiterte Proben (GRW S. 19–21): Fortschrittspunkte über mehrere Proben */
   erweiterteProben?: ErweiterteProbe[];
+  /** Reserven geplündert (GRW S. 77: einmal im Jahr); „Neues Jahr“ setzt es zurück */
+  reservenGepluendert?: boolean;
   /** Gesundheitsstufen erreicht, während Zauber kanalisiert waren: Probe auf Entschlossenheit offen (GRW S. 195) */
   kanalProbe?: string[];
   /** erster echter Schaden auf der letzten Gesundheitsstufe: Probe gegen Wundschock offen (GRW S. 172–173) */
@@ -521,7 +523,7 @@ export type CharacterAction =
   | { type: 'PLAY_SET_SPLITTER'; payload: number }
   | { type: 'PLAY_ADD_CONDITION'; payload: StatusCondition }
   /** Einzelne Felder des Spielzustands setzen (Zaubersperre, Widerstand, beiseitegelegte Würfel …) */
-  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung' | 'heilkunde' | 'alchemikaSeitRuhe' | 'tagesmali' | 'vorgemerkteBoni'>> }
+  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung' | 'heilkunde' | 'alchemikaSeitRuhe' | 'tagesmali' | 'vorgemerkteBoni' | 'reservenGepluendert'>> }
   | { type: 'PLAY_REMOVE_CONDITION'; payload: { id: string } }
   | { type: 'PLAY_DIVINE_MERCY'; payload: { maxLP: number } }
   | { type: 'PLAY_ADD_TEMP_HP'; payload: { amount: number } }

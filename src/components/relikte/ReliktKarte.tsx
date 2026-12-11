@@ -136,6 +136,12 @@ const Werkstatt: React.FC<{ k: Katalog; start: Relikt; frei: number; schliessen:
   const widerstand = reliktWiderstand([r], [{ id: r.inventarId }], bausteine);
   const nachId = useMemo(() => new Map(bausteine.map(b => [b.id, b])), [bausteine]);
 
+  // Katalog-Gegenstand mit genau dem eingetippten Namen (der erste, GRW zuerst) als Grundgegenstand übernehmen (sonst fehlen Schaden, WGS …)
+  const basisEingabe = (v: string) => {
+    setBasisSuche(v);
+    const exakt = ausruestung.filter(i => i.name.toLowerCase() === v.trim().toLowerCase());
+    if (exakt.length && exakt[0].id !== r.basisId) setR({ ...r, basisId: exakt[0].id, art: artVon(exakt[0]), name: r.name || exakt[0].name });
+  };
   const basisTreffer = useMemo(() => {
     const q = basisSuche.trim().toLowerCase();
     if (!q || q === (basis?.name ?? '').toLowerCase()) return [];
@@ -173,7 +179,7 @@ const Werkstatt: React.FC<{ k: Katalog; start: Relikt; frei: number; schliessen:
         <div className="flex flex-col gap-3 min-w-0">
           <Eingabe beschriftung="Name" value={r.name} onChange={e => setR({ ...r, name: e.target.value })} placeholder="z. B. Großvaters Klinge" />
           <div className="relative">
-            <Eingabe beschriftung="Grundgegenstand" value={basisSuche} onChange={e => setBasisSuche(e.target.value)} placeholder="Ausrüstung suchen (oder frei benennen)" />
+            <Eingabe beschriftung="Grundgegenstand" value={basisSuche} onChange={e => basisEingabe(e.target.value)} placeholder="Ausrüstung suchen (oder frei benennen)" />
             {basisTreffer.length > 0 && (
               <ul className="absolute z-10 left-0 right-0 bg-flaeche border border-rahmen rounded-knopf max-h-56 overflow-y-auto m-0 p-0 list-none">
                 {basisTreffer.map(i => (
@@ -216,9 +222,9 @@ const Werkstatt: React.FC<{ k: Katalog; start: Relikt; frei: number; schliessen:
                     {b && <AuswahlFeld k={k} b={b} w={w} setze={u => setzeW(i, u)} />}
                     {b && b.maxAnzahl !== 1 && !b.auswahl && !b.aenderungenWahl && !b.kostenNachGrad && (
                       <span className="flex items-center gap-1">
-                        <Knopf nurSymbol aria-label="weniger" onClick={() => (w.anzahl > 1 ? setzeW(i, { anzahl: w.anzahl - 1 }) : entferneW(i))}><Minus size={14} /></Knopf>
+                        <Knopf nurSymbol aria-label={`${b?.name ?? w.id} weniger`} onClick={() => (w.anzahl > 1 ? setzeW(i, { anzahl: w.anzahl - 1 }) : entferneW(i))}><Minus size={14} /></Knopf>
                         <span className="w-6 text-center tabular-nums">{w.anzahl}</span>
-                        <Knopf nurSymbol aria-label="mehr" onClick={() => setzeW(i, { anzahl: w.anzahl + 1 })}><Plus size={14} /></Knopf>
+                        <Knopf nurSymbol aria-label={`${b?.name ?? w.id} mehr`} onClick={() => setzeW(i, { anzahl: w.anzahl + 1 })}><Plus size={14} /></Knopf>
                       </span>
                     )}
                     <Marke klein className="ml-auto">{b ? `${kostenVon(b, w)} P.` : '?'}</Marke>

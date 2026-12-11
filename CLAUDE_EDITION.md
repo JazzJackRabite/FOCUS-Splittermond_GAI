@@ -2044,3 +2044,25 @@ Tests: stand92.test.tsx (4), handwerk.test.tsx angepasst.
   Gesundheitsstufen, Heiltränke ×10, Ruhephase KON ×1, keine natürliche Heilung beim Sterben, Materialkosten (auch Sparfuchs),
   Qualität 2 mit Waffenschaden +2, Meister-Voraussetzung Fachmann, eine Attributsteigerung je Heldengrad.
 Tests: stand93.test.tsx (4), handwerk.test.tsx angepasst.
+
+## Stand 94 (11.12.2026): dritte Testrunde mit fünf neuen Charakteren (je 500 EP)
+
+- Nachgeprüft (online, Stand 93): „Magie ist überall!“ mit nur kostenlosen Schulpunkten lässt sich ohne Hausregeln abschließen;
+  kein Wundschock, wenn der Treffer bewusstlos macht; Werkstatt-Zähler benannt; Protokoll nennt die EP-Kosten.
+- Zauber: Bei einem Patzer mit Ergebnis über der Schwierigkeit stand „1 Punkte unter Schwierigkeit“; jetzt „Patzer: misslungen trotz …“.
+- Relikt: Eingetippter Grundgegenstand mit genau diesem Katalognamen wird übernommen (vorher fehlten Schaden und Last, Schaden „+2“).
+  Wertänderungen (Schaden, WGS, SR, Behinderung, Tick-Zuschlag) ohne Grundgegenstand aus dem Katalog werden gemeldet.
+- „Nur gewöhnliche Sterbliche“ (auch über „Kein Erbarmen“): In der Erschaffung entfallen die Schwächen (Schritt „Mondsplitter und
+  Schwächen“), Hinweis statt Knopf.
+- Reserven plündern (GRW S. 77): nur einmal im Jahr; danach „Neues Jahr“. Übersteht das Zurücksetzen des Spielstands.
+- Rast: Laufende Krankheiten werden bei der Ruhephase angezeigt (Ausbruch und Auskurieren hängen an Ruhephasen, GRW S. 176).
+- Kampf: Behinderung zeigt den Überlast-Anteil als „(davon N Überlast)“ statt „N+N“.
+- Vorlesehilfen: Zähler im Zauberdialog (je EG-Option), Heilung, EP, Schaden, Relikt-Bausteine und die Knöpfe der Profilliste
+  (Laden, PDF, JSON, Duplizieren, Löschen) nennen jetzt, worauf sie wirken.
+- Geprüft, ohne Befund: Fokus ×4 und Grad 5 ab 12 mit „Magie ist überall!“, Sparsamer Zauberer, Verstärkung mit V-Kosten,
+  Patzertabelle (negative EG × Fokuskosten, Beleg GRW), Feuersturm-Voraussetzung, Relikt über Budget gesperrt, Kein Erbarmen
+  (kein Mondzeichen, 0 SP, vier Stufen), „das andere“ der Abstammung, negative Kernressource mit Hinweis, Reichweite (+EG,
+  außer Reichweite verfehlt), Tier über der Kreatur-Stufe gesperrt, Kreatur steigern lässt den Begleiter mitwachsen, Gift
+  (Giftwurf, Zustände, Heilkunde hebt auf), Infektion, Gefolgsmann mit Gefolge-Punkten, zweihändig/Schild, Rüstungsträger,
+  Aktive Abwehr, Duplizieren, Splitterpunkt +3, Tod bei mehr als einer Stufe unter Todgeweiht.
+Tests: stand94.test.tsx (5), relikte.test.tsx angepasst.

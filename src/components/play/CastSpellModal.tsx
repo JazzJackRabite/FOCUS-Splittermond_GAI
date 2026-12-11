@@ -1335,7 +1335,9 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                           <div>
                             <p className="font-bold text-schaden">Zauber verpufft!</p>
                             <p className="text-xs text-leise">
-                              {Math.abs(egCalculation.differenz)} Punkte unter Schwierigkeit {difficulty} (
+                              {egCalculation.isFumble && egCalculation.differenz >= 0
+                                ? `Patzer: misslungen trotz ${totalRollResult} gegen Schwierigkeit ${difficulty}`
+                                : `${egCalculation.isFumble ? 'Patzer, ' : ''}${Math.abs(egCalculation.differenz)} Punkte unter Schwierigkeit ${difficulty}`} (
                               {egCalculation.negativeEG} negative EG). Bei Misslingen verpufft der Zauber und du erschöpfst Fokuspunkte in Höhe der negativen Erfolgsgrade.
                             </p>
                           </div>
@@ -1471,7 +1473,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <Knopf nurSymbol aria-label="weniger"
+                      <Knopf nurSymbol aria-label="Fokus einsparen (Erschöpft): weniger EG"
                         onClick={() => handleModifyAllocation('saveExhaustedFocus', egR.erschoepft.eg, -1)}
                         disabled={allocations.saveExhaustedFocus <= 0}
                       >
@@ -1480,7 +1482,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       <span className="font-bold tabular-nums text-sm w-5 text-center">
                         {allocations.saveExhaustedFocus}
                       </span>
-                      <Knopf nurSymbol aria-label="mehr"
+                      <Knopf nurSymbol aria-label="Fokus einsparen (Erschöpft): mehr EG"
                         onClick={() =>
                           handleModifyAllocation('saveExhaustedFocus', egR.erschoepft.eg, 1, Math.max(0, baseCost.exhausted - 1))
                         }
@@ -1508,7 +1510,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <Knopf nurSymbol aria-label="weniger"
+                      <Knopf nurSymbol aria-label="Fokus einsparen (Kanalisiert): weniger EG"
                         onClick={() => handleModifyAllocation('saveChanneledFocus', egR.kanalisiert.eg, -1)}
                         disabled={allocations.saveChanneledFocus <= 0}
                       >
@@ -1517,7 +1519,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       <span className="font-bold tabular-nums text-sm w-5 text-center">
                         {allocations.saveChanneledFocus}
                       </span>
-                      <Knopf nurSymbol aria-label="mehr"
+                      <Knopf nurSymbol aria-label="Fokus einsparen (Kanalisiert): mehr EG"
                         onClick={() =>
                           handleModifyAllocation('saveChanneledFocus', egR.kanalisiert.eg, 1, Math.max(0, baseCost.channeled - 1))
                         }
@@ -1545,7 +1547,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <Knopf nurSymbol aria-label="weniger"
+                      <Knopf nurSymbol aria-label="Fokus einsparen (Verzehrt): weniger EG"
                         onClick={() => handleModifyAllocation('saveConsumedFocus', egR.verzehrt.eg, -1)}
                         disabled={allocations.saveConsumedFocus <= 0}
                       >
@@ -1554,7 +1556,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       <span className="font-bold tabular-nums text-sm w-5 text-center">
                         {allocations.saveConsumedFocus}
                       </span>
-                      <Knopf nurSymbol aria-label="mehr"
+                      <Knopf nurSymbol aria-label="Fokus einsparen (Verzehrt): mehr EG"
                         onClick={() =>
                           handleModifyAllocation('saveConsumedFocus', egR.verzehrt.eg, 1, maxVerzehrtSparen)
                         }
@@ -1582,14 +1584,14 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <Knopf nurSymbol aria-label="weniger"
+                      <Knopf nurSymbol aria-label="Schaden erhöhen: weniger EG"
                         onClick={() => handleModifyAllocation('increaseDamage', egR.schaden.eg, -1)}
                         disabled={allocations.increaseDamage <= 0}
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </Knopf>
                       <span className="font-bold tabular-nums text-sm w-5 text-center">{allocations.increaseDamage}</span>
-                      <Knopf nurSymbol aria-label="mehr"
+                      <Knopf nurSymbol aria-label="Schaden erhöhen: mehr EG"
                         onClick={() => handleModifyAllocation('increaseDamage', egR.schaden.eg, 1)}
                         disabled={remainingEG < egR.schaden.eg}
                         className="hover:brightness-110"
@@ -1615,14 +1617,14 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <Knopf nurSymbol aria-label="weniger"
+                      <Knopf nurSymbol aria-label="Reichweite erhöhen: weniger EG"
                         onClick={() => handleModifyAllocation('increaseRange', egR.reichweite.eg, -1)}
                         disabled={allocations.increaseRange <= 0}
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </Knopf>
                       <span className="font-bold tabular-nums text-sm w-5 text-center">{allocations.increaseRange}</span>
-                      <Knopf nurSymbol aria-label="mehr"
+                      <Knopf nurSymbol aria-label="Reichweite erhöhen: mehr EG"
                         onClick={() => handleModifyAllocation('increaseRange', egR.reichweite.eg, 1)}
                         disabled={remainingEG < egR.reichweite.eg}
                         className="hover:brightness-110"
@@ -1648,14 +1650,14 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <Knopf nurSymbol aria-label="weniger"
+                      <Knopf nurSymbol aria-label="Wirkungsdauer verlängern: weniger EG"
                         onClick={() => handleModifyAllocation('increaseDuration', egR.wirkungsdauer.eg, -1)}
                         disabled={allocations.increaseDuration <= 0}
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </Knopf>
                       <span className="font-bold tabular-nums text-sm w-5 text-center">{allocations.increaseDuration}</span>
-                      <Knopf nurSymbol aria-label="mehr"
+                      <Knopf nurSymbol aria-label="Wirkungsdauer verlängern: mehr EG"
                         onClick={() => handleModifyAllocation('increaseDuration', egR.wirkungsdauer.eg, 1)}
                         disabled={remainingEG < egR.wirkungsdauer.eg}
                         className="hover:brightness-110"
@@ -1683,14 +1685,14 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <Knopf nurSymbol aria-label="weniger"
+                      <Knopf nurSymbol aria-label="Auslösezeit verkürzen: weniger EG"
                         onClick={() => handleModifyAllocation('reduceCastTime', egR.ausloesezeit.eg, -1)}
                         disabled={allocations.reduceCastTime <= 0}
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </Knopf>
                       <span className="font-bold tabular-nums text-sm w-5 text-center">{allocations.reduceCastTime}</span>
-                      <Knopf nurSymbol aria-label="mehr"
+                      <Knopf nurSymbol aria-label="Auslösezeit verkürzen: mehr EG"
                         onClick={() => handleModifyAllocation('reduceCastTime', egR.ausloesezeit.eg, 1, egR.ausloesezeit.hoechstens ?? undefined)}
                         disabled={remainingEG < egR.ausloesezeit.eg || (egR.ausloesezeit.hoechstens !== null && allocations.reduceCastTime >= egR.ausloesezeit.hoechstens)}
                         className="hover:brightness-110"
@@ -1716,14 +1718,14 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <Knopf nurSymbol aria-label="weniger"
+                      <Knopf nurSymbol aria-label="Wirkungsbereich erweitern: weniger EG"
                         onClick={() => handleModifyAllocation('expandArea', egR.wirkungsbereich.eg, -1)}
                         disabled={allocations.expandArea <= 0}
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </Knopf>
                       <span className="font-bold tabular-nums text-sm w-5 text-center">{allocations.expandArea}</span>
-                      <Knopf nurSymbol aria-label="mehr"
+                      <Knopf nurSymbol aria-label="Wirkungsbereich erweitern: mehr EG"
                         onClick={() => handleModifyAllocation('expandArea', egR.wirkungsbereich.eg, 1)}
                         disabled={remainingEG < egR.wirkungsbereich.eg}
                         className="hover:brightness-110"

@@ -129,7 +129,7 @@ describe('Relikte im Zustand und in der Werkstatt', () => {
     fireEvent.click(within(dlg).getByRole('button', { name: 'Waffenschaden +1 hinzufügen' }));
     fireEvent.click(within(dlg).getByRole('button', { name: 'Waffengeschwindigkeit -1 hinzufügen' }));
     expect(within(dlg).getByTestId('relikt-pruefung').textContent).toMatch(/4 von 3 Punkten verwendet.*kosten 4 Punkte, das Relikt hat 3/);
-    fireEvent.click(within(dlg).getAllByRole('button', { name: 'weniger' })[0]);
+    fireEvent.click(within(dlg).getAllByRole('button', { name: / weniger$/ })[0]);
     expect(within(dlg).getByTestId('relikt-pruefung').textContent).toMatch(/^3 von 3 Punkten verwendet$/);
     fireEvent.change(within(dlg).getByLabelText('Name'), { target: { value: 'Klinge der Ahnen' } });
     fireEvent.click(within(dlg).getByRole('button', { name: 'Relikt speichern' }));

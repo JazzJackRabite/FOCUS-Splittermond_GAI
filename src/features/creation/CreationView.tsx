@@ -223,6 +223,9 @@ export function CreationView() {
     }
   };
 
+  // Systemanpassung „Nur gewöhnliche Sterbliche“: der Schritt „Mondsplitter und Schwächen“ entfällt (nur in der Erschaffung)
+  const schwaechenEntfallen = mode === 'creation' && /Schwächen/.test(anpassungsWirkungen(aktiverKatalog()).erschaffungsschritt_entfaellt ?? '');
+
   return (
     <>
       {confirmDialog && (
@@ -559,8 +562,13 @@ export function CreationView() {
             <div className="bg-flaeche p-5 rounded-karte border border-rahmen relative flex flex-col">
               <div className="flex justify-between items-center border-b border-gold pb-2 mb-2">
                 <h3 className="font-bold text-[17px] fantasy-font text-gold-hell truncate min-w-0">Schwächen</h3>
-                <Knopf art="sekundaer" onClick={() => setShowWeaknessModal(true)} className="text-xs font-bold shrink-0 ml-2">+ Hinzufügen</Knopf>
+                {!schwaechenEntfallen && <Knopf art="sekundaer" onClick={() => setShowWeaknessModal(true)} className="text-xs font-bold shrink-0 ml-2">+ Hinzufügen</Knopf>}
               </div>
+              {schwaechenEntfallen && (
+                <p className="text-xs text-leise" data-testid="schwaechen-entfallen">
+                  Der Erschaffungsschritt „{anpassungsWirkungen(aktiverKatalog()).erschaffungsschritt_entfaellt}“ entfällt ({anpassungsWirkungen(aktiverKatalog()).quellen.erschaffungsschritt_entfaellt}, GRW S. 262).
+                </p>
+              )}
               <div className="flex-grow">
                 <ItemList items={weaknessesList} onDelete={(idx) => removeListEntry('weakness', idx)} typeLabel="Schwächen" showCosts={false} mode={mode} />
               </div>

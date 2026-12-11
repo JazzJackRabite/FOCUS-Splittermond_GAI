@@ -717,7 +717,7 @@ export const CombatMagicTab: React.FC = () => {
                 <span className={`text-lg sm:text-xl font-bold tabular-nums mt-0.5 ${(calc.totalHandicap ?? calc.gearHandicap) > 0 ? 'text-schaden' : 'text-schrift'}`}>
                   {calc.totalHandicap ?? calc.gearHandicap}
                   {calc.overweightHandicap > 0 && (
-                    <span className="text-[11px] text-schaden ml-1 font-bold">+{calc.overweightHandicap}</span>
+                    <span className="text-[11px] text-schaden ml-1 font-bold">(davon {calc.overweightHandicap} Überlast)</span>
                   )}
                 </span>
               </div>
