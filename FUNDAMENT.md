@@ -40,6 +40,9 @@ Gemini in Google AI Studio – liest diese Datei zuerst und hält sich daran.
 8. **Großmeister ist eine Meisterschaft, die man wählt** (Entscheidung 29.11.2026, Lesart von GRW S. 92 und S. 201).
    Ab 15 Fertigkeitspunkten steht sie auf Schwelle 4 zur Wahl; man kauft sie mit Erfahrungspunkten oder nimmt sie als freie
    Meisterschaft der Schwelle 4. Automatisch erhält man sie nicht: den zusätzlichen W10 gibt es nur mit der Meisterschaft.
+9. **„Einmal pro Heldengrad“ zählt jede Quelle** (Entscheidung 11.12.2026). Stärken mit `mehrfach_waehlbar.je_heldengrad`
+   darf ein Abenteurer höchstens so oft haben, wie es sein Heldengrad erlaubt – Rassenstärke, Kulturmodul, Erschaffung und
+   Steigerung zählen zusammen. Bei der Erschaffung gilt Heldengrad 1.
 
 ## 2. Regelquellen
 

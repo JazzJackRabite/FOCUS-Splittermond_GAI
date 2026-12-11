@@ -16,6 +16,8 @@ import { useCalculations } from '../../hooks/useCalculations';
 import { CharacterContext } from '../../context/CharacterContext';
 import { Startausruestung } from '../../features/inventory/Startausruestung';
 import type { CharacterState, Relikt } from '../../types';
+import { listenSperre } from '../listenAuswahl';
+import { getResolvedStrengths } from '../../utils/gameResourceManager';
 
 const b = basisAusDateien(); const K = new Katalog(b.manifest, [b.basis]);
 const relikt = (x: Partial<Relikt>): Relikt => ({ id: 'r1', name: 'Test', punkte: 2, art: 'nahkampfwaffe', bausteine: [], inventarId: 'i1', ...x });
@@ -60,5 +62,20 @@ describe('Reserven plündern (GRW S. 77)', () => {
     let s: CharacterState = { ...DEFAULT_STATE, playState: { ...DEFAULT_STATE.playState, reservenGepluendert: true } };
     s = baseCharacterReducer(s, { type: 'PLAY_RESET', payload: { maxLP: 5, maxFocus: 5, maxSplitter: 3 } });
     expect(s.playState.reservenGepluendert).toBe(true);
+  });
+});
+
+describe('einmal pro Heldengrad, gleich aus welcher Quelle (Entscheidung 11.12.2026)', () => {
+  // Paketdaten: Stärke mit `mehrfach_waehlbar.je_heldengrad`, ohne Namen im Code
+  const daten = getResolvedStrengths().find((s) => (s as { jeHeldengrad?: number }).jeHeldengrad === 1)!;
+  const rasse = { name: daten.name, level: 1, source: 'creation', isRacial: true, isFree: true, pointCost: 0 };
+  it('Rassenstärke zählt: in der Erschaffung kein zweites Mal', () => {
+    expect(daten).toBeTruthy();
+    expect(listenSperre('strength', daten as never, daten.name, 'creation', [rasse], 1).grund).toMatch(/Einmal pro Heldengrad/);
+    expect(listenSperre('strength', daten as never, daten.name, 'creation', [], 1).restStufen).toBe(1);
+  });
+  it('ab Heldengrad 2 wieder eine Wahl', () => {
+    expect(listenSperre('strength', daten as never, daten.name, 'xp', [rasse], 2)).toEqual({ grund: null, restStufen: 1, vorhanden: 1 });
+    expect(listenSperre('strength', daten as never, daten.name, 'xp', [rasse, { ...rasse, isRacial: false, source: 'xp' }], 2).grund).toMatch(/Einmal pro Heldengrad/);
   });
 });

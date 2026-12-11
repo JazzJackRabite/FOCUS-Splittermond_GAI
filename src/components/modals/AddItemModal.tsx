@@ -1,6 +1,7 @@
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, useEscape } from '../../fundament';
 import { useHausregeln } from '../../fundament/hausregeln';
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useId, useMemo, useState } from 'react';
+import { CharacterContext } from '../../context/CharacterContext';
 import {
   getStrengthDescription,
   getWeaknessDescription,
@@ -81,8 +82,11 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
   const isStrength = type === 'strength';
   const isResource = type === 'resource';
   const isLanguage = type === 'language';
+  // Heldengrad für „einmal pro Heldengrad“ (bei der Erschaffung 1)
+  const heldCtx = useContext(CharacterContext);
+  const heldengradNr = mode === 'creation' ? 1 : (heldCtx?.calc?.heldengrad?.nr ?? 1);
   const sperreFuer = (i: { name: string } | null, name: string) =>
-    listenSperre(type, (i as ListenDaten | null), name, mode, existingItems);
+    listenSperre(type, (i as ListenDaten | null), name, mode, existingItems, heldengradNr);
 
   const normalizedItems = useMemo(() => {
     return (items || []).map((item) => {

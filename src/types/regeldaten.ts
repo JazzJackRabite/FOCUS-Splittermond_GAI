@@ -63,6 +63,8 @@ export interface StrengthData {
     source: string;
     page?: number;
     onlyCreation: boolean;
+    /** so oft je Heldengrad wählbar (Paket), gleich aus welcher Quelle */
+    jeHeldengrad?: number;
 }
 
 export interface WeaknessData {

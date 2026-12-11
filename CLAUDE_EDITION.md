@@ -2066,3 +2066,11 @@ Tests: stand93.test.tsx (4), handwerk.test.tsx angepasst.
   (Giftwurf, Zustände, Heilkunde hebt auf), Infektion, Gefolgsmann mit Gefolge-Punkten, zweihändig/Schild, Rüstungsträger,
   Aktive Abwehr, Duplizieren, Splitterpunkt +3, Tod bei mehr als einer Stufe unter Todgeweiht.
 Tests: stand94.test.tsx (5), relikte.test.tsx angepasst.
+
+## Stand 94.1 (11.12.2026): „einmal pro Heldengrad“ zählt jede Quelle
+
+- Entscheidung des Eigentümers: Stärken, die einmal pro Heldengrad wählbar sind (Paket `mehrfach_waehlbar.je_heldengrad`),
+  zählen über alle Quellen – Rassenstärke, Kulturmodul, Erschaffung, Steigerung. Bei der Erschaffung gilt Heldengrad 1.
+  Hinweis in der Auswahl „Einmal pro Heldengrad: schon N× bei Heldengrad H“; Sperre im Editor (Hausregeln: Warnung).
+  FUNDAMENT Teil 1, Punkt 9.
+Tests: stand94.test.tsx (+2).

@@ -92,7 +92,8 @@ function ausPaket(k: Katalog): Listen | null {
       else (L.meisterschaften[fertigkeit] ??= []).push(m);
     } else if (e.typ === 'staerke') {
       const { max, multi } = staerkeHoechstens(d.mehrfach_waehlbar, heldengradeAnzahl);
-      L.staerken.push({ name: e.name, cost: zahl(d.stufe, 1), max, desc: d.beschreibung ?? '', multi, source: kurz, page: seite(e), onlyCreation: d.nur_bei_generierung === true });
+      L.staerken.push({ name: e.name, cost: zahl(d.stufe, 1), max, desc: d.beschreibung ?? '', multi, source: kurz, page: seite(e), onlyCreation: d.nur_bei_generierung === true,
+        ...(d.mehrfach_waehlbar?.je_heldengrad ? { jeHeldengrad: Number(d.mehrfach_waehlbar.je_heldengrad) } : {}) });
     } else if (e.typ === 'schwaeche') {
       L.schwaechen.push({ name: e.name, desc: d.beschreibung ?? '', page: seite(e), source: kurz });
     } else if (e.typ === 'ressource') {

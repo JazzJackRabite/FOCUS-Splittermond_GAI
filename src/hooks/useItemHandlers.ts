@@ -44,7 +44,7 @@ export function useItemHandlers({ state, calc, dispatch }: ItemHandlersParams) {
       const liste = type === 'strength' ? strengthsList : type === 'resource' ? resourcesList : languagesList;
       const daten = (type === 'strength' ? getResolvedStrengths() : type === 'resource' ? getResolvedResources().list : [])
         .find((d) => d.name === name) as ListenDaten | undefined;
-      const sp = listenSperre(type as ListenArt, daten ?? null, name, mode, liste);
+      const sp = listenSperre(type as ListenArt, daten ?? null, name, mode, liste, mode === 'creation' ? 1 : (heldengradNr ?? 1));
       if (sp.grund && regelverstoss(`${name}: ${sp.grund}`)) return;
       if (zielIndex === undefined && !sp.grund && type !== 'language' && level > sp.restStufen && regelverstoss(`${name}: höchstens ${sp.restStufen} Stufe(n) mehr möglich`)) return;
       if (zielIndex !== undefined) {
@@ -73,7 +73,7 @@ export function useItemHandlers({ state, calc, dispatch }: ItemHandlersParams) {
     else if (type === 'resource') dispatch({ type: 'ADD_RESOURCE', payload: newItem });
     else if (type === 'language') dispatch({ type: 'ADD_LANGUAGE', payload: newItem });
     toast.success(`${name} hinzugefügt`);
-  }, [mode, creationUsage, xpAvailable, dispatch, strengthsList, resourcesList, languagesList]);
+  }, [mode, creationUsage, xpAvailable, dispatch, strengthsList, resourcesList, languagesList, heldengradNr]);
 
   const removeListEntry = useCallback((type: string, idx: number) => {
     let itemName = '';
