@@ -1,4 +1,4 @@
-/** Stand 90: Vorsicht II (GRW S. 128), Willensanstrengung (GRW S. 115), Werte der Tiergestalt im Bogen (GRW S. 218–219). */
+/** Stand 90: Fallen entschärfen mit Meisterschaft (GRW S. 128), Willensanstrengung (GRW S. 115), Werte der Tiergestalt im Bogen (GRW S. 218–219). */
 import { describe, expect, it } from 'vitest';
 import { aktiverKatalog } from '../bruecke';
 import { anwendung, misserfolgErsatz, scheiternMitErsatz } from '../anwendungen';
@@ -11,9 +11,10 @@ import { referenceCharacterResources } from '../../utils/gameResourceManager';
 import { calculateCharacter } from '../../utils/characterCalculations';
 import type { CharacterState } from '../../types';
 
-const V2 = 'grw:meisterschaft:schloesser-und-fallen:vorsicht-ii';
+// Meisterschaft mit `fallen_misserfolg` aus dem Paket (Name nicht im Quelltext)
+const ms = () => Object.values(aktiverKatalog()!.eintraege).find((e) => e.typ === 'meisterschaft' && (e.daten as { strukturiert?: Record<string, unknown> }).strukturiert?.fallen_misserfolg)!;
 
-describe('Vorsicht II', () => {
+describe('Fallen entschärfen mit Meisterschaft', () => {
   it('Falle entschärfen: Misserfolg lässt die Probe scheitern', () => {
     const a = anwendung('Schlösser & Fallen', 'Beispielhafte Fallen')!;
     expect(a.probe.misserfolg_meisterschaft_feld).toBe('fallen_misserfolg');
@@ -21,12 +22,12 @@ describe('Vorsicht II', () => {
     expect(scheiternMitErsatz(a.folgen["Knapp misslungen"]!, 3, null).scheitert).toBe(false);
   });
 
-  it('mit Vorsicht II nur 1 FP verloren; gescheitert erst ohne Punkte', () => {
+  it('mit der Meisterschaft nur 1 FP verloren; gescheitert erst ohne Punkte', () => {
     const a = anwendung('Schlösser & Fallen', 'Beispielhafte Fallen')!;
-    const e = misserfolgErsatz('fallen_misserfolg', [V2])!;
-    expect(e).toEqual({ fpVerlust: 1, scheitertBeiNull: true, name: 'Vorsicht II' });
-    expect(scheiternMitErsatz(a.folgen.Misslungen!, 3, e)).toEqual({ scheitert: false, delta: -1, quelle: 'Vorsicht II' });
-    expect(scheiternMitErsatz(a.folgen.Misslungen!, 1, e)).toEqual({ scheitert: true, delta: -1, quelle: 'Vorsicht II' });
+    const e = misserfolgErsatz('fallen_misserfolg', [ms().id])!;
+    expect(e).toEqual({ fpVerlust: 1, scheitertBeiNull: true, name: ms().name });
+    expect(scheiternMitErsatz(a.folgen.Misslungen!, 3, e)).toEqual({ scheitert: false, delta: -1, quelle: ms().name });
+    expect(scheiternMitErsatz(a.folgen.Misslungen!, 1, e)).toEqual({ scheitert: true, delta: -1, quelle: ms().name });
     const p = { fp: 3, proben: 1 };
     const erg = { gelungen: false, eg: -2, patzer: false, triumph: false } as never;
     expect(erweiterteProbeEintragen(p, erg, undefined, -1, false)).toEqual({ fp: 2, proben: 2 });

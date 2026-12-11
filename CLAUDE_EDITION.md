@@ -1977,3 +1977,17 @@ jetzt Vergleich über die ID der Meisterschaft. Test: meisterschaftseinsatz.test
 - Tiergestalt mit der Optionalregel (GRW S. 218–219): Bogen und Würfeldialoge nutzen die körperlichen Attribute, GSW, VTD, SR, KW,
   Größenklasse und Fertigkeiten des Tieres; Magieschulen und andere Fertigkeiten behalten die Werte des Helden, LP führt die Karte.
 Tests: stand90.test.ts (4).
+
+### Stand 90.1 (11.12.2026): Befunde der Prüfung mit einer Testfigur
+
+Testfigur „Test Stand 90“ (Selesha mit Willensanstrengung, Vorsicht I/II, Tierform). Online in Ordnung: Willensanstrengung (5 → 4 SP,
++3 im Würfeldialog für Entschlossenheit angeboten, „vorbei“ setzt Erschöpft für eine Stunde); Falle entschärfen mit Vorsicht II
+(3 → 2 FP, Probe läuft weiter) und ohne (gescheitert); Wolf mit Optionalregel (BEW 4, STÄ 3, VTD 20, KW 18, Heimlichkeit 15 im
+Würfeldialog); gruppierte Fertigkeit (Darbietung ohne Gesellen: höchstens 1 EG, Triumph +3 dazu); Systemanpassungen „Wer blutet,
+stirbt“ (35 → 28 LP, Heiltränke 50 L und 100 L) und „Magie ist überall!“ (Fokus 24 → 38, Zauber-EP halbiert). Befunde und Korrekturen:
+- Die Werte der Tiergestalt standen auch im Charakterbogen (Erschaffung/Steigerung) und hätten dort Punkte verfälscht: Jetzt gelten
+  sie nur im Spiel, im Kampf und in den Würfeldialogen (`App.tsx`).
+- Beim Scheitern zeigte der Knopf „2 → 0 FP, gescheitert“, eingetragen wurden 2 FP: Jetzt steht dort nur „gescheitert“.
+- Der Hinweis zur gruppierten Fertigkeit sagte „mit dieser Meisterschaft“, auch ohne Meisterschaft: Jetzt „ohne Meisterschaft im Schwerpunkt“.
+- Die Eintragsnamen-Prüfung fand ein Wort aus einem Grimoire in Kommentaren und im Test: Die Meisterschaft kommt im Test aus dem Paket.
+Offen: Heiltränke aus Grimoires behalten ihren Preis (die Änderung gilt nur den Einträgen des GRW-Pakets).

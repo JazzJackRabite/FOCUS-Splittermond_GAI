@@ -38,7 +38,7 @@ export interface AnwendungsProbe {
   einstellung?: boolean;
   /** Feld einer Meisterschaft, die den Ablauf verändert (Hinterhalt) */
   meisterschaft_feld?: string;
-  /** Meisterschaft, die einen Misserfolg mildert (Vorsicht II beim Entschärfen von Fallen): Feld in ihrem `strukturiert` */
+  /** Meisterschaft, die einen Misserfolg mildert (beim Entschärfen von Fallen, GRW S. 128): Feld in ihrem `strukturiert` */
   misserfolg_meisterschaft_feld?: string;
   /** Feld einer Meisterschaft, die das Ergebnis ändert (Schwarzmarkt beim Handeln: `basis`, `je_eg`) */
   ergebnis_meisterschaft_feld?: string;
@@ -121,7 +121,7 @@ export function meisterschaftsFeld(feld: string, meisterschaftIds: string[], k: 
   return null;
 }
 
-/** Misserfolg mildern (Vorsicht II, GRW S. 128): statt zu scheitern Fortschrittspunkte verlieren; gescheitert erst ohne Punkte */
+/** Misserfolg mildern (GRW S. 128): statt zu scheitern Fortschrittspunkte verlieren; gescheitert erst ohne Punkte */
 export function misserfolgErsatz(feld: string, meisterschaftIds: string[], k: Katalog | null = aktiverKatalog()): { fpVerlust: number; scheitertBeiNull: boolean; name: string } | null {
   for (const id of meisterschaftIds) {
     const e = k?.get(id);

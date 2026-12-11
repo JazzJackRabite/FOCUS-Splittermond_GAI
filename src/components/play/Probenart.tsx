@@ -200,7 +200,7 @@ export const ProbenartErgebnis: React.FC<ErgebnisProps> = ({ art, total, schwier
   // Anwendung mit eigenem Fortschritt (GRW S. 106–139); beim Verlust aller Punkte gilt die allgemeine Regel
   const aw = p?.anwendung ? anwendung(p.fertigkeit, p.anwendung) : null;
   const awFolgen = aw ? aw.folgen[ergebnisStufe(e.differenz, e.eg, e.patzer)] ?? [] : [];
-  // Falle entschärfen: Misserfolg lässt die Probe scheitern, außer eine Meisterschaft mildert ihn (Vorsicht II)
+  // Falle entschärfen: Misserfolg lässt die Probe scheitern, außer eine Meisterschaft mildert ihn (GRW S. 128)
   const ersatz = aw?.probe?.misserfolg_meisterschaft_feld ? misserfolgErsatz(aw.probe.misserfolg_meisterschaft_feld, [...meisterschaftsIdsVon(ctx?.state?.masteries ?? {})]) : null;
   const sch = p ? scheiternMitErsatz(awFolgen, p.fp, ersatz) : { scheitert: false, delta: null, quelle: null };
   const awDelta = sch.delta !== null ? sch.delta : aw && f0 && !f0.allesVerloren ? anwendungsFortschritt(awFolgen, e.eg) : null;
@@ -213,7 +213,7 @@ export const ProbenartErgebnis: React.FC<ErgebnisProps> = ({ art, total, schwier
       {sch.quelle && <div className="text-xs text-leise" data-testid="misserfolg-ersatz">{sch.quelle}: nur {Math.abs(sch.delta ?? 0)} FP verloren{sch.scheitert ? ' – keine Punkte mehr, die Probe scheitert' : ', die Probe läuft weiter'}.</div>}
       {!schonEingetragen && !p.gescheitert && (
         <Knopf eng data-testid="erweitert-eintragen" onClick={() => { setze(liste.map((x) => (x.id === p.id ? erweiterteProbeEintragen(x, e, undefined, awDelta, sch.scheitert) : x))); setEingetragen(wurf); }}>
-          Eintragen ({p.fp} → {f.allesVerloren ? 0 : Math.max(0, p.fp + f.delta)} FP{sch.scheitert ? ', gescheitert' : ''})
+          Eintragen ({sch.scheitert ? 'gescheitert' : `${p.fp} → ${f.allesVerloren ? 0 : Math.max(0, p.fp + f.delta)} FP`})
         </Knopf>
       )}
       {schonEingetragen && <div className="text-xs text-leise">Eingetragen: {p.fp}/{p.zielFp} FP nach {p.proben} Proben{p.gegnerFp !== undefined ? `, Kontrahent ${p.gegnerFp} FP` : ''}.</div>}

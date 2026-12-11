@@ -1,3 +1,4 @@
+import { mitTiergestalt } from './regelwerk/tiergestalt';
 import { regelverstoss } from './fundament/hausregeln';
 import { pruefeErschaffungImEditor } from './regelwerk/erschaffungEditor';
 import { lpKaestchen, standardGesundheitsstufen } from './regelwerk/schadenUndHeilung';
@@ -79,7 +80,11 @@ const App: React.FC = () => {
   // „Nur gewöhnliche Sterbliche“: kein Mondzeichen – für Anzeige und Berechnung leer, gespeichert bleibt die Wahl
   const ohneMond = !!anpassungsWirkungen(aktiverKatalog()).ohne_mondzeichen;
   const state = useMemo(() => (ohneMond && gespeichert.moonSign ? { ...gespeichert, moonSign: '' } : gespeichert), [gespeichert, ohneMond]);
-  const calc = useCalculations(state);
+  const calcHeld = useCalculations(state);
+  // Tiergestalt mit der Optionalregel (GRW S. 218–219): Werte des Tieres im Spiel und in den Würfeldialogen, nicht im Charakterbogen
+  const tiergestaltZustand = state.playState?.tiergestalt;
+  const calc = useMemo(() => (state.mode === 'creation' || state.mode === 'xp' ? calcHeld : mitTiergestalt(calcHeld, tiergestaltZustand)),
+    [calcHeld, state.mode, tiergestaltZustand]);
   useNamensAbgleich(state, dispatch);
 
   const { mode } = state;

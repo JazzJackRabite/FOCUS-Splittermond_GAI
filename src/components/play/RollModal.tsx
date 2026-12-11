@@ -862,7 +862,7 @@ export const RollModal: React.FC<RollModalProps> = ({
                   <div className="text-xs text-schrift" data-testid="ohne-punkte">Ohne Fertigkeitspunkte höchstens 0 EG; die EG eines Triumphs zählen trotzdem (GRW S. 18).</div>
                 )}
                 {egResult.gruppiertBegrenzt && gruppiert && (
-                  <div className="text-xs text-schrift" data-testid="gruppiert-begrenzt">Gruppierte Fertigkeit: höchstens {gruppiertMax} EG mit dieser Meisterschaft im Schwerpunkt; die EG eines Triumphs zählen trotzdem ({gruppiert.quelle}).</div>
+                  <div className="text-xs text-schrift" data-testid="gruppiert-begrenzt">Gruppierte Fertigkeit: höchstens {gruppiertMax} EG {gruppiertWahl ? 'mit dieser Meisterschaft im Schwerpunkt' : 'ohne Meisterschaft im Schwerpunkt'}; die EG eines Triumphs zählen trotzdem ({gruppiert.quelle}).</div>
                 )}
                 {egResult.knapp && (
                   <Wahlknopf gewaehlt={knappMisslungen} className="text-xs" data-testid="knapp-als-misserfolg" onClick={() => setKnappMisslungen(!knappMisslungen)}
