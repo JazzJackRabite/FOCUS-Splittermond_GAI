@@ -5169,6 +5169,18 @@
     "stufe": 1,
     "nur_bei_generierung": true,
     "beschreibung": "Entweder die Erscheinung oder die Stimme des Abenteurers ist von makelloser Schönheit, was ihm bei anderen Personen leichter Sympathien einbringt. Die Einstellung (S. 145) eines Gegenübers ist stets 1 Stufe besser, als es normalerweise der Fall wäre (bis maximal hilfsbereit).",
+    "strukturiert": {
+     "einstellung_besser": {
+      "stufen": 1,
+      "hoechstens": "Hilfsbereit"
+     },
+     "belege": [
+      {
+       "id": "grw:staerke:attraktivitaet",
+       "text": "Die Einstellung (S. 145) eines Gegenübers ist stets 1 Stufe besser, als es normalerweise der Fall wäre (bis maximal hilfsbereit)."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -13568,8 +13580,8 @@
       "titel": "Beispielhafte Fallen",
       "probe": {
        "art": "erweitert",
-       "beleg": "Eine einfache Probe ist nötig, um die Falle zu entdecken, eine erweiterte Probe (Schlösser und Fallen), um sie zu entschärfen.",
-       "misserfolg_meisterschaft_feld": "fallen_misserfolg"
+       "misserfolg_meisterschaft_feld": "fallen_misserfolg",
+       "beleg": "Eine einfache Probe ist nötig, um die Falle zu entdecken, eine erweiterte Probe (Schlösser und Fallen), um sie zu entschärfen."
       },
       "probe_text": "Eine einfache Probe ist nötig, um die Falle zu entdecken, eine erweiterte Probe (Schlösser und Fallen), um sie zu entschärfen.",
       "auswirkungen": {
@@ -21715,6 +21727,19 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Die Einstellung eines Verhandlungspartners gilt bei der Bestimmung der Schwierigkeit um eine Stufe zugunsten des Abenteurers verschoben (bis maximal aufgeschlossen).",
+    "strukturiert": {
+     "einstellung_besser": {
+      "stufen": 1,
+      "hoechstens": "Aufgeschlossen",
+      "fertigkeit": "grw:fertigkeit:diplomatie"
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:diplomatie:diplomat",
+       "text": "Die Einstellung eines Verhandlungspartners gilt bei der Bestimmung der Schwierigkeit um eine Stufe zugunsten des Abenteurers verschoben (bis maximal aufgeschlossen)."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }

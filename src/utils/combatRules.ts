@@ -422,8 +422,13 @@ export function getAvailableCombatManeuvers(
     const e = id ? k.get(id) : undefined;
     if (!e?.daten.manoever) continue;
     const fertigkeit = k.get(e.daten.fertigkeit)?.name ?? e.daten.fertigkeit_name;
-    // Eine Meisterschaft gilt nur in ihrer Fertigkeit (GRW S. 91, 95); allgemeine Nahkampfmeisterschaften für jede Nahkampfwaffe
+    // Eine Meisterschaft gilt nur in ihrer Fertigkeit (GRW S. 91, 95); allgemeine Meisterschaften gelten nur in der Fertigkeit,
+    // für die sie gewählt wurden (Gruppe im Paket mit `wahl`), sonst für jede passende Waffe
     if (!passtZurWaffe(fertigkeit, weaponSkill, isMelee) || gesehen.has(e.id)) continue;
+    const gruppe = String(e.daten.fertigkeit ?? '');
+    const gName = k.get(gruppe)?.name?.toLowerCase();
+    if (gruppe.startsWith('grw:meisterschaftsgruppe:') && k.get(gruppe)?.daten.wahl && g.skill && g.skill.trim().toLowerCase() !== gName
+      && g.skill.trim().toLowerCase() !== weaponSkill.trim().toLowerCase()) continue;
     gesehen.add(e.id);
     out.push(manoeverAusEintrag(e, k, werte));
   }

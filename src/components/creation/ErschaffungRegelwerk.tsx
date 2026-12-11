@@ -36,7 +36,8 @@ const ModulAuswahl: React.FC<{ art: Art; k: Katalog }> = ({ art, k }) => {
           onChange={e => waehle({ [feld]: { ...(zustand?.wahl?.[feld] ?? {}), [String(gr.index)]: e.target.value } })}
           className="border border-rahmen rounded-knopf px-1 py-0.5 text-xs bg-flaeche text-schrift">
           <option value="">– wählen –</option>
-          {(gr.restVon !== undefined ? (g?.[feld][gr.restVon].optionen.filter(o => o.id).map(o => ({ id: o.id!, text: o.text })) ?? []) : opts).map(o => <option key={o.id} value={o.id}>{o.text}</option>)}
+          {/* „das andere“: nur, was in der Bezugsgruppe nicht gewählt ist */}
+          {(gr.restVon !== undefined ? (g?.[feld][gr.restVon].optionen.filter(o => o.id && o.id !== zustand?.wahl?.[feld]?.[String(gr.restVon)]).map(o => ({ id: o.id!, text: o.text })) ?? []) : opts).map(o => <option key={o.id} value={o.id}>{o.text}</option>)}
         </select>
       </li>
     );

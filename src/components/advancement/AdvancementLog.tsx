@@ -1,4 +1,4 @@
-import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf } from '../../fundament';
+import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, EscapeSchliesst, Knopf, Wahlknopf } from '../../fundament';
 import React, { useState, useMemo } from 'react';
 import {
   History,
@@ -492,6 +492,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
       {showAddNoteModal && (
         <Dialoghintergrund>
           <Dialogfenster id="advancement-log-note-dialog" breite="md" className="p-5 sm:p-6">
+            <EscapeSchliesst onSchliessen={() => setShowAddNoteModal(false)} />
             <Dialogkopf symbol={<FileText className="w-5 h-5" />} titel="Notiz zum Protokoll hinzufügen" onSchliessen={() => setShowAddNoteModal(false)} />
             <form onSubmit={handleAddCustomNote} className="space-y-4">
               <div>

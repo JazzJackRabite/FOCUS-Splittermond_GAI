@@ -1,4 +1,4 @@
-import { Dialogfenster, Dialoghintergrund, Wahlknopf, Knopf, Reiter } from '../../fundament';
+import { Dialogfenster, Dialoghintergrund, Dialogkopf, EscapeSchliesst, Wahlknopf, Knopf, Reiter } from '../../fundament';
 import React, { useState, useMemo } from 'react';
 import { Werkstatt } from './Werkstatt';
 import { artefaktRegeln } from '../../regelwerk/handwerk';
@@ -657,15 +657,8 @@ export const InventoryView: React.FC = () => {
       {showAddModal && (
         <Dialoghintergrund>
           <Dialogfenster breite="2xl" className="p-5 space-y-4">
-            <div className="flex justify-between items-center border-b border-gold pb-2">
-              <h3 className="font-bold text-[17px] text-gold-hell fantasy-font flex items-center gap-2">
-                <Package size={20} className="text-gold" />
-                Gegenstand hinzufügen
-              </h3>
-              <Knopf nurSymbol onClick={() => setShowAddModal(false)}>
-                ✕
-              </Knopf>
-            </div>
+            <EscapeSchliesst onSchliessen={() => setShowAddModal(false)} />
+            <Dialogkopf symbol={<Package size={20} />} titel="Gegenstand hinzufügen" onSchliessen={() => setShowAddModal(false)} />
 
             {/* Modal Tabs */}
             <div role="tablist" className="flex gap-2 border-b border-rahmen">
@@ -956,15 +949,8 @@ export const InventoryView: React.FC = () => {
       {editingItem && (
         <Dialoghintergrund>
           <Dialogfenster breite="xl" className="p-5 space-y-4">
-            <div className="flex justify-between items-center border-b border-gold pb-2">
-              <h3 className="font-bold text-[17px] text-gold-hell fantasy-font flex items-center gap-2">
-                <Edit2 size={18} className="text-gold" />
-                Gegenstand bearbeiten: {editingItem.name}
-              </h3>
-              <Knopf nurSymbol onClick={() => setEditingItem(null)}>
-                ✕
-              </Knopf>
-            </div>
+            <EscapeSchliesst onSchliessen={() => setEditingItem(null)} />
+            <Dialogkopf symbol={<Edit2 size={18} />} titel={`Gegenstand bearbeiten: ${editingItem.name}`} onSchliessen={() => setEditingItem(null)} />
 
             <form
               onSubmit={(e) => {

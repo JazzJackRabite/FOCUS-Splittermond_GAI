@@ -97,7 +97,7 @@ export function pruefeErschaffung(kat: Katalog, bau: Bau): { charakter: Erschaff
           const opts = gruppen[gr.rest_von].optionen.filter((o: { id?: string }) => o.id).map((o: { id: string }) => o.id);
           const rest = opts.filter((o: string) => o !== gew[gr.rest_von!]);
           i = w[String(k)] || (rest.length === 1 ? rest[0] : null);
-          if (!rest.includes(i)) f(`${m.name}: ${feld}[${k}] („${gr.text}“) braucht eine Wahl aus ${pyListe(rest)}`);
+          if (!rest.includes(i)) f(`${m.name}: „${gr.text}“ muss ${rest.map((r: string) => g(r)?.name ?? r).join(' oder ')} sein (nicht dasselbe wie „${gruppen[gr.rest_von].text}“)`);
         } else {
           const opts = gr.optionen; i = w[String(k)];
           if ((i === undefined || i === null) && opts.length === 1 && opts[0].id) i = opts[0].id;

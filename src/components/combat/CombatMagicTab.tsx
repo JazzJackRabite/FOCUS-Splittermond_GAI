@@ -1,5 +1,6 @@
 import { mitZustaenden, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
-import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf } from '../../fundament';
+import { regelverstoss } from '../../fundament/hausregeln';
+import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, EscapeSchliesst, Knopf, Wahlknopf } from '../../fundament';
 import React, { useState, useMemo } from 'react';
 import {
   Swords,
@@ -519,7 +520,12 @@ export const CombatMagicTab: React.FC = () => {
 
                       {/* Secondary Management Controls (Ziehen/Ablegen & Löschen) */}
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <Wahlknopf gewaehlt={!!w.equipped} mittig onClick={() => dispatch({ type: 'TOGGLE_EQUIP_ITEM', payload: { id: w.id } })} title={w.equipped ? 'Waffe wegstecken (in Rucksack)' : 'Waffe ziehen / ausrüsten'} className="text-xs whitespace-nowrap font-medium">
+                        <Wahlknopf gewaehlt={!!w.equipped} mittig onClick={() => {
+                          // Zweihändige Waffe und Schild schließen sich aus (GRW S. 171)
+                          if (!w.equipped && zweihaendig && inventory.some((i) => i.type === 'shield' && i.equipped)
+                            && regelverstoss(`${w.name} ist zweihändig: erst den Schild ablegen (${sonderlagen(katalog).quellen.zweihaendig}).`)) return;
+                          dispatch({ type: 'TOGGLE_EQUIP_ITEM', payload: { id: w.id } });
+                        }} title={w.equipped ? 'Waffe wegstecken (in Rucksack)' : 'Waffe ziehen / ausrüsten'} className="text-xs whitespace-nowrap font-medium">
                           {w.equipped ? 'Wegstecken' : 'Ziehen'}
                         </Wahlknopf>
                         <Knopf nurSymbol
@@ -819,7 +825,12 @@ export const CombatMagicTab: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-rahmen justify-start sm:justify-end">
-                        <Wahlknopf gewaehlt={!!a.equipped} mittig onClick={() => dispatch({ type: 'TOGGLE_EQUIP_ITEM', payload: { id: a.id } })} className="text-xs font-bold whitespace-nowrap">
+                        <Wahlknopf gewaehlt={!!a.equipped} mittig onClick={() => {
+                          // Schild nicht zu einer gezogenen zweihändigen Waffe (GRW S. 171)
+                          const zh = a.type === 'shield' && !a.equipped ? inventory.find((i) => i.type === 'weapon' && i.equipped && istZweihaendig(i.attributes, katalog)) : undefined;
+                          if (zh && regelverstoss(`${zh.name} ist zweihändig: kein Schild dazu (${sonderlagen(katalog).quellen.zweihaendig}).`)) return;
+                          dispatch({ type: 'TOGGLE_EQUIP_ITEM', payload: { id: a.id } });
+                        }} className="text-xs font-bold whitespace-nowrap">
                           {a.equipped ? 'Ablegen' : 'Anlegen'}
                         </Wahlknopf>
                         <Knopf nurSymbol
@@ -1056,6 +1067,7 @@ export const CombatMagicTab: React.FC = () => {
       {showAddWeaponModal && (
         <Dialoghintergrund>
           <Dialogfenster breite="2xl" className="p-5 space-y-4">
+            <EscapeSchliesst onSchliessen={() => setShowAddWeaponModal(false)} />
             <Dialogkopf symbol={<Swords size={20} />} titel="Waffe auswählen oder erstellen" onSchliessen={() => setShowAddWeaponModal(false)} />
 
             {/* Search & Filter */}
@@ -1210,6 +1222,7 @@ export const CombatMagicTab: React.FC = () => {
       {showAddArmorModal && (
         <Dialoghintergrund>
           <Dialogfenster breite="2xl" className="p-5 space-y-4">
+            <EscapeSchliesst onSchliessen={() => setShowAddArmorModal(false)} />
             <Dialogkopf symbol={<Shield size={20} />} titel="Rüstung oder Schild auswählen" onSchliessen={() => setShowAddArmorModal(false)} />
 
             {/* Filter buttons */}

@@ -51,7 +51,7 @@ export const XpAddModal: React.FC<XpAddModalProps> = ({ onClose, onAdd }) => {
                 EP-Menge
               </label>
               <div className="flex items-center justify-center space-x-3">
-                <Knopf nurSymbol
+                <Knopf nurSymbol aria-label="weniger"
                   onClick={() => setVal(Math.max(1, val - 1))}
                   className="w-10 h-10 rounded-knopf bg-erhoeht hover:bg-rahmen active:scale-95 font-bold flex items-center justify-center text-schrift border border-rahmen touch-manipulation cursor-pointer transition-all"
                 >
@@ -65,7 +65,7 @@ export const XpAddModal: React.FC<XpAddModalProps> = ({ onClose, onAdd }) => {
                   className="w-24 text-center text-2xl font-bold bg-flaeche border border-gold rounded-knopf p-2 text-schrift focus:outline-none focus:ring-2 focus:ring-gold"
                   autoFocus
                 />
-                <Knopf nurSymbol
+                <Knopf nurSymbol aria-label="mehr"
                   onClick={() => setVal(val + 1)}
                   className="w-10 h-10 rounded-knopf bg-erhoeht hover:bg-rahmen active:scale-95 font-bold flex items-center justify-center text-schrift border border-rahmen touch-manipulation cursor-pointer transition-all"
                 >

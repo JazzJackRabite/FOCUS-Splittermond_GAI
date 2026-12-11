@@ -11,6 +11,7 @@
  * Meisterschaftseffekte sind kumulativ (GRW S. 92, „Die Effekte von Meisterschaften sind immer kumulativ“).
  */
 import type { Katalog } from './katalog';
+import { grwFertigkeitsKategorien } from './grwListen';
 
 export interface Wirkung {
   art: string;
@@ -208,6 +209,10 @@ export function wertAlsZahl(wert: unknown, attribute?: Record<string, number>): 
 export function situativeBoni(k: Katalog, liste: CharakterWirkung[], art: WurfArtKontext, fertigkeit: string, attribute?: Record<string, number>): SituativerBonus[] {
   const out: SituativerBonus[] = [];
   const nahkampf = !FERNKAMPF.has(fertigkeit);
+  const kampf = new Set(grwFertigkeitsKategorien(k).COMBAT);
+  // Kampfmeisterschaften wirken nur mit Waffen ihrer Fertigkeit (GRW S. 95: auch allgemeine nur dort, wo sie gewählt wurden)
+  const andereWaffe = (cw: CharakterWirkung) => art === 'angriff' && cw.quelleTyp === 'meisterschaft' && !!cw.schulen?.length
+    && cw.schulen.every((f) => kampf.has(f)) && !cw.schulen.includes(fertigkeit);
   liste.forEach((cw, i) => {
     // Manöver-Wirkungen stecken in der Manöverauswahl des Angriffs; hier nur bedingte Wirkungen
     if (cw.status !== 'bedingt') return;
@@ -231,7 +236,7 @@ export function situativeBoni(k: Katalog, liste: CharakterWirkung[], art: WurfAr
     } else if (art === 'angriff' && cw.status === 'bedingt' && (w.art === 'zusatzschaden' || w.art === 'sr_ignorieren')) {
       passt = true; nurHinweis = true;
     }
-    if (!passt) return;
+    if (!passt || andereWaffe(cw)) return;
     const text = typeof w.wert === 'string' && roh !== null ? `${wirkungKurz(w)} (= ${roh})` : wirkungKurz(w);
     out.push({ id: `${cw.quelle}#${i}`, quelle: cw.quelleName, wert: nurHinweis ? null : zahl, text, bedingung: w.bedingung, beleg: w.beleg, ...(w.gegen_typus ? { typus: w.gegen_typus } : {}) });
   });

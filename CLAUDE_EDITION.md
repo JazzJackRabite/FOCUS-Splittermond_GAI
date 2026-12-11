@@ -1991,3 +1991,25 @@ stirbt“ (35 → 28 LP, Heiltränke 50 L und 100 L) und „Magie ist überall!�
 - Der Hinweis zur gruppierten Fertigkeit sagte „mit dieser Meisterschaft“, auch ohne Meisterschaft: Jetzt „ohne Meisterschaft im Schwerpunkt“.
 - Die Eintragsnamen-Prüfung fand ein Wort aus einem Grimoire in Kommentaren und im Test: Die Meisterschaft kommt im Test aus dem Paket.
 Entscheidung des Projektinhabers (11.12.2026): Der zehnfache Preis gilt nur für die Heiltränke des GRW-Pakets; Heiltränke aus Grimoires bleiben unverändert.
+
+## Stand 91 (11.12.2026): Testlauf mit fünf Charakteren (je 500 EP)
+
+Fünf Testfiguren online von der Erschaffung bis 500 EP gebaut und gespielt: Varg-Krieger (Module, Kampf, Schaden bis Sterbend,
+Heiltrank, Ruhephase, Tier), Alb-Zauberer (frei verteilt, Gratis-Zauber, Feuerball mit Verstärkung, Steinhaut kanalisiert, Vertrauter),
+Zwerg-Handwerker (Werkstatt, gruppierte Fertigkeiten, Vorsicht II), Gnom-Beschwörer (beschworenes Wesen, Untoter, Golem-Baukasten),
+Menschen-Händlerin (Feilscher, Fernkampf mit Gezielte Schüsse, Diplomatie). In Ordnung u. a.: Heldengrade und Steigerungskosten,
+Grenzen je Heldengrad, freie Meisterschaften ab 6/9/12, Regelprüfung je Erschaffungsschritt, Voraussetzungen, Traglast. Korrekturen:
+- Allgemeine Nahkampfmeisterschaften (Abdrängen …) nur noch mit Waffen der Fertigkeit, für die sie gewählt wurden (GRW S. 95);
+  situative Boni von Kampfmeisterschaften nur beim Angriff mit ihrer Fertigkeit (Improvisation der Wurfwaffen nicht bei Hiebwaffen).
+- Zweihändige Waffe und Schild schließen sich aus: Ziehen bzw. Anlegen gesperrt, mit Hausregeln Warnung (GRW S. 171).
+- Hergestellte Waffen („Kurzschwert (Qualität 2)“) fanden ihre Vorlage nicht: Angriffswert ohne Attribute. Jetzt über den Grundnamen.
+- Attraktivität und Diplomat: Einstellung des Gegenübers gilt eine Stufe besser (bis hilfsbereit bzw. aufgeschlossen; Diplomat nur bei
+  Diplomatie), im Würfeldialog angezeigt und eingerechnet (Paket: `einstellung_besser`, GRW S. 72, 110).
+- Erschaffung: Bei „das andere“ (Abstammung Händler u. a.) bietet die zweite Auswahl die schon gewählte Option nicht mehr an;
+  die Meldung nennt die Namen statt interner Schlüssel (auch im Python-Lader der Prüfsuite).
+- Dialoge: Dialogfenster sind für Vorleseprogramme Dialoge (`role="dialog"`); Gegenstand hinzufügen/bearbeiten, Waffe/Rüstung wählen,
+  Protokollnotiz und Quellen-Fenster schließen mit Escape; Symbolknöpfe (−, +, ×) mit Beschriftung; Verstärkungen und Ziele im
+  Zauberdialog per Tastatur wählbar.
+Offen: Wundschock-Probe nur als Hinweis; Kraftvoller Rundumschlag als anklickbarer Bonus; Materialkosten der Werkstatt werden nicht
+abgezogen; Stufe beschworener Wesen nicht gegen den Rufzauber geprüft.
+Tests: stand91.test.tsx (5); referenz_grw.json (Erschaffung) neu aus dem Python-Lader.

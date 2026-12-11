@@ -363,7 +363,7 @@ export const HealModal: React.FC<HealModalProps> = ({
               >
                 -5
               </Knopf>
-              <Knopf nurSymbol
+              <Knopf nurSymbol aria-label="weniger"
                 onClick={() => setHealAmount((d) => Math.max(0, d - 1))}
               >
                 <Minus size={14} />
@@ -381,7 +381,7 @@ export const HealModal: React.FC<HealModalProps> = ({
                 />
               </div>
 
-              <Knopf nurSymbol
+              <Knopf nurSymbol aria-label="mehr"
                 onClick={() => setHealAmount((d) => d + 1)}
               >
                 <Plus size={14} />

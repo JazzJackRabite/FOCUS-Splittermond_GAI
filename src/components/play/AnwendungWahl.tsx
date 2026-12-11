@@ -9,7 +9,7 @@ import { CharacterContext } from '../../context/CharacterContext';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { regelIdsErmitteln } from '../../regelwerk/ids';
 import {
-  anlaufBonus, anwendungen, artefaktSchwierigkeit, einstellungen, einstellungQuelle, istSozialeFertigkeit, luftAnhalten,
+  anlaufBonus, anwendungen, artefaktSchwierigkeit, einstellungen, einstellungQuelle, einstellungVerbessert, istSozialeFertigkeit, luftAnhalten,
   sprungSchwierigkeit, zielFpFuer, zonenSchwierigkeit, teilnehmerSchwierigkeit, meisterschaftsFeld, gruppenModifikator, ergebnisErsatz,
 } from '../../regelwerk/anwendungen';
 import { reiseregeln, zone as zoneNach } from '../../regelwerk/reisen';
@@ -69,11 +69,14 @@ export const AnwendungWahl: React.FC<{
   const [ersatzAn, setErsatzAn] = useState(false);
 
   const anlaufWert = p ? anlaufBonus(p, Number(anlauf) || 0) : 0;
-  const ein = stufen.find((s) => s.name === einstellung);
+  // Attraktivität, Diplomat: Einstellung gilt eine Stufe besser (Paket: einstellung_besser)
+  const rIds = k && ctx ? regelIdsErmitteln(k, ctx.state) : null;
+  const verb = einstellung && rIds ? einstellungVerbessert(einstellung, fertigkeit, [...Object.values(rIds.staerken), ...Object.values(rIds.meisterschaften)]) : null;
+  const ein = stufen.find((s) => s.name === (verb?.stufe ?? einstellung));
   useEffect(() => {
     const labels: string[] = [];
     if (anlaufWert) labels.push(`Anlauf ${anlauf} m (${vz(anlaufWert)})`);
-    if (ein) labels.push(`Einstellung: ${ein.name} (${vz(ein.wert)})`);
+    if (ein) labels.push(`Einstellung: ${ein.name} (${vz(ein.wert)})${verb?.quellen.length ? ` – besser durch ${verb.quellen.join(', ')}` : ''}`);
     if (gm && gruppenWert) labels.push(`${gm.name}: ${gruppe} weitere (${vz(gruppenWert)})`);
     onBonus({ wert: anlaufWert + (ein?.wert ?? 0) + gruppenWert, labels });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -243,6 +246,7 @@ export const AnwendungWahl: React.FC<{
             <option value="">—</option>
             {stufen.map((s) => <option key={s.name} value={s.name}>{s.name} ({s.wert === 0 ? '±0' : vz(s.wert)})</option>)}
           </select>
+          {verb?.quellen.length ? <span className="text-schrift" data-testid="einstellung-besser">gilt als {verb.stufe} ({verb.quellen.join(', ')})</span> : null}
         </label>
       )}
     </div>

@@ -208,6 +208,26 @@ export function istSozialeFertigkeit(fertigkeit: string, k: Katalog | null = akt
   return !!s?.soziale_fertigkeiten?.some((id) => norm(k!.get(id)?.name ?? '') === norm(fertigkeit));
 }
 
+/**
+ * Einstellung, die durch Stärken und Meisterschaften besser gilt (Attraktivität, Diplomat; GRW S. 72, 110): je Quelle
+ * um `stufen` besser, höchstens bis `hoechstens` (eine schon bessere Einstellung bleibt). Paketfeld `strukturiert.einstellung_besser`.
+ */
+export function einstellungVerbessert(stufe: string, fertigkeit: string, ids: string[], k: Katalog | null = aktiverKatalog()): { stufe: string; quellen: string[] } {
+  const st = einstellungen(k); let i = st.findIndex((e) => e.name === stufe);
+  const quellen: string[] = [];
+  if (!k || i < 0) return { stufe, quellen };
+  for (const id of new Set(ids)) {
+    const e = k.get(id);
+    const b = (e?.daten.strukturiert as { einstellung_besser?: { stufen?: number; hoechstens?: string; fertigkeit?: string } } | undefined)?.einstellung_besser;
+    if (!e || !b || typeof b.stufen !== 'number') continue;
+    if (b.fertigkeit && norm(k.get(b.fertigkeit)?.name ?? '') !== norm(fertigkeit)) continue;
+    const max = b.hoechstens ? st.findIndex((x) => x.name === b.hoechstens) : st.length - 1;
+    if (max < 0 || i >= max) continue;
+    i = Math.min(max, i + b.stufen); quellen.push(e.name);
+  }
+  return { stufe: st[i].name, quellen };
+}
+
 export function einstellungQuelle(k: Katalog | null = aktiverKatalog()): string {
   const e = k?.get(EINSTELLUNG_ID);
   return e && k ? quelleText(k, e) : '';

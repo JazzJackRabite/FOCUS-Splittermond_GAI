@@ -266,7 +266,7 @@ export type Fensterbreite = keyof typeof FENSTERBREITE;
 
 /** Das Fenster eines Dialogs: Fläche, Rahmen, Rundung, Höhe und Schatten sind hier festgelegt, nicht im einzelnen Dialog. */
 export const Dialogfenster = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { breite?: Fensterbreite }>(({ breite = 'lg', className, ...rest }, ref) => (
-  <div ref={ref} className={zusammen('w-full max-h-[92vh] my-auto flex flex-col overflow-hidden bg-flaeche text-schrift border border-rahmen rounded-karte shadow-2xl', FENSTERBREITE[breite], className)} {...rest} />
+  <div ref={ref} role="dialog" aria-modal="true" className={zusammen('w-full max-h-[92vh] my-auto flex flex-col overflow-hidden bg-flaeche text-schrift border border-rahmen rounded-karte shadow-2xl', FENSTERBREITE[breite], className)} {...rest} />
 ));
 Dialogfenster.displayName = 'Dialogfenster';
 
@@ -278,6 +278,12 @@ export function useEscape(onSchliessen: () => void) {
     return () => document.removeEventListener('keydown', taste);
   }, [onSchliessen]);
 }
+
+/** Für Dialoge aus Dialoghintergrund/Dialogfenster ohne eigenen Escape-Griff: Escape schließt (FUNDAMENT Teil 3) */
+export const EscapeSchliesst: React.FC<{ onSchliessen: () => void }> = ({ onSchliessen }) => {
+  useEscape(onSchliessen);
+  return null;
+};
 
 export interface DialogkopfProps {
   titel: React.ReactNode;

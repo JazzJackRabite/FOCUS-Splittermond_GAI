@@ -214,7 +214,7 @@ export const QuickNumberInput: React.FC<QuickNumberInputProps> = ({
                 <Sparkles size={13} className="text-gold" />
                 {label || 'Zahl auswählen'}
               </span>
-              <Knopf nurSymbol
+              <Knopf nurSymbol aria-label="Schließen"
                 onClick={() => setIsOpen(false)}
               >
                 <X size={14} />

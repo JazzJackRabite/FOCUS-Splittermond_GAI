@@ -228,8 +228,10 @@ export function alleAusruestung(k: Katalog | null = aktiverKatalog()): Ausruestu
 /** Waffe aus den Paketen zu einem Gegenstand des Inventars: nach ID, sonst nach Name (bei gleichem Namen dieselbe Fertigkeit) */
 export function waffeImPaket(w: { id?: string; name: string; weaponSkill?: string }, k: Katalog | null = aktiverKatalog()): WeaponItem | null {
   const waffen = alleAusruestung(k).filter((i): i is WeaponItem => i.type === 'weapon');
+  // hergestellte Waffen tragen die Qualität im Namen („Kurzschwert (Qualität 2)“, Werkstatt): Vorlage über den Grundnamen
+  const grund = w.name.replace(/\s*\(Qualität [^)]*\)\s*$/, '');
   return waffen.find(i => i.id === w.id) ?? waffen.find(i => i.name === w.name && (!w.weaponSkill || i.skill === w.weaponSkill))
-    ?? waffen.find(i => i.name === w.name) ?? null;
+    ?? waffen.find(i => i.name === w.name) ?? (grund !== w.name ? waffen.find(i => i.name === grund && (!w.weaponSkill || i.skill === w.weaponSkill)) ?? null : null);
 }
 
 /**

@@ -1,4 +1,4 @@
-import { Dialogfenster, Dialoghintergrund } from '../../fundament';
+import { Dialogfenster, Dialoghintergrund, EscapeSchliesst } from '../../fundament';
 import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { Knopf } from '../../fundament';
 import { X } from 'lucide-react';
@@ -138,7 +138,7 @@ export const SourceBadge: React.FC<SourceBadgeProps> = ({ source, page, tooltipD
         {tooltipData?.title}
       </h4>
       {isMobile && (
-        <Knopf nurSymbol
+        <Knopf nurSymbol aria-label="Schließen"
           onClick={() => setIsOpen(false)}
           className="absolute top-2 right-2"
         >
@@ -188,6 +188,7 @@ export const SourceBadge: React.FC<SourceBadgeProps> = ({ source, page, tooltipD
         isMobile ? (
           <Dialoghintergrund className="z-[9999]" onClick={() => setIsOpen(false)}>
             <Dialogfenster breite="sm" className="p-4 relative overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+              <EscapeSchliesst onSchliessen={() => setIsOpen(false)} />
               {renderContent()}
             </Dialogfenster>
           </Dialoghintergrund>
