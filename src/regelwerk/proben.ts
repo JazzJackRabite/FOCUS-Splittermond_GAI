@@ -180,9 +180,11 @@ export function fortschritt(e: ProbenErgebnis, k: Katalog | null = aktiverKatalo
 }
 
 /** Neuer Stand einer erweiterten Probe nach einer Einzelprobe */
-export function erweiterteProbeEintragen<T extends { fp: number; proben: number; gescheitert?: boolean }>(p: T, e: ProbenErgebnis, k: Katalog | null = aktiverKatalog(), delta?: number | null): T {
+export function erweiterteProbeEintragen<T extends { fp: number; proben: number; gescheitert?: boolean }>(p: T, e: ProbenErgebnis, k: Katalog | null = aktiverKatalog(), delta?: number | null, scheitert = false): T {
   const f0 = fortschritt(e, k);
   if (!f0) return p;
+  // Anwendung, bei der ein Misserfolg die ganze Probe scheitern lässt (Falle entschärfen, GRW S. 128)
+  if (scheitert) return { ...p, fp: Math.max(0, p.fp + Math.min(0, delta ?? 0)), proben: p.proben + 1, gescheitert: true };
   // eigene Fortschrittsregel einer Anwendung (Klettern, Tauchen, Schlösser, Spuren verfolgen), außer beim Verlust aller Punkte
   const f = delta !== undefined && delta !== null && !f0.allesVerloren ? { ...f0, delta } : f0;
   return f.allesVerloren ? { ...p, fp: 0, proben: p.proben + 1, gescheitert: true } : { ...p, fp: Math.max(0, p.fp + f.delta), proben: p.proben + 1 }; // verlieren kann man nur vorhandene Punkte

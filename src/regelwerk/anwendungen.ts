@@ -38,6 +38,8 @@ export interface AnwendungsProbe {
   einstellung?: boolean;
   /** Feld einer Meisterschaft, die den Ablauf verändert (Hinterhalt) */
   meisterschaft_feld?: string;
+  /** Meisterschaft, die einen Misserfolg mildert (Vorsicht II beim Entschärfen von Fallen): Feld in ihrem `strukturiert` */
+  misserfolg_meisterschaft_feld?: string;
   /** Feld einer Meisterschaft, die das Ergebnis ändert (Schwarzmarkt beim Handeln: `basis`, `je_eg`) */
   ergebnis_meisterschaft_feld?: string;
   beleg: string;
@@ -117,6 +119,24 @@ export function meisterschaftsFeld(feld: string, meisterschaftIds: string[], k: 
     if (v && typeof v.allein_bonus === 'number') return { ...v, name: e!.name };
   }
   return null;
+}
+
+/** Misserfolg mildern (Vorsicht II, GRW S. 128): statt zu scheitern Fortschrittspunkte verlieren; gescheitert erst ohne Punkte */
+export function misserfolgErsatz(feld: string, meisterschaftIds: string[], k: Katalog | null = aktiverKatalog()): { fpVerlust: number; scheitertBeiNull: boolean; name: string } | null {
+  for (const id of meisterschaftIds) {
+    const e = k?.get(id);
+    const v = (e?.daten.strukturiert as Record<string, { fp_verlust?: number; scheitert_bei_null?: boolean }> | undefined)?.[feld];
+    if (v && typeof v.fp_verlust === 'number') return { fpVerlust: v.fp_verlust, scheitertBeiNull: !!v.scheitert_bei_null, name: e!.name };
+  }
+  return null;
+}
+
+/** Scheitert die erweiterte Probe mit diesem Ergebnis (Folge „scheitern“)? Mit Ersatz einer Meisterschaft: Verlust statt Scheitern */
+export function scheiternMitErsatz(folgen: AuswirkungsFolge[], fp: number, ersatz: ReturnType<typeof misserfolgErsatz>): { scheitert: boolean; delta: number | null; quelle: string | null } {
+  if (!folgen.some((f) => f.art === 'scheitern')) return { scheitert: false, delta: null, quelle: null };
+  if (!ersatz) return { scheitert: true, delta: null, quelle: null };
+  const rest = fp - ersatz.fpVerlust;
+  return { scheitert: ersatz.scheitertBeiNull && rest <= 0, delta: -ersatz.fpVerlust, quelle: ersatz.name };
 }
 
 /** Ersatzwerte für Ergebnisse aus einer Meisterschaft des Helden (Schwarzmarkt: 10 % + 10 % je EG) */

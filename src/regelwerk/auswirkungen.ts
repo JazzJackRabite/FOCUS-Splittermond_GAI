@@ -12,7 +12,7 @@ import { istVerheerend } from './patzer';
 export type ErgebnisStufe = 'Verheerend' | 'Misslungen' | 'Knapp misslungen' | 'Gelungen' | 'Herausragend';
 
 export interface AuswirkungsFolge {
-  art: 'schaden' | 'zustand' | 'folgeprobe' | 'wiederholung' | 'bonus' | 'gilt_als_gelungen' | 'fortschritt' | 'ergebnis';
+  art: 'schaden' | 'zustand' | 'folgeprobe' | 'wiederholung' | 'bonus' | 'gilt_als_gelungen' | 'fortschritt' | 'ergebnis' | 'scheitern';
   wert?: number; wuerfel?: string; je_negativem_eg?: number; schadensart?: 'echt' | 'betaeubung';
   /** fortschritt/ergebnis (Abläufe einzelner Anwendungen): Grundwert, je EG (bei ergebnis je `je_eg_schritt` EG), Höchstwert, Einheit, Text */
   je_eg?: number; basis?: number; je_eg_schritt?: number; max?: number; einheit?: string; text?: string;

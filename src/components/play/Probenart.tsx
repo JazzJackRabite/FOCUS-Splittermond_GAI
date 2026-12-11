@@ -12,7 +12,8 @@ import {
   erfolgsgrade, erweiterteProbeEintragen, erweiterteRegeln, fortschritt, helferBeitrag, schwierigkeitsstufen,
   vergleich, vergleichsRegeln, zusammenarbeitRegeln,
 } from '../../regelwerk/proben';
-import { anwendung, anwendungsFortschritt } from '../../regelwerk/anwendungen';
+import { anwendung, anwendungsFortschritt, misserfolgErsatz, scheiternMitErsatz } from '../../regelwerk/anwendungen';
+import { meisterschaftsIdsVon } from '../../regelwerk/merkmale';
 import { ergebnisStufe } from '../../regelwerk/auswirkungen';
 
 export type ProbenArt = 'einfach' | 'vergleichend' | 'helfend' | 'erweitert';
@@ -115,7 +116,7 @@ export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit,
             <div className="space-y-1" data-testid="erweitert-stand">
               <div className="text-schrift font-bold">
                 {vorhaben.fp}/{vorhaben.zielFp} FP · Probe {vorhaben.proben}{vorhaben.hoechstzahl ? `/${vorhaben.hoechstzahl}` : ''}
-                {vorhaben.gescheitert ? ' · verheerend misslungen' : vorhaben.fp >= vorhaben.zielFp ? ' · geschafft' : vorhaben.hoechstzahl && vorhaben.proben >= vorhaben.hoechstzahl ? ' · keine Probe mehr' : ''}
+                {vorhaben.gescheitert ? ' · gescheitert' : vorhaben.fp >= vorhaben.zielFp ? ' · geschafft' : vorhaben.hoechstzahl && vorhaben.proben >= vorhaben.hoechstzahl ? ' · keine Probe mehr' : ''}
               </div>
               {vorhaben.zeitraum && <div className="text-xs text-leise" data-testid="erweitert-zeit">Je Probe {vorhaben.zeitraum}; bisher {vorhaben.proben} × {vorhaben.zeitraum}</div>}
               <label className="flex items-center gap-2 text-xs text-leise" title="Vergleichende erweiterte Probe (GRW S. 20–21): Fortschrittspunkte des Kontrahenten">
@@ -163,6 +164,7 @@ interface ErgebnisProps {
 
 export const ProbenartErgebnis: React.FC<ErgebnisProps> = ({ art, total, schwierigkeit, patzer, triumph, vorhabenId, wurf, beiSieg }) => {
   const { liste, setze } = useErweiterte();
+  const ctx = useContext(CharacterContext);
   const [eingetragen, setEingetragen] = useState<object | null>(null);
   if (schwierigkeit === null || art === 'einfach') return null;
   if (art === 'vergleichend') {
@@ -197,16 +199,21 @@ export const ProbenartErgebnis: React.FC<ErgebnisProps> = ({ art, total, schwier
   const f0 = fortschritt(e);
   // Anwendung mit eigenem Fortschritt (GRW S. 106–139); beim Verlust aller Punkte gilt die allgemeine Regel
   const aw = p?.anwendung ? anwendung(p.fertigkeit, p.anwendung) : null;
-  const awDelta = aw && f0 && !f0.allesVerloren ? anwendungsFortschritt(aw.folgen[ergebnisStufe(e.differenz, e.eg, e.patzer)] ?? [], e.eg) : null;
+  const awFolgen = aw ? aw.folgen[ergebnisStufe(e.differenz, e.eg, e.patzer)] ?? [] : [];
+  // Falle entschärfen: Misserfolg lässt die Probe scheitern, außer eine Meisterschaft mildert ihn (Vorsicht II)
+  const ersatz = aw?.probe?.misserfolg_meisterschaft_feld ? misserfolgErsatz(aw.probe.misserfolg_meisterschaft_feld, [...meisterschaftsIdsVon(ctx?.state?.masteries ?? {})]) : null;
+  const sch = p ? scheiternMitErsatz(awFolgen, p.fp, ersatz) : { scheitert: false, delta: null, quelle: null };
+  const awDelta = sch.delta !== null ? sch.delta : aw && f0 && !f0.allesVerloren ? anwendungsFortschritt(awFolgen, e.eg) : null;
   const f = f0 && awDelta !== null ? { ...f0, delta: awDelta } : f0;
   if (!p || !f) return <div className="mt-3 text-xs text-leise">Für die erweiterte Probe zuerst eine Probe anlegen oder wählen.</div>;
   const schonEingetragen = eingetragen === wurf;
   return (
     <div data-testid="erweitert-ergebnis" className="mt-3 pt-3 border-t border-rahmen space-y-1">
-      <div className="text-lg font-bold text-schrift">{f.allesVerloren ? 'Verheerend: alle Fortschrittspunkte verloren' : `Fortschritt: ${zahlStr(f.delta)} FP`}</div>
+      <div className="text-lg font-bold text-schrift">{f.allesVerloren ? 'Verheerend: alle Fortschrittspunkte verloren' : sch.scheitert && !sch.quelle ? 'Misserfolg: die Probe scheitert' : `Fortschritt: ${zahlStr(f.delta)} FP`}</div>
+      {sch.quelle && <div className="text-xs text-leise" data-testid="misserfolg-ersatz">{sch.quelle}: nur {Math.abs(sch.delta ?? 0)} FP verloren{sch.scheitert ? ' – keine Punkte mehr, die Probe scheitert' : ', die Probe läuft weiter'}.</div>}
       {!schonEingetragen && !p.gescheitert && (
-        <Knopf eng data-testid="erweitert-eintragen" onClick={() => { setze(liste.map((x) => (x.id === p.id ? erweiterteProbeEintragen(x, e, undefined, awDelta) : x))); setEingetragen(wurf); }}>
-          Eintragen ({p.fp} → {f.allesVerloren ? 0 : Math.max(0, p.fp + f.delta)} FP)
+        <Knopf eng data-testid="erweitert-eintragen" onClick={() => { setze(liste.map((x) => (x.id === p.id ? erweiterteProbeEintragen(x, e, undefined, awDelta, sch.scheitert) : x))); setEingetragen(wurf); }}>
+          Eintragen ({p.fp} → {f.allesVerloren ? 0 : Math.max(0, p.fp + f.delta)} FP{sch.scheitert ? ', gescheitert' : ''})
         </Knopf>
       )}
       {schonEingetragen && <div className="text-xs text-leise">Eingetragen: {p.fp}/{p.zielFp} FP nach {p.proben} Proben{p.gegnerFp !== undefined ? `, Kontrahent ${p.gegnerFp} FP` : ''}.</div>}

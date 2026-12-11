@@ -13563,6 +13563,57 @@
         }
        ]
       }
+     },
+     {
+      "titel": "Beispielhafte Fallen",
+      "probe": {
+       "art": "erweitert",
+       "beleg": "Eine einfache Probe ist nötig, um die Falle zu entdecken, eine erweiterte Probe (Schlösser und Fallen), um sie zu entschärfen.",
+       "misserfolg_meisterschaft_feld": "fallen_misserfolg"
+      },
+      "probe_text": "Eine einfache Probe ist nötig, um die Falle zu entdecken, eine erweiterte Probe (Schlösser und Fallen), um sie zu entschärfen.",
+      "auswirkungen": {
+       "Verheerend": "Der Abenteurer löst die Falle aus und erleidet den Effekt, ohne ihm widerstehen zu können.",
+       "Misslungen": "Der Abenteurer kann die Falle nicht entdecken. Hat er versucht, sie zu entschärfen, scheitert sein Versuch und er löst sie aus.",
+       "Knapp misslungen": "Der Abenteurer hat die Falle nicht identifiziert, ist sich aber sicher, dass eine vorhanden ist. Er kann die Probe mit einem Malus in Höhe von 3 Punkten wiederholen. Bei dem Versuch die Falle zu entschärfen, kommt der Abenteurer nicht weiter, er löst sie aber auch nicht aus.",
+       "Gelungen": "Der Abenteurer entdeckt die Falle oder erhält 1 Fortschrittspunkt +1 pro Erfolgsgrad.",
+       "Herausragend": "Der Abenteurer kann die Falle entschärfen. Er hat den Mechanismus so gut verstanden, dass er sie wieder scharf machen oder entschärfen kann, ohne eine Probe abzulegen."
+      },
+      "folgen": {
+       "Verheerend": [
+        {
+         "art": "scheitern",
+         "beleg": "Der Abenteurer löst die Falle aus und erleidet den Effekt, ohne ihm widerstehen zu können."
+        }
+       ],
+       "Misslungen": [
+        {
+         "art": "scheitern",
+         "beleg": "Hat er versucht, sie zu entschärfen, scheitert sein Versuch und er löst sie aus."
+        }
+       ],
+       "Knapp misslungen": [
+        {
+         "art": "fortschritt",
+         "wert": 0,
+         "beleg": "Bei dem Versuch die Falle zu entschärfen, kommt der Abenteurer nicht weiter, er löst sie aber auch nicht aus."
+        }
+       ],
+       "Gelungen": [
+        {
+         "art": "fortschritt",
+         "wert": 1,
+         "je_eg": 1,
+         "beleg": "Der Abenteurer entdeckt die Falle oder erhält 1 Fortschrittspunkt +1 pro Erfolgsgrad."
+        }
+       ],
+       "Herausragend": [
+        {
+         "art": "gilt_als_gelungen",
+         "beleg": "Der Abenteurer kann die Falle entschärfen."
+        }
+       ]
+      }
      }
     ]
    }
@@ -23076,6 +23127,33 @@
       "text": "Unbeirrbar"
      }
     },
+    "strukturiert": {
+     "einsatz": {
+      "splitterpunkte": 1,
+      "bonus": 3,
+      "attribut": "WIL",
+      "dauer_ticks": 30,
+      "danach_zustand": {
+       "zustand": "grw:zustand:erschoepft",
+       "stufe": 1,
+       "dauer": "stunde"
+      }
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:entschlossenheit:willensanstrengung",
+       "text": "Der Abenteurer kann einen Splitterpunkt ausgeben, um mit großem Elan zu Werke zu gehen."
+      },
+      {
+       "id": "grw:meisterschaft:entschlossenheit:willensanstrengung",
+       "text": "Er erhält für 30 Ticks einen Bonus in Höhe von 3 Punkten auf alle Fertigkeiten, in die seine WIL eingeht."
+      },
+      {
+       "id": "grw:meisterschaft:entschlossenheit:willensanstrengung",
+       "text": "Nach Ablauf dieser Zeit erhält er aber für eine Stunde den Zustand Erschöpft I."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [
      {
       "art": "bonus",
@@ -23086,7 +23164,11 @@
       "quelle_wirkung": "erfassung",
       "bezug": "attributproben:Willenskraft",
       "gilt": "bedingt",
-      "gruppe": "A"
+      "gruppe": "A",
+      "einsatz": {
+       "splitterpunkte": 1,
+       "dauer_ticks": 30
+      }
      },
      {
       "art": "zustand",
@@ -30465,6 +30547,22 @@
       "hat": "grw:meisterschaft:schloesser-und-fallen:vorsicht-i",
       "text": "Vorsicht I"
      }
+    },
+    "strukturiert": {
+     "fallen_misserfolg": {
+      "fp_verlust": 1,
+      "scheitert_bei_null": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schloesser-und-fallen:vorsicht-ii",
+       "text": "Er verliert bei einem Misserfolg nur 1 Erfolgsgrad."
+      },
+      {
+       "id": "grw:meisterschaft:schloesser-und-fallen:vorsicht-ii",
+       "text": "Die gesamte Probe scheitert erst, wenn er keine Erfolge mehr besitzt, nicht nach der ersten misslungenen Probe."
+      }
+     ]
     },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false

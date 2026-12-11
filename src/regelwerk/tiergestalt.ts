@@ -181,3 +181,41 @@ export function werteInTiergestalt(
     waffen: o.vomTier.koerperlicheAngriffe ? w.waffen ?? [] : [],
   };
 }
+
+/**
+ * Berechnete Werte des Helden in Tiergestalt mit der Optionalregel (GRW S. 218–219): körperliche Attribute, GSW, VTD, SR, KW und
+ * Größenklasse sowie die Fertigkeiten des Tieres ersetzen die eigenen; nichts wird neu berechnet (andere Fertigkeiten behalten
+ * ihren Gesamtwert). Ohne Optionalregel oder ohne Wesen: die Werte unverändert.
+ */
+export function mitTiergestalt<C extends {
+  currentAttributes: Record<string, number>; getAttrValue: (k: string) => number; derived: Record<string, number> | object; groessenklasse: number | null;
+  getSkillValue: (s: string) => number; getSkillTotal: (s: string) => number | null; getSkillBonus: (s: string) => number; maxFO: number;
+}>(calc: C, tg: { gestalt: string; optional?: boolean } | undefined, k: Katalog | null = aktiverKatalog()): C {
+  if (!tg?.optional) return calc;
+  const g = gestalt(tg.gestalt, k);
+  if (!g) return calc;
+  const held = { attribute: calc.currentAttributes, abgeleitet: { ...(calc.derived as Record<string, number>), FO: calc.maxFO }, fertigkeiten: {} as Record<string, number> };
+  const w = werteInTiergestalt(g, held, k);
+  if (!w) return calc;
+  const zahlVon = (s: string) => { const n = Number.parseInt(s, 10); return Number.isFinite(n) ? n : null; };
+  const attr = { ...calc.currentAttributes };
+  for (const a of w.attribute) if (a.quelle === 'tier') { const n = zahlVon(a.wert); const kz = a.kuerzel === 'STÄ' ? 'STA' : a.kuerzel; if (n !== null) attr[kz] = n; }
+  const derived = { ...(calc.derived as Record<string, number>) };
+  let gk = calc.groessenklasse;
+  for (const a of w.abgeleitet) if (a.quelle === 'tier') {
+    const n = zahlVon(a.wert);
+    if (n === null) continue;
+    if (a.kuerzel === 'GK') gk = n; else if (a.kuerzel !== 'LP' && a.kuerzel in derived) derived[a.kuerzel] = n; // LP führt die Karte der Tiergestalt
+  }
+  const tierF = new Map(w.fertigkeiten.filter((f) => f.quelle === 'tier').map((f) => [f.name, f.wert]));
+  return {
+    ...calc,
+    currentAttributes: attr,
+    getAttrValue: (kz: string) => attr[kz] ?? calc.getAttrValue(kz),
+    derived: derived as C['derived'],
+    groessenklasse: gk,
+    getSkillValue: (s: string) => (tierF.has(s) ? tierF.get(s)! : calc.getSkillValue(s)),
+    getSkillTotal: (s: string) => (tierF.has(s) ? tierF.get(s)! : calc.getSkillTotal(s)),
+    getSkillBonus: (s: string) => (tierF.has(s) ? 0 : calc.getSkillBonus(s)),
+  };
+}

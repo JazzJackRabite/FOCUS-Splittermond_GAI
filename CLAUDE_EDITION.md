@@ -1967,3 +1967,13 @@ Online-Nachprüfung von 89.2: Wahl bei Tierkenner (Hundeartiger) und Feind (Orks
 mit drei Zielen bei 1 verbleibenden EG gesperrt; Wahrsager nicht mehr als situativer Bonus; neue Weissagung nach dem Einsetzen
 verbraucht. Befund: Der situative Bonus fand die Wahl nicht, weil der Name am Charakter die Schwelle trägt („Tierkenner (S1)“) –
 jetzt Vergleich über die ID der Meisterschaft. Test: meisterschaftseinsatz.test.tsx (6).
+
+## Stand 90 (11.12.2026): Willensanstrengung, Vorsicht II, Werte der Tiergestalt im Bogen
+
+- Willensanstrengung (GRW S. 115): Knopf im Splitterpunkte-Bereich des Spielmodus – 1 Splitterpunkt, +3 auf Proben mit Willenskraft
+  für 30 Ticks als vorgemerkter Bonus; beim Beenden („vorbei“) kommt Erschöpft 1 für eine Stunde dazu. Kein situativer Bonus mehr.
+- Vorsicht II (GRW S. 128): Fallen entschärfen als erweiterte Probe (Anwendung „Beispielhafte Fallen“). Ohne die Meisterschaft scheitert
+  die Probe bei einem Misserfolg; mit ihr kostet ein Misserfolg 1 Fortschrittspunkt, gescheitert erst ohne Punkte.
+- Tiergestalt mit der Optionalregel (GRW S. 218–219): Bogen und Würfeldialoge nutzen die körperlichen Attribute, GSW, VTD, SR, KW,
+  Größenklasse und Fertigkeiten des Tieres; Magieschulen und andere Fertigkeiten behalten die Werte des Helden, LP führt die Karte.
+Tests: stand90.test.ts (4).

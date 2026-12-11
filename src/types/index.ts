@@ -138,6 +138,8 @@ export interface VorgemerkterBonus {
   bedingung?: string;
   /** nur für einen einzigen Wurf (z. B. Weissagung): wird beim Einsetzen verbraucht, auch wenn die Dauer länger ist */
   einmal?: boolean;
+  /** Zustand nach Ablauf (Willensanstrengung: Erschöpft I für eine Stunde, GRW S. 115) – wird beim Aufheben gesetzt */
+  danach?: { zustand: string; stufe: number; dauer: string };
 }
 
 /** Malus auf alle Proben bis Tagesende (z. B. Aktive Abwehr mit Entschlossenheit verheerend, GRW S. 138) */

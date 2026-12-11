@@ -3,7 +3,8 @@
  * („Begabter …“), Weissagung (Bonus für einen späteren Wurf), halbierte Dauer von Zuständen, gewählte Art oder gewählter Typus.
  * Datenseite: Werkzeuge/regelpakete/kernregeln.py (Wirkung mit `einsatz` aus `splitterpunkte`, `nachtraeglich`;
  * Meisterschaften: `strukturiert.weissagung` mit `schwierigkeit`, `bonus`, `je_eg`, `dauer`, `einmalig`, `fuer_gefaehrten`;
- * `strukturiert.zustand_dauer_halbiert`; `strukturiert.wahl` mit `art`, `optionen`, `mehrfach_neu`).
+ * `strukturiert.zustand_dauer_halbiert`; `strukturiert.wahl` mit `art`, `optionen`, `mehrfach_neu`; `strukturiert.einsatz` mit
+ * `splitterpunkte`, `bonus`, `attribut`, `dauer_ticks`, `danach_zustand` für einen Einsatz im Spielmodus wie Willensanstrengung).
  */
 import type { Katalog } from './katalog';
 import { aktiverKatalog, fertigkeitId } from './bruecke';
@@ -58,4 +59,20 @@ export function meisterschaftsWahl(id: string | undefined, k: Katalog | null = a
   const w = id ? k?.get(id)?.daten.strukturiert?.wahl : null;
   if (!w) return null;
   return { art: w.art === 'typus' ? 'typus' : 'frei', optionen: Array.isArray(w.optionen) ? w.optionen : [], mehrfachNeu: !!w.mehrfach_neu };
+}
+
+/** Einsatz im Spielmodus (Willensanstrengung, GRW S. 115): Splitterpunkt für einen Bonus auf alle Fertigkeiten mit einem Attribut */
+export interface MeisterschaftsEinsatz { quelle: string; splitterpunkte: number; bonus: number; attribut: string; dauerTicks: number;
+  danach: { zustand: string; stufe: number; dauer: string } | null }
+export function einsaetzeImSpiel(meisterschaftIds: Iterable<string>, k: Katalog | null = aktiverKatalog()): MeisterschaftsEinsatz[] {
+  if (!k) return [];
+  const out: MeisterschaftsEinsatz[] = [];
+  for (const id of meisterschaftIds) {
+    const e = k.get(id); const x = e?.daten.strukturiert?.einsatz;
+    if (!e || !x || typeof x.bonus !== 'number') continue;
+    const dz = x.danach_zustand;
+    out.push({ quelle: e.name, splitterpunkte: Number(x.splitterpunkte) || 0, bonus: x.bonus, attribut: String(x.attribut ?? ''), dauerTicks: Number(x.dauer_ticks) || 0,
+      danach: dz ? { zustand: k.get(dz.zustand)?.name ?? dz.zustand, stufe: Number(dz.stufe) || 1, dauer: String(dz.dauer ?? '') } : null });
+  }
+  return out;
 }

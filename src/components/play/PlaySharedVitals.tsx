@@ -1,4 +1,4 @@
-import { dauerHalbiert } from '../../regelwerk/meisterschaftseinsatz';
+import { dauerHalbiert, einsaetzeImSpiel } from '../../regelwerk/meisterschaftseinsatz';
 import { meisterschaftsIdsVon } from '../../regelwerk/merkmale';
 import { KanalHinweis } from './KanalHinweis';
 import { heiltraenke, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
@@ -23,7 +23,7 @@ import { useCharacter } from '../../context/CharacterContext';
 import { usePlaySession } from '../../context/PlaySessionContext';
 import { AktiveAbwehr } from './AktiveAbwehr';
 import { Splittergaben } from './Splittergaben';
-import { grwGesundheitsstufen } from '../../regelwerk/grwListen';
+import { grwFertigkeitsattribute, grwGesundheitsstufen } from '../../regelwerk/grwListen';
 import { zustandTooltip } from '../../utils/conditionModifiers';
 import { toast } from 'react-hot-toast';
 import { generateId } from '../../utils/id';
@@ -591,7 +591,14 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
         <div key={b.id} className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="vorgemerkter-bonus">
           <span>{b.quelle}: {b.wert > 0 ? `+${b.wert}` : b.wert} auf {b.fertigkeiten.length ? b.fertigkeiten.join(', ') : 'eine passende Probe'} ({DAUER[b.dauer]}{b.bedingung ? `; ${b.bedingung}` : ''})</span>
           <Knopf eng className="text-xs" aria-label={`${b.quelle} aufheben`}
-            onClick={() => dispatch({ type: 'PLAY_FELDER', payload: { vorgemerkteBoni: (playState.vorgemerkteBoni ?? []).filter((x) => x.id !== b.id) } })}>aufheben</Knopf>
+            onClick={() => {
+              dispatch({ type: 'PLAY_FELDER', payload: { vorgemerkteBoni: (playState.vorgemerkteBoni ?? []).filter((x) => x.id !== b.id) } });
+              // Zustand nach Ablauf (Willensanstrengung): Erschöpft I für eine Stunde
+              if (b.danach) {
+                dispatch({ type: 'PLAY_ADD_CONDITION', payload: { id: generateId(), key: b.danach.zustand, level: b.danach.stufe, note: `${b.quelle}${b.danach.dauer === 'stunde' ? ', eine Stunde' : ''}` } });
+                toast(`${b.quelle} vorbei: ${b.danach.zustand} ${b.danach.stufe}${b.danach.dauer === 'stunde' ? ' für eine Stunde' : ''}`);
+              }
+            }}>{b.danach ? 'vorbei' : 'aufheben'}</Knopf>
         </div>
       ))}
       {(playState.tagesmali ?? []).map((t) => (
@@ -1352,6 +1359,21 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
               <RefreshCw size={14} /> Neue Spielsitzung: auf {maxSplitter} SP setzen
             </Knopf>
           </div>
+
+          {/* Einsätze von Meisterschaften mit Splitterpunkt (Willensanstrengung, GRW S. 115) */}
+          {einsaetzeImSpiel(meisterschaftsIdsVon(state.masteries)).map((x) => (
+            <Knopf key={x.quelle} art="sekundaer" eng className="w-full mt-2 text-xs" data-testid="sp-einsatz" disabled={splitterPoints < x.splitterpunkte}
+              onClick={() => {
+                const attr = grwFertigkeitsattribute();
+                const fert = Object.entries(attr).filter(([, a]) => a?.includes(x.attribut)).map(([n]) => n);
+                session.logAndDispatch({ type: 'PLAY_SET_SPLITTER', payload: splitterPoints - x.splitterpunkte },
+                  { category: 'splitter', title: `${x.quelle}: Splitterpunkt eingesetzt`, description: `+${x.bonus} auf Fertigkeiten mit ${x.attribut} für ${x.dauerTicks} Ticks`, badge: { text: `-${x.splitterpunkte} SP`, variant: 'gold' } });
+                dispatch({ type: 'PLAY_FELDER', payload: { vorgemerkteBoni: [...(playState.vorgemerkteBoni ?? []),
+                  { id: `einsatz-${generateId()}`, quelle: x.quelle, wert: x.bonus, dauer: 'szene', fertigkeiten: fert, bedingung: `${x.dauerTicks} Ticks`, ...(x.danach ? { danach: x.danach } : {}) }] } });
+              }}>
+              {x.quelle}: +{x.bonus} auf Fertigkeiten mit {x.attribut} für {x.dauerTicks} Ticks ({x.splitterpunkte} SP)
+            </Knopf>
+          ))}
 
           {/* SP controls */}
           <div className="flex items-center gap-2 pt-2 border-t border-rahmen mt-3">
