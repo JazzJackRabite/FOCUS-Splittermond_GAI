@@ -25,7 +25,7 @@ function kurzStand(k: Katalog, b: BegleiterTyp, besitzer: Besitzer): { text: str
   const lage = lebenslage(sd.lp, gesundheitsstufen(k, sd.merkmale).stufen, b.zustand ?? {});
   const z = b.zustand?.zustaende?.length ?? 0;
   return {
-    text: [`LP ${lage.frei}/${lage.gesamt}`, sd.fo ? `FO ${fokusFrei(sd.fo, b.zustand ?? {})}/${sd.fo}` : null, lage.ausser ? 'kampfunfähig' : null, z ? `${z} ${z === 1 ? 'Zustand' : 'Zustände'}` : null].filter(Boolean).join(' · '),
+    text: [`LP ${lage.frei}/${lage.gesamt}`, sd.fo ? `FO ${fokusFrei(sd.fo, b.zustand ?? {})}/${sd.fo}` : null, (b.zustand?.zustaende ?? []).some((c) => c.key === 'Tod') ? 'tot' : lage.ausser ? 'kampfunfähig' : null, z ? `${z} ${z === 1 ? 'Zustand' : 'Zustände'}` : null].filter(Boolean).join(' · '),
     verletzt: lage.ausser || lage.wundabzug !== 0 || z > 0,
   };
 }

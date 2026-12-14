@@ -3,7 +3,7 @@ import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf,
 import React, { useId, useMemo, useState } from 'react';
 import { Heart, X, Plus, Minus, Check, Sparkles, Activity } from 'lucide-react';
 import type { HealthSlot, StatusCondition } from '../../types';
-import { heilkundeAuswirkungen, heiltraenke, standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
+import { heilkundeAuswirkungen, heiltraenke, standardGesundheitsstufen, sterberegeln, rueckholZauber } from '../../regelwerk/schadenUndHeilung';
 import { regelverstoss, useHausregeln } from '../../fundament/hausregeln';
 import { HeilkundeProbe, type HeilkundeAnwendung } from './HeilkundeProbe';
 
@@ -66,6 +66,11 @@ export const HealModal: React.FC<HealModalProps> = ({
   const heilkunde = useMemo(() => heilkundeAuswirkungen(), []);
   const traenke = useMemo(() => heiltraenke(), []);
   const [trank, setTrank] = useState<string | null>(null);
+  // Tot (GRW: unwiederbringlich): Heilung wirkt nicht mehr, nur ein Zauber aus den Paketen, der Verstorbene zurückholt
+  const todZustand = activeConditions.find((c) => c.key === 'Tod');
+  const wiederbeleber = useMemo(() => rueckholZauber(), []);
+  const todQuelle = useMemo(() => sterberegeln()?.quelle ?? 'GRW', []);
+  const [belebung, setBelebung] = useState<string | null>(null);
   // Current slot damage counts
   const consumedCount = useMemo(
     () => currentHealthSlots.filter((s) => s.type === 'consumed').length,
@@ -189,6 +194,9 @@ export const HealModal: React.FC<HealModalProps> = ({
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     // weitere hilfreiche Alchemika bleiben bis zur Ruhephase wirkungslos (GRW S. 144)
+    // Tot: nur ein Zauber, der Verstorbene zurückholt (mit Hausregeln nur Warnung)
+    if (todZustand && !(method === 'heilmagie' && belebung)
+      && regelverstoss(`Tot (${todQuelle}): Heilung wirkt nicht mehr. Nur ein Zauber, der Verstorbene zurückholt, hilft noch${wiederbeleber.length ? ` (${wiederbeleber.map((w) => w.name).join(', ')})` : ''}.`)) return;
     if (alchemikaVoll && regelverstoss(`Schon ${alchemika!.genutzt} hilfreiche Alchemika seit der letzten Ruhephase (Grenze KON + 2 = ${alchemika!.grenze}): weitere bleiben wirkungslos (${alchemika!.quelle}).`)) return;
 
     const methodNameMap: Record<HealMethodType, string> = {
@@ -301,13 +309,33 @@ export const HealModal: React.FC<HealModalProps> = ({
                 Hilfreiche Alchemika seit der letzten Ruhephase: {alchemika.genutzt} von {alchemika.grenze}{alchemikaVoll ? ' – weitere bleiben wirkungslos' : ''} ({alchemika.quelle})
               </p>
             )}
+            {todZustand && (
+              <div className="space-y-1.5" data-testid="tod-heilung">
+                <p className="text-[11px] text-schrift font-bold m-0">
+                  Tot ({todQuelle}): Heilung wirkt nicht mehr. {wiederbeleber.length ? 'Nur ein Zauber, der Verstorbene zurückholt, hilft noch (Heilmagie).' : 'Die geladenen Pakete enthalten keinen Zauber, der Verstorbene zurückholt.'}
+                </p>
+                {method === 'heilmagie' && wiederbeleber.map((w) => (
+                  <Wahlknopf key={w.id} mittig gewaehlt={belebung === w.id} ton="erholung" className="text-xs" title={w.quelle}
+                    onClick={() => {
+                      setBelebung(w.id);
+                      // danach w.lp Lebenspunkte auf der letzten Gesundheitsstufe: echter Schaden bis dorthin heilen
+                      setHealAmount(Math.max(0, consumedCount - (maxLP * stufen.length - w.lp)));
+                      setPriority('only_consumed');
+                      setConditionsToRemove((prev) => new Set([...prev, todZustand.id]));
+                      if (!healNote.trim()) setHealNote(w.name);
+                    }}>
+                    {w.name} ({w.lp} LP{w.fristTicks ? `, Tod höchstens ${w.fristTicks} Ticks her` : ''}) · {w.quelle}
+                  </Wahlknopf>
+                ))}
+              </div>
+            )}
             <p className="text-[11px] text-leise m-0" data-testid="heil-regel">
               Heilkunde, Heilzauber und Heiltränke heilen echten Schaden. Betäubungsschaden heilt die Verschnaufpause, echten
               Schaden auch die Ruhephase: beides im Abschnitt „Rast“ (GRW S. 173–174).
             </p>
           </div>
 
-          {method === 'heilkunde' && heilkundeProps && (
+          {method === 'heilkunde' && heilkundeProps && !(todZustand && !hausregeln) && (
             <HeilkundeProbe conditions={activeConditions} wundabzug={woundPreview.curPenalty} ohneLp={consumedCount >= maxLP * stufen.length}
               meisterschaften={heilkundeProps.meisterschaften} verbraucht={heilkundeProps.verbraucht} anderesWesen={!!begleiter} mitUrsache={heilkundeProps.mitUrsache}
               onAnwenden={(a) => { heilkundeProps.onAnwenden(a); onClose(); }} />

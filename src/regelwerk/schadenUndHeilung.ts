@@ -152,3 +152,25 @@ export function sterbestand(slots: { type: string }[], maxLP: number, k: Katalog
   if (aufLetzter >= 1) return { stufe: sterbend(r.beiErstemSchaden), zustaende: r.beiErstemSchaden };
   return { stufe: 0, zustaende: [] };
 }
+
+// ---------------------------------------------------------------- Tod und Rückkehr ins Leben
+/** Zauber, die einen Verstorbenen wiederbeleben (Paketfeld `strukturiert.belebt_wieder`: LP danach, Frist in Ticks) */
+export interface Rueckholung { id: string; name: string; lp: number; fristTicks: number | null; quelle: string }
+export function rueckholZauber(k: Katalog | null = aktiverKatalog()): Rueckholung[] {
+  if (!k) return [];
+  return k.nachTyp('zauber').filter((e) => typeof e.daten.strukturiert?.belebt_wieder?.lp === 'number').map((e) => {
+    const w = e.daten.strukturiert.belebt_wieder as { lp: number; frist_ticks?: number };
+    const s = e.quelle.buch_seiten?.[0];
+    return { id: e.id, name: e.name, lp: w.lp, fristTicks: typeof w.frist_ticks === 'number' ? w.frist_ticks : null, quelle: `${k.pakete[e.quelle.paket]?.kuerzel ?? e.quelle.paket}${s ? ` S. ${s}` : ''}` };
+  });
+}
+
+/** Verlust von Ressourcen, wenn ein Gefolgsmann stirbt: Belegsätze aus dem GRW (Paketfeld `strukturiert.verlust_ressourcen`) */
+const RESSOURCEN_VERLUST_ID = 'grw:regel:charaktermerkmale-regeln:ressourcen-infokasten-pdf-76';
+export function gefolgeTodHinweis(k: Katalog | null = aktiverKatalog()): string | null {
+  const e = k?.get(RESSOURCEN_VERLUST_ID);
+  const v = e?.daten.strukturiert?.verlust_ressourcen as { gefolgsmann_tod?: boolean; beleg?: string } | undefined;
+  if (!v?.gefolgsmann_tod || !v.beleg) return null;
+  const s = e!.quelle.buch_seiten?.[0];
+  return `„${v.beleg}“ (GRW${s ? ` S. ${s}` : ''})`;
+}

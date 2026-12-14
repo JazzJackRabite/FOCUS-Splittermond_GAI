@@ -14,6 +14,7 @@ import { editorFertigkeit, modulWerte } from './erschaffungEditor';
 import { gratisStaerkeDerKultur } from './grwListen';
 import { alsAusruestung, type AusruestungsItem } from './ausruestung';
 import { reliktAlsInventar, reliktBausteine } from './relikte';
+import { istZweihaendig } from './kampflage';
 import { DEFAULT_STATE } from '../hooks/useCharacterState';
 import { generateId } from '../utils/id';
 
@@ -76,6 +77,24 @@ function gegenstand(k: Katalog, g: AtGegenstand): InventoryItem | null {
     tickModifier: it.tickModifier as number | undefined, minStrength: it.minStrength as number | undefined, hardness: it.hardness as number | undefined,
     attributes: it.attributes as string | undefined,
   };
+}
+
+/**
+ * Gezogene Waffen und Schilde auf zwei Hände begrenzen (zweihändig zählt doppelt, GRW S. 171): zuerst die erste
+ * Nahkampfwaffe des Bogens, dann Schilde, dann weitere Nahkampfwaffen, zuletzt Fern- und Wurfwaffen (mit Reichweite);
+ * was keine Hand mehr hat, kommt in den Rucksack.
+ */
+export function haendeBelegen(inventory: InventoryItem[], k: Katalog | null = aktiverKatalog()): void {
+  const gezogen = inventory.filter((i) => i.equipped && (i.type === 'weapon' || i.type === 'shield'));
+  const nah = (i: InventoryItem) => i.type === 'weapon' && (!i.range || i.range === 'Nahkampf');
+  const erste = gezogen.find(nah);
+  const rang = (i: InventoryItem) => (i === erste ? 0 : i.type === 'shield' ? 1 : nah(i) ? 2 : 3);
+  const haende = gezogen.map((i, n) => ({ i, n })).sort((a, b) => rang(a.i) - rang(b.i) || a.n - b.n);
+  let frei = 2;
+  for (const { i } of haende) {
+    const braucht = i.type === 'weapon' && istZweihaendig(i.attributes, k) ? 2 : 1;
+    if (braucht <= frei) frei -= braucht; else i.equipped = false;
+  }
 }
 
 /**
@@ -167,6 +186,7 @@ export function archetypZuCharakter(id: string, k: Katalog | null = aktiverKatal
     if (alt) inventory[inventory.indexOf(alt)] = item; else inventory.push(item);
     relikte.push(relikt);
   }
+  haendeBelegen(inventory, k);
 
   const texte = [
     ...(d.ressourcen as AtRessource[]).filter((r) => r.text).map((r) => `${name(k, r.id)} ${r.stufe}: ${r.text}`),

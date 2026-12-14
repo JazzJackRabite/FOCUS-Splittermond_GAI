@@ -10,7 +10,7 @@ import { toast } from 'react-hot-toast';
 import { Heart, Sparkles, RotateCcw, Coffee, HeartCrack, HeartPulse, Plus, Moon } from 'lucide-react';
 import { ruheAusnahme, ruhephaseBegleiter, verschnaufpauseBegleiter } from '../../regelwerk/begleiterRast';
 import { ruheregeln } from '../../regelwerk/spielwirkungen';
-import { verschnaufpause } from '../../regelwerk/schadenUndHeilung';
+import { gefolgeTodHinweis, verschnaufpause } from '../../regelwerk/schadenUndHeilung';
 import { MarkeMitEntfernen } from './Wertekasten';
 import { CharacterContext, useCharacter } from '../../context/CharacterContext';
 import { usePlaySessionOptional } from '../../context/PlaySessionContext';
@@ -179,11 +179,14 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
       {lpModal === 'heilen' && (
         <HealModal begleiter={angaben.name} stufen={stufen} maxLP={angaben.lp} currentHealthSlots={gesundheitsfelder(lage.gesamt, z)} activeConditions={z.zustaende ?? []}
           onClose={() => setLpModal(null)}
-          onApplyHeal={({ consumedHealed, exhaustedHealed, channeledHealed, kanalisiertFreigegeben = 0, note, healMethod }) => {
+          onApplyHeal={({ consumedHealed, exhaustedHealed, channeledHealed, kanalisiertFreigegeben = 0, conditionsToRemove = [], note, healMethod }) => {
             const summe = consumedHealed + exhaustedHealed + channeledHealed;
             const frei = Math.min(kanalisiertFreigegeben, z.kanalisiert ?? 0);
-            if (summe <= 0 && frei <= 0) return;
-            setze({ ...z, schaden: Math.max(0, (z.schaden ?? 0) - consumedHealed), betaeubung: Math.max(0, (z.betaeubung ?? 0) - exhaustedHealed + frei), kanalisiert: Math.max(0, (z.kanalisiert ?? 0) - channeledHealed - frei) });
+            const weg = (z.zustaende ?? []).filter((c) => conditionsToRemove.includes(c.id));
+            if (summe <= 0 && frei <= 0 && !weg.length) return;
+            setze({ ...z, schaden: Math.max(0, (z.schaden ?? 0) - consumedHealed), betaeubung: Math.max(0, (z.betaeubung ?? 0) - exhaustedHealed + frei), kanalisiert: Math.max(0, (z.kanalisiert ?? 0) - channeledHealed - frei),
+              ...(weg.length ? { zustaende: (z.zustaende ?? []).filter((c) => !conditionsToRemove.includes(c.id)) } : {}) });
+            if (weg.length) log('heal', `Zustand beendet: ${weg.map((c) => c.key).join(', ')}`, note, { text: weg.map((c) => c.key).join(', '), variant: 'success' });
             if (frei > 0) log('heal', `${frei} kanalisierte Punkte werden zu Betäubungsschaden`, 'Zustand aufgehoben (GRW S. 173)', { text: `${frei} → Betäubung`, variant: 'info' });
             if (summe > 0) log('heal', `${summe} LP geheilt${healMethod && healMethod !== 'manual' ? ` (${healMethod.replace('_', ' ')})` : ''}`, note, { text: `+${summe} LP`, variant: 'success' });
           }} />
@@ -267,6 +270,9 @@ export const BegleiterVitals: React.FC<{ spiel: ReturnType<typeof useBegleiterSp
   const aendern = (neu: BegleiterZustand, titel: string, art: 'damage' | 'heal' | 'focus', badge: string) => {
     setze(neu); log(art, titel, undefined, { text: badge, variant: art === 'damage' ? 'danger' : art === 'heal' ? 'success' : 'info' });
   };
+  // Tod: von Hand eintragen, sobald der Begleiter kampfunfähig ist; aufheben nur durch einen Zauber, der Verstorbene zurückholt (Heilen)
+  const tot = (z.zustaende ?? []).some((c) => c.key === 'Tod');
+  const todHinweis = angaben.art === 'gefolge' ? gefolgeTodHinweis(k) : null;
 
   // Kästchen je Gesundheitsstufe: echter Schaden, Betäubung, kanalisiert (Bedeutung als Rahmen auf Grundton)
   const kaestchen: ('s' | 'b' | 'k' | '')[] = [];
@@ -284,6 +290,7 @@ export const BegleiterVitals: React.FC<{ spiel: ReturnType<typeof useBegleiterSp
             <Heart size={16} aria-hidden />
             <strong className="font-titel text-base">LP {lage.frei}/{lage.gesamt}</strong>
             <Marke ton={lage.ausser || lage.wundabzug ? 'schaden' : 'unverletzt'} klein>{lage.stufenName}</Marke>
+            {tot && <Marke ton="schaden" klein data-testid="begleiter-tot">Tot</Marke>}
             {lage.wundabzug !== 0 && <Marke ton="schaden" klein>Wundabzug {lage.wundabzug}</Marke>}
             <span className="text-leise text-xs">{angaben.lp} je Stufe, {lage.stufen.length} Stufen{stufenQuelle ? ` (${stufenQuelle})` : ''}</span>
           </div>
@@ -300,8 +307,12 @@ export const BegleiterVitals: React.FC<{ spiel: ReturnType<typeof useBegleiterSp
           <div className="flex flex-wrap gap-2 items-center">
             <Knopf art="gefahr" onClick={spiel.schadenModal}><HeartCrack size={14} aria-hidden />Schaden erleiden</Knopf>
             <Knopf art="erholung" disabled={!lage.verloren} onClick={spiel.heilenModal}><HeartPulse size={14} aria-hidden />Heilen</Knopf>
+            {lage.ausser && !tot && (
+              <Knopf art="gefahr" onClick={() => aendern({ ...z, zustaende: [...(z.zustaende ?? []), { id: generateId(), key: 'Tod' }] }, 'gestorben', 'damage', 'Tod')}>Tod eintragen</Knopf>
+            )}
             {immun && <span className="text-leise text-xs">immun gegen Betäubungsschaden</span>}
           </div>
+          {tot && todHinweis && <p className="text-xs text-schrift m-0" data-testid="begleiter-tod-hinweis">Die Spielleitung entscheidet über die Ressource Gefolge: {todHinweis}</p>}
         </div>
       )}
       {angaben.fo > 0 && (
@@ -332,9 +343,9 @@ export const BegleiterVitals: React.FC<{ spiel: ReturnType<typeof useBegleiterSp
       )}
       <BegleiterZustaende spiel={spiel} />
       <div className="flex flex-wrap gap-2">
-        <Knopf art="erholung" title={`${pause.minuten} Minuten: Betäubungsschaden und erschöpfter Fokus erholen sich`}
+        <Knopf art="erholung" disabled={tot} title={`${pause.minuten} Minuten: Betäubungsschaden und erschöpfter Fokus erholen sich`}
           onClick={() => { const e = verschnaufpauseBegleiter(z, k); aendern(e.zustand, `Verschnaufpause${e.teile.length ? `: ${e.teile.join(', ')}` : ''}`, 'heal', 'Pause'); }}><Coffee size={14} aria-hidden />Verschnaufpause</Knopf>
-        <Knopf art="erholung" title={`${regeln.ruheStunden} Stunden: Lebenspunkte aus der doppelten Konstitution, verzehrter Fokus aus der doppelten Willenskraft${ausnahme && !ausnahme.lp ? ` (keine Lebenspunkte: ${ausnahme.quelle})` : ''}`}
+        <Knopf art="erholung" disabled={tot} title={`${regeln.ruheStunden} Stunden: Lebenspunkte aus der doppelten Konstitution, verzehrter Fokus aus der doppelten Willenskraft${ausnahme && !ausnahme.lp ? ` (keine Lebenspunkte: ${ausnahme.quelle})` : ''}`}
           onClick={() => { const e = ruhephaseBegleiter(k, angaben.art ?? 'tier', z, angaben.attribute); aendern(e.zustand, `Ruhephase${e.teile.length ? `: ${e.teile.join(', ')}` : ''}${e.hinweis ? ` – ${e.hinweis}` : ''}`, 'heal', 'Ruhe'); }}><Moon size={14} aria-hidden />Ruhephase</Knopf>
         <Knopf onClick={() => aendern({}, 'Werte zurückgesetzt (voll)', 'heal', 'voll')}><RotateCcw size={14} aria-hidden />Alles zurücksetzen</Knopf>
       </div>

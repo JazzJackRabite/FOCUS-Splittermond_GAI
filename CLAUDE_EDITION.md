@@ -2116,3 +2116,14 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
 - EP-hinzufügen-Dialog: Eingaben mit zugeordneter Beschriftung.
 - Verschnaufpause: Hinweis im Dialog, wenn ein Zustand die natürliche Heilung verhindert (Sterbend).
 - Werkzeug: „kein Merkmal …“ wird `merkmale_weg` (Rolle Kämpfer im Wesen-Baukasten verliert Feigling).
+
+## Stand 98 (14.12.2026): Entscheidungen nach der zweiten Abschlussprüfung
+
+- Archetypen: höchstens zwei Hände mit gezogenen Waffen und Schilden (`haendeBelegen`): erst die erste Nahkampfwaffe des
+  Bogens, dann der Schild, dann weitere Nahkampfwaffen, zuletzt Waffen mit Reichweite; der Rest kommt in den Rucksack.
+- Tod: Heilkunde, Heiltränke und Heilmagie wirken nicht mehr (Regelverstoß; mit Hausregeln Warnung). Nur ein Zauber mit
+  `strukturiert.belebt_wieder` hilft: Auswahl unter Heilmagie, heilt bis auf die Lebenspunkte des Pakets auf der letzten
+  Gesundheitsstufe und beendet „Tod“.
+- Begleiter: „Tod eintragen“, sobald kampfunfähig; Rast gesperrt, Heilen nur mit dem Zauber wie oben; die Leiste zeigt „tot“.
+  Gefolgsleute zeigen den Satz zum Verlust von Ressourcen aus dem GRW (`strukturiert.verlust_ressourcen`); entscheiden soll
+  die Spielleitung. Heilen beendet bei Begleitern jetzt auch die gewählten Zustände.
