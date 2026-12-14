@@ -69,6 +69,12 @@ export const WesenBaukasten: React.FC<{ k: Katalog; b: Begleiter; w: WesenBaukas
     aendern({ bausteine: [...alle, id] });
   };
   const dienste = b.dienste ?? [];
+  /** Dienst an/aus; über der Höchstzahl gesperrt (mit Hausregeln nur Warnung) */
+  const dienstUmschalten = (id: string, an: boolean) => {
+    const neu = an ? dienste.filter(x => x !== id) : [...dienste, id];
+    if (!an && aenderungGesperrt(w.hinweise, wesenBaukastenWerte(k, { ...b, dienste: neu }).hinweise)) return;
+    aendern({ dienste: neu, ...(an && b.basisdienst === id ? { basisdienst: undefined } : {}) });
+  };
 
   return (
     <div className="space-y-4">
@@ -121,7 +127,8 @@ export const WesenBaukasten: React.FC<{ k: Katalog; b: Begleiter; w: WesenBaukas
         <div className="space-y-2">
           <Titel3>Dienste</Titel3>
           <p className="text-leise">
-            Anzahl: {w.schritt5?.dienste ?? 'siehe Buch'} (derzeit Stufe {w.stufe}); nur Dienste aus den gewählten Modulen. Einer ist der Basisdienst.
+            Anzahl: {w.schritt5?.dienste ?? 'siehe Buch'} (derzeit Stufe {w.stufe}{w.diensteMax !== null ? `, also ${w.diensteMax}` : ''}); nur Dienste aus den gewählten Modulen. Einer ist der Basisdienst.
+            {w.diensteMax !== null && <> Gewählt: <span data-testid="dienste-zahl">{dienste.length}/{w.diensteMax}</span>.</>}
           </p>
           {w.dienste.length === 0 ? <p className="text-leise">Noch keine Module mit Diensten gewählt.</p> : (
             <div className="flex flex-wrap gap-2">
@@ -129,7 +136,7 @@ export const WesenBaukasten: React.FC<{ k: Katalog; b: Begleiter; w: WesenBaukas
                 const an = dienste.includes(d.id);
                 return (
                   <Knopf key={d.id} art={an ? 'sekundaer' : 'neutral'} aria-pressed={an}
-                    onClick={() => aendern({ dienste: an ? dienste.filter(x => x !== d.id) : [...dienste, d.id], ...(an && b.basisdienst === d.id ? { basisdienst: undefined } : {}) })}>
+                    onClick={() => dienstUmschalten(d.id, an)}>
                     {d.name}{b.basisdienst === d.id ? ' (Basisdienst)' : ''}
                   </Knopf>
                 );

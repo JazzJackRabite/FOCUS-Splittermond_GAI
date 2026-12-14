@@ -141,7 +141,10 @@ export function wahlenAnwenden(
     } else if (w.art === 'meisterschaft' && typeof v === 'string') {
       const e = k.get(v);
       if (e) {
-        msNeu.push(`${k.get(e.daten.fertigkeit)?.name ?? ''} (${e.name})`);
+        const msText = `${k.get(e.daten.fertigkeit)?.name ?? ''} (${e.name})`;
+        // dieselbe Meisterschaft nicht zweimal (Wahlen, feste Meisterschaften der Module oder schon im Wertekasten)
+        if (msNeu.includes(msText) || String(werte.meisterschaften ?? '').split(/,\s*/).includes(msText)) verstoss(`${e.name}: Meisterschaft schon vorhanden`, `msdoppelt:${w.schluessel}`);
+        msNeu.push(msText);
         if ((Number(e.daten.schwelle) || 1) > w.schwelle) verstoss(`${e.name}: Schwelle ${e.daten.schwelle} über der erlaubten (${w.schwelle})`, `ms:${w.schluessel}`);
         if (!werte.fertigkeiten.some(f => f.id === e.daten.fertigkeit)) verstoss(`${e.name}: ${wer[0].toUpperCase()}${wer.slice(1)} besitzt die Fertigkeit nicht`, `msf:${w.schluessel}`);
       }

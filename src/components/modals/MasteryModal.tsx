@@ -236,12 +236,16 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
     else if (canBeFreeRank && !isCreationBonus) { freiVorbelegt.current = true; setIsFree(true); }
   }, [canBeFreeRank, canBeCreationBonus, isCreationBonus]);
 
+  // nur automatisch abgewählt (Meisterschaft ohne passenden Platz): bei einer Wahl mit Platz wieder vorwählen
+  const freiAutoAus = useRef(false);
   useEffect(() => {
-    if (!canBeFreeRank && isFree) setIsFree(false);
+    if (!canBeFreeRank && isFree) { setIsFree(false); freiAutoAus.current = true; }
+    else if (canBeFreeRank && !isFree && freiAutoAus.current && !isCreationBonus) { setIsFree(true); freiAutoAus.current = false; }
     if (!canBeCreationBonus && isCreationBonus) setIsCreationBonus(false);
   }, [tier, canBeFreeRank, canBeCreationBonus]);
 
   const handleFreeChange = (checked: boolean) => {
+    freiAutoAus.current = false;
     setIsFree(checked);
     if (checked) setIsCreationBonus(false);
   };

@@ -226,8 +226,10 @@ export function alleAusruestung(k: Katalog | null = aktiverKatalog()): Ausruestu
 }
 
 /** Waffe aus den Paketen zu einem Gegenstand des Inventars: nach ID, sonst nach Name (bei gleichem Namen dieselbe Fertigkeit) */
-export function waffeImPaket(w: { id?: string; name: string; weaponSkill?: string }, k: Katalog | null = aktiverKatalog()): WeaponItem | null {
+export function waffeImPaket(w: { id?: string; name: string; weaponSkill?: string; basisId?: string }, k: Katalog | null = aktiverKatalog()): WeaponItem | null {
   const waffen = alleAusruestung(k).filter((i): i is WeaponItem => i.type === 'weapon');
+  // Relikte: Grundgegenstand aus dem Paket
+  if (w.basisId) { const b = waffen.find(i => i.id === w.basisId); if (b) return b; }
   // hergestellte Waffen tragen die Qualität im Namen („Kurzschwert (Qualität 2)“, Werkstatt): Vorlage über den Grundnamen
   const grund = w.name.replace(/\s*\(Qualität [^)]*\)\s*$/, '');
   return waffen.find(i => i.id === w.id) ?? waffen.find(i => i.name === w.name && (!w.weaponSkill || i.skill === w.weaponSkill))
@@ -245,7 +247,7 @@ export function mindestFehlbetrag(mindest: Record<string, number> | undefined, a
 }
 
 /** Mindestattribute eines Inventargegenstands aus dem Paket (Rüstung: Mindest-STÄ) */
-export function mindestattributeVon(it: { id?: string; name: string; type?: string; weaponSkill?: string; minStrength?: number }, k: Katalog | null = aktiverKatalog()): Record<string, number> | undefined {
+export function mindestattributeVon(it: { id?: string; name: string; type?: string; weaponSkill?: string; minStrength?: number; basisId?: string }, k: Katalog | null = aktiverKatalog()): Record<string, number> | undefined {
   if (it.type === 'weapon') return waffeImPaket(it, k)?.mindestattribute;
   if (it.type === 'armor') return it.minStrength ? { 'STÄ': it.minStrength } : undefined;
   if (it.type === 'shield') {
@@ -256,7 +258,7 @@ export function mindestattributeVon(it: { id?: string; name: string; type?: stri
 }
 
 /** Attribute für den Angriffswert einer Waffe (Fertigkeitspunkte + diese beiden Attribute, GRW S. 185); leer, wenn unbekannt */
-export function waffenAttribute(w: { id?: string; name: string; weaponSkill?: string }, k: Katalog | null = aktiverKatalog()): string[] {
+export function waffenAttribute(w: { id?: string; name: string; weaponSkill?: string; basisId?: string }, k: Katalog | null = aktiverKatalog()): string[] {
   return waffeImPaket(w, k)?.kampfAttribute ?? [];
 }
 

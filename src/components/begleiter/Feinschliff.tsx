@@ -35,7 +35,9 @@ export const Feinschliff: React.FC<{ k: Katalog; b: Begleiter; wahlen: GolemWahl
                   const braucht = meisterschaftBraucht(k, m.id);
                   const gewaehlt = new Set(Object.entries(fs).filter(([s2]) => s2 !== w.schluessel).map(([, x]) => x).filter((x): x is string => typeof x === 'string'));
                   const fehlt = !!braucht && !gewaehlt.has(braucht.id);
-                  return <option key={m.id} value={m.id} disabled={fehlt}>{m.name} (S{m.schwelle}){fehlt ? ` – setzt ${braucht!.text} voraus` : ''}</option>;
+                  // dieselbe Meisterschaft nur einmal
+                  const doppelt = gewaehlt.has(m.id);
+                  return <option key={m.id} value={m.id} disabled={fehlt || doppelt}>{m.name} (S{m.schwelle}){doppelt ? ' – bereits gewählt' : fehlt ? ` – setzt ${braucht!.text} voraus` : ''}</option>;
                 })}</optgroup>
               ))}
             </Auswahl>

@@ -78,8 +78,17 @@ export function hoechsteQualitaet(meisterschaftsIds: string[], k: Katalog | null
 
 export type VerbesserungsWahl = Partial<Record<VerbesserungsFeld, number>>;
 
+/**
+ * Höchste Stufenzahl einer Verbesserung; „maximal auf die Hälfte“ (Last) hängt am Grundwert des Gegenstands:
+ * übrig bleibt die Hälfte, kaufmännisch gerundet (GRW S. 11), also höchstens floor(Last/2) Stufen.
+ */
+export function verbesserungHoechstens(v: Verbesserung, grundLast?: number): number | undefined {
+  if (v.hoechstens_haelfte && grundLast !== undefined) return Math.max(0, Math.floor(grundLast / 2));
+  return v.hoechstens;
+}
+
 /** Qualitätsstufen einer Auswahl von Verbesserungen und Verstöße gegen die Höchstwerte */
-export function qualitaetAus(wahl: VerbesserungsWahl, k: Katalog | null = aktiverKatalog()): { qualitaet: number; fehler: string[] } {
+export function qualitaetAus(wahl: VerbesserungsWahl, k: Katalog | null = aktiverKatalog(), grundLast?: number): { qualitaet: number; fehler: string[] } {
   const r = qualitaetsRegeln(k);
   if (!r) return { qualitaet: 0, fehler: [] };
   let q = 0; const fehler: string[] = [];
@@ -87,7 +96,8 @@ export function qualitaetAus(wahl: VerbesserungsWahl, k: Katalog | null = aktive
     const n = wahl[v.feld] ?? 0;
     if (n <= 0) continue;
     q += n * v.kosten;
-    if (v.hoechstens !== undefined && n > v.hoechstens) fehler.push(`${v.name}: höchstens ${v.hoechstens}`);
+    const max = verbesserungHoechstens(v, grundLast);
+    if (max !== undefined && n > max) fehler.push(`${v.name}: höchstens ${max}`);
   }
   return { qualitaet: q, fehler };
 }

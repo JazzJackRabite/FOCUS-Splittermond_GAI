@@ -452,11 +452,12 @@ export function reliktAlsInventar(relikt: Relikt, bausteine: BausteinInfo[], bas
     equipped: alt?.equipped ?? false,
     source: basis?.source ?? 'Eigen',
     page: typeof basis?.page === 'number' && basis.page ? basis.page : undefined,
+    ...(basis?.id ? { basisId: basis.id } : {}),
   };
 }
 
 /** Spielwerte, die ein Relikt am Inventareintrag festlegt */
-const RELIKT_WERTFELDER = ['damage', 'wgs', 'sr', 'handicap', 'tickModifier', 'weight', 'hardness', 'attributes', 'type'] as const;
+const RELIKT_WERTFELDER = ['damage', 'wgs', 'sr', 'handicap', 'tickModifier', 'weight', 'hardness', 'attributes', 'type', 'basisId'] as const;
 
 /**
  * Inventareinträge von Relikten, deren Spielwerte nicht mehr zu den Regeln passen (z. B. vor Stand 21 gebaut oder

@@ -84,6 +84,15 @@ export function feinschliffBeschwoerbar(k: Katalog, stufe: number): { schwelle: 
   return { schwelle: zeile?.schwelle ?? null, grad: zeile?.grad ?? null, dienste: s?.dienste_anzahl ?? null };
 }
 
+/**
+ * Höchstzahl der Dienste eines gebauten Wesens (Die Magie: so viele, wie die halbe Stufe des Merkmals Beschwörbares Wesen beträgt;
+ * Paketfeld `dienste_anzahl_bezug`), kaufmännisch gerundet (GRW S. 11). null: Paket ohne das Feld.
+ */
+export function diensteHoechstens(k: Katalog, stufe: number): number | null {
+  const r = Object.values(k.eintraege).find(e => e.typ === 'regel' && e.daten.strukturiert?.dienste_anzahl_bezug);
+  return r?.daten.strukturiert.dienste_anzahl_bezug === 'halbe_stufe' ? Math.trunc(stufe / 2 + 0.5) : null;
+}
+
 /** Regeln zum Zusammenführen doppelter Merkmale (Feinschliff des Baukastens): Die Magie S. 196, Bestienmeister S. 59 */
 const MERKMAL_REGEL: Record<BaukastenArt, string> = {
   beschwoerbar: 'magie:regel:regeln:baukasten-fuer-beschwoerbare-wesen-merkmale',
@@ -143,6 +152,8 @@ export interface WesenBaukastenWerte {
   wahlen: GolemWahl[];
   /** höchste Schwelle und höchster Zaubergrad im Feinschliff (beschwörbare Wesen) */
   schritt5: { schwelle: number | null; grad: number | null; dienste: string | null } | null;
+  /** Höchstzahl der Dienste (beschwörbare Wesen; null: Paket ohne Angabe) */
+  diensteMax: number | null;
   /** Punkte Verbesserter Angriff (Rolle, Korpus-Bonus) und die Käufe */
   verbesserteAngriffe: { punkte: number; verbraucht: number; kaeufe: VaKauf[] } | null;
   hinweise: { text: string; schluessel: string; mass: number }[];
@@ -168,7 +179,7 @@ export function wesenBaukastenWerte(k: Katalog, b: Begleiter): WesenBaukastenWer
   const art = baukastenArt(basis);
   const gewaehlt = (b.bausteine ?? []).map(i => k.get(i)).filter((e): e is Eintrag => !!e && (e.typ === MODUL_TYP || e.typ === ROLLE_TYP));
   const hinweise: WesenBaukastenWerte['hinweise'] = [];
-  if (!basis || !art) return { basis, art, stufe: 0, posten: [], ohneZahl: [], gewaehlt, werte: null, dienste: [], feinschliff: [], wahlen: [], schritt5: null, verbesserteAngriffe: null, hinweise };
+  if (!basis || !art) return { basis, art, stufe: 0, posten: [], ohneZahl: [], gewaehlt, werte: null, dienste: [], feinschliff: [], wahlen: [], schritt5: null, diensteMax: null, verbesserteAngriffe: null, hinweise };
 
   const posten = [{ text: basis.name, wert: grundstufe(basis, art) }];
   const ohneZahl: Eintrag[] = [];
@@ -239,8 +250,13 @@ export function wesenBaukastenWerte(k: Katalog, b: Begleiter): WesenBaukastenWer
   const dienste = new Map<string, string>();
   for (const e of gewaehlt) for (const d of e.daten.moegliche_dienste ?? []) if (d.id) dienste.set(d.id, k.get(d.id)?.name ?? d.dienst ?? d.id);
 
+  const diensteMax = art === 'beschwoerbar' ? diensteHoechstens(k, stufe) : null;
+  const nDienste = (b.dienste ?? []).length;
+  if (diensteMax !== null && nDienste > diensteMax)
+    hinweise.push({ text: `${nDienste} Dienste gewählt, erlaubt sind ${diensteMax} (halbe Stufe des Merkmals Beschwörbares Wesen)`, schluessel: 'dienste:anzahl', mass: nDienste - diensteMax });
+
   return {
-    basis, art, stufe, posten, ohneZahl, gewaehlt, werte,
+    basis, art, stufe, posten, ohneZahl, gewaehlt, werte, diensteMax,
     dienste: [...dienste].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, 'de')),
     feinschliff, wahlen, schritt5, verbesserteAngriffe: va, hinweise,
   };

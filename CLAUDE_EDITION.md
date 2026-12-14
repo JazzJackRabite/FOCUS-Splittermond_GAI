@@ -2093,3 +2093,17 @@ Tests: stand94.test.tsx (+2).
 - Hinweis: Der Bogen von Eshi lässt eine freie Meisterschaft (Alchemie, 6 Punkte) und einen freien Zauber (Stärkungsmagie
   Grad 1) offen; der Editor zeigt sie als offen an.
 Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
+
+## Stand 96 (14.12.2026): Abschlussprüfung mit einem Charakter von 5000 EP
+
+- Aufbau: Heldengrad 4, rund 200 Meisterschaften, Zauber bis Grad 5, Ressourcen auf 6, hergestellte Waffe und Rüstung der
+  Qualität 6, Strukturgeber, Relikt mit 6 Punkten. Abenteuer: Proben gegen 40+, Kämpfe gegen VTD 40/RS 8, Tod, Wiederbelebung
+  über Heilmagie, Heiltränke, Ruhephasen; Gefolgsmann, beschworenes Wesen (Katalog und Baukasten) und Golem kämpfen und fallen.
+- Meisterschaft kaufen: „Gratis-Slot nutzen“ wird wieder angehakt, wenn ein Stufenwechsel ihn nur vorübergehend ausgeschaltet hat.
+- Werkstatt: Last höchstens auf die Hälfte senken, Grenze aus dem Grundwert (`verbesserungHoechstens`); Strukturgeber
+  behält die Werte des Trägers (Rüstung bleibt Rüstung); Fokus je Probe der Herstellung wird abgezogen.
+- Relikte tragen `basisId`: Angriffswert und Mindestattribute über den Grundgegenstand, auch bei eigenem Namen.
+- Kampf: höchstens zwei Hände (gezogene Waffen, zweihändige doppelt, Schild); sonst Regelverstoß.
+- Feinschliff (Golem, Wesen-Baukasten): dieselbe Meisterschaft nur einmal (Option gesperrt, sonst Hinweis).
+- Wesen-Baukasten: höchstens so viele Dienste wie die halbe Stufe des Merkmals Beschwörbares Wesen, kaufmännisch gerundet;
+  Paketfeld `dienste_anzahl_bezug` (begleiter_regeln.json), Anzeige „Gewählt: n/max“.

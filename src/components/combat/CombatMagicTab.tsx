@@ -101,6 +101,8 @@ const QuickSpellCard: React.FC<QuickSpellCardProps> = ({ spell, session }) => {
 export const CombatMagicTab: React.FC = () => {
   const { state, dispatch, calc } = useCharacter();
   const { katalog } = useRegelwerk();
+  /** belegte Hände: gezogene Waffen (zweihändige doppelt) und angelegte Schilde */
+  const haendeBelegt = () => (state.inventory ?? []).reduce((n, i) => n + (!i.equipped ? 0 : i.type === 'shield' ? 1 : i.type === 'weapon' ? (istZweihaendig(i.attributes, katalog) ? 2 : 1) : 0), 0);
   // Zauberverankerungen in Relikten im Besitz (GRW S. 255: Probe auf Arkane Kunde, Relikt in der Hand)
   const zauberAusRelikten = useMemo(
     () => reliktZauber(katalog, state.relikte ?? [], state.inventory ?? [], bausteineAktiv(katalog)),
@@ -524,6 +526,9 @@ export const CombatMagicTab: React.FC = () => {
                           // Zweihändige Waffe und Schild schließen sich aus (GRW S. 171)
                           if (!w.equipped && zweihaendig && inventory.some((i) => i.type === 'shield' && i.equipped)
                             && regelverstoss(`${w.name} ist zweihändig: erst den Schild ablegen (${sonderlagen(katalog).quellen.zweihaendig}).`)) return;
+                          // höchstens zwei Hände: gezogene Waffen (zweihändig zählt doppelt) und Schild
+                          if (!w.equipped && haendeBelegt() + (zweihaendig ? 2 : 1) > 2
+                            && regelverstoss(`Beide Hände sind belegt: erst eine Waffe wegstecken oder den Schild ablegen (${sonderlagen(katalog).quellen.zweihaendig}).`)) return;
                           dispatch({ type: 'TOGGLE_EQUIP_ITEM', payload: { id: w.id } });
                         }} title={w.equipped ? 'Waffe wegstecken (in Rucksack)' : 'Waffe ziehen / ausrüsten'} className="text-xs whitespace-nowrap font-medium">
                           {w.equipped ? 'Wegstecken' : 'Ziehen'}
@@ -829,6 +834,8 @@ export const CombatMagicTab: React.FC = () => {
                           // Schild nicht zu einer gezogenen zweihändigen Waffe (GRW S. 171)
                           const zh = a.type === 'shield' && !a.equipped ? inventory.find((i) => i.type === 'weapon' && i.equipped && istZweihaendig(i.attributes, katalog)) : undefined;
                           if (zh && regelverstoss(`${zh.name} ist zweihändig: kein Schild dazu (${sonderlagen(katalog).quellen.zweihaendig}).`)) return;
+                          if (a.type === 'shield' && !a.equipped && haendeBelegt() + 1 > 2
+                            && regelverstoss(`Beide Hände sind belegt: erst eine Waffe wegstecken (${sonderlagen(katalog).quellen.zweihaendig}).`)) return;
                           dispatch({ type: 'TOGGLE_EQUIP_ITEM', payload: { id: a.id } });
                         }} className="text-xs font-bold whitespace-nowrap">
                           {a.equipped ? 'Ablegen' : 'Anlegen'}

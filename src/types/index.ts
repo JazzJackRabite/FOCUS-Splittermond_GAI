@@ -259,6 +259,8 @@ export interface InventoryItem {
   /** Gegenstandsqualität (GRW S. 142–143) mit den gewählten Verbesserungen */
   qualitaet?: number;
   verbesserungen?: string[];
+  /** ID des Grundgegenstands im Paket (Relikte): Angriffsattribute und Mindestattribute kommen von dort */
+  basisId?: string;
   /** Strukturgeber, dauerhaft oder einmalig (GRW S. 254–255): Widerstandsbonus und verankerte Zauber */
   artefakt?: { art: 'strukturgeber' | 'einmalig'; qualitaet: number; gw?: number; kw?: number; zauber?: { id: string; grad: number }[] };
   /** Startausrüstung (GRW S. 26): Grundausstattung, Handwerkszeug (Höchstwert insgesamt) oder die freie Waffe */

@@ -20,7 +20,7 @@ import { bezahlen, geldInTelare, preisInTelare, telareText } from '../../regelwe
 import {
   alchemieRegeln, alchemikumPreis, ausruestungsHerstellung, magieschulenMitPunkten, alchemikumQualitaet, artefaktProjekt, artefaktQualitaet, artefaktRegeln, artefaktAnteile, artefaktVoraussetzungen, artefaktZeit, einschaetzenRegeln, handwerkQuelle,
   herstellRegeln, herstellMeisterschaften, improvisiertRegeln, qualitaetsRegeln, zeitraumJeProbe, komplexitaet, kraeuterErgebnis, kraeuterRegeln, kraeuterSchwierigkeit, materialkosten, nahrungErgebnis, nahrungRegeln,
-  objektRegeln, objektTreffer, objektZustand, preisMitQualitaet, projektFortschritt, qualitaetAus, reparierenRegeln, einmaligPreis, strukturgeberPreis,
+  objektRegeln, objektTreffer, objektZustand, preisMitQualitaet, projektFortschritt, qualitaetAus, verbesserungHoechstens, reparierenRegeln, einmaligPreis, strukturgeberPreis,
   beschreibungAngleichen, verbesserterGegenstand, verbesserungenFuer, verfuegbarkeitMitQualitaet, zutatenRegeln, type Fortschritt, type VerbesserungsWahl,
 } from '../../regelwerk/handwerk';
 
@@ -109,7 +109,7 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [wunder, setWunder] = useState(false);
   const hausregeln = useHausregeln();
   const hm = herstellMeisterschaften(handwerk, meisterIds);
-  const { qualitaet: qPos, fehler: qFehler } = qualitaetAus(neg > 0 ? {} : wahl);
+  const { qualitaet: qPos, fehler: qFehler } = qualitaetAus(neg > 0 ? {} : wahl, undefined, vorlage?.item.weight);
   // Negative Qualität (GRW S. 142): erleichtert die Herstellung; nicht mit Verbesserungen kombinierbar
   const q = neg > 0 ? -neg : qPos;
   // Qualitätsgrenze nach Geselle/Fachmann/Meister (GRW S. 111–112), höchstens die Höchstqualität der Regel
@@ -189,9 +189,13 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       return { id, grad: sp?.grade ?? 0 };
     });
     const name = aArt === 'einmalig' ? `${atr.namen.einmalig}: ${zauber[0] ?? ''}` : `${traegerItem?.name ?? 'Strukturgeber'} (Strukturgeber ${atQ.qualitaet})`;
-    const ergebnis: InventoryItem = { id: generateId(), name, type: 'gear', category: 'Magischer Gegenstand', quantity: 1, price: atPreis !== null ? telareText(atPreis) : '', source: 'Eigen',
+    // Strukturgeber: der Träger behält seine Werte (Rüstung, Waffe …) und wird zum Artefakt
+    const traegerWerte: Partial<InventoryItem> = aArt === 'strukturgeber' && traegerItem
+      ? (({ id: _i, equipped: _e, quantity: _q, desc: _d, price: _p, ...rest }) => rest)(traegerItem) : {};
+    const ergebnis: InventoryItem = { id: generateId(), type: 'gear', category: 'Magischer Gegenstand', ...traegerWerte, name, quantity: 1, price: atPreis !== null ? telareText(atPreis) : '', source: 'Eigen',
       artefakt: { art: aArt, qualitaet: atQ.qualitaet, ...(aArt === 'strukturgeber' && gw ? { gw } : {}), ...(aArt === 'strukturgeber' && kw ? { kw } : {}), ...(zz.length ? { zauber: zz } : {}) },
-      desc: [gw && aArt === 'strukturgeber' ? `Geistiger Widerstand +${gw}` : '', kw && aArt === 'strukturgeber' ? `Körperlicher Widerstand +${kw}` : '', zz.length ? `Zauber: ${zauber.join(', ')} (auslösen mit ${atr.ausloesen})` : ''].filter(Boolean).join('\n') };
+      desc: [gw && aArt === 'strukturgeber' ? `Geistiger Widerstand +${gw}` : '', kw && aArt === 'strukturgeber' ? `Körperlicher Widerstand +${kw}` : '', zz.length ? `Zauber: ${zauber.join(', ')} (auslösen mit ${atr.ausloesen})` : '',
+        aArt === 'strukturgeber' ? traegerItem?.desc ?? '' : ''].filter(Boolean).join('\n') };
     if (!neuesProjekt({ fertigkeit: atAnteile[0]?.fertigkeiten.find((f) => magieschulen.includes(f)) ?? (schule || magieschulen[0] || ''), schwierigkeit: atProjekt.schwierigkeit, zielFp: atProjekt.zielFp,
       ...(atZeit ? { zeitraum: atZeit } : {}),
       projekt: { art: 'artefakt', qualitaet: atQ.qualitaet, name, ergebnis, ...(atPreis !== null ? { materialTelare: Math.ceil(atPreis / (atr.herstellung.material_teiler ?? 3)) } : {}),
@@ -250,7 +254,8 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       {projekte.length > 0 && ['herstellen', 'alchemie', 'artefakt', 'natur'].includes(reiter) && (
         <div className="space-y-2 mb-4" data-testid="projekte">
           {projekte.map((p) => <ProjektKarte key={p.id} p={p} alle={projekte} setze={setzeProjekte} protokoll={protokoll}
-            fertig={(it) => dispatch({ type: 'ADD_INVENTORY_ITEM', payload: { ...it, id: generateId() } })} />)}
+            fertig={(it) => dispatch({ type: 'ADD_INVENTORY_ITEM', payload: { ...it, id: generateId() } })}
+            fokus={(n) => dispatch({ type: 'PLAY_SPEND_FOCUS', payload: { kind: 'exhausted', amount: n } })} />)}
         </div>
       )}
 
@@ -297,7 +302,7 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 {verbesserungenFuer(vorlage.item.type).map((v) => (
                   <div key={v.feld} className="flex items-center justify-between gap-2">
                     <span className="text-xs">{v.name} <span className="text-leise">({v.kosten} je Stufe)</span></span>
-                    <Zahl wert={wahl[v.feld] ?? 0} setze={(n) => setWahl({ ...wahl, [v.feld]: n })} max={v.hoechstens ?? 9} testid={`verb-${v.feld}`} name={v.name} />
+                    <Zahl wert={wahl[v.feld] ?? 0} setze={(n) => setWahl({ ...wahl, [v.feld]: n })} max={verbesserungHoechstens(v, vorlage.item.weight) ?? 9} testid={`verb-${v.feld}`} name={v.name} />
                   </div>
                 ))}
               </div>}
@@ -515,14 +520,21 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 };
 
 /** Laufendes Projekt: Probe würfeln, Fortschritt eintragen, fertigstellen */
-const ProjektKarte: React.FC<{ p: ErweiterteProbe; alle: ErweiterteProbe[]; setze: (l: ErweiterteProbe[]) => void; protokoll: (t: string, d?: string) => void; fertig: (it: InventoryItem) => void }> = ({ p, alle, setze, protokoll, fertig }) => {
+const ProjektKarte: React.FC<{ p: ErweiterteProbe; alle: ErweiterteProbe[]; setze: (l: ErweiterteProbe[]) => void; protokoll: (t: string, d?: string) => void; fertig: (it: InventoryItem) => void;
+  /** Fokus erschöpfen (Strukturgeber: Kosten je Probe; knapp misslungen: Zusatzkosten, GRW S. 254–255) */
+  fokus?: (n: number) => void }> = ({ p, alle, setze, protokoll, fertig, fokus }) => {
   const [erg, setErg] = useState<ProbenErgebnis | null>(null);
   const [patzer, setPatzer] = useState<PatzerErgebnis | null>(null);
   const zauberTabelle = useMemo(() => zauberPatzertabelle(), []);
   const pr = p.projekt!;
   const regeln = pr.art === 'artefakt' ? artefaktProjekt(pr.qualitaet) : pr.art === 'zutaten' ? zutatenRegeln(pr.qualitaet) : herstellRegeln(pr.qualitaet);
   const f: Fortschritt | null = erg && regeln ? projektFortschritt(regeln.verlauf, erg, pr.qualitaet) : null;
-  const aendern = (x: Partial<ErweiterteProbe>, text: string) => { setze(alle.map((y) => (y.id === p.id ? { ...y, ...x } : y))); protokoll(`${pr.name}: ${text}`); setErg(null); };
+  const aendern = (x: Partial<ErweiterteProbe>, text: string, zusatzFokus = 0) => {
+    // jede Probe eines Strukturgebers kostet Fokus (GRW S. 254–255); knapp misslungen erschöpft zusätzlich
+    const fo = (x.proben !== undefined && x.proben > p.proben ? pr.fokusJeProbe ?? 0 : 0) + zusatzFokus;
+    if (fo > 0) fokus?.(fo);
+    setze(alle.map((y) => (y.id === p.id ? { ...y, ...x } : y))); protokoll(`${pr.name}: ${text}${fo > 0 ? ` (${fo} Fokus erschöpft)` : ''}`); setErg(null);
+  };
   const geschafft = p.fp >= p.zielFp;
   return (
     <div className="rounded-knopf border border-rahmen p-2 space-y-1 text-sm" data-testid="projekt">
@@ -560,7 +572,7 @@ const ProjektKarte: React.FC<{ p: ErweiterteProbe; alle: ErweiterteProbe[]; setz
               </span>
             : f.knapp
               ? <span className="flex flex-wrap gap-2">
-                  <Knopf eng className="text-xs" data-testid="projekt-knapp" onClick={() => aendern({ fp: p.fp + f.knapp!.fp, proben: p.proben + 1 }, f.knapp!.materialL !== undefined ? `knapp, ${f.knapp!.materialL} L Material` : f.knapp!.fokus !== undefined ? `knapp, ${f.knapp!.fokus} Fokus erschöpft` : 'knapp, Werkzeug beschädigt')}>
+                  <Knopf eng className="text-xs" data-testid="projekt-knapp" onClick={() => aendern({ fp: p.fp + f.knapp!.fp, proben: p.proben + 1 }, f.knapp!.materialL !== undefined ? `knapp, ${f.knapp!.materialL} L Material` : f.knapp!.fokus !== undefined ? 'knapp' : 'knapp, Werkzeug beschädigt', f.knapp!.fokus ?? 0)}>
                     +{f.knapp.fp} FP {f.knapp.materialL !== undefined ? `für ${f.knapp.materialL} L Material` : f.knapp.fokus !== undefined ? `für ${f.knapp.fokus} erschöpften Fokus` : `(Werkzeug Haltbarkeit ${f.knapp.haltbarkeit})`}
                   </Knopf>
                   {(f.knapp.materialL !== undefined || f.knapp.fokus !== undefined) && <Knopf eng className="text-xs" onClick={() => aendern({ proben: p.proben + 1 }, 'knapp misslungen')}>ohne</Knopf>}
