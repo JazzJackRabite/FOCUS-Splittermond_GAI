@@ -7,6 +7,8 @@ import type { MasteryEntry as DbMasteryEntry } from '../../types/regeldaten';
 import { validateFreeMasteryAssignment } from '../../utils/validation';
 import { getMasteryDescription, getResolvedMasteries } from '../../utils/gameResourceManager';
 import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
+import { schwerpunktVoraussetzung } from '../../regelwerk/handwerk';
+import { aktiverKatalog } from '../../regelwerk/bruecke';
 import {
   checkMasteryPrerequisites,
   getMasteryTier,
@@ -32,6 +34,7 @@ interface MasteryModalProps {
     isCreationBonus: boolean,
     source: string,
     userNote: string,
+    schwerpunkt?: string,
   ) => void;
   existingMasteries: Mastery[];
   allCharacterMasteries?: Array<Mastery | string>;
@@ -76,6 +79,8 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
   const [userNote, setUserNote] = useState('');
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [schwerpunktName, setSchwerpunktName] = useState('');
+  // Meisterschaft für einen bestimmten Schwerpunkt (Paket: je_schwerpunkt, z. B. Geselle, Fachmann, Meister)
+  const [msSchwerpunkt, setMsSchwerpunkt] = useState('');
 
   // Maximum tier theoretically reachable based on skill value
   const maxTier =
@@ -161,7 +166,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
     for (const m of filteredMasteries) {
       const c = masteryCheckMap.get(m.name);
       if (!c || !c.thresholdMet) continue;
-      const taken = existingMasteries.some((em) => em.name === m.name) && !m.mehrfach;
+      const taken = existingMasteries.some((em) => em.name === m.name) && !m.mehrfach && !m.jeSchwerpunkt;
       if (taken) continue;
       const t = c.tier;
       proSchwelle.set(t, (proSchwelle.get(t) ?? true) && !c.prerequisitesMet);
@@ -178,7 +183,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
     return filteredMasteries.filter((m) => {
       const check = masteryCheckMap.get(m.name);
       const isTaken = existingMasteries.some((em) => em.name === m.name);
-      const isRepeatable = !!m.mehrfach;
+      const isRepeatable = !!m.mehrfach || !!m.jeSchwerpunkt;
 
       if (onlyAvailable) {
         if (isTaken && !isRepeatable) return false;
@@ -197,6 +202,21 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
     if (selectedName === 'custom') return undefined;
     return filteredMasteries.find((m) => m.name === selectedName);
   }, [filteredMasteries, selectedName]);
+
+  // Schwerpunkt der Meisterschaft: Pflicht bei je_schwerpunkt; Voraussetzung „im jeweiligen Schwerpunkt“ im selben Schwerpunkt
+  const msSp = msSchwerpunkt.trim();
+  const brauchtSp = !!selectedEntry?.jeSchwerpunkt;
+  const spVorId = brauchtSp ? schwerpunktVoraussetzung(selectedEntry?.id) : null;
+  const spVorName = spVorId ? (katalog ?? aktiverKatalog())?.get(spVorId)?.name ?? null : null;
+  const spVorhanden = spVorName ? existingMasteries.filter((m) => m.name.replace(/ \(S\d\)$/, '') === spVorName) : [];
+  // Schwerpunkte, in denen die Voraussetzung erfüllt ist (ohne eingetragenen Schwerpunkt: ältere Charaktere, gilt überall)
+  const spErlaubt = spVorhanden.some((m) => !m.schwerpunkt) ? null : spVorhanden.map((m) => m.schwerpunkt!).filter(Boolean);
+  const spFehler = !brauchtSp ? null
+    : !msSp ? 'Schwerpunkt wählen'
+    : existingMasteries.some((m) => m.name === selectedName && !m.schwerpunkt) ? `${selectedName} ist ohne Schwerpunkt vorhanden: dort zuerst den Schwerpunkt eintragen`
+    : existingMasteries.some((m) => m.name === selectedName && m.schwerpunkt === msSp) ? `${selectedName} im Schwerpunkt ${msSp} ist schon vorhanden`
+    : spVorName && spErlaubt && !spErlaubt.includes(msSp) ? `Voraussetzung: ${spVorName} im Schwerpunkt ${msSp}` : null;
+  const spListe = useMemo(() => schwerpunktAuswahl(skillName)?.vorschlaege ?? [], [skillName, katalog]);
 
   // Validation result of the currently selected mastery
   const currentValidation = useMemo((): PrerequisiteCheckResult | null => {
@@ -265,7 +285,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
     if (!exists) {
       const available = searchedMasteries.find((m) => {
         const isTaken = existingMasteries.some((em) => em.name === m.name);
-        const isRepeatable = !!m.mehrfach;
+        const isRepeatable = !!m.mehrfach || !!m.jeSchwerpunkt;
         const check = masteryCheckMap.get(m.name);
         return (!isTaken || isRepeatable) && check?.canLearn;
       });
@@ -292,7 +312,8 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
     : isCustom
     ? !customName.trim() || (!(currentValidation?.canLearn ?? true) && !hausregeln)
     : !selectedName ||
-      (existingMasteries.some((m) => m.name === selectedName) && !selectedEntry?.mehrfach) ||
+      (existingMasteries.some((m) => m.name === selectedName) && !selectedEntry?.mehrfach && !brauchtSp) ||
+      (!!spFehler && (!hausregeln || !msSp)) ||
       (currentValidation ? !currentValidation.canLearn && !hausregeln && !(isFree && freiTrotzVoraussetzung(selectedName)) : false);
 
   const handleAdd = () => {
@@ -310,7 +331,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
     const desc = entry?.desc;
     const source = isCustom ? (customSource || 'Eigen') : (entry?.source || 'GRW');
 
-    onAdd(finalName, tier, isFree, cost, page, desc, isCreationBonus, source, userNote);
+    onAdd(finalName, tier, isFree, cost, page, desc, isCreationBonus, source, userNote, brauchtSp ? msSp : undefined);
     onClose();
   };
 
@@ -394,7 +415,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
             >
               {searchedMasteries.map((m) => {
                 const isTaken = existingMasteries.some((em) => em.name === m.name);
-                const isRepeatable = !!m.mehrfach;
+                const isRepeatable = !!m.mehrfach || !!m.jeSchwerpunkt;
                 const check = masteryCheckMap.get(m.name);
                 const isTierTooHigh = check ? !check.thresholdMet : false;
                 const isMissingPrereqs = check ? !check.prerequisitesMet : false;
@@ -452,6 +473,23 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
                   {spZuOft ? (hausregeln ? ' Hausregel: trotzdem wählbar.' : ' Derselbe Schwerpunkt erst wieder im nächsten Heldengrad.') : ''}
                 </p>
               )}
+            </div>
+          )}
+
+          {brauchtSp && (
+            <div className="space-y-2 bg-seite p-3 rounded-knopf border border-gold" data-testid="meisterschaft-schwerpunkt">
+              <label className="block text-[11px] uppercase text-gold font-bold" htmlFor={`${titelId}-mssp`}>Schwerpunkt der Meisterschaft *</label>
+              <input id={`${titelId}-mssp`} type="text" list={`${titelId}-mssp-liste`} value={msSchwerpunkt}
+                onChange={(e) => setMsSchwerpunkt(e.target.value)}
+                className="w-full p-2 border border-rahmen rounded-knopf bg-seite text-schrift text-xs" placeholder="aus der Liste wählen oder selbst benennen" />
+              <datalist id={`${titelId}-mssp-liste`}>{spListe.map((v) => <option key={v} value={v} />)}</datalist>
+              <div className="flex flex-wrap gap-1">
+                {(spErlaubt ?? spListe).map((v) => (
+                  <Wahlknopf key={v} mittig gewaehlt={msSp === v} className="text-[11px]" onClick={() => setMsSchwerpunkt(v)}>{v}</Wahlknopf>
+                ))}
+              </div>
+              <p className="text-[11px] text-leise">Die Meisterschaft gilt nur in diesem Schwerpunkt und kann für weitere Schwerpunkte erneut gewählt werden.</p>
+              {spFehler && msSp && <p className="text-[11px] text-schrift font-bold" data-testid="meisterschaft-schwerpunkt-fehler">{spFehler}{hausregeln ? ' (Hausregel: trotzdem wählbar)' : ''}</p>}
             </div>
           )}
 

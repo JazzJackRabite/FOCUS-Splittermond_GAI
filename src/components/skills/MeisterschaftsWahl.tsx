@@ -6,12 +6,29 @@ import React, { useContext } from 'react';
 import { CharacterContext } from '../../context/CharacterContext';
 import { aktiverKatalog, meisterschaftId } from '../../regelwerk/bruecke';
 import { meisterschaftsWahl } from '../../regelwerk/meisterschaftseinsatz';
+import { jeSchwerpunkt } from '../../regelwerk/handwerk';
+import { schwerpunktAuswahl } from '../../regelwerk/grwListen';
 import type { Mastery } from '../../types';
 
 export const MeisterschaftsWahl: React.FC<{ m: Mastery; skill: string; vergeben: string[] }> = ({ m, skill, vergeben }) => {
   const ctx = useContext(CharacterContext);
   const k = aktiverKatalog();
-  const w = k ? meisterschaftsWahl(meisterschaftId(k, m.name, skill)) : null;
+  const id = k ? meisterschaftId(k, m.name, skill) : undefined;
+  const w = k ? meisterschaftsWahl(id) : null;
+  const feldSp = 'bg-erhoeht border border-rahmen rounded-knopf px-2 py-1 text-xs text-schrift min-h-9';
+  // Meisterschaft für einen bestimmten Schwerpunkt (Geselle, Fachmann, Meister …): Schwerpunkt nachtragen oder ändern
+  if (ctx && !w && jeSchwerpunkt(id, k)) {
+    const liste = schwerpunktAuswahl(skill, k)?.vorschlaege ?? [];
+    const listId = `sp-${m.id}`;
+    return (
+      <>
+        <input className={`${feldSp}${m.schwerpunkt ? '' : ' border-gold'}`} aria-label={`${m.name}: Schwerpunkt`} placeholder="Schwerpunkt wählen" list={listId}
+          data-testid="meisterschaft-schwerpunkt-feld" value={m.schwerpunkt ?? ''}
+          onChange={(e) => ctx.dispatch({ type: 'SET_MASTERY_SCHWERPUNKT', payload: { skill, id: m.id, schwerpunkt: e.target.value } })} />
+        <datalist id={listId}>{liste.map((v) => <option key={v} value={v} />)}</datalist>
+      </>
+    );
+  }
   if (!ctx || !w) return null;
   const setze = (note: string) => ctx.dispatch({ type: 'SET_MASTERY_NOTE', payload: { skill, id: m.id, note } });
   const feld = 'bg-erhoeht border border-rahmen rounded-knopf px-2 py-1 text-xs text-schrift min-h-9';

@@ -33,6 +33,8 @@ export interface Mastery {
   desc?: string;
   skill?: string;
   userNote?: string; // Freitext-Notiz des Benutzers
+  /** Schwerpunkt, für den die Meisterschaft gewählt wurde (Paket: `je_schwerpunkt`, z. B. Geselle) */
+  schwerpunkt?: string;
 }
 
 export interface Spell {
@@ -474,6 +476,7 @@ export type CharacterAction =
   | { type: 'ADD_MASTERY'; payload: { skill: string; mastery: Mastery } }
   | { type: 'REMOVE_MASTERY_BY_ID'; payload: { skill: string; id: string } }
   | { type: 'SET_MASTERY_NOTE'; payload: { skill: string; id: string; note: string } }
+  | { type: 'SET_MASTERY_SCHWERPUNKT'; payload: { skill: string; id: string; schwerpunkt: string } }
   | { type: 'REMOVE_MASTERY_BY_IDX'; payload: { skill: string; idx: number } }
   | { type: 'ADD_SPELL'; payload: Spell }
   | { type: 'REMOVE_SPELL_BY_IDX'; payload: number }

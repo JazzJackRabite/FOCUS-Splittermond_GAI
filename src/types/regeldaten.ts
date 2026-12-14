@@ -52,6 +52,8 @@ export interface MasteryEntry {
   id?: string;
   /** mehrfach wählbar (Paket: `mehrfach_waehlbar`) */
   mehrfach?: boolean;
+  /** für einen bestimmten Schwerpunkt zu wählen (Paket: `je_schwerpunkt`) */
+  jeSchwerpunkt?: boolean;
 }
 
 export interface StrengthData {

@@ -2127,3 +2127,15 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
 - Begleiter: „Tod eintragen“, sobald kampfunfähig; Rast gesperrt, Heilen nur mit dem Zauber wie oben; die Leiste zeigt „tot“.
   Gefolgsleute zeigen den Satz zum Verlust von Ressourcen aus dem GRW (`strukturiert.verlust_ressourcen`); entscheiden soll
   die Spielleitung. Heilen beendet bei Begleitern jetzt auch die gewählten Zustände.
+
+## Stand 99 (14.12.2026): Meisterschaften je Schwerpunkt, Werte der beschwörbaren Wesen
+
+- Geselle, Fachmann und Meister (Handwerk, Edelhandwerk, Darbietung) gelten je Schwerpunkt (Paketfeld `je_schwerpunkt`
+  mit dem Satz aus dem GRW). Der Meisterschaftsdialog fragt den Schwerpunkt ab; die Voraussetzung „im jeweiligen
+  Schwerpunkt“ zählt nur im selben Schwerpunkt; dieselbe Meisterschaft ist für weitere Schwerpunkte erneut wählbar.
+  Die Werkstatt wählt den Schwerpunkt und rechnet Qualität und Zusatzmeisterschaften nur mit den Meisterschaften dieses
+  Schwerpunkts. Kein Raten vom Gegenstand auf den Schwerpunkt.
+- Ältere Meisterschaften ohne Schwerpunkt gelten weiter überall; an der Fertigkeit steht ein Feld „Schwerpunkt wählen“.
+- Beschwörbare Wesen: die Liste nennt Werk und Seite des Wertekastens. Liegt er als Kreatur in einem Paket vor
+  (Grundregelwerk, Jenseits der Grenzen, Bestienmeister), trägt das Wesen dessen Werte (`werte_berechnet`, `werte_ref`).
+  Dazu neu ausgelesen: 9 Wertekästen im GRW, 30 in Jenseits der Grenzen. Werke ohne Paket bleiben ohne Werte.

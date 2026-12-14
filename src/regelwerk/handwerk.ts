@@ -497,3 +497,25 @@ export function ausruestungsHerstellung(id: string | undefined, k: Katalog | nul
 export function magieschulenMitPunkten(punkte: (name: string) => number, k: Katalog | null = aktiverKatalog()): string[] {
   return (k?.nachTyp('fertigkeit') ?? []).filter((e) => e.daten.kategorie === 'Magieschule' && punkte(e.name) > 0).map((e) => e.name);
 }
+
+// ---------------------------------------------------------------- Meisterschaften je Schwerpunkt (Geselle, Fachmann, Meister)
+/** Meisterschaft muss für einen bestimmten Schwerpunkt gewählt werden (Paketfeld `je_schwerpunkt`) */
+export function jeSchwerpunkt(id: string | null | undefined, k: Katalog | null = aktiverKatalog()): boolean {
+  return !!(id && k?.get(id)?.daten.je_schwerpunkt);
+}
+
+/** Voraussetzung „im jeweiligen Schwerpunkt“: ID der Meisterschaft, die es im selben Schwerpunkt braucht */
+export function schwerpunktVoraussetzung(id: string | null | undefined, k: Katalog | null = aktiverKatalog()): string | null {
+  const b = id ? k?.get(id)?.daten.voraussetzungen?.bedingung : null;
+  return b && typeof b.hat === 'string' && /Schwerpunkt/.test(String(b.bezug ?? '')) ? b.hat : null;
+}
+
+export interface MeisterschaftMitSchwerpunkt { id: string; schwerpunkt?: string }
+
+/**
+ * Nur die Meisterschaften, die für den gewählten Schwerpunkt gelten: Meisterschaften mit `je_schwerpunkt` nur im selben
+ * Schwerpunkt; ohne eingetragenen Schwerpunkt (ältere Charaktere) gelten sie wie bisher überall.
+ */
+export function imSchwerpunkt(ms: MeisterschaftMitSchwerpunkt[], schwerpunkt: string | null | undefined, k: Katalog | null = aktiverKatalog()): string[] {
+  return ms.filter((m) => !schwerpunkt || !m.schwerpunkt || !jeSchwerpunkt(m.id, k) || m.schwerpunkt === schwerpunkt).map((m) => m.id);
+}

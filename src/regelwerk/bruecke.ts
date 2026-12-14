@@ -152,7 +152,7 @@ export function grimoireModule(): RulebookModulePackage[] {
         const schwelle = zahl(d.schwelle, 1);
         const fName = ix.fertigkeitName.get(d.fertigkeit) ?? d.fertigkeit_name ?? 'Allgemein';
         masteries.push({ id: e.id, name: `${e.name} (S${schwelle})`, skill: fName, level: schwelle, desc: d.beschreibung ?? '', page: seite(e), source: kurz,
-          baseName: e.name, tier: schwelle, manoever: d.manoever === true, prerequisiteText: d.voraussetzungen?.text ?? null, regelId: e.id, ...(d.mehrfach_waehlbar ? { mehrfach: true } : {}) });
+          baseName: e.name, tier: schwelle, manoever: d.manoever === true, prerequisiteText: d.voraussetzungen?.text ?? null, regelId: e.id, ...(d.mehrfach_waehlbar ? { mehrfach: true } : {}), ...(d.je_schwerpunkt ? { jeSchwerpunkt: true } : {}) });
       } else if (e.typ === 'staerke') {
         strengths.push({ id: e.id, name: e.name, cost: zahl(d.stufe, 1), max: 1, multi: false, onlyCreation: d.nur_bei_generierung === true,
           desc: d.beschreibung ?? '', page: seite(e), source: kurz });

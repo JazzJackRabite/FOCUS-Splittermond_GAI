@@ -13,13 +13,13 @@
    "pdf_datei": "Splittermond_GRW_dritte-erratierte-Neuauflage-1.pdf",
    "pdf_sha256": "f824ffc4850360d07e1633bdc27cc922dd2ae498320187e7e9e3def3a5dd6cc3",
    "datenbank_datei": "GRW_2026-10-27_mit-Fertigkeiten-und-Mondzeichen.sqlite",
-   "datenbank_sha256": "e3b6a41c58126c2bc5d8a8a3d9b75cd91b1ebd2661eecf165411d7b8ec176250"
+   "datenbank_sha256": "37cee495fa1ca9c8fec3b0af0ae4bb9cec7c02d0891b15d057321b9b3eb5e637"
   },
   "seitenangaben": "buch_seiten = gedruckte Seitenzahl im Buch; pdf_seiten = Seite in der PDF-Datei"
  },
  "abhaengigkeiten": [],
  "statistik": {
-  "eintraege": 1561,
+  "eintraege": 1570,
   "nach_typ": {
    "abstammung": 17,
    "alchemikum": 14,
@@ -31,7 +31,7 @@
    "gift": 7,
    "kleidung": 3,
    "kraeuterwirkung": 10,
-   "kreatur": 20,
+   "kreatur": 29,
    "kultur": 12,
    "material": 14,
    "meisterschaft": 437,
@@ -58,7 +58,7 @@
    "zustand": 17
   },
   "nach_aktion": {
-   "neu": 1561
+   "neu": 1570
   }
  },
  "eintraege": [
@@ -21383,6 +21383,9 @@
     "mehrfach_waehlbar": {
      "anzahl": null,
      "beleg": "Die Meisterschaft ist mehrfach wählbar."
+    },
+    "je_schwerpunkt": {
+     "beleg": "Die Meisterschaft muss für einen bestimmten Schwerpunkt gewählt werden und gilt nur im Zusammenhang damit."
     }
    }
   },
@@ -21458,6 +21461,9 @@
     "mehrfach_waehlbar": {
      "anzahl": null,
      "beleg": "Die Meisterschaft ist mehrfach wählbar."
+    },
+    "je_schwerpunkt": {
+     "beleg": "Die Meisterschaft muss für einen bestimmten Schwerpunkt gewählt werden und gilt nur im Zusammenhang damit."
     }
    }
   },
@@ -21617,6 +21623,9 @@
     "mehrfach_waehlbar": {
      "anzahl": null,
      "beleg": "Die Meisterschaft ist mehrfach wählbar."
+    },
+    "je_schwerpunkt": {
+     "beleg": "Die Meisterschaft muss für einen bestimmten Schwerpunkt gewählt werden und gilt nur im Zusammenhang mit diesem."
     }
    }
   },
@@ -22191,6 +22200,9 @@
     "mehrfach_waehlbar": {
      "anzahl": null,
      "beleg": "Die Meisterschaft ist mehrfach wählbar."
+    },
+    "je_schwerpunkt": {
+     "beleg": "Die Meisterschaft muss für einen bestimmten Schwerpunkt gewählt werden und gilt nur im Zusammenhang mit diesem."
     }
    }
   },
@@ -22283,6 +22295,9 @@
     "mehrfach_waehlbar": {
      "anzahl": null,
      "beleg": "Die Meisterschaft ist mehrfach wählbar."
+    },
+    "je_schwerpunkt": {
+     "beleg": "Die Meisterschaft muss für einen bestimmten Schwerpunkt gewählt werden und gilt nur im Zusammenhang mit diesem."
     }
    }
   },
@@ -22331,6 +22346,9 @@
     "mehrfach_waehlbar": {
      "anzahl": null,
      "beleg": "Die Meisterschaft ist mehrfach wählbar."
+    },
+    "je_schwerpunkt": {
+     "beleg": "Die Meisterschaft muss für einen bestimmten Schwerpunkt gewählt werden und gilt nur im Zusammenhang damit."
     }
    }
   },
@@ -25346,6 +25364,9 @@
     "mehrfach_waehlbar": {
      "anzahl": null,
      "beleg": "Die Meisterschaft ist mehrfach wählbar."
+    },
+    "je_schwerpunkt": {
+     "beleg": "Die Meisterschaft muss für einen bestimmten Schwerpunkt gewählt werden und gilt nur im Zusammenhang mit diesem."
     }
    }
   },
@@ -25438,6 +25459,9 @@
     "mehrfach_waehlbar": {
      "anzahl": null,
      "beleg": "Die Meisterschaft ist mehrfach wählbar."
+    },
+    "je_schwerpunkt": {
+     "beleg": "Die Meisterschaft muss für einen bestimmten Schwerpunkt gewählt werden und gilt nur im Zusammenhang mit diesem."
     }
    }
   },
@@ -25486,6 +25510,9 @@
     "mehrfach_waehlbar": {
      "anzahl": null,
      "beleg": "Die Meisterschaft ist mehrfach wählbar."
+    },
+    "je_schwerpunkt": {
+     "beleg": "Die Meisterschaft muss für einen bestimmten Schwerpunkt gewählt werden und gilt nur im Zusammenhang mit diesem."
     }
    }
   },
@@ -70986,6 +71013,669 @@
    ]
   },
   {
+   "id": "grw:kreatur:baumwandler",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Baumwandler",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     266
+    ],
+    "pdf_seiten": [
+     267
+    ],
+    "alt_id": "sm:cca6cbcf-bd6c-5f51-a84f-074e95a7357e",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "4",
+     "BEW": "2",
+     "INT": "3",
+     "KON": "8",
+     "MYS": "4",
+     "STÄ": "9",
+     "VER": "3",
+     "WIL": "4"
+    },
+    "abgeleitete_werte": {
+     "GK": "7",
+     "GSW": "8",
+     "LP": "15",
+     "FO": "16",
+     "VTD": "29",
+     "SR": "4",
+     "KW": "33",
+     "GW": "27"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "22",
+      "schaden": "3W6+4",
+      "wgs": "13",
+      "ini": "7-1W6",
+      "merkmale": "Umklammern, Wuchtig",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:umklammern",
+        "stufe": null,
+        "text": "Umklammern"
+       },
+       {
+        "id": "grw:merkmal:wuchtig",
+        "stufe": null,
+        "text": "Wuchtig"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Feenwesen, Magisches Wesen III, Naturwesen, Pflanze",
+     "monstergrad": "4 / 2",
+     "fertigkeiten": "Akrobatik 11, Athletik 15, Entschlossenheit 16, Heimlichkeit 7, Wahrnehmung 11, Zähigkeit 23, Naturmagie 13",
+     "meisterschaften": "Handgemenge (I: Umklammern, Vorstürmen; III: Würgegriff), Naturmagie (I: Lied der Natur)",
+     "zauber": "Natur I: Rindenhaut, Wachstum; II: Ranken, Spurlos in der Wildnis",
+     "merkmale": "Dämmersicht, Feenblut, Giftimmunität, Schmerzresistenz, Taktiker, Verwundbarkeit gegen Feuerschaden"
+    },
+    "hinweise": [
+     "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 15",
+      "wert": 15
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 16",
+      "wert": 16
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 7",
+      "wert": 7
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 23",
+      "wert": 23
+     },
+     {
+      "id": "grw:fertigkeit:naturmagie",
+      "text": "Naturmagie 13",
+      "wert": 13
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:daemmersicht",
+      "text": "Dämmersicht"
+     },
+     {
+      "id": "grw:monstermerkmal:feenblut",
+      "text": "Feenblut"
+     },
+     {
+      "id": "grw:monstermerkmal:giftimmunitaet",
+      "text": "Giftimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:schmerzresistenz",
+      "text": "Schmerzresistenz"
+     },
+     {
+      "id": "grw:monstermerkmal:taktiker",
+      "text": "Taktiker"
+     },
+     {
+      "id": "grw:monstermerkmal:verwundbarkeit-gegen",
+      "text": "Verwundbarkeit gegen Feuerschaden",
+      "parameter": "Feuerschaden"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umklammern",
+      "text": "Umklammern",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:vorstuermen",
+      "text": "Vorstürmen",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:handgemenge:wuergegriff",
+      "text": "Würgegriff",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 3
+     },
+     {
+      "id": "grw:meisterschaft:naturmagie:lied-der-natur",
+      "text": "Lied der Natur",
+      "fertigkeit": "grw:fertigkeit:naturmagie",
+      "schwelle": 1
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:rindenhaut",
+      "text": "Rindenhaut",
+      "schule": "grw:fertigkeit:naturmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:wachstum",
+      "text": "Wachstum",
+      "schule": "grw:fertigkeit:naturmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:ranken",
+      "text": "Ranken",
+      "schule": "grw:fertigkeit:naturmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:spurlos-in-der-wildnis",
+      "text": "Spurlos in der Wildnis",
+      "schule": "grw:fertigkeit:naturmagie",
+      "grad": 2
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:dryade",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Dryade",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     267
+    ],
+    "pdf_seiten": [
+     268
+    ],
+    "alt_id": "sm:eb0f00ab-1f9e-5148-9895-f7ab389566fe",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "5",
+     "BEW": "3",
+     "INT": "5",
+     "KON": "2",
+     "MYS": "5",
+     "STÄ": "3",
+     "VER": "3",
+     "WIL": "4"
+    },
+    "abgeleitete_werte": {
+     "GK": "5",
+     "GSW": "8",
+     "LP": "7",
+     "FO": "23",
+     "VTD": "25",
+     "SR": "3",
+     "KW": "23",
+     "GW": "29"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "16",
+      "schaden": "1W6+2",
+      "wgs": "7",
+      "ini": "2-1W6",
+      "merkmale": "–"
+     }
+    ],
+    "felder": {
+     "typus": "Feenwesen, Magisches Wesen II, Naturwesen, Pflanze",
+     "monstergrad": "2/0",
+     "fertigkeiten": "Akrobatik 11, Athletik 10, Entschlossenheit 14, Heimlichkeit 16, Wahrnehmung 13, Zähigkeit 10, Naturmagie 19",
+     "zauber": "Natur I: Rindenhaut, Wachstum; II: Ranken, Tiere beherrschen; III: Chamäleon, Insektenschwarm",
+     "meisterschaften": "Heimlichkeit (I: Überraschungsangriff I), Naturmagie (I: Lied der Natur)",
+     "merkmale": "Dämmersicht, Feenblut, Taktiker, Verwundbarkeit gegen Feuerschaden",
+     "beute": "Borke (25 Lunare; Handwerk gg. 30; in den meisten Reichen illegal)"
+    },
+    "hinweise": [
+     "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 10",
+      "wert": 10
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 14",
+      "wert": 14
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 16",
+      "wert": 16
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 13",
+      "wert": 13
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 10",
+      "wert": 10
+     },
+     {
+      "id": "grw:fertigkeit:naturmagie",
+      "text": "Naturmagie 19",
+      "wert": 19
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:daemmersicht",
+      "text": "Dämmersicht"
+     },
+     {
+      "id": "grw:monstermerkmal:feenblut",
+      "text": "Feenblut"
+     },
+     {
+      "id": "grw:monstermerkmal:taktiker",
+      "text": "Taktiker"
+     },
+     {
+      "id": "grw:monstermerkmal:verwundbarkeit-gegen",
+      "text": "Verwundbarkeit gegen Feuerschaden",
+      "parameter": "Feuerschaden"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:heimlichkeit:ueberraschungsangriff-i",
+      "text": "Überraschungsangriff I",
+      "fertigkeit": "grw:fertigkeit:heimlichkeit",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:naturmagie:lied-der-natur",
+      "text": "Lied der Natur",
+      "fertigkeit": "grw:fertigkeit:naturmagie",
+      "schwelle": 1
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:rindenhaut",
+      "text": "Rindenhaut",
+      "schule": "grw:fertigkeit:naturmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:wachstum",
+      "text": "Wachstum",
+      "schule": "grw:fertigkeit:naturmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:ranken",
+      "text": "Ranken",
+      "schule": "grw:fertigkeit:naturmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:tiere-beherrschen",
+      "text": "Tiere beherrschen",
+      "schule": "grw:fertigkeit:naturmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:chamaeleon",
+      "text": "Chamäleon",
+      "schule": "grw:fertigkeit:naturmagie",
+      "grad": 3
+     },
+     {
+      "id": "grw:zauber:insektenschwarm",
+      "text": "Insektenschwarm",
+      "schule": "grw:fertigkeit:naturmagie",
+      "grad": 3
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:duesterfee",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Düsterfee",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     268
+    ],
+    "pdf_seiten": [
+     269
+    ],
+    "alt_id": "sm:200b7c0b-240d-50ab-8308-194749b67156",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "7",
+     "BEW": "3",
+     "INT": "3",
+     "KON": "1",
+     "MYS": "6",
+     "STÄ": "1",
+     "VER": "5",
+     "WIL": "5"
+    },
+    "abgeleitete_werte": {
+     "GK": "5",
+     "GSW": "8/15",
+     "LP": "6",
+     "FO": "52",
+     "VTD": "23",
+     "SR": "0",
+     "KW": "19",
+     "GW": "31"
+    },
+    "waffen": [],
+    "felder": {
+     "typus": "Feenwesen, Magisches Wesen II, Naturwesen, Schattenwesen",
+     "monstergrad": "2 / 1",
+     "fertigkeiten": "Akrobatik 9, Athletik 4, Entschlossenheit 18, Heimlichkeit 13, Wahrnehmung 13, Zähigkeit 6, Beherrschungsmagie 21, Illusionsmagie 18, Naturmagie 17, Schattenmagie 16",
+     "zauber": "Beherrschung I: Furcht, Verstummen; II: Magische Fessel, Schlaf; III: Halluzination, Lähmung; Illusion 0: Geräuschhexerei; I: Magische Finte, Stille; II: Blenden, Kreischen, Trugbild; Natur 1: Rindenhaut; II: Tiere beherrschen; Schatten I: Dunkelheit, Schattenmantel; II: Schattenpfeil, Verhüllung",
+     "meisterschaften": "Entschlossenheit (I: Eiserner Wille), Heimlichkeit (I: Leisetreter), Beherrschungsmagie (I: Willensbrecher; II: Materielle Verbindung I), Illusionsmagie (I: Trübung des Blicks); Schattenmagie (I: Blick in die Dunkelheit)",
+     "merkmale": "Dämmersicht, Feenblut, Fliegend, Furchterregend (15), Konzentrationsstärke, Resistenz gegen Schattenschaden 4, Schwächlich, Taktiker, Verwundbarkeit gegen Lichtschaden",
+     "beute": "Feenflügel (75 Lunare; Alchemie gg. 25; in den meisten Reichen illegal)"
+    },
+    "hinweise": [
+     "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 4",
+      "wert": 4
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 18",
+      "wert": 18
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 13",
+      "wert": 13
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 13",
+      "wert": 13
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 6",
+      "wert": 6
+     },
+     {
+      "id": "grw:fertigkeit:beherrschungsmagie",
+      "text": "Beherrschungsmagie 21",
+      "wert": 21
+     },
+     {
+      "id": "grw:fertigkeit:illusionsmagie",
+      "text": "Illusionsmagie 18",
+      "wert": 18
+     },
+     {
+      "id": "grw:fertigkeit:naturmagie",
+      "text": "Naturmagie 17",
+      "wert": 17
+     },
+     {
+      "id": "grw:fertigkeit:schattenmagie",
+      "text": "Schattenmagie 16",
+      "wert": 16
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:daemmersicht",
+      "text": "Dämmersicht"
+     },
+     {
+      "id": "grw:monstermerkmal:feenblut",
+      "text": "Feenblut"
+     },
+     {
+      "id": "grw:monstermerkmal:fliegend",
+      "text": "Fliegend"
+     },
+     {
+      "id": "grw:monstermerkmal:furchterregend",
+      "text": "Furchterregend (15)",
+      "wert": 15
+     },
+     {
+      "id": "grw:monstermerkmal:konzentrationsstaerke",
+      "text": "Konzentrationsstärke"
+     },
+     {
+      "id": "grw:monstermerkmal:resistenz-gegen",
+      "text": "Resistenz gegen Schattenschaden 4",
+      "stufe": 4,
+      "parameter": "Schattenschaden"
+     },
+     {
+      "id": "grw:monstermerkmal:schwaechlich",
+      "text": "Schwächlich"
+     },
+     {
+      "id": "grw:monstermerkmal:taktiker",
+      "text": "Taktiker"
+     },
+     {
+      "id": "grw:monstermerkmal:verwundbarkeit-gegen",
+      "text": "Verwundbarkeit gegen Lichtschaden",
+      "parameter": "Lichtschaden"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:entschlossenheit:eiserner-wille",
+      "text": "Eiserner Wille",
+      "fertigkeit": "grw:fertigkeit:entschlossenheit",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:heimlichkeit:leisetreter",
+      "text": "Leisetreter",
+      "fertigkeit": "grw:fertigkeit:heimlichkeit",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:beherrschungsmagie:willensbrecher",
+      "text": "Willensbrecher",
+      "fertigkeit": "grw:fertigkeit:beherrschungsmagie",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:beherrschungsmagie:materielle-verbindung-i",
+      "text": "Materielle Verbindung I",
+      "fertigkeit": "grw:fertigkeit:beherrschungsmagie",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:illusionsmagie:truebung-des-blicks",
+      "text": "Trübung des Blicks)",
+      "fertigkeit": "grw:fertigkeit:illusionsmagie",
+      "schwelle": 1
+     },
+     {
+      "id": null,
+      "text": "Schattenmagie (I: Blick in die Dunkelheit",
+      "fertigkeit": "grw:fertigkeit:illusionsmagie",
+      "schwelle": 1
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:furcht",
+      "text": "Furcht",
+      "schule": "grw:fertigkeit:beherrschungsmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:verstummen",
+      "text": "Verstummen",
+      "schule": "grw:fertigkeit:beherrschungsmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:magische-fessel",
+      "text": "Magische Fessel",
+      "schule": "grw:fertigkeit:beherrschungsmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:schlaf",
+      "text": "Schlaf",
+      "schule": "grw:fertigkeit:beherrschungsmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:halluzination",
+      "text": "Halluzination",
+      "schule": "grw:fertigkeit:beherrschungsmagie",
+      "grad": 3
+     },
+     {
+      "id": "grw:zauber:laehmung",
+      "text": "Lähmung",
+      "schule": "grw:fertigkeit:beherrschungsmagie",
+      "grad": 3
+     },
+     {
+      "id": "grw:zauber:geraeuschhexerei",
+      "text": "Geräuschhexerei",
+      "schule": "grw:fertigkeit:illusionsmagie",
+      "grad": 0
+     },
+     {
+      "id": "grw:zauber:magische-finte",
+      "text": "Magische Finte",
+      "schule": "grw:fertigkeit:illusionsmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:stille",
+      "text": "Stille",
+      "schule": "grw:fertigkeit:illusionsmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:blenden",
+      "text": "Blenden",
+      "schule": "grw:fertigkeit:illusionsmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:kreischen",
+      "text": "Kreischen",
+      "schule": "grw:fertigkeit:illusionsmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:trugbild",
+      "text": "Trugbild",
+      "schule": "grw:fertigkeit:illusionsmagie",
+      "grad": 2
+     },
+     {
+      "id": null,
+      "text": "Natur 1: Rindenhaut",
+      "schule": "grw:fertigkeit:illusionsmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:tiere-beherrschen",
+      "text": "Tiere beherrschen",
+      "schule": "grw:fertigkeit:illusionsmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:dunkelheit",
+      "text": "Dunkelheit",
+      "schule": "grw:fertigkeit:schattenmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:schattenmantel",
+      "text": "Schattenmantel",
+      "schule": "grw:fertigkeit:schattenmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:schattenpfeil",
+      "text": "Schattenpfeil",
+      "schule": "grw:fertigkeit:schattenmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:verhuellung",
+      "text": "Verhüllung",
+      "schule": "grw:fertigkeit:schattenmagie",
+      "grad": 2
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+   ]
+  },
+  {
    "id": "grw:kreatur:falke",
    "typ": "kreatur",
    "aktion": "neu",
@@ -71131,6 +71821,680 @@
    },
    "hinweise": [
     "Ergänzt am 05.11.2026 (Tierwerte aus dem Gegnerkapitel; Anlass: Verweise der Reit- und Jagdtiere anderer Bände auf diese Werte)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:felsling",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Felsling",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     268
+    ],
+    "pdf_seiten": [
+     269
+    ],
+    "alt_id": "sm:ba6a235f-44fd-567c-8f4a-e0382c721b44",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "2",
+     "BEW": "1",
+     "INT": "2",
+     "KON": "4",
+     "MYS": "1",
+     "STÄ": "5",
+     "VER": "2",
+     "WIL": "2"
+    },
+    "abgeleitete_werte": {
+     "GK": "3",
+     "GSW": "4",
+     "LP": "7",
+     "FO": "6",
+     "VTD": "18",
+     "SR": "2",
+     "KW": "21",
+     "GW": "15"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "9",
+      "schaden": "1W6+2",
+      "wgs": "10",
+      "ini": "8-1W6",
+      "merkmale": "–"
+     }
+    ],
+    "felder": {
+     "typus": "Feenwesen, Felswesen, Magisches Wesen I",
+     "monstergrad": "1 / 0-",
+     "fertigkeiten": "Akrobatik 6, Athletik 8, Entschlossenheit 8, Heimlichkeit 3, Wahrnehmung 4, Zähigkeit 11",
+     "meisterschaften": "–",
+     "merkmale": "Betäubungsimmunität, Feenblut, Hitzeresistenz 3, Kälteresistenz 3, Kreatur 5, Resistenz gegen Felsschaden 2, Schmerzimmunität, Schwächlich"
+    },
+    "hinweise": [
+     "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 6",
+      "wert": 6
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 8",
+      "wert": 8
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 8",
+      "wert": 8
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 3",
+      "wert": 3
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 4",
+      "wert": 4
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 11",
+      "wert": 11
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:betaeubungsimmunitaet",
+      "text": "Betäubungsimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:feenblut",
+      "text": "Feenblut"
+     },
+     {
+      "id": "grw:monstermerkmal:hitzeresistenz",
+      "text": "Hitzeresistenz 3",
+      "stufe": 3
+     },
+     {
+      "id": "grw:monstermerkmal:kaelteresistenz",
+      "text": "Kälteresistenz 3",
+      "stufe": 3
+     },
+     {
+      "id": "grw:monstermerkmal:kreatur",
+      "text": "Kreatur 5",
+      "stufe": 5
+     },
+     {
+      "id": "grw:monstermerkmal:resistenz-gegen",
+      "text": "Resistenz gegen Felsschaden 2",
+      "stufe": 2,
+      "parameter": "Felsschaden"
+     },
+     {
+      "id": "grw:monstermerkmal:schmerzimmunitaet",
+      "text": "Schmerzimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:schwaechlich",
+      "text": "Schwächlich"
+     }
+    ],
+    "ressource_kreatur": 5
+   },
+   "hinweise": [
+    "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:feuerdjinn",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Feuerdjinn",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     269
+    ],
+    "pdf_seiten": [
+     270
+    ],
+    "alt_id": "sm:fb33e021-03de-55c4-812d-193522b05b19",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "3",
+     "BEW": "5",
+     "INT": "3",
+     "KON": "4",
+     "MYS": "5",
+     "STÄ": "5",
+     "VER": "3",
+     "WIL": "4"
+    },
+    "abgeleitete_werte": {
+     "GK": "5",
+     "GSW": "8/14",
+     "LP": "9",
+     "FO": "28",
+     "VTD": "30",
+     "SR": "1",
+     "KW": "32",
+     "GW": "28"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "20",
+      "schaden": "1W6+5",
+      "wgs": "8",
+      "ini": "7-1W6",
+      "merkmale": "–"
+     }
+    ],
+    "felder": {
+     "typus": "Feenwesen, Feuerwesen, Magisches Wesen III",
+     "monstergrad": "3 / 2",
+     "fertigkeiten": "Akrobatik 15, Athletik 14, Entschlossenheit 12, Heimlichkeit 8, Wahrnehmung 12, Zähigkeit 14, Feuermagie 21",
+     "zauber": "Feuer I: Feuerstrahl; II: Flammenherrschaft, Metall erhitzen; III: Flammenkegel, Flammenschild; IV: Feuerball, Flammenwand",
+     "meisterschaften": "Feuermagie (I: Flammenherz; II: Feuermeisterschaft; III: Inferno)",
+     "merkmale": "Betäubungsimmunität, Erschöpfungsresistenz 2, Feenblut, Fliegend, Hitzeresistenz 5, Resistenz gegen Feuerschaden 15, Taktiker, Verwundbarkeit gegen Wasserschaden",
+     "besonderheiten": "Nahkampfangriffe von Feuerdjinnen richten Feuerschaden an."
+    },
+    "hinweise": [
+     "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 15",
+      "wert": 15
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 14",
+      "wert": 14
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 12",
+      "wert": 12
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 8",
+      "wert": 8
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 12",
+      "wert": 12
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 14",
+      "wert": 14
+     },
+     {
+      "id": "grw:fertigkeit:feuermagie",
+      "text": "Feuermagie 21",
+      "wert": 21
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:betaeubungsimmunitaet",
+      "text": "Betäubungsimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:erschoepfungsresistenz",
+      "text": "Erschöpfungsresistenz 2",
+      "stufe": 2
+     },
+     {
+      "id": "grw:monstermerkmal:feenblut",
+      "text": "Feenblut"
+     },
+     {
+      "id": "grw:monstermerkmal:fliegend",
+      "text": "Fliegend"
+     },
+     {
+      "id": "grw:monstermerkmal:hitzeresistenz",
+      "text": "Hitzeresistenz 5",
+      "stufe": 5
+     },
+     {
+      "id": "grw:monstermerkmal:resistenz-gegen",
+      "text": "Resistenz gegen Feuerschaden 15",
+      "stufe": 15,
+      "parameter": "Feuerschaden"
+     },
+     {
+      "id": "grw:monstermerkmal:taktiker",
+      "text": "Taktiker"
+     },
+     {
+      "id": "grw:monstermerkmal:verwundbarkeit-gegen",
+      "text": "Verwundbarkeit gegen Wasserschaden",
+      "parameter": "Wasserschaden"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:feuermagie:flammenherz",
+      "text": "Flammenherz",
+      "fertigkeit": "grw:fertigkeit:feuermagie",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:feuermagie:feuermeisterschaft",
+      "text": "Feuermeisterschaft",
+      "fertigkeit": "grw:fertigkeit:feuermagie",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:feuermagie:inferno",
+      "text": "Inferno",
+      "fertigkeit": "grw:fertigkeit:feuermagie",
+      "schwelle": 3
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:feuerstrahl",
+      "text": "Feuerstrahl",
+      "schule": "grw:fertigkeit:feuermagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:flammenherrschaft",
+      "text": "Flammenherrschaft",
+      "schule": "grw:fertigkeit:feuermagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:metall-erhitzen",
+      "text": "Metall erhitzen",
+      "schule": "grw:fertigkeit:feuermagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:flammenkegel",
+      "text": "Flammenkegel",
+      "schule": "grw:fertigkeit:feuermagie",
+      "grad": 3
+     },
+     {
+      "id": "grw:zauber:flammenschild",
+      "text": "Flammenschild",
+      "schule": "grw:fertigkeit:feuermagie",
+      "grad": 3
+     },
+     {
+      "id": "grw:zauber:feuerball",
+      "text": "Feuerball",
+      "schule": "grw:fertigkeit:feuermagie",
+      "grad": 4
+     },
+     {
+      "id": "grw:zauber:flammenwand",
+      "text": "Flammenwand",
+      "schule": "grw:fertigkeit:feuermagie",
+      "grad": 4
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:flimmerfee",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Flimmerfee",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     270
+    ],
+    "pdf_seiten": [
+     271
+    ],
+    "alt_id": "sm:ae5c5b80-c164-5785-8274-4c09d7d94946",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "4",
+     "BEW": "4",
+     "INT": "3",
+     "KON": "1",
+     "MYS": "3",
+     "STÄ": "0",
+     "VER": "3",
+     "WIL": "1"
+    },
+    "abgeleitete_werte": {
+     "GK": "1",
+     "GSW": "4/12",
+     "LP": "2",
+     "FO": "13",
+     "VTD": "22",
+     "SR": "0",
+     "KW": "12",
+     "GW": "18"
+    },
+    "waffen": [],
+    "felder": {
+     "typus": "Feenwesen, Lichtwesen, Magisches Wesen I, Naturwesen",
+     "monstergrad": "0- / 0-",
+     "fertigkeiten": "Akrobatik 12, Athletik 4, Entschlossenheit 5, Heimlichkeit 12, Wahrnehmung 9, Zähigkeit 2, Lichtmagie 12",
+     "zauber": "Licht 0: Licht, Lichtertanz; I: Blenden, Blick in die Sonne, Lichtkugel",
+     "meisterschaften": "Lichtmagie (II: Schutz des Lichtes)",
+     "merkmale": "Feenblut, Fliegend, Kreatur 6, Resistenz gegen Lichtschaden 4, Schwächlich, Taktiker, Verwundbarkeit gegen Kälteschaden und Schattenschaden",
+     "beute": "Feenflügel (50 Lunare; Alchemie gg. 25; in den meisten Reichen illegal)"
+    },
+    "hinweise": [
+     "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 12",
+      "wert": 12
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 4",
+      "wert": 4
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 5",
+      "wert": 5
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 12",
+      "wert": 12
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 2",
+      "wert": 2
+     },
+     {
+      "id": "grw:fertigkeit:lichtmagie",
+      "text": "Lichtmagie 12",
+      "wert": 12
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:feenblut",
+      "text": "Feenblut"
+     },
+     {
+      "id": "grw:monstermerkmal:fliegend",
+      "text": "Fliegend"
+     },
+     {
+      "id": "grw:monstermerkmal:kreatur",
+      "text": "Kreatur 6",
+      "stufe": 6
+     },
+     {
+      "id": "grw:monstermerkmal:resistenz-gegen",
+      "text": "Resistenz gegen Lichtschaden 4",
+      "stufe": 4,
+      "parameter": "Lichtschaden"
+     },
+     {
+      "id": "grw:monstermerkmal:schwaechlich",
+      "text": "Schwächlich"
+     },
+     {
+      "id": "grw:monstermerkmal:taktiker",
+      "text": "Taktiker"
+     },
+     {
+      "id": "grw:monstermerkmal:verwundbarkeit-gegen",
+      "text": "Verwundbarkeit gegen Kälteschaden und Schattenschaden",
+      "parameter": "Kälteschaden und Schattenschaden"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:lichtmagie:schutz-des-lichtes",
+      "text": "Schutz des Lichtes",
+      "fertigkeit": "grw:fertigkeit:lichtmagie",
+      "schwelle": 2
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:licht",
+      "text": "Licht",
+      "schule": "grw:fertigkeit:lichtmagie",
+      "grad": 0
+     },
+     {
+      "id": "grw:zauber:lichtertanz",
+      "text": "Lichtertanz",
+      "schule": "grw:fertigkeit:lichtmagie",
+      "grad": 0
+     },
+     {
+      "id": "grw:zauber:blenden",
+      "text": "Blenden",
+      "schule": "grw:fertigkeit:lichtmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:blick-in-die-sonne",
+      "text": "Blick in die Sonne",
+      "schule": "grw:fertigkeit:lichtmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:lichtkugel",
+      "text": "Lichtkugel",
+      "schule": "grw:fertigkeit:lichtmagie",
+      "grad": 1
+     }
+    ],
+    "ressource_kreatur": 6
+   },
+   "hinweise": [
+    "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:geisterhafter-krieger",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Geisterhafter Krieger",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     271
+    ],
+    "pdf_seiten": [
+     272
+    ],
+    "alt_id": "sm:960104ab-92ae-5e17-8881-6a598723e5b0",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "2",
+     "BEW": "3",
+     "INT": "2",
+     "KON": "2",
+     "MYS": "1",
+     "STÄ": "4",
+     "VER": "1",
+     "WIL": "5"
+    },
+    "abgeleitete_werte": {
+     "GK": "5",
+     "GSW": "8",
+     "LP": "7",
+     "FO": "12",
+     "VTD": "24",
+     "SR": "6",
+     "KW": "23",
+     "GW": "25"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "13",
+      "schaden": "1W6",
+      "wgs": "5",
+      "ini": "8-1W6",
+      "merkmale": "–"
+     },
+     {
+      "name": "Langschwert",
+      "wert": "17",
+      "schaden": "1W6+4",
+      "wgs": "8",
+      "ini": "8-1W6",
+      "merkmale": "Scharf 2",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:scharf",
+        "stufe": 2,
+        "text": "Scharf 2"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Geisterwesen, Magisches Wesen II",
+     "monstergrad": "3 / 2",
+     "fertigkeiten": "Akrobatik 7, Athletik 9, Entschlossenheit 12, Heimlichkeit 13, Wahrnehmung 9, Zähigkeit 15",
+     "meisterschaften": "Klingenwaffen (I: Ausfall), Entschlossenheit (I: Kühler Kopf I, Unbeirrbar)",
+     "merkmale": "Betäubungsimmunität, Dunkelsicht, Erschöpfungsresistenz 3, Furchterregend (15), Geist, Giftimmunität, Körperlos, Schmerzimmunität"
+    },
+    "hinweise": [
+     "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 7",
+      "wert": 7
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 12",
+      "wert": 12
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 13",
+      "wert": 13
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 15",
+      "wert": 15
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:betaeubungsimmunitaet",
+      "text": "Betäubungsimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:dunkelsicht",
+      "text": "Dunkelsicht"
+     },
+     {
+      "id": "grw:monstermerkmal:erschoepfungsresistenz",
+      "text": "Erschöpfungsresistenz 3",
+      "stufe": 3
+     },
+     {
+      "id": "grw:monstermerkmal:furchterregend",
+      "text": "Furchterregend (15)",
+      "wert": 15
+     },
+     {
+      "id": "grw:monstermerkmal:geist",
+      "text": "Geist"
+     },
+     {
+      "id": "grw:monstermerkmal:giftimmunitaet",
+      "text": "Giftimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:koerperlos",
+      "text": "Körperlos"
+     },
+     {
+      "id": "grw:monstermerkmal:schmerzimmunitaet",
+      "text": "Schmerzimmunität"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:klingenwaffen:ausfall",
+      "text": "Ausfall",
+      "fertigkeit": "grw:fertigkeit:klingenwaffen",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:entschlossenheit:kuehler-kopf-i",
+      "text": "Kühler Kopf I",
+      "fertigkeit": "grw:fertigkeit:entschlossenheit",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:entschlossenheit:unbeirrbar",
+      "text": "Unbeirrbar",
+      "fertigkeit": "grw:fertigkeit:entschlossenheit",
+      "schwelle": 1
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
    ]
   },
   {
@@ -72633,6 +73997,206 @@
    ]
   },
   {
+   "id": "grw:kreatur:spuk",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Spuk",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     280
+    ],
+    "pdf_seiten": [
+     281
+    ],
+    "alt_id": "sm:1a5ab001-179e-586b-84cd-14154e654906",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "2",
+     "BEW": "1",
+     "INT": "3",
+     "KON": "1",
+     "MYS": "3",
+     "STÄ": "1",
+     "VER": "1",
+     "WIL": "3"
+    },
+    "abgeleitete_werte": {
+     "GK": "4",
+     "GSW": "4",
+     "LP": "5",
+     "FO": "27",
+     "VTD": "18",
+     "SR": "6",
+     "KW": "15",
+     "GW": "18"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "5",
+      "schaden": "1W6",
+      "wgs": "9",
+      "ini": "7-1W6",
+      "merkmale": "Stumpf",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:stumpf",
+        "stufe": null,
+        "text": "Stumpf"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Geisterwesen, Magisches Wesen I",
+     "monstergrad": "0 / 0-",
+     "fertigkeiten": "Akrobatik 3, Athletik 3, Entschlossenheit 8, Heimlichkeit 11, Wahrnehmung 9, Zähigkeit 4, Bewegungsmagie 9, Illusionsmagie 20",
+     "zauber": "Bewegung 0: Stoß; I: Gegenstand bewegen; Illusion 0: Geräuschhexerei, Lichtertanz; V: Unsichtbarkeit",
+     "meisterschaften": "–",
+     "merkmale": "Betäubungsimmunität, Dämmersicht, Fliegend, Furchterregend (10), Geist, Giftimmunität, Hitzeresistenz 3, Kälteresistenz 3, Körperlos, Kreatur 5, Schmerzimmunität, Schwächlich"
+    },
+    "hinweise": [
+     "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 3",
+      "wert": 3
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 3",
+      "wert": 3
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 8",
+      "wert": 8
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 4",
+      "wert": 4
+     },
+     {
+      "id": "grw:fertigkeit:bewegungsmagie",
+      "text": "Bewegungsmagie 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:illusionsmagie",
+      "text": "Illusionsmagie 20",
+      "wert": 20
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:betaeubungsimmunitaet",
+      "text": "Betäubungsimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:daemmersicht",
+      "text": "Dämmersicht"
+     },
+     {
+      "id": "grw:monstermerkmal:fliegend",
+      "text": "Fliegend"
+     },
+     {
+      "id": "grw:monstermerkmal:furchterregend",
+      "text": "Furchterregend (10)",
+      "wert": 10
+     },
+     {
+      "id": "grw:monstermerkmal:geist",
+      "text": "Geist"
+     },
+     {
+      "id": "grw:monstermerkmal:giftimmunitaet",
+      "text": "Giftimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:hitzeresistenz",
+      "text": "Hitzeresistenz 3",
+      "stufe": 3
+     },
+     {
+      "id": "grw:monstermerkmal:kaelteresistenz",
+      "text": "Kälteresistenz 3",
+      "stufe": 3
+     },
+     {
+      "id": "grw:monstermerkmal:koerperlos",
+      "text": "Körperlos"
+     },
+     {
+      "id": "grw:monstermerkmal:kreatur",
+      "text": "Kreatur 5",
+      "stufe": 5
+     },
+     {
+      "id": "grw:monstermerkmal:schmerzimmunitaet",
+      "text": "Schmerzimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:schwaechlich",
+      "text": "Schwächlich"
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:stoss",
+      "text": "Stoß",
+      "schule": "grw:fertigkeit:bewegungsmagie",
+      "grad": 0
+     },
+     {
+      "id": "grw:zauber:gegenstand-bewegen",
+      "text": "Gegenstand bewegen",
+      "schule": "grw:fertigkeit:bewegungsmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:geraeuschhexerei",
+      "text": "Geräuschhexerei",
+      "schule": "grw:fertigkeit:illusionsmagie",
+      "grad": 0
+     },
+     {
+      "id": "grw:zauber:lichtertanz",
+      "text": "Lichtertanz",
+      "schule": "grw:fertigkeit:illusionsmagie",
+      "grad": 0
+     },
+     {
+      "id": "grw:zauber:unsichtbarkeit",
+      "text": "Unsichtbarkeit",
+      "schule": "grw:fertigkeit:illusionsmagie",
+      "grad": 5
+     }
+    ],
+    "ressource_kreatur": 5
+   },
+   "hinweise": [
+    "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+   ]
+  },
+  {
    "id": "grw:kreatur:taube",
    "typ": "kreatur",
    "aktion": "neu",
@@ -72757,6 +74321,173 @@
    "hinweise": [
     "Ergänzt am 05.11.2026 (Tierwerte aus dem Gegnerkapitel; Anlass: Verweise der Reit- und Jagdtiere anderer Bände auf diese Werte).",
     "Fußnote im Wertekasten: *(farukanische Taube) bzw. 13 (dragoreische Taube)"
+   ]
+  },
+  {
+   "id": "grw:kreatur:traumbringer",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Traumbringer",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     281
+    ],
+    "pdf_seiten": [
+     282
+    ],
+    "alt_id": "sm:91c37d6a-93f8-56a2-bbb2-eee53083ef8b",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "4",
+     "BEW": "3",
+     "INT": "5",
+     "KON": "3",
+     "MYS": "4",
+     "STÄ": "2",
+     "VER": "3",
+     "WIL": "5"
+    },
+    "abgeleitete_werte": {
+     "GK": "4",
+     "GSW": "4/10",
+     "LP": "8",
+     "FO": "38",
+     "VTD": "24",
+     "SR": "6",
+     "KW": "21",
+     "GW": "27"
+    },
+    "waffen": [],
+    "felder": {
+     "typus": "Feenwesen, Magisches Wesen II, Schattenwesen",
+     "monstergrad": "2 / 0",
+     "fertigkeiten": "Akrobatik 7, Athletik 10, Entschlossenheit 14, Heimlichkeit 16, Wahrnehmung 13, Zähigkeit 13, Schattenmagie 18, Todesmagie 18",
+     "zauber": "Schatten I: Dunkelheit; Tod III: Lebensraub",
+     "meisterschaften": "Schattenmagie (I: Schattenherr; II: Schützende Schatten)",
+     "merkmale": "Betäubungsimmunität, Dunkelsicht, Feenblut, Fliegend, Furchterregend (15), Körperlos, Resistenz gegen Schattenschaden 5, Schwächlich, Verwundbarkeit gegen Lichtschaden"
+    },
+    "hinweise": [
+     "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 7",
+      "wert": 7
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 10",
+      "wert": 10
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 14",
+      "wert": 14
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 16",
+      "wert": 16
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 13",
+      "wert": 13
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 13",
+      "wert": 13
+     },
+     {
+      "id": "grw:fertigkeit:schattenmagie",
+      "text": "Schattenmagie 18",
+      "wert": 18
+     },
+     {
+      "id": "grw:fertigkeit:todesmagie",
+      "text": "Todesmagie 18",
+      "wert": 18
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:betaeubungsimmunitaet",
+      "text": "Betäubungsimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:dunkelsicht",
+      "text": "Dunkelsicht"
+     },
+     {
+      "id": "grw:monstermerkmal:feenblut",
+      "text": "Feenblut"
+     },
+     {
+      "id": "grw:monstermerkmal:fliegend",
+      "text": "Fliegend"
+     },
+     {
+      "id": "grw:monstermerkmal:furchterregend",
+      "text": "Furchterregend (15)",
+      "wert": 15
+     },
+     {
+      "id": "grw:monstermerkmal:koerperlos",
+      "text": "Körperlos"
+     },
+     {
+      "id": "grw:monstermerkmal:resistenz-gegen",
+      "text": "Resistenz gegen Schattenschaden 5",
+      "stufe": 5,
+      "parameter": "Schattenschaden"
+     },
+     {
+      "id": "grw:monstermerkmal:schwaechlich",
+      "text": "Schwächlich"
+     },
+     {
+      "id": "grw:monstermerkmal:verwundbarkeit-gegen",
+      "text": "Verwundbarkeit gegen Lichtschaden",
+      "parameter": "Lichtschaden"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:schattenmagie:schattenherr",
+      "text": "Schattenherr",
+      "fertigkeit": "grw:fertigkeit:schattenmagie",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:schattenmagie:schuetzende-schatten",
+      "text": "Schützende Schatten",
+      "fertigkeit": "grw:fertigkeit:schattenmagie",
+      "schwelle": 2
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:dunkelheit",
+      "text": "Dunkelheit",
+      "schule": "grw:fertigkeit:schattenmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:lebensraub",
+      "text": "Lebensraub",
+      "schule": "grw:fertigkeit:todesmagie",
+      "grad": 3
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
    ]
   },
   {

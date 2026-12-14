@@ -86,7 +86,7 @@ function ausPaket(k: Katalog): Listen | null {
       const m: MasteryEntry & { regelId: string } = { name: `${e.name} (S${schwelle})`, baseName: e.name, page: seite(e), source: kurz,
         desc: `${d.manoever ? '[Manöver] ' : ''}${d.beschreibung ?? ''}`, tier: schwelle, minSkillValue: schwellen[schwelle] ?? undefined,
         skill: fertigkeit, manoever: d.manoever === true, prerequisiteText: d.voraussetzungen?.text ?? null, prerequisite: null, prerequisiteStatus: null,
-        id: e.id, regelId: e.id, ...(d.mehrfach_waehlbar ? { mehrfach: true } : {}) };
+        id: e.id, regelId: e.id, ...(d.mehrfach_waehlbar ? { mehrfach: true } : {}), ...(d.je_schwerpunkt ? { jeSchwerpunkt: true } : {}) };
       if (ALLG_KAMPF.has(fertigkeit)) L.allgemeinKampf.push(m);
       else if (fertigkeit === ALLG_MAGIE) L.allgemeinMagie.push(m);
       else (L.meisterschaften[fertigkeit] ??= []).push(m);

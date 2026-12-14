@@ -461,6 +461,11 @@ export function baseCharacterReducer(
       };
     }
 
+    case 'SET_MASTERY_SCHWERPUNKT': {
+      const { skill, id, schwerpunkt } = action.payload;
+      const liste = state.masteries[skill] ?? [];
+      return { ...state, masteries: { ...state.masteries, [skill]: liste.map((m) => (m.id === id ? { ...m, schwerpunkt: schwerpunkt.trim() || undefined } : m)) } };
+    }
     case 'SET_MASTERY_NOTE': {
       const { skill, id, note } = action.payload;
       const liste = state.masteries[skill] ?? [];

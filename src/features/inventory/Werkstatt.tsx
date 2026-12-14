@@ -19,7 +19,7 @@ import { alleAusruestung, type AusruestungsItem } from '../../regelwerk/ausruest
 import { bezahlen, geldInTelare, preisInTelare, telareText } from '../../regelwerk/geld';
 import {
   alchemieRegeln, alchemikumPreis, ausruestungsHerstellung, magieschulenMitPunkten, alchemikumQualitaet, artefaktProjekt, artefaktQualitaet, artefaktRegeln, artefaktAnteile, artefaktVoraussetzungen, artefaktZeit, einschaetzenRegeln, handwerkQuelle,
-  herstellRegeln, herstellMeisterschaften, improvisiertRegeln, qualitaetsRegeln, zeitraumJeProbe, komplexitaet, kraeuterErgebnis, kraeuterRegeln, kraeuterSchwierigkeit, materialkosten, nahrungErgebnis, nahrungRegeln,
+  herstellRegeln, herstellMeisterschaften, imSchwerpunkt, jeSchwerpunkt, improvisiertRegeln, qualitaetsRegeln, zeitraumJeProbe, komplexitaet, kraeuterErgebnis, kraeuterRegeln, kraeuterSchwierigkeit, materialkosten, nahrungErgebnis, nahrungRegeln,
   objektRegeln, objektTreffer, objektZustand, preisMitQualitaet, projektFortschritt, qualitaetAus, verbesserungHoechstens, reparierenRegeln, einmaligPreis, strukturgeberPreis,
   beschreibungAngleichen, verbesserterGegenstand, verbesserungenFuer, verfuegbarkeitMitQualitaet, zutatenRegeln, type Fortschritt, type VerbesserungsWahl,
 } from '../../regelwerk/handwerk';
@@ -82,7 +82,9 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     return true;
   };
 
-  const meisterIds = useMemo(() => (k ? Object.entries(state.masteries ?? {}).flatMap(([f, ms]) => ms.map((m) => meisterschaftId(k, m.name, f, (m as { regelId?: string }).regelId)).filter((x): x is string => !!x)) : []), [k, state.masteries]);
+  const meisterMitSp = useMemo(() => (k ? Object.entries(state.masteries ?? {}).flatMap(([f, ms]) => ms.map((m) => ({ id: meisterschaftId(k, m.name, f, (m as { regelId?: string }).regelId), schwerpunkt: m.schwerpunkt, f }))
+    .filter((x): x is { id: string; schwerpunkt: string | undefined; f: string } => !!x.id)) : []), [k, state.masteries]);
+  const meisterIds = useMemo(() => meisterMitSp.map((m) => m.id), [meisterMitSp]);
 
   // ---------------------------------------------------------------- Herstellen
   const katalog = useMemo(() => alleAusruestung().filter((i) => i.type !== 'alchemika'), []);
@@ -108,7 +110,12 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [iEg, setIEg] = useState(0);
   const [wunder, setWunder] = useState(false);
   const hausregeln = useHausregeln();
-  const hm = herstellMeisterschaften(handwerk, meisterIds);
+  // Schwerpunkt, in dem gearbeitet wird (Geselle, Fachmann, Meister gelten nur im Schwerpunkt, GRW S. 111–112)
+  const werkSchwerpunkte = useMemo(() => [...new Set(meisterMitSp.filter((m) => m.f === handwerk && m.schwerpunkt && jeSchwerpunkt(m.id)).map((m) => m.schwerpunkt!))], [meisterMitSp, handwerk]);
+  const [werkSpWahl, setWerkSp] = useState('');
+  const ANDERER = '\u0000anderer';
+  const werkSp = werkSpWahl === ANDERER || werkSchwerpunkte.includes(werkSpWahl) ? werkSpWahl : werkSchwerpunkte[0] ?? '';
+  const hm = herstellMeisterschaften(handwerk, imSchwerpunkt(meisterMitSp, werkSp || null));
   const { qualitaet: qPos, fehler: qFehler } = qualitaetAus(neg > 0 ? {} : wahl, undefined, vorlage?.item.weight);
   // Negative Qualität (GRW S. 142): erleichtert die Herstellung; nicht mit Verbesserungen kombinierbar
   const q = neg > 0 ? -neg : qPos;
@@ -310,10 +317,18 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 <label className="flex items-center gap-1"><input type="checkbox" checked={faelschung} onChange={(e) => setFaelschung(e.target.checked)} /> Fälschung (täuscht die Qualität nur vor)</label>
                 <label className="flex items-center gap-1"><input type="checkbox" checked={vorhanden} onChange={(e) => setVorhanden(e.target.checked)} /> Material vorhanden</label>
                 <span className="flex items-center gap-1">Fertigkeit {HANDWERKE.map((h) => <Wahlknopf key={h} gewaehlt={handwerk === h} className="text-xs" onClick={() => setHandwerk(h)}>{h}</Wahlknopf>)}</span>
+                {werkSchwerpunkte.length > 0 && (
+                  <label className="flex items-center gap-1">Schwerpunkt
+                    <select className="bg-erhoeht border border-rahmen rounded-knopf px-1 text-xs" value={werkSp} onChange={(e) => setWerkSp(e.target.value)} data-testid="werkstatt-schwerpunkt">
+                      {werkSchwerpunkte.map((v) => <option key={v} value={v}>{v}</option>)}
+                      <option value={ANDERER}>anderer Schwerpunkt</option>
+                    </select>
+                  </label>
+                )}
                 {hm?.wunderMalus && <label className="flex items-center gap-1" title={hm.wunderarbeiter ?? ''}><input type="checkbox" checked={wunder} onChange={(e) => setWunder(e.target.checked)} data-testid="zeit-halbieren" /> {hm.wunderarbeiter}: −{hm.wunderMalus}, halbe Zeit</label>}
               </div>
               <div className="rounded-knopf border border-rahmen p-2 space-y-0.5" data-testid="herstellen-werte">
-                <Zeile k="Gegenstandsqualität">{q}{qErgebnis !== q ? ` (fertig ${qErgebnis} durch ${hm?.zusatz?.name})` : ''} · höchstens {qGrenze}{hm?.qualitaetQuelle ? ` (${hm.qualitaetQuelle})` : ' (ohne Geselle)'}</Zeile>
+                <Zeile k="Gegenstandsqualität">{q}{qErgebnis !== q ? ` (fertig ${qErgebnis} durch ${hm?.zusatz?.name})` : ''} · höchstens {qGrenze}{hm?.qualitaetQuelle ? ` (${hm.qualitaetQuelle}${werkSp && werkSp !== ANDERER ? `, ${werkSp}` : ''})` : ' (ohne Geselle)'}</Zeile>
                 {hr && <Zeile k="Probe">{handwerk} gegen {hr.schwierigkeit}, {hr.zielFp} Fortschrittspunkte{zeitraum ? `, je Probe ${zeitraum}` : ''}</Zeile>}
                 <Zeile k="Preis des fertigen Gegenstands">{telareText(faelschung ? vorlage.grund : preisFertig)}</Zeile>
                 {material !== null && <Zeile k="Materialkosten (beim Beginn bezahlt)">{telareText(material)}{hm?.sparfuchs && !vorhanden ? ` (${hm.sparfuchs})` : ''}</Zeile>}

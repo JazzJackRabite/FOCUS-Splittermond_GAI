@@ -18,6 +18,7 @@ export function useMasteryHandlers({ xpAvailable, activeSkillForMastery, mode = 
     mName: string, tier: number, isFree: boolean, cost: number,
     page: number | undefined, desc: string | undefined, isCreationBonus: boolean, source: string,
     userNote?: string,
+    schwerpunkt?: string,
   ) => {
     if ((!isFree && !isCreationBonus && xpAvailable < cost) && regelverstoss('Nicht genügend EP!')) return;
     if (!activeSkillForMastery) return;
@@ -25,9 +26,10 @@ export function useMasteryHandlers({ xpAvailable, activeSkillForMastery, mode = 
       id: generateId(), name: mName, tier, cost, isFree, isCreationBonus,
       source: source || 'GRW', page, desc, skill: activeSkillForMastery.name,
       userNote,
+      ...(schwerpunkt?.trim() ? { schwerpunkt: schwerpunkt.trim() } : {}),
     };
     dispatch({ type: 'ADD_MASTERY', payload: { skill: activeSkillForMastery.name, mastery: newMastery } });
-    toast.success(`${mName} hinzugefügt`);
+    toast.success(`${mName}${schwerpunkt?.trim() ? ` (${schwerpunkt.trim()})` : ''} hinzugefügt`);
   }, [xpAvailable, activeSkillForMastery, dispatch]);
 
   const removeMastery = useCallback((skill: string, idx: number) => {
