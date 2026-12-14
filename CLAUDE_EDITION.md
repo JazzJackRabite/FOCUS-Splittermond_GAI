@@ -2115,5 +2115,4 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
   Feinschliff sperrt doppelte Meisterschaften; Dienste höchstens halbe Stufe (3 von 3, der vierte gesperrt).
 - EP-hinzufügen-Dialog: Eingaben mit zugeordneter Beschriftung.
 - Verschnaufpause: Hinweis im Dialog, wenn ein Zustand die natürliche Heilung verhindert (Sterbend).
-- Werkzeug: „kein Merkmal …“ wird `merkmale_weg` (Rolle Kämpfer verliert Feigling; Bestienmeister: Kampfgefährte, Reittier I,
-  Kampftier).
+- Werkzeug: „kein Merkmal …“ wird `merkmale_weg` (Rolle Kämpfer im Wesen-Baukasten verliert Feigling).
