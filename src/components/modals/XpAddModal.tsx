@@ -21,6 +21,8 @@ export const XpAddModal: React.FC<XpAddModalProps> = ({ onClose, onAdd }) => {
   };
 
   const titelId = useId();
+  const mengeId = useId();
+  const notizId = useId();
   useEscape(onClose);
   return (
     <Dialoghintergrund>
@@ -47,7 +49,7 @@ export const XpAddModal: React.FC<XpAddModalProps> = ({ onClose, onAdd }) => {
 
             {/* Stepper Input */}
             <div className="flex flex-col items-center justify-center pt-2">
-              <label className="text-xs font-bold text-leise mb-2 uppercase tracking-wide">
+              <label htmlFor={mengeId} className="text-xs font-bold text-leise mb-2 uppercase tracking-wide">
                 EP-Menge
               </label>
               <div className="flex items-center justify-center space-x-3">
@@ -58,6 +60,7 @@ export const XpAddModal: React.FC<XpAddModalProps> = ({ onClose, onAdd }) => {
                   <Minus size={18} />
                 </Knopf>
                 <input
+                  id={mengeId}
                   type="number"
                   min="1"
                   value={val || ''}
@@ -76,10 +79,11 @@ export const XpAddModal: React.FC<XpAddModalProps> = ({ onClose, onAdd }) => {
 
             {/* Note Input */}
             <div>
-              <label className="block text-xs font-bold text-leise mb-1 uppercase tracking-wide">
+              <label htmlFor={notizId} className="block text-xs font-bold text-leise mb-1 uppercase tracking-wide">
                 Grund / Abenteuer-Notiz (optional)
               </label>
               <input
+                id={notizId}
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}

@@ -2107,3 +2107,13 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
 - Feinschliff (Golem, Wesen-Baukasten): dieselbe Meisterschaft nur einmal (Option gesperrt, sonst Hinweis).
 - Wesen-Baukasten: höchstens so viele Dienste wie die halbe Stufe des Merkmals Beschwörbares Wesen, kaufmännisch gerundet;
   Paketfeld `dienste_anzahl_bezug` (begleiter_regeln.json), Anzeige „Gewählt: n/max“.
+
+## Stand 97 (14.12.2026): zweite Abschlussprüfung (Zwergenpriester mit 5000 EP)
+
+- Nachgeprüft (online, Stand 96): Gratis-Slot kommt nach S4/S2 bei S1 zurück; Last höchstens auf die Hälfte; Strukturgeber
+  behält die Rüstung, 6 Fokus je Probe; Relikt mit eigenem Namen hat den Angriffswert der Grundwaffe; dritte Hand gesperrt;
+  Feinschliff sperrt doppelte Meisterschaften; Dienste höchstens halbe Stufe (3 von 3, der vierte gesperrt).
+- EP-hinzufügen-Dialog: Eingaben mit zugeordneter Beschriftung.
+- Verschnaufpause: Hinweis im Dialog, wenn ein Zustand die natürliche Heilung verhindert (Sterbend).
+- Werkzeug: „kein Merkmal …“ wird `merkmale_weg` (Rolle Kämpfer verliert Feigling; Bestienmeister: Kampfgefährte, Reittier I,
+  Kampftier).

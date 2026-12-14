@@ -368,6 +368,11 @@ export const RestSection: React.FC<RestSectionProps> = ({
                     <p className="leading-relaxed">
                       Dauer: <strong>{vpDuration}</strong> ununterbrochene Rast. Heilt allen Betäubungsschaden und stellt erschöpften Fokus wieder her{pausenZustandstext('verschnaufpause') ? `; ${pausenZustandstext('verschnaufpause')}` : ''}. Kanalisierter Schaden und kanalisierte Zauber bleiben.
                     </p>
+                    {ohneHeilung.length > 0 && (
+                      <p className="text-[11px] text-schrift font-bold" data-testid="verschnaufpause-ohne-heilung">
+                        Keine natürliche Heilung ({ohneHeilung.join(', ')}): Diese Verschnaufpause heilt keinen Betäubungsschaden, nur den Fokus.
+                      </p>
+                    )}
 
                     {(hasSegenMondkraft || kurzpausen.length > 0) && (
                       <div className="pt-2 border-t border-rahmen space-y-1">
