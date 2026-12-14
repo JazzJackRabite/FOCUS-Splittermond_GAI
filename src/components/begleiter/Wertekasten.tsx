@@ -93,7 +93,7 @@ export const Werte: React.FC<{ w: Wertekasten; aktionen?: Aktionen; zustaende?: 
     )}
     {w.felder?.meisterschaften && <div><span className="text-leise">Meisterschaften:</span> {w.felder.meisterschaften}</div>}
     {w.felder?.merkmale && <div><span className="text-leise">Merkmale:</span> {w.felder.merkmale}</div>}
-    {w.berechnet && <div className="text-leise italic">Werte berechnet aus „Werte wie … mit folgenden Änderungen“.</div>}
+    {w.berechnet && <div className="text-leise italic">{w.wertekastenHinweis ?? 'Werte berechnet aus „Werte wie … mit folgenden Änderungen“.'}</div>}
   </div>
   );
 };

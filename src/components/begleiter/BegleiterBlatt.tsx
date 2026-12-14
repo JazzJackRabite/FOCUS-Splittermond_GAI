@@ -140,7 +140,7 @@ export const BegleiterBlatt: React.FC<{ k: Katalog; b: Begleiter; index: number;
               <div className="grid grid-cols-4 gap-2">
                 {ATTRIBUTE.map(x => <Kachel key={x} kurz={x}>{w.attribute?.[x] ?? '–'}</Kachel>)}
               </div>
-              {w.berechnet && <p className="text-xs text-leise italic m-0">Werte berechnet aus „Werte wie … mit folgenden Änderungen“.</p>}
+              {w.berechnet && <p className="text-xs text-leise italic m-0">{w.wertekastenHinweis ?? 'Werte berechnet aus „Werte wie … mit folgenden Änderungen“.'}</p>}
             </div>
           ) : <p className="text-sm text-leise m-0">Keine Werte in den Paketen.</p>}
         </Kasten>

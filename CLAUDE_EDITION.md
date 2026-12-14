@@ -2139,3 +2139,10 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
 - Beschwörbare Wesen: die Liste nennt Werk und Seite des Wertekastens. Liegt er als Kreatur in einem Paket vor
   (Grundregelwerk, Jenseits der Grenzen, Bestienmeister), trägt das Wesen dessen Werte (`werte_berechnet`, `werte_ref`).
   Dazu neu ausgelesen: 9 Wertekästen im GRW, 30 in Jenseits der Grenzen. Werke ohne Paket bleiben ohne Werte.
+
+## Stand 100 (14.12.2026): Werte der Wesen aus Die Götter
+
+- Die 5 beschwörbaren Wesen aus Die Götter tragen die Werte ihrer Wertekästen (Buch S. 153–159). Dazu neu ausgelesen:
+  16 Wertekästen der Götterdiener (S. 153–160); Spielarten eines Wesens („Schwacher …“, „Mittelstarker …“, „Starker …“)
+  sind eigene Kreaturen. Damit haben 35 von 47 Wesen Werte; ohne Werte bleiben B&U (11) und Farukan (1).
+- Wertekasten und Begleiterblatt nennen bei beschwörbaren Wesen den Wertekasten (Satz des Pakets) statt „Werte wie …“.

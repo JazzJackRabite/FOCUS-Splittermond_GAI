@@ -150,25 +150,26 @@ describe('Werkstatt je Schwerpunkt', () => {
   });
 });
 
-const lokal = !!process.env.FOKUS_GRIMOIRES && ['magie', 'jenseits'].every((g) => fs.existsSync(grimoireDatei(g)));
+const lokal = !!process.env.FOKUS_GRIMOIRES && ['magie', 'jenseits', 'goetter'].every((g) => fs.existsSync(grimoireDatei(g)));
 describe.skipIf(!lokal)('Beschwörbare Wesen mit Werten (lokal)', () => {
   let KG: Katalog;
   beforeAll(() => {
-    KG = erstelleKatalog(b, ['magie', 'jenseits'].map((g) => grimoireLesen(fs.readFileSync(grimoireDatei(g), 'utf-8'), b.manifest))).katalog;
+    KG = erstelleKatalog(b, ['magie', 'jenseits', 'goetter'].map((g) => grimoireLesen(fs.readFileSync(grimoireDatei(g), 'utf-8'), b.manifest))).katalog;
   });
-  it('Wesen aus GRW, Jenseits und Bestienmeister tragen die Werte ihres Wertekastens; Werke ohne Paket bleiben ohne', () => {
+  it('Wesen aus GRW, Jenseits, Bestienmeister und Die Götter tragen die Werte ihres Wertekastens; Werke ohne Paket bleiben ohne', () => {
     const liste = beschwoerbareWesen(KG).filter((w) => KG.get(w.id)!.typ === 'beschwoerbares_wesen');
     const mit = liste.filter((w) => w.mitWerten);
-    expect(mit.length).toBeGreaterThanOrEqual(30);
+    expect(mit.length).toBeGreaterThanOrEqual(35);
     for (const w of liste) {
       const e = KG.get(w.id)!;
       const werk = e.daten.quelle_werk;
-      expect(w.mitWerten, `${w.id} ${werk}`).toBe(['GRW', 'Jenseits', 'Bestienmeister'].includes(werk));
+      expect(w.mitWerten, `${w.id} ${werk}`).toBe(['GRW', 'Jenseits', 'Bestienmeister', 'Götter'].includes(werk));
       if (!w.mitWerten) continue;
       const wk = wertekasten(e)!;
       expect(Object.keys(wk.attribute ?? {})).toHaveLength(8);
       expect(Number(wk.abgeleitete_werte?.LP)).toBeGreaterThan(0);
       expect(e.daten.werte_ref.id).toMatch(/:kreatur:/);
+      expect(wk.wertekastenHinweis).toMatch(/^Werte des Wertekastens /);
     }
   });
 });

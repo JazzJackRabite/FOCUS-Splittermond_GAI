@@ -18,12 +18,15 @@ export interface Wertekasten {
   waffen?: { name: string; wert: string; schaden: string; wgs: string; ini: string; merkmale: string }[];
   felder?: Record<string, string>;
   berechnet?: boolean;
+  /** Beschwörbare Wesen: Werte aus dem Wertekasten ihres Werks (Paketfeld werte_ref); Satz des Pakets dazu */
+  wertekastenHinweis?: string;
 }
 
 export function wertekasten(e: Eintrag): Wertekasten | null {
   const d = e.daten.werte_berechnet ?? e.daten;
   if (!d.abgeleitete_werte) return null;
-  return { attribute: d.attribute, abgeleitete_werte: d.abgeleitete_werte, waffen: d.waffen, felder: d.felder, berechnet: !!e.daten.werte_berechnet };
+  return { attribute: d.attribute, abgeleitete_werte: d.abgeleitete_werte, waffen: d.waffen, felder: d.felder, berechnet: !!e.daten.werte_berechnet,
+    ...(e.daten.werte_ref && e.daten.werte_berechnet?.hinweis ? { wertekastenHinweis: String(e.daten.werte_berechnet.hinweis) } : {}) };
 }
 
 /** nötige Stufe der Ressource Kreatur (Datenseite: `ressource_kreatur`); null = kein Tiergefährte */
