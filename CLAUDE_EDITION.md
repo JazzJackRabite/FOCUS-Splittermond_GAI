@@ -2146,3 +2146,10 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
   16 Wertekästen der Götterdiener (S. 153–160); Spielarten eines Wesens („Schwacher …“, „Mittelstarker …“, „Starker …“)
   sind eigene Kreaturen. Damit haben 35 von 47 Wesen Werte; ohne Werte bleiben B&U (11) und Farukan (1).
 - Wertekasten und Begleiterblatt nennen bei beschwörbaren Wesen den Wertekasten (Satz des Pakets) statt „Werte wie …“.
+
+## Stand 101 (14.12.2026): Paket „Bestien & Ungeheuer“
+
+- Neues Grimoire `bu.grim` mit den 215 Wertekästen des Bestiariums aus Bestien und Ungeheuer (nur Werte, keine Regeltexte).
+  Das Basis-Manifest kennt das Paket (bekannte_pakete).
+- Die 11 beschwörbaren Wesen aus Bestien und Ungeheuer tragen damit Werte; 46 von 47 Wesen haben Werte, nur Farukan (1)
+  fehlt (kein PDF).

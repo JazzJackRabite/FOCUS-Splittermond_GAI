@@ -71549,14 +71549,14 @@
      },
      {
       "id": "grw:meisterschaft:illusionsmagie:truebung-des-blicks",
-      "text": "Trübung des Blicks)",
+      "text": "Trübung des Blicks",
       "fertigkeit": "grw:fertigkeit:illusionsmagie",
       "schwelle": 1
      },
      {
-      "id": null,
-      "text": "Schattenmagie (I: Blick in die Dunkelheit",
-      "fertigkeit": "grw:fertigkeit:illusionsmagie",
+      "id": "grw:meisterschaft:schattenmagie:blick-in-die-dunkelheit",
+      "text": "Blick in die Dunkelheit",
+      "fertigkeit": "grw:fertigkeit:schattenmagie",
       "schwelle": 1
      }
     ],
@@ -71634,15 +71634,15 @@
       "grad": 2
      },
      {
-      "id": null,
-      "text": "Natur 1: Rindenhaut",
-      "schule": "grw:fertigkeit:illusionsmagie",
-      "grad": 2
+      "id": "grw:zauber:rindenhaut",
+      "text": "Rindenhaut",
+      "schule": "grw:fertigkeit:naturmagie",
+      "grad": 1
      },
      {
       "id": "grw:zauber:tiere-beherrschen",
       "text": "Tiere beherrschen",
-      "schule": "grw:fertigkeit:illusionsmagie",
+      "schule": "grw:fertigkeit:naturmagie",
       "grad": 2
      },
      {

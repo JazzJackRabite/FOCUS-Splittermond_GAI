@@ -340,8 +340,8 @@
    "erscheinungsjahr": 2017,
    "regionalband": false,
    "datei": "grw.srp.json",
-   "sha256": "81e0dade57e8a4968c8f4ecfcc2f665325aa3d08feaec015ec4d79db369e3488",
-   "bytes": 3266396,
+   "sha256": "9a86818b5fbd7ca02334e0cfac7845f7cf17babb488babe47fe535e53fa644b9",
+   "bytes": 3266431,
    "basis": true,
    "pflicht": true,
    "abhaengigkeiten": [],
@@ -567,6 +567,21 @@
     "grw"
    ],
    "optionale_pakete": [
+    "mondstahl"
+   ]
+  },
+  {
+   "id": "bu",
+   "titel": "Splittermond: Bestien und Ungeheuer",
+   "kuerzel": "Bestien & Ungeheuer",
+   "erscheinungsjahr": 2015,
+   "regionalband": false,
+   "ladereihenfolge": 13,
+   "abhaengigkeiten": [
+    "grw"
+   ],
+   "optionale_pakete": [
+    "magie",
     "mondstahl"
    ]
   }
