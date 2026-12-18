@@ -2167,3 +2167,12 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
   fehlten, ebenso die Reichweite von Fernkampfwaffen. Jetzt: Spalte „RW“, wenn eine Waffe Reichweite hat; die übrigen
   Felder darunter in fester Reihenfolge (Zauber zuerst). Begleiterblatt: Kachel „RW“ an der Waffe; Zauber,
   Besonderheiten, Schwachstellen und Anmerkung bei den Angaben.
+
+## Stand 104 (18.12.2026): Nachtests aus der Prüfliste
+
+- Abgleich Regel ↔ Test für alle Zeilen der Prüfliste: Bei 7 Zeilen nannte die Spalte „Test“ eine Datei, die die Regel
+  nicht prüft; eine Zeile der Übersicht hatte keinen Test. Neuer Test `nachtest104.test.tsx` hält diese Regeln am
+  Verhalten fest: Attribut-Höchstwert je Heldengrad und Grenzen bei der Erschaffung; GSW = BEW + GK − halbe Behinderung
+  (auch fehlende Mindeststärke); Wundabzüge auf INI und GSW; Höchstbonus je Heldengrad für Zauber und Ausrüstung;
+  Feinschliff (freie Meisterschaft nur bei 6 Punkten und Schwelle 1); Schwäche ausgespielt +1 SP über den Startwert;
+  Schaden von oben, Wundabzug erst ab der zweiten Stufe. Keine Programmänderung nötig: alle Regeln waren richtig umgesetzt.
