@@ -2153,3 +2153,9 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
   Das Basis-Manifest kennt das Paket (bekannte_pakete).
 - Die 11 beschwörbaren Wesen aus Bestien und Ungeheuer tragen damit Werte; 46 von 47 Wesen haben Werte, nur Farukan (1)
   fehlt (kein PDF).
+
+## Stand 102 (18.12.2026): Gegnerkapitel des Grundregelwerks vollständig
+
+- 22 weitere Wertekästen aus GRW S. 267–283 im eingebauten Paket (u. a. Geisterwolf, Oger, Rattling, Söldner, Hydra,
+  Walddrache, Zaubermeister). Das Gegnerkapitel ist damit vollständig: 51 Kreaturen.
+- Waffentabellen: Spalte „Reichw.“, mehrzeilige Waffennamen („Kurz-/bogen“), Tabellen ohne Spalte Merkmale.

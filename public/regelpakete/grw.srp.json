@@ -13,13 +13,13 @@
    "pdf_datei": "Splittermond_GRW_dritte-erratierte-Neuauflage-1.pdf",
    "pdf_sha256": "f824ffc4850360d07e1633bdc27cc922dd2ae498320187e7e9e3def3a5dd6cc3",
    "datenbank_datei": "GRW_2026-10-27_mit-Fertigkeiten-und-Mondzeichen.sqlite",
-   "datenbank_sha256": "37cee495fa1ca9c8fec3b0af0ae4bb9cec7c02d0891b15d057321b9b3eb5e637"
+   "datenbank_sha256": "f55467c0cb65e9d8046f001458cd6009352cdc74d30c995c5a2aadb8b773dd76"
   },
   "seitenangaben": "buch_seiten = gedruckte Seitenzahl im Buch; pdf_seiten = Seite in der PDF-Datei"
  },
  "abhaengigkeiten": [],
  "statistik": {
-  "eintraege": 1570,
+  "eintraege": 1592,
   "nach_typ": {
    "abstammung": 17,
    "alchemikum": 14,
@@ -31,7 +31,7 @@
    "gift": 7,
    "kleidung": 3,
    "kraeuterwirkung": 10,
-   "kreatur": 29,
+   "kreatur": 51,
    "kultur": 12,
    "material": 14,
    "meisterschaft": 437,
@@ -58,7 +58,7 @@
    "zustand": 17
   },
   "nach_aktion": {
-   "neu": 1570
+   "neu": 1592
   }
  },
  "eintraege": [
@@ -71205,6 +71205,153 @@
    ]
   },
   {
+   "id": "grw:kreatur:daemmerweide",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Dämmerweide",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     267
+    ],
+    "pdf_seiten": [
+     268
+    ],
+    "alt_id": "sm:e9f14083-b410-529b-b114-ac9191f94e57",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "2",
+     "BEW": "1",
+     "INT": "2",
+     "KON": "9",
+     "MYS": "0",
+     "STÄ": "9",
+     "VER": "0",
+     "WIL": "5"
+    },
+    "abgeleitete_werte": {
+     "GK": "9",
+     "GSW": "0",
+     "LP": "18",
+     "FO": "10",
+     "VTD": "27",
+     "SR": "8",
+     "KW": "38",
+     "GW": "24"
+    },
+    "waffen": [
+     {
+      "name": "Ranken",
+      "wert": "24",
+      "schaden": "4W6+2",
+      "wgs": "12",
+      "ini": "8-1W6",
+      "merkmale": "Umklammern, Wuchtig",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:umklammern",
+        "stufe": null,
+        "text": "Umklammern"
+       },
+       {
+        "id": "grw:merkmal:wuchtig",
+        "stufe": null,
+        "text": "Wuchtig"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Pflanze, Wesen der Finsternis",
+     "monstergrad": "4+ / 4",
+     "fertigkeiten": "Entschlossenheit 15, Wahrnehmung 7, Zähigkeit 25",
+     "meisterschaften": "Handgemenge (I: Umklammern, Umreißen [Schwierigkeit 23]; III: Würgegriff)",
+     "merkmale": "Betäubungsimmunität, Dämmersicht, Furchterregend (25), Giftimmunität, Koloss 2 (Ranken), Schmerzimmunität, Verwundbarkeit gegen Feuerschaden und Lichtschaden"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 15",
+      "wert": 15
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 7",
+      "wert": 7
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 25",
+      "wert": 25
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:betaeubungsimmunitaet",
+      "text": "Betäubungsimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:daemmersicht",
+      "text": "Dämmersicht"
+     },
+     {
+      "id": "grw:monstermerkmal:furchterregend",
+      "text": "Furchterregend (25)",
+      "wert": 25
+     },
+     {
+      "id": "grw:monstermerkmal:giftimmunitaet",
+      "text": "Giftimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:koloss",
+      "text": "Koloss 2 (Ranken)",
+      "stufe": 2,
+      "zusatz": "Ranken"
+     },
+     {
+      "id": "grw:monstermerkmal:schmerzimmunitaet",
+      "text": "Schmerzimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:verwundbarkeit-gegen",
+      "text": "Verwundbarkeit gegen Feuerschaden und Lichtschaden",
+      "parameter": "Feuerschaden und Lichtschaden"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umklammern",
+      "text": "Umklammern",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umreissen",
+      "text": "Umreißen [Schwierigkeit 23]",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1,
+      "zusatz": "Schwierigkeit 23"
+     },
+     {
+      "id": "grw:meisterschaft:handgemenge:wuergegriff",
+      "text": "Würgegriff",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 3
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
    "id": "grw:kreatur:dryade",
    "typ": "kreatur",
    "aktion": "neu",
@@ -72164,6 +72311,148 @@
    ]
   },
   {
+   "id": "grw:kreatur:finsterschwinge",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Finsterschwinge",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     269
+    ],
+    "pdf_seiten": [
+     270
+    ],
+    "alt_id": "sm:16da10fa-73ab-5093-9eda-f96caee9775b",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "0",
+     "BEW": "5",
+     "INT": "3",
+     "KON": "3",
+     "MYS": "0",
+     "STÄ": "5",
+     "VER": "1",
+     "WIL": "3"
+    },
+    "abgeleitete_werte": {
+     "GK": "5",
+     "GSW": "2/20",
+     "LP": "8",
+     "FO": "6",
+     "VTD": "27",
+     "SR": "2",
+     "KW": "31",
+     "GW": "22"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "18",
+      "schaden": "1W6+4",
+      "wgs": "7",
+      "ini": "7-1W6",
+      "merkmale": "Durchdringung 2, Umklammern",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:durchdringung",
+        "stufe": 2,
+        "text": "Durchdringung 2"
+       },
+       {
+        "id": "grw:merkmal:umklammern",
+        "stufe": null,
+        "text": "Umklammern"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Monster, Wesen der Finsternis",
+     "monstergrad": "3 / 1",
+     "fertigkeiten": "Akrobatik 14, Athletik 12, Entschlossenheit 6, Heimlichkeit 17, Wahrnehmung 11, Zähigkeit 11",
+     "meisterschaften": "Handgemenge (I: Umklammern), Heimlichkeit (II: Überraschungsangriff II)",
+     "merkmale": "Dunkelsicht, Fliegend, Furchterregend (20), Gift (Blut 3 / Sterbend 2 / 3 Tage)",
+     "beute": "Schwingen (20 Lunare; Jagdkunst gg. 20), Zähne (10 Lunare; Jagdkunst gg. 25)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 14",
+      "wert": 14
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 12",
+      "wert": 12
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 6",
+      "wert": 6
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 17",
+      "wert": 17
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 11",
+      "wert": 11
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:dunkelsicht",
+      "text": "Dunkelsicht"
+     },
+     {
+      "id": "grw:monstermerkmal:fliegend",
+      "text": "Fliegend"
+     },
+     {
+      "id": "grw:monstermerkmal:furchterregend",
+      "text": "Furchterregend (20)",
+      "wert": 20
+     },
+     {
+      "id": "grw:monstermerkmal:gift",
+      "text": "Gift (Blut 3 / Sterbend 2 / 3 Tage)",
+      "zusatz": "Blut 3 / Sterbend 2 / 3 Tage"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umklammern",
+      "text": "Umklammern",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:heimlichkeit:ueberraschungsangriff-ii",
+      "text": "Überraschungsangriff II",
+      "fertigkeit": "grw:fertigkeit:heimlichkeit",
+      "schwelle": 2
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
    "id": "grw:kreatur:flimmerfee",
    "typ": "kreatur",
    "aktion": "neu",
@@ -72329,6 +72618,161 @@
    },
    "hinweise": [
     "Ergänzt am 14.12.2026 (Werte beschwörbarer Wesen aus dem Gegnerkapitel; Anlass: Verweise der Liste beschwörbarer Wesen in Die Magie)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:gargyl",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Gargyl",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     270
+    ],
+    "pdf_seiten": [
+     271
+    ],
+    "alt_id": "sm:66016fd3-65ea-5281-80e3-fa8d7efb9d4e",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "2",
+     "BEW": "2",
+     "INT": "3",
+     "KON": "5",
+     "MYS": "1",
+     "STÄ": "5",
+     "VER": "2",
+     "WIL": "4"
+    },
+    "abgeleitete_werte": {
+     "GK": "5",
+     "GSW": "4/10",
+     "LP": "10",
+     "FO": "10",
+     "VTD": "28",
+     "SR": "7",
+     "KW": "40",
+     "GW": "24"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "19",
+      "schaden": "2W6+6",
+      "wgs": "10",
+      "ini": "7-1W6",
+      "merkmale": "Durchdringung 3",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:durchdringung",
+        "stufe": 3,
+        "text": "Durchdringung 3"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Felswesen, Konstrukt",
+     "monstergrad": "3 / 2",
+     "fertigkeiten": "Akrobatik 9, Athletik 12, Entschlossenheit 10, Heimlichkeit 9, Wahrnehmung 11, Zähigkeit 14",
+     "meisterschaften": "Handgemenge (I: Umreißen, Vorstürmen; II: Rundumschlag)",
+     "merkmale": "Betäubungsimmunität, Dunkelsicht, Erschöpfungsresistenz 4, Fliegend, Giftimmunität, Resistenz gegen Felsschaden 5, Schmerzimmunität"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 12",
+      "wert": 12
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 10",
+      "wert": 10
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 14",
+      "wert": 14
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:betaeubungsimmunitaet",
+      "text": "Betäubungsimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:dunkelsicht",
+      "text": "Dunkelsicht"
+     },
+     {
+      "id": "grw:monstermerkmal:erschoepfungsresistenz",
+      "text": "Erschöpfungsresistenz 4",
+      "stufe": 4
+     },
+     {
+      "id": "grw:monstermerkmal:fliegend",
+      "text": "Fliegend"
+     },
+     {
+      "id": "grw:monstermerkmal:giftimmunitaet",
+      "text": "Giftimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:resistenz-gegen",
+      "text": "Resistenz gegen Felsschaden 5",
+      "stufe": 5,
+      "parameter": "Felsschaden"
+     },
+     {
+      "id": "grw:monstermerkmal:schmerzimmunitaet",
+      "text": "Schmerzimmunität"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umreissen",
+      "text": "Umreißen",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:vorstuermen",
+      "text": "Vorstürmen",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:rundumschlag",
+      "text": "Rundumschlag",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 2
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
    ]
   },
   {
@@ -72498,6 +72942,172 @@
    ]
   },
   {
+   "id": "grw:kreatur:geisterwolf",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Geisterwolf",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     271
+    ],
+    "pdf_seiten": [
+     272
+    ],
+    "alt_id": "sm:01d721cf-7743-551c-8a0c-f0afcedfbf8c",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "2",
+     "BEW": "4",
+     "INT": "5",
+     "KON": "4",
+     "MYS": "0",
+     "STÄ": "6",
+     "VER": "1",
+     "WIL": "3"
+    },
+    "abgeleitete_werte": {
+     "GK": "6",
+     "GSW": "14",
+     "LP": "10",
+     "FO": "6",
+     "VTD": "28",
+     "SR": "1",
+     "KW": "25",
+     "GW": "23"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "20",
+      "schaden": "2W6+5",
+      "wgs": "8",
+      "ini": "5-1W6",
+      "merkmale": "Scharf 2",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:scharf",
+        "stufe": 2,
+        "text": "Scharf 2"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Hundeartiger, Monster, Tier",
+     "monstergrad": "3 / 2",
+     "fertigkeiten": "Akrobatik 11, Athletik 17, Entschlossenheit 9, Heimlichkeit 13, Jagdkunst 24, Wahrnehmung 21, Zähigkeit 12",
+     "meisterschaften": "Handgemenge (I: Umreißen [Schwierigkeit 20], Vorstürmen), Athletik (II: Flinker Verfolger), Jagdkunst (I: Unermüdlicher Verfolger), Zähigkeit (II: Schmerzwiderstand I)",
+     "merkmale": "Dämmersicht, Erschöpfungsresistenz 3, Furchterregend (15), Kälteresistenz 2, Taktiker",
+     "beute": "Fell (11 Lunare; Jagdkunst gg. 20), Prämie (15 Lunare bei Ablieferung des Schädels in Wintholt, Nyrdfing und Selenia)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 17",
+      "wert": 17
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 13",
+      "wert": 13
+     },
+     {
+      "id": "grw:fertigkeit:jagdkunst",
+      "text": "Jagdkunst 24",
+      "wert": 24
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 21",
+      "wert": 21
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 12",
+      "wert": 12
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:daemmersicht",
+      "text": "Dämmersicht"
+     },
+     {
+      "id": "grw:monstermerkmal:erschoepfungsresistenz",
+      "text": "Erschöpfungsresistenz 3",
+      "stufe": 3
+     },
+     {
+      "id": "grw:monstermerkmal:furchterregend",
+      "text": "Furchterregend (15)",
+      "wert": 15
+     },
+     {
+      "id": "grw:monstermerkmal:kaelteresistenz",
+      "text": "Kälteresistenz 2",
+      "stufe": 2
+     },
+     {
+      "id": "grw:monstermerkmal:taktiker",
+      "text": "Taktiker"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umreissen",
+      "text": "Umreißen [Schwierigkeit 20]",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1,
+      "zusatz": "Schwierigkeit 20"
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:vorstuermen",
+      "text": "Vorstürmen",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:athletik:flinker-verfolger",
+      "text": "Flinker Verfolger",
+      "fertigkeit": "grw:fertigkeit:athletik",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:jagdkunst:unermuedlicher-verfolger",
+      "text": "Unermüdlicher Verfolger",
+      "fertigkeit": "grw:fertigkeit:jagdkunst",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:zaehigkeit:schmerzwiderstand-i",
+      "text": "Schmerzwiderstand I",
+      "fertigkeit": "grw:fertigkeit:zaehigkeit",
+      "schwelle": 2
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
    "id": "grw:kreatur:ghul",
    "typ": "kreatur",
    "aktion": "neu",
@@ -72637,6 +73247,137 @@
    ]
   },
   {
+   "id": "grw:kreatur:grabbeisser",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Grabbeißer",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     272
+    ],
+    "pdf_seiten": [
+     273
+    ],
+    "alt_id": "sm:21228be4-6c83-5b8c-b775-d8ee7d52c2bc",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "0",
+     "BEW": "3",
+     "INT": "3",
+     "KON": "3",
+     "MYS": "0",
+     "STÄ": "3",
+     "VER": "0",
+     "WIL": "1"
+    },
+    "abgeleitete_werte": {
+     "GK": "4",
+     "GSW": "7",
+     "LP": "7",
+     "FO": "2",
+     "VTD": "18",
+     "SR": "3",
+     "KW": "16",
+     "GW": "13"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "10",
+      "schaden": "1W6+2",
+      "wgs": "8",
+      "ini": "7-1W6",
+      "merkmale": "–"
+     }
+    ],
+    "felder": {
+     "typus": "Insekt, Monster, Tier",
+     "monstergrad": "1 / 0",
+     "fertigkeiten": "Akrobatik 6, Athletik 10, Entschlossenheit 2, Heimlichkeit 7, Wahrnehmung 9, Zähigkeit 5",
+     "meisterschaften": "Athletik (I: Kletteraffe; III: Freikletterer)",
+     "merkmale": "Dunkelsicht, Gift (Blut 1 / Benommen / 60 Ticks), Kreatur 3, Schwächlich",
+     "beute": "Gift (2 Lunare; Alchemie gg. 25)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 6",
+      "wert": 6
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 10",
+      "wert": 10
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 2",
+      "wert": 2
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 7",
+      "wert": 7
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 5",
+      "wert": 5
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:dunkelsicht",
+      "text": "Dunkelsicht"
+     },
+     {
+      "id": "grw:monstermerkmal:gift",
+      "text": "Gift (Blut 1 / Benommen / 60 Ticks)",
+      "zusatz": "Blut 1 / Benommen / 60 Ticks"
+     },
+     {
+      "id": "grw:monstermerkmal:kreatur",
+      "text": "Kreatur 3",
+      "stufe": 3
+     },
+     {
+      "id": "grw:monstermerkmal:schwaechlich",
+      "text": "Schwächlich"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:athletik:kletteraffe",
+      "text": "Kletteraffe",
+      "fertigkeit": "grw:fertigkeit:athletik",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:athletik:freikletterer",
+      "text": "Freikletterer",
+      "fertigkeit": "grw:fertigkeit:athletik",
+      "schwelle": 3
+     }
+    ],
+    "ressource_kreatur": 3
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
    "id": "grw:kreatur:hai",
    "typ": "kreatur",
    "aktion": "neu",
@@ -72755,6 +73496,138 @@
    ]
   },
   {
+   "id": "grw:kreatur:harpyie",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Harpyie",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     273
+    ],
+    "pdf_seiten": [
+     274
+    ],
+    "alt_id": "sm:0054d1e5-d57b-5836-afb3-b2bfbea0473e",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "1",
+     "BEW": "4",
+     "INT": "2",
+     "KON": "2",
+     "MYS": "0",
+     "STÄ": "3",
+     "VER": "2",
+     "WIL": "2"
+    },
+    "abgeleitete_werte": {
+     "GK": "5",
+     "GSW": "6/14",
+     "LP": "7",
+     "FO": "4",
+     "VTD": "22",
+     "SR": "0",
+     "KW": "19",
+     "GW": "18"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "13",
+      "schaden": "1W6+3",
+      "wgs": "7",
+      "ini": "8-1W6",
+      "merkmale": "Scharf 2, Umklammern",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:scharf",
+        "stufe": 2,
+        "text": "Scharf 2"
+       },
+       {
+        "id": "grw:merkmal:umklammern",
+        "stufe": null,
+        "text": "Umklammern"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Humanoider, Monster, Vogel",
+     "monstergrad": "2 / 0",
+     "fertigkeiten": "Akrobatik 11, Athletik 8, Entschlossenheit 7, Heimlichkeit 6, Wahrnehmung 9, Zähigkeit 6",
+     "meisterschaften": "Handgemenge (I: Umklammern)",
+     "merkmale": "Fliegend, Furchterregend (10), Kreatur 6"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 8",
+      "wert": 8
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 7",
+      "wert": 7
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 6",
+      "wert": 6
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 6",
+      "wert": 6
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:fliegend",
+      "text": "Fliegend"
+     },
+     {
+      "id": "grw:monstermerkmal:furchterregend",
+      "text": "Furchterregend (10)",
+      "wert": 10
+     },
+     {
+      "id": "grw:monstermerkmal:kreatur",
+      "text": "Kreatur 6",
+      "stufe": 6
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umklammern",
+      "text": "Umklammern",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     }
+    ],
+    "ressource_kreatur": 6
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
    "id": "grw:kreatur:hyaene",
    "typ": "kreatur",
    "aktion": "neu",
@@ -72869,6 +73742,173 @@
    },
    "hinweise": [
     "Ergänzt am 05.11.2026 (Tierwerte aus dem Gegnerkapitel; Anlass: Verweise der Reit- und Jagdtiere anderer Bände auf diese Werte)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:hydra",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Hydra",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     273
+    ],
+    "pdf_seiten": [
+     274
+    ],
+    "alt_id": "sm:99444f01-6fc9-54f5-9c7c-d734ed106eba",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "2",
+     "BEW": "6",
+     "INT": "3",
+     "KON": "9",
+     "MYS": "0",
+     "STÄ": "10",
+     "VER": "1",
+     "WIL": "5"
+    },
+    "abgeleitete_werte": {
+     "GK": "8",
+     "GSW": "12",
+     "LP": "17",
+     "FO": "10",
+     "VTD": "38",
+     "SR": "4",
+     "KW": "45",
+     "GW": "30"
+    },
+    "waffen": [
+     {
+      "name": "Kopf",
+      "wert": "28",
+      "schaden": "3W6+2",
+      "wgs": "10",
+      "ini": "7-1W6",
+      "merkmale": "Durchdringung 1, Lange Waffe, Wuchtig",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:durchdringung",
+        "stufe": 1,
+        "text": "Durchdringung 1"
+       },
+       {
+        "id": "grw:merkmal:lange-waffe",
+        "stufe": null,
+        "text": "Lange Waffe"
+       },
+       {
+        "id": "grw:merkmal:wuchtig",
+        "stufe": null,
+        "text": "Wuchtig"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Chimäre, Monster, Reptil",
+     "monstergrad": "4+ / 4+",
+     "fertigkeiten": "Akrobatik 16, Athletik 26, Entschlossenheit 10, Heimlichkeit 3, Wahrnehmung 9, Zähigkeit 23",
+     "meisterschaften": "Handgemenge (I: Umreißen [Schwierigkeit 26], Vorstürmen; II: Rundumschlag), Zähigkeit (II: Schmerzwiderstand I)",
+     "merkmale": "Furchterregend (25), Gift (Blut 3 / Sterbend 3 / 45 Ticks), Hitzeresistenz 1, Koloss 3 (3 Köpfe), Schmerzresistenz",
+     "beute": "Gift (25 Lunare; Alchemie gg. 25), Schuppen (70 Lunare; Jagdkunst gg. 25)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 16",
+      "wert": 16
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 26",
+      "wert": 26
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 10",
+      "wert": 10
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 3",
+      "wert": 3
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 23",
+      "wert": 23
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:furchterregend",
+      "text": "Furchterregend (25)",
+      "wert": 25
+     },
+     {
+      "id": "grw:monstermerkmal:gift",
+      "text": "Gift (Blut 3 / Sterbend 3 / 45 Ticks)",
+      "zusatz": "Blut 3 / Sterbend 3 / 45 Ticks"
+     },
+     {
+      "id": "grw:monstermerkmal:hitzeresistenz",
+      "text": "Hitzeresistenz 1",
+      "stufe": 1
+     },
+     {
+      "id": "grw:monstermerkmal:koloss",
+      "text": "Koloss 3 (3 Köpfe)",
+      "stufe": 3,
+      "zusatz": "3 Köpfe"
+     },
+     {
+      "id": "grw:monstermerkmal:schmerzresistenz",
+      "text": "Schmerzresistenz"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umreissen",
+      "text": "Umreißen [Schwierigkeit 26]",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1,
+      "zusatz": "Schwierigkeit 26"
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:vorstuermen",
+      "text": "Vorstürmen",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:rundumschlag",
+      "text": "Rundumschlag",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:zaehigkeit:schmerzwiderstand-i",
+      "text": "Schmerzwiderstand I",
+      "fertigkeit": "grw:fertigkeit:zaehigkeit",
+      "schwelle": 2
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
    ]
   },
   {
@@ -73426,6 +74466,562 @@
    ]
   },
   {
+   "id": "grw:kreatur:oger",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Oger",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     274
+    ],
+    "pdf_seiten": [
+     275
+    ],
+    "alt_id": "sm:3abd1866-2c25-56aa-a51a-a95e1100df28",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "1",
+     "BEW": "3",
+     "INT": "1",
+     "KON": "8",
+     "MYS": "0",
+     "STÄ": "7",
+     "VER": "1",
+     "WIL": "3"
+    },
+    "abgeleitete_werte": {
+     "GK": "7",
+     "GSW": "10",
+     "LP": "15",
+     "FO": "6",
+     "VTD": "28",
+     "SR": "2",
+     "KW": "27",
+     "GW": "19"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "16",
+      "schaden": "1W6+2",
+      "wgs": "7",
+      "ini": "9-1W6",
+      "merkmale": "Wuchtig",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:wuchtig",
+        "stufe": null,
+        "text": "Wuchtig"
+       }
+      ]
+     },
+     {
+      "name": "Kriegshammer",
+      "wert": "20",
+      "schaden": "2W10+4",
+      "wgs": "12",
+      "ini": "9-1W6",
+      "merkmale": "Unhandlich*, Wuchtig, Zweihändig",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:unhandlich",
+        "stufe": null,
+        "text": "Unhandlich*"
+       },
+       {
+        "id": "grw:merkmal:wuchtig",
+        "stufe": null,
+        "text": "Wuchtig"
+       },
+       {
+        "id": "grw:merkmal:zweihaendig",
+        "stufe": null,
+        "text": "Zweihändig"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Humanoider, Monster",
+     "monstergrad": "3 / 2",
+     "fertigkeiten": "Akrobatik 10, Athletik 16, Entschlossenheit 8, Heimlichkeit 4, Wahrnehmung 6, Zähigkeit 25",
+     "meisterschaften": "Hiebwaffen (I: Umreißen [Schwierigkeit 20]; II: Rundumschlag, Schmetterschlag), Zähigkeit (II: Schmerzwiderstand I)",
+     "merkmale": "Dämmersicht, Erschöpfungsresistenz 2, Schmerzresistenz",
+     "beute": "Kriegshammer (18 Lunare)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 10",
+      "wert": 10
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 16",
+      "wert": 16
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 8",
+      "wert": 8
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 4",
+      "wert": 4
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 6",
+      "wert": 6
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 25",
+      "wert": 25
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:daemmersicht",
+      "text": "Dämmersicht"
+     },
+     {
+      "id": "grw:monstermerkmal:erschoepfungsresistenz",
+      "text": "Erschöpfungsresistenz 2",
+      "stufe": 2
+     },
+     {
+      "id": "grw:monstermerkmal:schmerzresistenz",
+      "text": "Schmerzresistenz"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umreissen",
+      "text": "Umreißen [Schwierigkeit 20]",
+      "fertigkeit": "grw:fertigkeit:hiebwaffen",
+      "schwelle": 1,
+      "zusatz": "Schwierigkeit 20"
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:rundumschlag",
+      "text": "Rundumschlag",
+      "fertigkeit": "grw:fertigkeit:hiebwaffen",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:hiebwaffen:schmetterschlag",
+      "text": "Schmetterschlag",
+      "fertigkeit": "grw:fertigkeit:hiebwaffen",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:zaehigkeit:schmerzwiderstand-i",
+      "text": "Schmerzwiderstand I",
+      "fertigkeit": "grw:fertigkeit:zaehigkeit",
+      "schwelle": 2
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:orkkrieger",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Orkkrieger",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     274
+    ],
+    "pdf_seiten": [
+     275
+    ],
+    "alt_id": "sm:b8822f1d-43d5-5c66-975f-178436e21d6d",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "1",
+     "BEW": "3",
+     "INT": "2",
+     "KON": "5",
+     "MYS": "2",
+     "STÄ": "6",
+     "VER": "2",
+     "WIL": "5"
+    },
+    "abgeleitete_werte": {
+     "GK": "5",
+     "GSW": "8",
+     "LP": "10",
+     "FO": "14",
+     "VTD": "22",
+     "SR": "1",
+     "KW": "24",
+     "GW": "19"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "12",
+      "schaden": "1W6+1",
+      "wgs": "6",
+      "ini": "8-1W6",
+      "merkmale": "–"
+     },
+     {
+      "name": "Streitkolben",
+      "wert": "16",
+      "schaden": "1W6+5",
+      "wgs": "9",
+      "ini": "8-1W6",
+      "merkmale": "–"
+     }
+    ],
+    "felder": {
+     "typus": "Humanoider, Ork",
+     "monstergrad": "2 / 1",
+     "fertigkeiten": "Akrobatik 9, Athletik 14, Entschlossenheit 9, Heimlichkeit 9, Wahrnehmung 12, Zähigkeit 19, Stärkungsmagie 12",
+     "zauber": "Stärkung I: Lebenskraft stärken; II: Schmerzen widerstehen",
+     "meisterschaften": "Hiebwaffen (I: Berserker, Vorstürmen; II: Rundumschlag, Schmetterschlag), Zähigkeit (II: Schmerzwiderstand I)",
+     "merkmale": "Dämmersicht, Erschöpfungsresistenz 1, Taktiker",
+     "beute": "Streitkolben (8 Lunare)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 14",
+      "wert": 14
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 12",
+      "wert": 12
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 19",
+      "wert": 19
+     },
+     {
+      "id": "grw:fertigkeit:staerkungsmagie",
+      "text": "Stärkungsmagie 12",
+      "wert": 12
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:daemmersicht",
+      "text": "Dämmersicht"
+     },
+     {
+      "id": "grw:monstermerkmal:erschoepfungsresistenz",
+      "text": "Erschöpfungsresistenz 1",
+      "stufe": 1
+     },
+     {
+      "id": "grw:monstermerkmal:taktiker",
+      "text": "Taktiker"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:hiebwaffen:berserker",
+      "text": "Berserker",
+      "fertigkeit": "grw:fertigkeit:hiebwaffen",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:vorstuermen",
+      "text": "Vorstürmen",
+      "fertigkeit": "grw:fertigkeit:hiebwaffen",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:rundumschlag",
+      "text": "Rundumschlag",
+      "fertigkeit": "grw:fertigkeit:hiebwaffen",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:hiebwaffen:schmetterschlag",
+      "text": "Schmetterschlag",
+      "fertigkeit": "grw:fertigkeit:hiebwaffen",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:zaehigkeit:schmerzwiderstand-i",
+      "text": "Schmerzwiderstand I",
+      "fertigkeit": "grw:fertigkeit:zaehigkeit",
+      "schwelle": 2
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:lebenskraft-staerken",
+      "text": "Lebenskraft stärken",
+      "schule": "grw:fertigkeit:staerkungsmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:schmerzen-widerstehen",
+      "text": "Schmerzen widerstehen",
+      "schule": "grw:fertigkeit:staerkungsmagie",
+      "grad": 2
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:orkspaeher",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Orkspäher",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     275
+    ],
+    "pdf_seiten": [
+     276
+    ],
+    "alt_id": "sm:65bcad4f-7227-57ee-92b3-7c68e0941150",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "1",
+     "BEW": "4",
+     "INT": "3",
+     "KON": "2",
+     "MYS": "3",
+     "STÄ": "3",
+     "VER": "3",
+     "WIL": "2"
+    },
+    "abgeleitete_werte": {
+     "GK": "3",
+     "GSW": "9",
+     "LP": "5",
+     "FO": "10",
+     "VTD": "18",
+     "SR": "0",
+     "KW": "15",
+     "GW": "15"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "8",
+      "schaden": "1W6",
+      "wgs": "5",
+      "reichweite": "–",
+      "ini": "7-1W6",
+      "merkmale": "–"
+     },
+     {
+      "name": "Kurzbogen",
+      "wert": "11",
+      "schaden": "1W10+1",
+      "wgs": "5",
+      "reichweite": "20 m",
+      "ini": "7-1W6",
+      "merkmale": "Durchdringung 1, Scharf 2, Zweihändig",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:durchdringung",
+        "stufe": 1,
+        "text": "Durchdringung 1"
+       },
+       {
+        "id": "grw:merkmal:scharf",
+        "stufe": 2,
+        "text": "Scharf 2"
+       },
+       {
+        "id": "grw:merkmal:zweihaendig",
+        "stufe": null,
+        "text": "Zweihändig"
+       }
+      ]
+     },
+     {
+      "name": "Säbel",
+      "wert": "9",
+      "schaden": "1W6+4",
+      "wgs": "8",
+      "reichweite": "–",
+      "ini": "7-1W6",
+      "merkmale": "Scharf 2",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:scharf",
+        "stufe": 2,
+        "text": "Scharf 2"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Humanoider, Ork",
+     "monstergrad": "1 / 0-",
+     "fertigkeiten": "Akrobatik 11, Athletik 12, Entschlossenheit 8, Heimlichkeit 16, Jagdkunst 12, Wahrnehmung 18, Zähigkeit 8, Stärkungsmagie 10",
+     "zauber": "Stärkung I: Sicht verbessern; II: Beschleunigen",
+     "meisterschaften": "Schusswaffen (I: Scharfschütze, Schnellschütze I*), Athletik (II: Flinker Verfolger), Heimlichkeit (II: Hinterhalt), Jagdkunst (I: Unermüdlicher Verfolger)",
+     "merkmale": "Dämmersicht, Erschöpfungsresistenz 2, Schwächlich, Taktiker",
+     "beute": "Kurzbogen (8 Lunare), Säbel (7 Lunare)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 12",
+      "wert": 12
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 8",
+      "wert": 8
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 16",
+      "wert": 16
+     },
+     {
+      "id": "grw:fertigkeit:jagdkunst",
+      "text": "Jagdkunst 12",
+      "wert": 12
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 18",
+      "wert": 18
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 8",
+      "wert": 8
+     },
+     {
+      "id": "grw:fertigkeit:staerkungsmagie",
+      "text": "Stärkungsmagie 10",
+      "wert": 10
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:daemmersicht",
+      "text": "Dämmersicht"
+     },
+     {
+      "id": "grw:monstermerkmal:erschoepfungsresistenz",
+      "text": "Erschöpfungsresistenz 2",
+      "stufe": 2
+     },
+     {
+      "id": "grw:monstermerkmal:schwaechlich",
+      "text": "Schwächlich"
+     },
+     {
+      "id": "grw:monstermerkmal:taktiker",
+      "text": "Taktiker"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:schusswaffen:scharfschuetze",
+      "text": "Scharfschütze",
+      "fertigkeit": "grw:fertigkeit:schusswaffen",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:schusswaffen:schnellschuetze-i",
+      "text": "Schnellschütze I*",
+      "fertigkeit": "grw:fertigkeit:schusswaffen",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:athletik:flinker-verfolger",
+      "text": "Flinker Verfolger",
+      "fertigkeit": "grw:fertigkeit:athletik",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:heimlichkeit:hinterhalt",
+      "text": "Hinterhalt",
+      "fertigkeit": "grw:fertigkeit:heimlichkeit",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:jagdkunst:unermuedlicher-verfolger",
+      "text": "Unermüdlicher Verfolger",
+      "fertigkeit": "grw:fertigkeit:jagdkunst",
+      "schwelle": 1
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:sicht-verbessern",
+      "text": "Sicht verbessern",
+      "schule": "grw:fertigkeit:staerkungsmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:beschleunigen",
+      "text": "Beschleunigen",
+      "schule": "grw:fertigkeit:staerkungsmagie",
+      "grad": 2
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
    "id": "grw:kreatur:pferd",
    "typ": "kreatur",
    "aktion": "neu",
@@ -73559,6 +75155,759 @@
    },
    "hinweise": [
     "Ergänzt am 05.11.2026 (Tierwerte aus dem Gegnerkapitel; Anlass: Verweise der Reit- und Jagdtiere anderer Bände auf diese Werte)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:raeuber",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Räuber",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     276
+    ],
+    "pdf_seiten": [
+     277
+    ],
+    "alt_id": "sm:aa56b9bc-11da-5ef0-9ce3-9eb05cbc4987",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "2",
+     "BEW": "2",
+     "INT": "3",
+     "KON": "2",
+     "MYS": "1",
+     "STÄ": "3",
+     "VER": "2",
+     "WIL": "2"
+    },
+    "abgeleitete_werte": {
+     "GK": "5",
+     "GSW": "7",
+     "LP": "7",
+     "FO": "6",
+     "VTD": "18",
+     "SR": "0",
+     "KW": "16",
+     "GW": "16"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "8",
+      "schaden": "1W6",
+      "wgs": "5",
+      "ini": "7-1W6",
+      "merkmale": "Stumpf",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:stumpf",
+        "stufe": null,
+        "text": "Stumpf"
+       }
+      ]
+     },
+     {
+      "name": "Streitkolben",
+      "wert": "9",
+      "schaden": "1W6+5",
+      "wgs": "9",
+      "ini": "7-1W6",
+      "merkmale": "–"
+     }
+    ],
+    "felder": {
+     "typus": "Humanoider",
+     "monstergrad": "1 / 0-",
+     "fertigkeiten": "Akrobatik 5, Athletik 7, Entschlossenheit 5, Heimlichkeit 11, Wahrnehmung 8, Zähigkeit 7, Stärkungsmagie 8",
+     "zauber": "Stärkung 0: Ausdauer stärken; I: Gehör verbessern, Sicht verbessern",
+     "meisterschaften": "Heimlichkeit (I: Überraschungsangriff I)",
+     "merkmale": "Feigling, Taktiker",
+     "beute": "Tuchrüstung (6 Lunare), Streitkolben (8 Lunare)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 5",
+      "wert": 5
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 7",
+      "wert": 7
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 5",
+      "wert": 5
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 8",
+      "wert": 8
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 7",
+      "wert": 7
+     },
+     {
+      "id": "grw:fertigkeit:staerkungsmagie",
+      "text": "Stärkungsmagie 8",
+      "wert": 8
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:feigling",
+      "text": "Feigling"
+     },
+     {
+      "id": "grw:monstermerkmal:taktiker",
+      "text": "Taktiker"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:heimlichkeit:ueberraschungsangriff-i",
+      "text": "Überraschungsangriff I",
+      "fertigkeit": "grw:fertigkeit:heimlichkeit",
+      "schwelle": 1
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:ausdauer-staerken",
+      "text": "Ausdauer stärken",
+      "schule": "grw:fertigkeit:staerkungsmagie",
+      "grad": 0
+     },
+     {
+      "id": "grw:zauber:gehoer-verbessern",
+      "text": "Gehör verbessern",
+      "schule": "grw:fertigkeit:staerkungsmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:sicht-verbessern",
+      "text": "Sicht verbessern",
+      "schule": "grw:fertigkeit:staerkungsmagie",
+      "grad": 1
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:rattling",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Rattling",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     275
+    ],
+    "pdf_seiten": [
+     276
+    ],
+    "alt_id": "sm:83375e28-ab4c-59a0-aac5-d187133fa9e6",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "1",
+     "BEW": "3",
+     "INT": "3",
+     "KON": "2",
+     "MYS": "1",
+     "STÄ": "2",
+     "VER": "2",
+     "WIL": "1"
+    },
+    "abgeleitete_werte": {
+     "GK": "3",
+     "GSW": "8",
+     "LP": "5",
+     "FO": "4",
+     "VTD": "19",
+     "SR": "0",
+     "KW": "13",
+     "GW": "13"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "8",
+      "schaden": "1W6",
+      "wgs": "5",
+      "ini": "7-1W6",
+      "merkmale": "Stumpf",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:stumpf",
+        "stufe": null,
+        "text": "Stumpf"
+       }
+      ]
+     },
+     {
+      "name": "Säbel",
+      "wert": "8",
+      "schaden": "1W6+4",
+      "wgs": "8",
+      "ini": "7-1W6",
+      "merkmale": "Scharf 2",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:scharf",
+        "stufe": 2,
+        "text": "Scharf 2"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Humanoider",
+     "monstergrad": "0 / 0-",
+     "fertigkeiten": "Akrobatik 11, Athletik 7, Entschlossenheit 3, Heimlichkeit 11, Wahrnehmung 7, Zähigkeit 3, Schattenmagie 7",
+     "zauber": "Schatten I: Katzenaugen, Schattenmantel",
+     "meisterschaften": "–",
+     "merkmale": "Dämmersicht, Feigling, Kreatur 5, Schwächlich",
+     "beute": "Säbel (7 Lunare)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 7",
+      "wert": 7
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 3",
+      "wert": 3
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 7",
+      "wert": 7
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 3",
+      "wert": 3
+     },
+     {
+      "id": "grw:fertigkeit:schattenmagie",
+      "text": "Schattenmagie 7",
+      "wert": 7
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:daemmersicht",
+      "text": "Dämmersicht"
+     },
+     {
+      "id": "grw:monstermerkmal:feigling",
+      "text": "Feigling"
+     },
+     {
+      "id": "grw:monstermerkmal:kreatur",
+      "text": "Kreatur 5",
+      "stufe": 5
+     },
+     {
+      "id": "grw:monstermerkmal:schwaechlich",
+      "text": "Schwächlich"
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:katzenaugen",
+      "text": "Katzenaugen",
+      "schule": "grw:fertigkeit:schattenmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:schattenmantel",
+      "text": "Schattenmantel",
+      "schule": "grw:fertigkeit:schattenmagie",
+      "grad": 1
+     }
+    ],
+    "ressource_kreatur": 5
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:raubritter",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Raubritter",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     276
+    ],
+    "pdf_seiten": [
+     277
+    ],
+    "alt_id": "sm:f2248265-110b-55cf-8384-b30947249cc4",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "3",
+     "BEW": "5",
+     "INT": "4",
+     "KON": "5",
+     "MYS": "2",
+     "STÄ": "6",
+     "VER": "2",
+     "WIL": "3"
+    },
+    "abgeleitete_werte": {
+     "GK": "5",
+     "GSW": "9",
+     "LP": "11",
+     "FO": "15",
+     "VTD": "33",
+     "SR": "4",
+     "KW": "26",
+     "GW": "23"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "15",
+      "schaden": "1W6",
+      "wgs": "8",
+      "ini": "6-1W6",
+      "merkmale": "Stumpf",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:stumpf",
+        "stufe": null,
+        "text": "Stumpf"
+       }
+      ]
+     },
+     {
+      "name": "Lanze",
+      "wert": "20",
+      "schaden": "2W10+1",
+      "wgs": "18",
+      "ini": "6-1W6",
+      "merkmale": "Lange Waffe, Reiterwaffe 6, Scharf 3, Wuchtig, Zweihändig",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:lange-waffe",
+        "stufe": null,
+        "text": "Lange Waffe"
+       },
+       {
+        "id": "grw:merkmal:reiterwaffe",
+        "stufe": 6,
+        "text": "Reiterwaffe 6"
+       },
+       {
+        "id": "grw:merkmal:scharf",
+        "stufe": 3,
+        "text": "Scharf 3"
+       },
+       {
+        "id": "grw:merkmal:wuchtig",
+        "stufe": null,
+        "text": "Wuchtig"
+       },
+       {
+        "id": "grw:merkmal:zweihaendig",
+        "stufe": null,
+        "text": "Zweihändig"
+       }
+      ]
+     },
+     {
+      "name": "Langschwert",
+      "wert": "22",
+      "schaden": "1W6+4",
+      "wgs": "11",
+      "ini": "6-1W6",
+      "merkmale": "Scharf 2",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:scharf",
+        "stufe": 2,
+        "text": "Scharf 2"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Humanoider",
+     "monstergrad": "3 / 2",
+     "fertigkeiten": "Akrobatik 10, Anführen 13, Athletik 10, Entschlossenheit 11, Heimlichkeit 8, Tierführung 16, Wahrnehmung 12, Zähigkeit 18, Stärkungsmagie 14",
+     "zauber": "Stärkung 0: Ausdauer stärken; I: Sicht verbessern; II: Eiserne Aura, Heilung stärken",
+     "meisterschaften": "Klingenwaffen (I: Ausfall, Verteidigungswirbel; II: Entwaffnen [Schwierigkeit 31], Gezielte Treffer), Stangenwaffen (I: Vorstürmen; II: Rundumschlag), Anführen (I: Herausforderung, Sammeln), Tierführung (I: Reiterkampf; II: Schlachtreiter; III: Freihändigkeit), Zähigkeit (I: Rüstungsträger I, Starker Schildarm I*; II: Rüstungsträger II, Schmerzwiderstand I)",
+     "merkmale": "Schmerzresistenz, Taktiker",
+     "beute": "Großschild (7 Lunare), Langschwert (10 Lunare), Lanze (16 Lunare), Pferd (50 Lunare), Schwere Platte (30 Lunare)",
+     "anmerkung": "Wenn der Raubritter ohne Schild kämpft, verringert sich seine Verteidigung um 2 Punkte, seine Werte in allen Fertigkeiten, in die BEW eingeht, erhöhen sich um 2 Punkte. Außerdem sinkt WGS mit dem Langschwert und dem Körper um 1 Punkt. Sollte er mit seinem Schild eine Aktive Abwehr durchführen (Wert 21), erhält er bei Gelingen 2 zusätzliche EG."
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 10",
+      "wert": 10
+     },
+     {
+      "id": "grw:fertigkeit:anfuehren",
+      "text": "Anführen 13",
+      "wert": 13
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 10",
+      "wert": 10
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 8",
+      "wert": 8
+     },
+     {
+      "id": "grw:fertigkeit:tierfuehrung",
+      "text": "Tierführung 16",
+      "wert": 16
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 12",
+      "wert": 12
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 18",
+      "wert": 18
+     },
+     {
+      "id": "grw:fertigkeit:staerkungsmagie",
+      "text": "Stärkungsmagie 14",
+      "wert": 14
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:schmerzresistenz",
+      "text": "Schmerzresistenz"
+     },
+     {
+      "id": "grw:monstermerkmal:taktiker",
+      "text": "Taktiker"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:klingenwaffen:ausfall",
+      "text": "Ausfall",
+      "fertigkeit": "grw:fertigkeit:klingenwaffen",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:klingenwaffen:verteidigungswirbel",
+      "text": "Verteidigungswirbel",
+      "fertigkeit": "grw:fertigkeit:klingenwaffen",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:entwaffnen",
+      "text": "Entwaffnen [Schwierigkeit 31]",
+      "fertigkeit": "grw:fertigkeit:klingenwaffen",
+      "schwelle": 2,
+      "zusatz": "Schwierigkeit 31"
+     },
+     {
+      "id": "grw:meisterschaft:klingenwaffen:gezielte-treffer",
+      "text": "Gezielte Treffer",
+      "fertigkeit": "grw:fertigkeit:klingenwaffen",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:vorstuermen",
+      "text": "Vorstürmen",
+      "fertigkeit": "grw:fertigkeit:stangenwaffen",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:rundumschlag",
+      "text": "Rundumschlag",
+      "fertigkeit": "grw:fertigkeit:stangenwaffen",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:anfuehren:herausforderung",
+      "text": "Herausforderung",
+      "fertigkeit": "grw:fertigkeit:anfuehren",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:anfuehren:sammeln",
+      "text": "Sammeln",
+      "fertigkeit": "grw:fertigkeit:anfuehren",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:tierfuehrung:reiterkampf",
+      "text": "Reiterkampf",
+      "fertigkeit": "grw:fertigkeit:tierfuehrung",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:tierfuehrung:schlachtreiter",
+      "text": "Schlachtreiter",
+      "fertigkeit": "grw:fertigkeit:tierfuehrung",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:tierfuehrung:freihaendigkeit",
+      "text": "Freihändigkeit",
+      "fertigkeit": "grw:fertigkeit:tierfuehrung",
+      "schwelle": 3
+     },
+     {
+      "id": "grw:meisterschaft:zaehigkeit:ruestungstraeger-i",
+      "text": "Rüstungsträger I",
+      "fertigkeit": "grw:fertigkeit:zaehigkeit",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:zaehigkeit:starker-schildarm-i",
+      "text": "Starker Schildarm I*",
+      "fertigkeit": "grw:fertigkeit:zaehigkeit",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:zaehigkeit:ruestungstraeger-ii",
+      "text": "Rüstungsträger II",
+      "fertigkeit": "grw:fertigkeit:zaehigkeit",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:zaehigkeit:schmerzwiderstand-i",
+      "text": "Schmerzwiderstand I",
+      "fertigkeit": "grw:fertigkeit:zaehigkeit",
+      "schwelle": 2
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:ausdauer-staerken",
+      "text": "Ausdauer stärken",
+      "schule": "grw:fertigkeit:staerkungsmagie",
+      "grad": 0
+     },
+     {
+      "id": "grw:zauber:sicht-verbessern",
+      "text": "Sicht verbessern",
+      "schule": "grw:fertigkeit:staerkungsmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:eiserne-aura",
+      "text": "Eiserne Aura",
+      "schule": "grw:fertigkeit:staerkungsmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:heilung-staerken",
+      "text": "Heilung stärken",
+      "schule": "grw:fertigkeit:staerkungsmagie",
+      "grad": 2
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:raubskarabaeus",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Raubskarabäus",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     277
+    ],
+    "pdf_seiten": [
+     278
+    ],
+    "alt_id": "sm:c72477e2-acea-5405-9c4e-845771269990",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "0",
+     "BEW": "2",
+     "INT": "4",
+     "KON": "3",
+     "MYS": "0",
+     "STÄ": "4",
+     "VER": "0",
+     "WIL": "1"
+    },
+    "abgeleitete_werte": {
+     "GK": "6",
+     "GSW": "4",
+     "LP": "9",
+     "FO": "2",
+     "VTD": "20",
+     "SR": "3",
+     "KW": "24",
+     "GW": "18"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "15",
+      "schaden": "1W6+5",
+      "wgs": "7",
+      "ini": "6-1W6",
+      "merkmale": "Durchdringung 2, Umklammern",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:durchdringung",
+        "stufe": 2,
+        "text": "Durchdringung 2"
+       },
+       {
+        "id": "grw:merkmal:umklammern",
+        "stufe": null,
+        "text": "Umklammern"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Insekt, Monster, Tier",
+     "monstergrad": "2 / 1",
+     "fertigkeiten": "Akrobatik 6, Athletik 6, Entschlossenheit 1, Heimlichkeit 15, Wahrnehmung 11, Zähigkeit 6",
+     "meisterschaften": "Handgemenge (I: Umklammern, Vorstürmen), Heimlichkeit (II: Überraschungsangriff II)",
+     "merkmale": "Hitzeresistenz 2, Kreatur 6",
+     "beute": "Panzer (5 Lunare; Jagdkunst gg. 30)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 6",
+      "wert": 6
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 6",
+      "wert": 6
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 1",
+      "wert": 1
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 15",
+      "wert": 15
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 6",
+      "wert": 6
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:hitzeresistenz",
+      "text": "Hitzeresistenz 2",
+      "stufe": 2
+     },
+     {
+      "id": "grw:monstermerkmal:kreatur",
+      "text": "Kreatur 6",
+      "stufe": 6
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umklammern",
+      "text": "Umklammern",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:vorstuermen",
+      "text": "Vorstürmen",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:heimlichkeit:ueberraschungsangriff-ii",
+      "text": "Überraschungsangriff II",
+      "fertigkeit": "grw:fertigkeit:heimlichkeit",
+      "schwelle": 2
+     }
+    ],
+    "ressource_kreatur": 6
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
    ]
   },
   {
@@ -73732,6 +76081,720 @@
    },
    "hinweise": [
     "Ergänzt am 05.11.2026 (Tierwerte aus dem Gegnerkapitel; Anlass: Verweise der Reit- und Jagdtiere anderer Bände auf diese Werte)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:riesenspinne",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Riesenspinne",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     277
+    ],
+    "pdf_seiten": [
+     278
+    ],
+    "alt_id": "sm:37245196-cee9-58ed-a1ef-8b6c67f367da",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "0",
+     "BEW": "4",
+     "INT": "3",
+     "KON": "1",
+     "MYS": "0",
+     "STÄ": "2",
+     "VER": "0",
+     "WIL": "1"
+    },
+    "abgeleitete_werte": {
+     "GK": "4",
+     "GSW": "8",
+     "LP": "5",
+     "FO": "2",
+     "VTD": "18",
+     "SR": "0",
+     "KW": "17",
+     "GW": "15"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "11",
+      "schaden": "1W6+3",
+      "wgs": "7",
+      "ini": "7-1W6",
+      "merkmale": "–"
+     }
+    ],
+    "felder": {
+     "typus": "Monster, Spinnentier, Tier",
+     "monstergrad": "1 / 0-",
+     "fertigkeiten": "Akrobatik 8, Athletik 11, Entschlossenheit 3, Heimlichkeit 14, Wahrnehmung 6, Zähigkeit 4",
+     "meisterschaften": "Athletik (I: Kletteraffe; III: Freikletterer), Heimlichkeit (I: Leisetreter, Überraschungsangriff I)",
+     "merkmale": "Gift (Blut 2 / Benommen / 60 Ticks), Kreatur 4, Schwächlich",
+     "beute": "Gift (5 Lunare; Alchemie gg. 25)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 8",
+      "wert": 8
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 3",
+      "wert": 3
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 14",
+      "wert": 14
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 6",
+      "wert": 6
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 4",
+      "wert": 4
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:gift",
+      "text": "Gift (Blut 2 / Benommen / 60 Ticks)",
+      "zusatz": "Blut 2 / Benommen / 60 Ticks"
+     },
+     {
+      "id": "grw:monstermerkmal:kreatur",
+      "text": "Kreatur 4",
+      "stufe": 4
+     },
+     {
+      "id": "grw:monstermerkmal:schwaechlich",
+      "text": "Schwächlich"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:athletik:kletteraffe",
+      "text": "Kletteraffe",
+      "fertigkeit": "grw:fertigkeit:athletik",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:athletik:freikletterer",
+      "text": "Freikletterer",
+      "fertigkeit": "grw:fertigkeit:athletik",
+      "schwelle": 3
+     },
+     {
+      "id": "grw:meisterschaft:heimlichkeit:leisetreter",
+      "text": "Leisetreter",
+      "fertigkeit": "grw:fertigkeit:heimlichkeit",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:heimlichkeit:ueberraschungsangriff-i",
+      "text": "Überraschungsangriff I",
+      "fertigkeit": "grw:fertigkeit:heimlichkeit",
+      "schwelle": 1
+     }
+    ],
+    "ressource_kreatur": 4
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:sanddrache",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Sanddrache",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     278
+    ],
+    "pdf_seiten": [
+     279
+    ],
+    "alt_id": "sm:52da9bfb-790b-5e92-b919-f63e52f43efd",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "2",
+     "BEW": "7",
+     "INT": "5",
+     "KON": "10",
+     "MYS": "0",
+     "STÄ": "12",
+     "VER": "1",
+     "WIL": "5"
+    },
+    "abgeleitete_werte": {
+     "GK": "9",
+     "GSW": "13",
+     "LP": "19",
+     "FO": "10",
+     "VTD": "37",
+     "SR": "5",
+     "KW": "36",
+     "GW": "25"
+    },
+    "waffen": [
+     {
+      "name": "Biss",
+      "wert": "23",
+      "schaden": "5W6+4",
+      "wgs": "14",
+      "ini": "5-1W6",
+      "merkmale": "Durchdringung 3, Scharf 3",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:durchdringung",
+        "stufe": 3,
+        "text": "Durchdringung 3"
+       },
+       {
+        "id": "grw:merkmal:scharf",
+        "stufe": 3,
+        "text": "Scharf 3"
+       }
+      ]
+     },
+     {
+      "name": "Klaue",
+      "wert": "29",
+      "schaden": "4W6+2",
+      "wgs": "11",
+      "ini": "5-1W6",
+      "merkmale": "Wuchtig",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:wuchtig",
+        "stufe": null,
+        "text": "Wuchtig"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Monster, Niederer Drache",
+     "monstergrad": "4+ / 4+",
+     "fertigkeiten": "Akrobatik 19, Athletik 27, Entschlossenheit 10, Heimlichkeit 13, Wahrnehmung 15, Zähigkeit 29",
+     "meisterschaften": "Handgemenge (I: Umreißen [Schwierigkeit 23], Vorstürmen), Heimlichkeit (I: Überraschungsangriff I), Zähigkeit (III: Schmerzwiderstand II)",
+     "merkmale": "Dämmersicht, Gift (Blut 3 / Bewusstlos / 5 Minuten), Hitzeresistenz 3, Koloss 2 (Biss, Klaue), Resistenz gegen Feuerschaden 3, Schmerzresistenz, Verwundbarkeit gegen Kälteschaden",
+     "beute": "Gift (15 Lunare; Alchemie gg. 30), Schuppen (85 Lunare; Jagdkunst gg. 30); evtl. 1W6 Eier (150 Lunare pro Stück)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 19",
+      "wert": 19
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 27",
+      "wert": 27
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 10",
+      "wert": 10
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 13",
+      "wert": 13
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 15",
+      "wert": 15
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 29",
+      "wert": 29
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:daemmersicht",
+      "text": "Dämmersicht"
+     },
+     {
+      "id": "grw:monstermerkmal:gift",
+      "text": "Gift (Blut 3 / Bewusstlos / 5 Minuten)",
+      "zusatz": "Blut 3 / Bewusstlos / 5 Minuten"
+     },
+     {
+      "id": "grw:monstermerkmal:hitzeresistenz",
+      "text": "Hitzeresistenz 3",
+      "stufe": 3
+     },
+     {
+      "id": "grw:monstermerkmal:koloss",
+      "text": "Koloss 2 (Biss, Klaue)",
+      "stufe": 2,
+      "zusatz": "Biss, Klaue"
+     },
+     {
+      "id": "grw:monstermerkmal:resistenz-gegen",
+      "text": "Resistenz gegen Feuerschaden 3",
+      "stufe": 3,
+      "parameter": "Feuerschaden"
+     },
+     {
+      "id": "grw:monstermerkmal:schmerzresistenz",
+      "text": "Schmerzresistenz"
+     },
+     {
+      "id": "grw:monstermerkmal:verwundbarkeit-gegen",
+      "text": "Verwundbarkeit gegen Kälteschaden",
+      "parameter": "Kälteschaden"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umreissen",
+      "text": "Umreißen [Schwierigkeit 23]",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1,
+      "zusatz": "Schwierigkeit 23"
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:vorstuermen",
+      "text": "Vorstürmen",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:heimlichkeit:ueberraschungsangriff-i",
+      "text": "Überraschungsangriff I",
+      "fertigkeit": "grw:fertigkeit:heimlichkeit",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:zaehigkeit:schmerzwiderstand-ii",
+      "text": "Schmerzwiderstand II",
+      "fertigkeit": "grw:fertigkeit:zaehigkeit",
+      "schwelle": 3
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:schattenweber",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Schattenweber",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     278
+    ],
+    "pdf_seiten": [
+     279
+    ],
+    "alt_id": "sm:83647ce0-9dd5-570a-b8ba-aa5ca73ef154",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "5",
+     "BEW": "2",
+     "INT": "4",
+     "KON": "2",
+     "MYS": "7",
+     "STÄ": "2",
+     "VER": "7",
+     "WIL": "7"
+    },
+    "abgeleitete_werte": {
+     "GK": "5",
+     "GSW": "6",
+     "LP": "7",
+     "FO": "53",
+     "VTD": "30",
+     "SR": "0",
+     "KW": "33",
+     "GW": "37"
+    },
+    "waffen": [
+     {
+      "name": "Kampfstab",
+      "wert": "15",
+      "schaden": "1W10+2",
+      "wgs": "9",
+      "ini": "6-1W6",
+      "merkmale": "Defensiv 2, Lange Waffe, Zweihändig",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:defensiv",
+        "stufe": 2,
+        "text": "Defensiv 2"
+       },
+       {
+        "id": "grw:merkmal:lange-waffe",
+        "stufe": null,
+        "text": "Lange Waffe"
+       },
+       {
+        "id": "grw:merkmal:zweihaendig",
+        "stufe": null,
+        "text": "Zweihändig"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Untoter",
+     "monstergrad": "4 / 3",
+     "fertigkeiten": "Akrobatik 5 Athletik 4, Entschlossenheit 18, Heimlichkeit 9, Wahrnehmung 14, Zähigkeit 9, Schattenmagie 20, Todesmagie 26",
+     "zauber": "Schatten I: Dunkelheit; II: Schattenpfeil, Schattenwand; III: Lichtbann; Tod I: Schwächeanfall; II: Fluch der Schmerzen, III: Lebensraub, Untote erheben; IV: Todesfluch; V: Verdorren",
+     "meisterschaften": "Schattenmagie (II: Kind der Schatten, Schützende Schatten), Todesmagie (II: Nekromant; III: Meister der Untoten)",
+     "merkmale": "Dunkelsicht, Erschöpfungsresistenz 2, Furchterregend (25), Giftimmunität, Konzentrationsstärke, Resistenz gegen Schattenschaden 5, Taktiker, Untot, Verwundbarkeit gegen Lichtschaden",
+     "beute": "Kampfstab (4 Lunare)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": null,
+      "text": "Akrobatik 5 Athletik 4",
+      "wert": 4
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 18",
+      "wert": 18
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 14",
+      "wert": 14
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:schattenmagie",
+      "text": "Schattenmagie 20",
+      "wert": 20
+     },
+     {
+      "id": "grw:fertigkeit:todesmagie",
+      "text": "Todesmagie 26",
+      "wert": 26
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:dunkelsicht",
+      "text": "Dunkelsicht"
+     },
+     {
+      "id": "grw:monstermerkmal:erschoepfungsresistenz",
+      "text": "Erschöpfungsresistenz 2",
+      "stufe": 2
+     },
+     {
+      "id": "grw:monstermerkmal:furchterregend",
+      "text": "Furchterregend (25)",
+      "wert": 25
+     },
+     {
+      "id": "grw:monstermerkmal:giftimmunitaet",
+      "text": "Giftimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:konzentrationsstaerke",
+      "text": "Konzentrationsstärke"
+     },
+     {
+      "id": "grw:monstermerkmal:resistenz-gegen",
+      "text": "Resistenz gegen Schattenschaden 5",
+      "stufe": 5,
+      "parameter": "Schattenschaden"
+     },
+     {
+      "id": "grw:monstermerkmal:taktiker",
+      "text": "Taktiker"
+     },
+     {
+      "id": "grw:monstermerkmal:untot",
+      "text": "Untot"
+     },
+     {
+      "id": "grw:monstermerkmal:verwundbarkeit-gegen",
+      "text": "Verwundbarkeit gegen Lichtschaden",
+      "parameter": "Lichtschaden"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:schattenmagie:kind-der-schatten",
+      "text": "Kind der Schatten",
+      "fertigkeit": "grw:fertigkeit:schattenmagie",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:schattenmagie:schuetzende-schatten",
+      "text": "Schützende Schatten",
+      "fertigkeit": "grw:fertigkeit:schattenmagie",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:todesmagie:nekromant",
+      "text": "Nekromant",
+      "fertigkeit": "grw:fertigkeit:todesmagie",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:todesmagie:meister-der-untoten",
+      "text": "Meister der Untoten",
+      "fertigkeit": "grw:fertigkeit:todesmagie",
+      "schwelle": 3
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:dunkelheit",
+      "text": "Dunkelheit",
+      "schule": "grw:fertigkeit:schattenmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:schattenpfeil",
+      "text": "Schattenpfeil",
+      "schule": "grw:fertigkeit:schattenmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:schattenwand",
+      "text": "Schattenwand",
+      "schule": "grw:fertigkeit:schattenmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:lichtbann",
+      "text": "Lichtbann",
+      "schule": "grw:fertigkeit:schattenmagie",
+      "grad": 3
+     },
+     {
+      "id": "grw:zauber:schwaecheanfall",
+      "text": "Schwächeanfall",
+      "schule": "grw:fertigkeit:todesmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:fluch-der-schmerzen",
+      "text": "Fluch der Schmerzen",
+      "schule": "grw:fertigkeit:todesmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:lebensraub",
+      "text": "Lebensraub",
+      "schule": "grw:fertigkeit:todesmagie",
+      "grad": 3
+     },
+     {
+      "id": "grw:zauber:untote-erheben",
+      "text": "Untote erheben",
+      "schule": "grw:fertigkeit:todesmagie",
+      "grad": 3
+     },
+     {
+      "id": "grw:zauber:todesfluch",
+      "text": "Todesfluch",
+      "schule": "grw:fertigkeit:todesmagie",
+      "grad": 4
+     },
+     {
+      "id": "grw:zauber:verdorren",
+      "text": "Verdorren",
+      "schule": "grw:fertigkeit:todesmagie",
+      "grad": 5
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:schnappechse",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Schnappechse",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     279
+    ],
+    "pdf_seiten": [
+     280
+    ],
+    "alt_id": "sm:e1a6039a-e656-5d42-9f2c-7e0a424bda80",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "2",
+     "BEW": "5",
+     "INT": "4",
+     "KON": "7",
+     "MYS": "0",
+     "STÄ": "9",
+     "VER": "2",
+     "WIL": "3"
+    },
+    "abgeleitete_werte": {
+     "GK": "7",
+     "GSW": "12",
+     "LP": "14",
+     "FO": "6",
+     "VTD": "28",
+     "SR": "2",
+     "KW": "27",
+     "GW": "23"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "19",
+      "schaden": "2W6+6",
+      "wgs": "9",
+      "ini": "6-1W6",
+      "merkmale": "–"
+     }
+    ],
+    "felder": {
+     "typus": "Monster, Reptil",
+     "monstergrad": "3 / 2",
+     "fertigkeiten": "Akrobatik 14, Athletik 21, Entschlossenheit 9, Heimlichkeit 13, Schwimmen 24, Wahrnehmung 14, Zähigkeit 15",
+     "meisterschaften": "Handgemenge (I: Vorstürmen), Athletik (II: Flinker Verfolger), Schwimmen (II: Kampf unter Wasser)",
+     "merkmale": "Gift (Blut 3 / Verwundet / 5 Minuten), Hitzeresistenz 1, Verwundbarkeit gegen Kälteschaden",
+     "beute": "Gift (10 Lunare; Alchemie gg. 20), Leder (20 Lunare; Jagdkunst gg. 20)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 14",
+      "wert": 14
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 21",
+      "wert": 21
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 13",
+      "wert": 13
+     },
+     {
+      "id": "grw:fertigkeit:schwimmen",
+      "text": "Schwimmen 24",
+      "wert": 24
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 14",
+      "wert": 14
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 15",
+      "wert": 15
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:gift",
+      "text": "Gift (Blut 3 / Verwundet / 5 Minuten)",
+      "zusatz": "Blut 3 / Verwundet / 5 Minuten"
+     },
+     {
+      "id": "grw:monstermerkmal:hitzeresistenz",
+      "text": "Hitzeresistenz 1",
+      "stufe": 1
+     },
+     {
+      "id": "grw:monstermerkmal:verwundbarkeit-gegen",
+      "text": "Verwundbarkeit gegen Kälteschaden",
+      "parameter": "Kälteschaden"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:vorstuermen",
+      "text": "Vorstürmen",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:athletik:flinker-verfolger",
+      "text": "Flinker Verfolger",
+      "fertigkeit": "grw:fertigkeit:athletik",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:schwimmen:kampf-unter-wasser",
+      "text": "Kampf unter Wasser",
+      "fertigkeit": "grw:fertigkeit:schwimmen",
+      "schwelle": 2
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
    ]
   },
   {
@@ -73994,6 +77057,217 @@
    },
    "hinweise": [
     "Ergänzt am 05.11.2026 (Tierwerte aus dem Gegnerkapitel; Anlass: Verweise der Reit- und Jagdtiere anderer Bände auf diese Werte)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:soeldner",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Söldner",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     280
+    ],
+    "pdf_seiten": [
+     281
+    ],
+    "alt_id": "sm:5d1d0bf1-080d-5647-898f-3c45b75057b3",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "1",
+     "BEW": "4",
+     "INT": "3",
+     "KON": "4",
+     "MYS": "2",
+     "STÄ": "5",
+     "VER": "2",
+     "WIL": "2"
+    },
+    "abgeleitete_werte": {
+     "GK": "5",
+     "GSW": "7",
+     "LP": "9",
+     "FO": "8",
+     "VTD": "27",
+     "SR": "2",
+     "KW": "22",
+     "GW": "18"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "13",
+      "schaden": "1W6",
+      "wgs": "8",
+      "reichweite": "–",
+      "ini": "7-1W6",
+      "merkmale": "Stumpf",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:stumpf",
+        "stufe": null,
+        "text": "Stumpf"
+       }
+      ]
+     },
+     {
+      "name": "Leichte Armbrust",
+      "wert": "16",
+      "schaden": "2W6+6",
+      "wgs": "10",
+      "reichweite": "25 m",
+      "ini": "7-1W6",
+      "merkmale": "Durchdringung 4, Zweihändig",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:durchdringung",
+        "stufe": 4,
+        "text": "Durchdringung 4"
+       },
+       {
+        "id": "grw:merkmal:zweihaendig",
+        "stufe": null,
+        "text": "Zweihändig"
+       }
+      ]
+     },
+     {
+      "name": "Streithammer",
+      "wert": "18",
+      "schaden": "2W6+3",
+      "wgs": "14",
+      "reichweite": "–",
+      "ini": "7-1W6",
+      "merkmale": "Scharf 2, Vielseitig",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:scharf",
+        "stufe": 2,
+        "text": "Scharf 2"
+       },
+       {
+        "id": "grw:merkmal:vielseitig",
+        "stufe": null,
+        "text": "Vielseitig"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Humanoider",
+     "monstergrad": "2 / 1",
+     "fertigkeiten": "Akrobatik 7, Athletik 10, Entschlossenheit 10, Heimlichkeit 7, Wahrnehmung 11, Zähigkeit 14, Stärkungsmagie 13",
+     "zauber": "Stärkung 0: Ausdauer stärken; I: Gehör verbessern; II: Lebenskraft stärken",
+     "meisterschaften": "Hiebwaffen (I: Berserker, Vorstürmen; II: Schmetterschlag), Schusswaffen (I: Schnellschütze I), Zähigkeit (I: Starker Schildarm I*)",
+     "merkmale": "Taktiker",
+     "beute": "Leichte Armbrust (20 Lunare), Leichte Kette (12 Lunare), Großschild (7 Lunare), Streithammer (16 Lunare)",
+     "anmerkung": "Wenn der Söldner ohne Schild kämpft, verringert sich seine Verteidigung um 2 Punkte, seine Werte in allen Fertigkeiten, in die BEW eingeht, erhöhen sich um 1 Punkt. Außerdem sinkt seine WGS mit dem Streithammer und dem Körper um 1 Punkt, während die GSW um 1 Punkt steigt. Sollte er mit seinem Schild eine Aktive Abwehr durchführen (Wert 17), erhält er bei Gelingen 2 zusätzliche EG."
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 7",
+      "wert": 7
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 10",
+      "wert": 10
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 10",
+      "wert": 10
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 7",
+      "wert": 7
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 11",
+      "wert": 11
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 14",
+      "wert": 14
+     },
+     {
+      "id": "grw:fertigkeit:staerkungsmagie",
+      "text": "Stärkungsmagie 13",
+      "wert": 13
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:taktiker",
+      "text": "Taktiker"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:hiebwaffen:berserker",
+      "text": "Berserker",
+      "fertigkeit": "grw:fertigkeit:hiebwaffen",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:vorstuermen",
+      "text": "Vorstürmen",
+      "fertigkeit": "grw:fertigkeit:hiebwaffen",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:hiebwaffen:schmetterschlag",
+      "text": "Schmetterschlag",
+      "fertigkeit": "grw:fertigkeit:hiebwaffen",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:schusswaffen:schnellschuetze-i",
+      "text": "Schnellschütze I",
+      "fertigkeit": "grw:fertigkeit:schusswaffen",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:zaehigkeit:starker-schildarm-i",
+      "text": "Starker Schildarm I*",
+      "fertigkeit": "grw:fertigkeit:zaehigkeit",
+      "schwelle": 1
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:ausdauer-staerken",
+      "text": "Ausdauer stärken",
+      "schule": "grw:fertigkeit:staerkungsmagie",
+      "grad": 0
+     },
+     {
+      "id": "grw:zauber:gehoer-verbessern",
+      "text": "Gehör verbessern",
+      "schule": "grw:fertigkeit:staerkungsmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:lebenskraft-staerken",
+      "text": "Lebenskraft stärken",
+      "schule": "grw:fertigkeit:staerkungsmagie",
+      "grad": 2
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
    ]
   },
   {
@@ -74491,6 +77765,394 @@
    ]
   },
   {
+   "id": "grw:kreatur:waldbestie",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Waldbestie",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     281
+    ],
+    "pdf_seiten": [
+     282
+    ],
+    "alt_id": "sm:3fd44c43-f150-54de-9b68-51f284dbb0b1",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "2",
+     "BEW": "4",
+     "INT": "3",
+     "KON": "6",
+     "MYS": "0",
+     "STÄ": "8",
+     "VER": "1",
+     "WIL": "3"
+    },
+    "abgeleitete_werte": {
+     "GK": "6",
+     "GSW": "14",
+     "LP": "12",
+     "FO": "6",
+     "VTD": "27",
+     "SR": "1",
+     "KW": "30",
+     "GW": "25"
+    },
+    "waffen": [
+     {
+      "name": "Körper",
+      "wert": "18",
+      "schaden": "1W6+6",
+      "wgs": "8",
+      "ini": "7-1W6",
+      "merkmale": "Wuchtig",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:wuchtig",
+        "stufe": null,
+        "text": "Wuchtig"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Affe, Monster, Tier",
+     "monstergrad": "3 / 2",
+     "fertigkeiten": "Akrobatik 12, Athletik 24, Entschlossenheit 6, Heimlichkeit 13, Wahrnehmung 9, Zähigkeit 14",
+     "meisterschaften": "Handgemenge (I: Umreißen [Schwierigkeit 20], Vorstürmen), Athletik (I: Kletteraffe; II: Muskelprotz; III: Freikletterer),",
+     "merkmale": "Dämmersicht, Furchterregend (20), Schmerzresistenz",
+     "beute": "Fell (15 Lunare; Jagdkunst gg. 20)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 12",
+      "wert": 12
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 24",
+      "wert": 24
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 6",
+      "wert": 6
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 13",
+      "wert": 13
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 14",
+      "wert": 14
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:daemmersicht",
+      "text": "Dämmersicht"
+     },
+     {
+      "id": "grw:monstermerkmal:furchterregend",
+      "text": "Furchterregend (20)",
+      "wert": 20
+     },
+     {
+      "id": "grw:monstermerkmal:schmerzresistenz",
+      "text": "Schmerzresistenz"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umreissen",
+      "text": "Umreißen [Schwierigkeit 20]",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1,
+      "zusatz": "Schwierigkeit 20"
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:vorstuermen",
+      "text": "Vorstürmen",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:athletik:kletteraffe",
+      "text": "Kletteraffe",
+      "fertigkeit": "grw:fertigkeit:athletik",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:athletik:muskelprotz",
+      "text": "Muskelprotz",
+      "fertigkeit": "grw:fertigkeit:athletik",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:athletik:freikletterer",
+      "text": "Freikletterer",
+      "fertigkeit": "grw:fertigkeit:athletik",
+      "schwelle": 3
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:walddrache",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Walddrache",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     282
+    ],
+    "pdf_seiten": [
+     283
+    ],
+    "alt_id": "sm:abe632b2-a940-5016-8c5b-27e87d5677ae",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "4",
+     "BEW": "7",
+     "INT": "5",
+     "KON": "8",
+     "MYS": "3",
+     "STÄ": "11",
+     "VER": "2",
+     "WIL": "6"
+    },
+    "abgeleitete_werte": {
+     "GK": "8",
+     "GSW": "12/18",
+     "LP": "16",
+     "FO": "35",
+     "VTD": "31",
+     "SR": "4",
+     "KW": "33",
+     "GW": "30"
+    },
+    "waffen": [
+     {
+      "name": "Klaue",
+      "wert": "28",
+      "schaden": "3W6+2",
+      "wgs": "9",
+      "ini": "5-1W6",
+      "merkmale": "Durchdringung 1, Scharf 2",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:durchdringung",
+        "stufe": 1,
+        "text": "Durchdringung 1"
+       },
+       {
+        "id": "grw:merkmal:scharf",
+        "stufe": 2,
+        "text": "Scharf 2"
+       }
+      ]
+     },
+     {
+      "name": "Schwanz",
+      "wert": "24",
+      "schaden": "2W6+2",
+      "wgs": "10",
+      "ini": "5-1W6",
+      "merkmale": "Lange Waffe, Wuchtig",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:lange-waffe",
+        "stufe": null,
+        "text": "Lange Waffe"
+       },
+       {
+        "id": "grw:merkmal:wuchtig",
+        "stufe": null,
+        "text": "Wuchtig"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Monster, Niederer Drache",
+     "monstergrad": "4+ / 4",
+     "fertigkeiten": "Akrobatik 18, Athletik 25, Entschlossenheit 15, Heimlichkeit 19, Wahrnehmung 18, Zähigkeit 24, Feuermagie 14, Naturmagie 17",
+     "zauber": "Feuer 1: Feuerstrahl; Natur I: Rindenhaut; II: Tiere beherrschen; III: Chamäleon",
+     "meisterschaften": "Handgemenge (I: Umreißen [Schwierigkeit 23], Vorstürmen), Heimlichkeit (II: Hinterhalt), Zähigkeit (II: Schmerzwiderstand I)",
+     "merkmale": "Fliegend, Furchterregend (20), Giftimmunität, Hitzeresistenz 1, Koloss 2 (Klaue, Schwanz), Resistenz gegen Feuerschaden 2, Schmerzresistenz, Taktiker, Verwundbarkeit gegen Kälteschaden",
+     "beute": "Schuppen (55 Lunare; Jagdkunst gg. 25)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 18",
+      "wert": 18
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 25",
+      "wert": 25
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 15",
+      "wert": 15
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 19",
+      "wert": 19
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 18",
+      "wert": 18
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 24",
+      "wert": 24
+     },
+     {
+      "id": "grw:fertigkeit:feuermagie",
+      "text": "Feuermagie 14",
+      "wert": 14
+     },
+     {
+      "id": "grw:fertigkeit:naturmagie",
+      "text": "Naturmagie 17",
+      "wert": 17
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:fliegend",
+      "text": "Fliegend"
+     },
+     {
+      "id": "grw:monstermerkmal:furchterregend",
+      "text": "Furchterregend (20)",
+      "wert": 20
+     },
+     {
+      "id": "grw:monstermerkmal:giftimmunitaet",
+      "text": "Giftimmunität"
+     },
+     {
+      "id": "grw:monstermerkmal:hitzeresistenz",
+      "text": "Hitzeresistenz 1",
+      "stufe": 1
+     },
+     {
+      "id": "grw:monstermerkmal:koloss",
+      "text": "Koloss 2 (Klaue, Schwanz)",
+      "stufe": 2,
+      "zusatz": "Klaue, Schwanz"
+     },
+     {
+      "id": "grw:monstermerkmal:resistenz-gegen",
+      "text": "Resistenz gegen Feuerschaden 2",
+      "stufe": 2,
+      "parameter": "Feuerschaden"
+     },
+     {
+      "id": "grw:monstermerkmal:schmerzresistenz",
+      "text": "Schmerzresistenz"
+     },
+     {
+      "id": "grw:monstermerkmal:taktiker",
+      "text": "Taktiker"
+     },
+     {
+      "id": "grw:monstermerkmal:verwundbarkeit-gegen",
+      "text": "Verwundbarkeit gegen Kälteschaden",
+      "parameter": "Kälteschaden"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umreissen",
+      "text": "Umreißen [Schwierigkeit 23]",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1,
+      "zusatz": "Schwierigkeit 23"
+     },
+     {
+      "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:vorstuermen",
+      "text": "Vorstürmen",
+      "fertigkeit": "grw:fertigkeit:handgemenge",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:heimlichkeit:hinterhalt",
+      "text": "Hinterhalt",
+      "fertigkeit": "grw:fertigkeit:heimlichkeit",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:zaehigkeit:schmerzwiderstand-i",
+      "text": "Schmerzwiderstand I",
+      "fertigkeit": "grw:fertigkeit:zaehigkeit",
+      "schwelle": 2
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:feuerstrahl",
+      "text": "Feuerstrahl",
+      "schule": "grw:fertigkeit:feuermagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:rindenhaut",
+      "text": "Rindenhaut",
+      "schule": "grw:fertigkeit:naturmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:tiere-beherrschen",
+      "text": "Tiere beherrschen",
+      "schule": "grw:fertigkeit:naturmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:chamaeleon",
+      "text": "Chamäleon",
+      "schule": "grw:fertigkeit:naturmagie",
+      "grad": 3
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+   ]
+  },
+  {
    "id": "grw:kreatur:wandelnder-leichnam",
    "typ": "kreatur",
    "aktion": "neu",
@@ -74934,6 +78596,218 @@
    },
    "hinweise": [
     "Ergänzt am 05.11.2026 (Tierwerte aus dem Gegnerkapitel; Anlass: Verweise der Reit- und Jagdtiere anderer Bände auf diese Werte)."
+   ]
+  },
+  {
+   "id": "grw:kreatur:zaubermeister",
+   "typ": "kreatur",
+   "aktion": "neu",
+   "name": "Zaubermeister",
+   "quelle": {
+    "paket": "grw",
+    "buch_seiten": [
+     283
+    ],
+    "pdf_seiten": [
+     284
+    ],
+    "alt_id": "sm:31648cff-a03c-5c76-b74b-fcc735614a21",
+    "kategorie_in_datenbank": "kreaturen"
+   },
+   "daten": {
+    "beschreibung": null,
+    "attribute": {
+     "AUS": "4",
+     "BEW": "2",
+     "INT": "4",
+     "KON": "2",
+     "MYS": "5",
+     "STÄ": "2",
+     "VER": "3",
+     "WIL": "5"
+    },
+    "abgeleitete_werte": {
+     "GK": "5",
+     "GSW": "6",
+     "LP": "7",
+     "FO": "30",
+     "VTD": "22",
+     "SR": "0",
+     "KW": "23",
+     "GW": "24"
+    },
+    "waffen": [
+     {
+      "name": "Langschwert",
+      "wert": "16",
+      "schaden": "1W6+4",
+      "wgs": "8",
+      "ini": "6-1W6",
+      "merkmale": "Scharf 2",
+      "merkmale_refs": [
+       {
+        "id": "grw:merkmal:scharf",
+        "stufe": 2,
+        "text": "Scharf 2"
+       }
+      ]
+     }
+    ],
+    "felder": {
+     "typus": "Humanoider",
+     "monstergrad": "3 / 2",
+     "fertigkeiten": "Akrobatik 6, Athletik 3, Entschlossenheit 15, Heimlichkeit 9, Wahrnehmung 16, Zähigkeit 12, Kampfmagie 23, Schutzmagie 21",
+     "zauber": "Kampf I: Geschoss verzaubern; III: Blitzschlag, Leichtes Ziel, Schadenswelle; IV: Kettenblitz; Schutz I: Gedankenschutz; II: Windschild; III: Magischer Panzer",
+     "meisterschaften": "Klingenwaffen (I: Ausfall), Entschlossenheit (I: Eiserner Wille), Kampfmagie (I: Eiserne Konzentration; II: Herz des Zerstörers; III: Blutbad), Schutzmagie (I: Eiliger Schutz)",
+     "merkmale": "Konzentrationsstärke, Taktiker",
+     "beute": "Langschwert (10 Lunare), Leichtes Leder (9 Lunare)"
+    },
+    "hinweise": [
+     "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
+    ],
+    "fertigkeiten_refs": [
+     {
+      "id": "grw:fertigkeit:akrobatik",
+      "text": "Akrobatik 6",
+      "wert": 6
+     },
+     {
+      "id": "grw:fertigkeit:athletik",
+      "text": "Athletik 3",
+      "wert": 3
+     },
+     {
+      "id": "grw:fertigkeit:entschlossenheit",
+      "text": "Entschlossenheit 15",
+      "wert": 15
+     },
+     {
+      "id": "grw:fertigkeit:heimlichkeit",
+      "text": "Heimlichkeit 9",
+      "wert": 9
+     },
+     {
+      "id": "grw:fertigkeit:wahrnehmung",
+      "text": "Wahrnehmung 16",
+      "wert": 16
+     },
+     {
+      "id": "grw:fertigkeit:zaehigkeit",
+      "text": "Zähigkeit 12",
+      "wert": 12
+     },
+     {
+      "id": "grw:fertigkeit:kampfmagie",
+      "text": "Kampfmagie 23",
+      "wert": 23
+     },
+     {
+      "id": "grw:fertigkeit:schutzmagie",
+      "text": "Schutzmagie 21",
+      "wert": 21
+     }
+    ],
+    "merkmale_refs": [
+     {
+      "id": "grw:monstermerkmal:konzentrationsstaerke",
+      "text": "Konzentrationsstärke"
+     },
+     {
+      "id": "grw:monstermerkmal:taktiker",
+      "text": "Taktiker"
+     }
+    ],
+    "meisterschaften_refs": [
+     {
+      "id": "grw:meisterschaft:klingenwaffen:ausfall",
+      "text": "Ausfall",
+      "fertigkeit": "grw:fertigkeit:klingenwaffen",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:entschlossenheit:eiserner-wille",
+      "text": "Eiserner Wille",
+      "fertigkeit": "grw:fertigkeit:entschlossenheit",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:kampfmagie:eiserne-konzentration",
+      "text": "Eiserne Konzentration",
+      "fertigkeit": "grw:fertigkeit:kampfmagie",
+      "schwelle": 1
+     },
+     {
+      "id": "grw:meisterschaft:kampfmagie:herz-des-zerstoerers",
+      "text": "Herz des Zerstörers",
+      "fertigkeit": "grw:fertigkeit:kampfmagie",
+      "schwelle": 2
+     },
+     {
+      "id": "grw:meisterschaft:kampfmagie:blutbad",
+      "text": "Blutbad",
+      "fertigkeit": "grw:fertigkeit:kampfmagie",
+      "schwelle": 3
+     },
+     {
+      "id": "grw:meisterschaft:schutzmagie:eiliger-schutz",
+      "text": "Eiliger Schutz",
+      "fertigkeit": "grw:fertigkeit:schutzmagie",
+      "schwelle": 1
+     }
+    ],
+    "zauber_refs": [
+     {
+      "id": "grw:zauber:geschoss-verzaubern",
+      "text": "Geschoss verzaubern",
+      "schule": "grw:fertigkeit:kampfmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:blitzschlag",
+      "text": "Blitzschlag",
+      "schule": "grw:fertigkeit:kampfmagie",
+      "grad": 3
+     },
+     {
+      "id": "grw:zauber:leichtes-ziel",
+      "text": "Leichtes Ziel",
+      "schule": "grw:fertigkeit:kampfmagie",
+      "grad": 3
+     },
+     {
+      "id": "grw:zauber:schadenswelle",
+      "text": "Schadenswelle",
+      "schule": "grw:fertigkeit:kampfmagie",
+      "grad": 3
+     },
+     {
+      "id": "grw:zauber:kettenblitz",
+      "text": "Kettenblitz",
+      "schule": "grw:fertigkeit:kampfmagie",
+      "grad": 4
+     },
+     {
+      "id": "grw:zauber:gedankenschutz",
+      "text": "Gedankenschutz",
+      "schule": "grw:fertigkeit:schutzmagie",
+      "grad": 1
+     },
+     {
+      "id": "grw:zauber:windschild",
+      "text": "Windschild",
+      "schule": "grw:fertigkeit:schutzmagie",
+      "grad": 2
+     },
+     {
+      "id": "grw:zauber:magischer-panzer",
+      "text": "Magischer Panzer",
+      "schule": "grw:fertigkeit:schutzmagie",
+      "grad": 3
+     }
+    ]
+   },
+   "hinweise": [
+    "Ergänzt am 18.12.2026 (übrige Wertekästen des Gegnerkapitels; Anlass: Lücke beim Abgleich mit der Prüfsuite)."
    ]
   },
   {
