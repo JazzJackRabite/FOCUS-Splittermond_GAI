@@ -15,11 +15,27 @@ import type { Begleiter, Mastery } from '../types';
 export interface Wertekasten {
   attribute?: Record<string, string>;
   abgeleitete_werte?: Record<string, string>;
-  waffen?: { name: string; wert: string; schaden: string; wgs: string; ini: string; merkmale: string }[];
+  waffen?: { name: string; wert: string; schaden: string; wgs: string; ini: string; merkmale: string; reichweite?: string }[];
   felder?: Record<string, string>;
   berechnet?: boolean;
   /** Beschwörbare Wesen: Werte aus dem Wertekasten ihres Werks (Paketfeld werte_ref); Satz des Pakets dazu */
   wertekastenHinweis?: string;
+}
+
+/** Felder des Wertekastens, die der Kasten unter Typus, Fertigkeiten, Meisterschaften und Merkmale zeigt (Zauber,
+ *  Besonderheiten, Kampfweise …), in fester Reihenfolge; Etiketten wie im Buch. */
+const FELD_REIHE = ['zauber', 'besonderheiten', 'besonderheit', 'schwachstellen', 'kampfweise', 'anmerkung', 'monstergrad', 'uebliche anzahl', 'beute'];
+const FELD_TITEL: Record<string, string> = { 'uebliche anzahl': 'Übliche Anzahl' };
+export function weitereFelder(w: Wertekasten | null): { schluessel: string; titel: string; text: string }[] {
+  const f = w?.felder ?? {};
+  const rest = Object.keys(f).filter(k => !['typus', 'fertigkeiten', 'meisterschaften', 'merkmale'].includes(k) && !FELD_REIHE.includes(k)).sort();
+  return [...FELD_REIHE.filter(k => k in f), ...rest].filter(k => String(f[k] ?? '').trim())
+    .map(k => ({ schluessel: k, titel: FELD_TITEL[k] ?? k.charAt(0).toUpperCase() + k.slice(1), text: String(f[k]) }));
+}
+
+/** Waffen mit Reichweite (Fernkampf): Spalte RW zeigen */
+export function mitReichweite(w: Wertekasten | null): boolean {
+  return (w?.waffen ?? []).some(x => x.reichweite && x.reichweite !== '–');
 }
 
 export function wertekasten(e: Eintrag): Wertekasten | null {

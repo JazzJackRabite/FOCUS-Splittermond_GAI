@@ -30,7 +30,7 @@ import { generateId } from '../../utils/id';
 import { Auswahl, Eingabe, Knopf, Marke, TON } from '../../fundament';
 import { getConditionDescription, getConditionMalus, zustandTooltip } from '../../utils/conditionModifiers';
 
-export interface Waffe { name: string; wert: string | number; schaden: string; wgs: string; ini?: string; merkmale?: string }
+export interface Waffe { name: string; wert: string | number; schaden: string; wgs: string; ini?: string; merkmale?: string; reichweite?: string }
 export interface Aktionen {
   probe: (fertigkeit: string, wert: number) => void;
   angriff: (w: Waffe) => void;

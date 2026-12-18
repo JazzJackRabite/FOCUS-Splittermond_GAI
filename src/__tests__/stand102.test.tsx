@@ -1,7 +1,12 @@
 /**
  * Stand 102: alle Wertekästen des Gegnerkapitels im Grundregelwerk-Paket (GRW S. 267–287), auch die 22 bisher fehlenden.
+ * Wertekasten zeigt Reichweite (Spalte RW) und die übrigen Felder (Zauber, Besonderheiten, Beute …).
  */
+import React from 'react';
 import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { mitReichweite, weitereFelder, wertekasten } from '../regelwerk/begleiter';
+import { Werte } from '../components/begleiter/Wertekasten';
 import { Katalog } from '../regelwerk/katalog';
 import { basisAusDateien } from '../regelwerk/__tests__/hilfen';
 
@@ -33,5 +38,22 @@ describe('Gegnerkapitel vollständig', () => {
     const bogen = nach('Orkspäher').daten.waffen.find((w: { name: string }) => w.name === 'Kurzbogen');
     expect(bogen.reichweite).toMatch(/m$/);
     expect(nach('Söldner').daten.waffen.map((w: { name: string }) => w.name)).toEqual(['Körper', 'Leichte Armbrust', 'Streithammer']);
+  });
+});
+
+describe('Wertekasten zeigt alle Felder', () => {
+  it('Zauber und Übliche/weitere Felder in fester Reihenfolge; Spalte RW nur bei Fernkampfwaffen', () => {
+    const r = wertekasten(nach('Rattling'))!;
+    const felder = weitereFelder(r);
+    expect(felder.map((f) => f.schluessel)).toEqual(expect.arrayContaining(['zauber', 'monstergrad', 'beute']));
+    expect(felder[0].schluessel).toBe('zauber');
+    expect(mitReichweite(r)).toBe(false);
+    expect(mitReichweite(wertekasten(nach('Orkspäher')))).toBe(true);
+  });
+  it('Darstellung: Orkspäher mit Spalte RW und Zeile Zauber', () => {
+    render(<Werte w={wertekasten(nach('Orkspäher'))!} />);
+    expect(screen.getByText('RW')).toBeTruthy();
+    expect(screen.getByText(nach('Orkspäher').daten.waffen.find((w: { name: string }) => w.name === 'Kurzbogen').reichweite)).toBeTruthy();
+    expect(screen.getByTestId('wertekasten-feld-zauber').textContent).toContain(nach('Orkspäher').daten.felder.zauber);
   });
 });

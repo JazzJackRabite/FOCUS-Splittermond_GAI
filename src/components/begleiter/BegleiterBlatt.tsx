@@ -9,6 +9,7 @@ import { useCharacter } from '../../context/CharacterContext';
 import type { Katalog } from '../../regelwerk/katalog';
 import type { Begleiter } from '../../types';
 import { zustandswerte } from '../../regelwerk/zustandswerte';
+import { weitereFelder } from '../../regelwerk/begleiter';
 import { Abschnittstitel, Karte, Knopf, Marke } from '../../fundament';
 import DiceIcon from '../ui/DiceIcon';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -50,6 +51,7 @@ const WaffenKarte: React.FC<{ x: Waffe; zw: ReturnType<typeof zustandswerte> | n
       <Kachel kurz="Angriff">{x.wert}{wundabzug !== 0 && <span className="text-schaden text-xs font-normal"> ({wundabzug})</span>}</Kachel>
       <Kachel kurz="Schaden">{x.schaden}</Kachel>
       <Kachel kurz="WGS">{x.wgs}</Kachel>
+      {x.reichweite && x.reichweite !== '–' && <Kachel kurz="RW">{x.reichweite}</Kachel>}
       <Kachel kurz="INI"><ZWert name="INI" text={x.ini} zw={zw} /></Kachel>
     </div>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-rahmen">
@@ -99,6 +101,8 @@ export const BegleiterBlatt: React.FC<{ k: Katalog; b: Begleiter; index: number;
     w?.felder?.typus && { titel: 'Typus', text: w.felder.typus },
     w?.felder?.merkmale && { titel: 'Merkmale', text: w.felder.merkmale },
     b.art !== 'gefolge' && w?.felder?.meisterschaften && { titel: 'Meisterschaften', text: w.felder.meisterschaften },
+    // Zauber, Besonderheiten, Schwachstellen, Anmerkung des Wertekastens (Regeltext aus dem Paket)
+    ...weitereFelder(w ?? null).filter(f => ['zauber', 'besonderheiten', 'besonderheit', 'schwachstellen', 'anmerkung'].includes(f.schluessel)).map(f => ({ titel: f.titel, text: f.text })),
   ].filter(Boolean) as { titel: string; text: string }[];
 
   return (

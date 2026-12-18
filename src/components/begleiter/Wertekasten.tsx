@@ -1,6 +1,6 @@
 import React from 'react';
 import { Swords, X } from 'lucide-react';
-import type { Wertekasten } from '../../regelwerk/begleiter';
+import { mitReichweite, weitereFelder, type Wertekasten } from '../../regelwerk/begleiter';
 import type { Aktionen } from './BegleiterSpiel';
 import DiceIcon from '../ui/DiceIcon';
 import { Knopf, Marke } from '../../fundament';
@@ -58,6 +58,7 @@ export const ZWert: React.FC<{ name: string; text: string | number | undefined; 
  */
 export const Werte: React.FC<{ w: Wertekasten; aktionen?: Aktionen; zustaende?: StatusCondition[] }> = ({ w, aktionen, zustaende }) => {
   const zw = zustaende?.length ? zustandswerte(zustaende) : null;
+  const rw = mitReichweite(w);
   return (
   <div className="text-sm space-y-3 text-schrift">
     <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 text-center">
@@ -69,13 +70,13 @@ export const Werte: React.FC<{ w: Wertekasten; aktionen?: Aktionen; zustaende?: 
     {(w.waffen ?? []).length > 0 && (
       <div className="overflow-x-auto">
         <table className="w-full text-left border-separate border-spacing-y-1">
-          <thead><tr className="text-xs text-leise">{['Waffe', 'Wert', 'Schaden', 'WGS', 'INI', 'Merkmale'].map(t => <th key={t} className="pr-2 font-bold whitespace-nowrap">{t}</th>)}</tr></thead>
+          <thead><tr className="text-xs text-leise">{['Waffe', 'Wert', 'Schaden', 'WGS', ...(rw ? ['RW'] : []), 'INI', 'Merkmale'].map(t => <th key={t} className="pr-2 font-bold whitespace-nowrap">{t}</th>)}</tr></thead>
           <tbody>{w.waffen!.map((x, i) => (
             <tr key={i}>
               <td className="pr-2 whitespace-nowrap">{x.name}</td>
               <td className="pr-2">{aktionen ? <WuerfelKnopf symbol="schwert" onClick={() => aktionen.angriff(x)} label={`Angriff ${x.name} würfeln`}>{x.wert}</WuerfelKnopf> : x.wert}</td>
               <td className="pr-2">{aktionen ? <WuerfelKnopf onClick={() => aktionen.schaden(x)} label={`Schaden ${x.name} würfeln`}>{x.schaden}</WuerfelKnopf> : x.schaden}</td>
-              <td className="pr-2">{x.wgs}</td><td className="pr-2 whitespace-nowrap"><ZWert name="INI" text={x.ini} zw={zw} testid="zustand-wert-INI" /></td><td>{x.merkmale}</td>
+              <td className="pr-2">{x.wgs}</td>{rw && <td className="pr-2 whitespace-nowrap">{x.reichweite ?? '–'}</td>}<td className="pr-2 whitespace-nowrap"><ZWert name="INI" text={x.ini} zw={zw} testid="zustand-wert-INI" /></td><td>{x.merkmale}</td>
             </tr>
           ))}</tbody>
         </table>
@@ -93,6 +94,7 @@ export const Werte: React.FC<{ w: Wertekasten; aktionen?: Aktionen; zustaende?: 
     )}
     {w.felder?.meisterschaften && <div><span className="text-leise">Meisterschaften:</span> {w.felder.meisterschaften}</div>}
     {w.felder?.merkmale && <div><span className="text-leise">Merkmale:</span> {w.felder.merkmale}</div>}
+    {weitereFelder(w).map(f => <div key={f.schluessel} data-testid={`wertekasten-feld-${f.schluessel}`}><span className="text-leise">{f.titel}:</span> {f.text}</div>)}
     {w.berechnet && <div className="text-leise italic">{w.wertekastenHinweis ?? 'Werte berechnet aus „Werte wie … mit folgenden Änderungen“.'}</div>}
   </div>
   );

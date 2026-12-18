@@ -2159,3 +2159,11 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
 - 22 weitere Wertekästen aus GRW S. 267–283 im eingebauten Paket (u. a. Geisterwolf, Oger, Rattling, Söldner, Hydra,
   Walddrache, Zaubermeister). Das Gegnerkapitel ist damit vollständig: 51 Kreaturen.
 - Waffentabellen: Spalte „Reichw.“, mehrzeilige Waffennamen („Kurz-/bogen“), Tabellen ohne Spalte Merkmale.
+
+## Stand 103 (18.12.2026): Wertekasten zeigt Reichweite, Zauber und übrige Felder
+
+- Online-Prüfung Stand 102: Der Wertekasten zeigte bei Kreaturen nur Typus, Fertigkeiten, Meisterschaften und Merkmale.
+  Zauber (220 Kästen in den Paketen), Besonderheiten, Kampfweise, Anmerkung, Monstergrad, Übliche Anzahl und Beute
+  fehlten, ebenso die Reichweite von Fernkampfwaffen. Jetzt: Spalte „RW“, wenn eine Waffe Reichweite hat; die übrigen
+  Felder darunter in fester Reihenfolge (Zauber zuerst). Begleiterblatt: Kachel „RW“ an der Waffe; Zauber,
+  Besonderheiten, Schwachstellen und Anmerkung bei den Angaben.
