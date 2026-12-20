@@ -52,6 +52,8 @@ export interface MasteryEntry {
   id?: string;
   /** mehrfach wählbar (Paket: `mehrfach_waehlbar`) */
   mehrfach?: boolean;
+  /** höchstens so oft wählbar (Paket: mehrfach_waehlbar.anzahl, z. B. Blitzreflexe „bis zu zweimal“); ohne Angabe beliebig */
+  mehrfachAnzahl?: number;
   /** für einen bestimmten Schwerpunkt zu wählen (Paket: `je_schwerpunkt`) */
   jeSchwerpunkt?: boolean;
 }

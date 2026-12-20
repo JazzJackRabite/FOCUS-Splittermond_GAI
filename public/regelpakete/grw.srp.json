@@ -18033,7 +18033,11 @@
       "gruppe": "A"
      }
     ],
-    "wirkung_erkannt": true
+    "wirkung_erkannt": true,
+    "mehrfach_waehlbar": {
+     "anzahl": 2,
+     "beleg": "Diese Meisterschaft kann bis zu zweimal gewählt werden."
+    }
    }
   },
   {
@@ -19716,6 +19720,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Abenteurer fordert einen Kampfteilnehmer zum Zweikampf heraus. Es ist eine Probe gegen den Geistigen Widerstand des Gegners nötig (Kont. Aktion, Dauer: 10 Ticks). Wenn sie gelingt, stellt sich der Kontrahent dem Zweikampf. Er nutzt stets seine üblichen Kampfmittel. Sollte ein Kampf aussichtslos sein (etwa im Kampf Bauer gegen Ritter), kann das Ziel zu fliehen versuchen, aber keine aggressiven Handlungen gegen andere Kampfteilnehmer ausführen.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Herausforderung",
+       "art": "Kontinuierliche Aktion",
+       "ticks": 10
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:anfuehren:herausforderung",
+       "text": "Es ist eine Probe gegen den Geistigen Widerstand des Gegners nötig (Kont. Aktion, Dauer: 10 Ticks)."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 2,
@@ -19829,6 +19849,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Abenteurer wendet eine kontinuierliche Aktion (5 Ticks) auf und legt eine Anführen-Probe (Schwierigkeit 20) ab, um die Moral seiner Verbündeten zu stärken. Maßnahmen gegen die Moral oder das Selbstvertrauen von Verbündeten erhalten für 20 Ticks einen Malus in Höhe von 1 Punkt. Wer schon von passenden Zuständen aus solchen Effekten betroffen ist (etwa Angsterfüllt), darf eine Probe auf Entschlossenheit oder Zähigkeit gegen die Schwierigkeit der ursprünglichen Ursache ablegen, um den Zustand abzuschütteln.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Sammeln",
+       "art": "Kontinuierliche Aktion",
+       "ticks": 5
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:anfuehren:sammeln",
+       "text": "Der Abenteurer wendet eine kontinuierliche Aktion (5 Ticks) auf"
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 0,
@@ -19880,6 +19916,22 @@
       "hat": "grw:meisterschaft:anfuehren:sammeln",
       "text": "Sammeln"
      }
+    },
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Schlachtplan (Angriff)",
+       "art": "Kontinuierliche Aktion",
+       "ticks": 10
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:anfuehren:schlachtplan-angriff",
+       "text": "Der Abenteurer wendet eine kontinuierliche Aktion (10 Ticks) auf"
+      }
+     ]
     },
     "wirkungen_text_bleibt": [
      {
@@ -19940,6 +19992,22 @@
       "hat": "grw:meisterschaft:anfuehren:sammeln",
       "text": "Sammeln"
      }
+    },
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Schlachtplan (Verteidigung)",
+       "art": "Kontinuierliche Aktion",
+       "ticks": 10
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:anfuehren:schlachtplan-verteidigung",
+       "text": "Der Abenteurer bündelt mit einer kontinuierlichen Aktion (10 Ticks) die Verteidigungskraft seiner Gefährten."
+      }
+     ]
     },
     "wirkungen_text_bleibt": [
      {
@@ -20684,7 +20752,11 @@
       "gruppe": "A"
      }
     ],
-    "wirkung_erkannt": true
+    "wirkung_erkannt": true,
+    "mehrfach_waehlbar": {
+     "anzahl": 2,
+     "beleg": "Diese Meisterschaft kann bis zu zweimal gewählt werden."
+    }
    }
   },
   {
@@ -20830,6 +20902,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Die sofortige Reaktion zum Identifizieren von Zaubern dauert für den Zauberer nur 1 Tick (statt wie üblich 2 Ticks).",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Zauber identifizieren",
+       "art": "Sofortige Reaktion",
+       "ticks": 1
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:bannmagie:eilige-identifikation",
+       "text": "Die sofortige Reaktion zum Identifizieren von Zaubern dauert für den Zauberer nur 1 Tick (statt wie üblich 2 Ticks)."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 0,
@@ -21239,6 +21327,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Zauberer kann einem einzelnen Geschoss (Wurf- oder Schusswaffe, selbst abgeschossen oder von einem nicht weiter als 10 m entfernten Verbündeten) einen kurzen telekinetischen Schub versetzen, der es beschleunigt. Diese sofortige Reaktion erfordert keine Probe, erschöpft aber 2 Fokuspunkte und dauert 3 Ticks. Das Geschoss richtet 4 Punkte Bonusschaden an. Dies ist nur einmal pro Geschoss möglich.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Durchschlagendes Geschoss",
+       "art": "Sofortige Reaktion",
+       "ticks": 3
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:bewegungsmagie:durchschlagendes-geschoss",
+       "text": "Diese sofortige Reaktion erfordert keine Probe, erschöpft aber 2 Fokuspunkte und dauert 3 Ticks."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 1,
@@ -21321,6 +21425,22 @@
     "schwelle": 3,
     "manoever": false,
     "beschreibung": "Der Zauberer kann eine andere Person – auch gegen deren Willen – mit allen Bewegungszaubern des Typus Telekinese behandeln, als sei sie ein Objekt. Die eventuelle Begrenzung der Last wird im Rahmen dieser Meisterschaft außer Kraft gesetzt, stattdessen wirken Zauber auf Lebewesen bis GK 7. Um die Meisterschaft einzusetzen, muss der Körperliche Widerstand überwunden werden. Wehrt sich das Opfer, kann es die Manipulation mit einer vergleichenden Zähigkeit-Probe gegen die Probe des Zaubers abschütteln. Dies wird als sofortige Reaktion behandelt und dauert 3 Ticks. Diese Probe kann alle 30 Ticks wiederholt werden. Der Zauberer kann diese Meisterschaft nicht nutzen, um Wesen sich direkt selbst verletzen zu lassen.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Gliederpuppe",
+       "art": "Sofortige Reaktion",
+       "ticks": 3
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:bewegungsmagie:gliederpuppe",
+       "text": "Dies wird als sofortige Reaktion behandelt und dauert 3 Ticks."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 4,
@@ -22023,6 +22143,22 @@
     "schwelle": 2,
     "manoever": false,
     "beschreibung": "Der Abenteurer ist für seine scharfe Zunge berühmt und berüchtigt. Er würfelt eine vergleichende Probe auf Diplomatie gegen den Geistigen Widerstand seines Ziels. Diese kontinuierliche Aktion dauert 10 Ticks. Bei Erfolg verliert das Ziel die Beherrschung und erleidet einen Malus in Höhe von 1 Punkt (+1 pro Erfolgsgrad) auf alle nicht direkt gegen den Abenteurer gerichteten Proben in der Szene. Je nach Ziel kann sich der Abenteurer mit einer Duellforderung konfrontiert sehen.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Scharfe Zunge",
+       "art": "Kontinuierliche Aktion",
+       "ticks": 10
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:diplomatie:scharfe-zunge",
+       "text": "Diese kontinuierliche Aktion dauert 10 Ticks."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 2,
@@ -22692,6 +22828,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Nachdem er eine kontinuierliche Aktion von 10 Ticks Dauer aufgewandt hat, um einen Gegner zu beobachten, kann der Abenteurer eine Probe gegen dessen Geistigen Widerstand ablegen. Ist er erfolgreich, erhält er gegen diesen Gegner für den Rest des Kampfes einen Bonus in Höhe von 1 Punkt (+1 pro Erfolgsgrad) auf Angriffe. Alternativ erhält der Gegner einen entsprechenden Malus auf seine Angriffe auf den Abenteurer. Dies ist pro Kampf nur einmal pro Gegner möglich.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Gegner durchschauen",
+       "art": "Kontinuierliche Aktion",
+       "ticks": 10
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:empathie:gegner-durchschauen-i",
+       "text": "Nachdem er eine kontinuierliche Aktion von 10 Ticks Dauer aufgewandt hat"
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 0,
@@ -23981,6 +24133,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Zauberer erhält einen Bonus in Höhe von 3 Punkten auf alle Proben, um ein Feuer auf profanem Weg zu entzünden und zu löschen oder um zu verhindern, selber in Brand zu geraten. Sollte er den Zustand Brennend (S. 168) abschütteln wollen, dauert die entsprechende kontinuierliche Handlung für ihn nur 5 Ticks.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Brennend abschütteln",
+       "art": "Kontinuierliche Aktion",
+       "ticks": 5
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:feuermagie:brandstifter",
+       "text": "dauert die entsprechende kontinuierliche Handlung für ihn nur 5 Ticks"
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 1,
@@ -29778,6 +29946,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Abenteurer ist für seine scharfe Zunge berühmt und berüchtigt. Er würfelt eine vergleichende Probe auf Redegewandtheit gegen den Geistigen Widerstand seines Ziels. Diese kontinuierliche Aktion dauert 10 Ticks. Bei einem Erfolg verliert das Ziel die Beherrschung und erleidet einen Malus in Höhe von 1 Punkt (+1 pro Erfolgsgrad) auf alle nicht direkt gegen den Abenteurer gerichteten Proben in der Szene. Je nach Ziel kann sich der Abenteurer mit einer Duellforderung konfrontiert sehen.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Beißender Spott",
+       "art": "Kontinuierliche Aktion",
+       "ticks": 10
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:redegewandtheit:beissender-spott",
+       "text": "Diese kontinuierliche Aktion dauert 10 Ticks."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 2,
@@ -29882,6 +30066,22 @@
     "schwelle": 2,
     "manoever": false,
     "beschreibung": "Der Abenteurer kann seinen Gegner im Kampf verwirren. Gelingt ihm eine Redegewandtheit-Probe gegen den Geistigen Widerstand des Gegners, erhält dieser auf seinen Angriff gegen den Abenteurer einen Malus in Höhe von 1 Punkt (+1 pro Erfolgsgrad). Diese sofortige Reaktion dauert 3 Ticks.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Nicht ins Gesicht!",
+       "art": "Sofortige Reaktion",
+       "ticks": 3
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:redegewandtheit:nicht-ins-gesicht",
+       "text": "Diese sofortige Reaktion dauert 3 Ticks."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 2,
@@ -30627,6 +30827,21 @@
     "schwelle": 2,
     "manoever": false,
     "beschreibung": "Mit Vorsicht hat der Abenteurer nicht viel am Hut. Er kann ein Schloss gewaltsam mit einem Bonus in Höhe von 3 Punkten öffnen. Dies dauert nur 5 Ticks. Danach ist das Schloss unbrauchbar und die Manipulation offensichtlich. Dieser Trick funktioniert nur bei maximal guten Schlössern.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Schloss aufbrechen",
+       "ticks": 5
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schloesser-und-fallen:schloesserhammer",
+       "text": "Dies dauert nur 5 Ticks."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 2,
@@ -32236,6 +32451,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Zauberer kann einen kanalisierten Stärkungszauber kurzfristig verstärken. Dies erfordert eine Reaktion mit 1 Tick Dauer. Anschließend erhält der kanalisierte Zauber automatisch und ohne weitere Kosten die verstärkte Wirkung, bricht aber nach 15 Ticks ab.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Überlasten",
+       "art": "Reaktion",
+       "ticks": 1
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:staerkungsmagie:ueberlasten",
+       "text": "Dies erfordert eine Reaktion mit 1 Tick Dauer."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 1,
@@ -33112,6 +33343,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Abenteurer verwendet eine kontinuierliche Aktion (10 Ticks), um eine Probe auf Tierführung gegen Schwierigkeit 20 gegen ein anwesendes Wesen des Typus Tier zu würfeln. Gelingt dies, erhält er einen Bonus in Höhe von 1 Punkt (+1 pro Erfolgsgrad) auf Proben zur Besänftigung des Tieres. Das Tier erhält gleichzeitig dieselben Punkte als Malus auf Angriffe gegen den Abenteurer.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "aktion",
+       "name": "Tier einschätzen",
+       "art": "Kontinuierliche Aktion",
+       "ticks": 10
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:tierfuehrung:tier-einschaetzen",
+       "text": "Der Abenteurer verwendet eine kontinuierliche Aktion (10 Ticks)"
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 0,

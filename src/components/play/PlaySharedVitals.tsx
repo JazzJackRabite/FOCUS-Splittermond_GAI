@@ -1230,6 +1230,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 title={[
                   'Geschwindigkeit (GSW)',
                   totalHandicap > 0 ? `reduziert um ${Math.trunc(totalHandicap / 2 + 0.5)} durch halbe Behinderung von ${totalHandicap}` : '',
+                  effectiveWoundPenalty < 0 ? `Wundabzug ${effectiveWoundPenalty}` : '',
                   zustandsErklaerung('GSW', zw),
                 ].filter(Boolean).join('\n')}
               >

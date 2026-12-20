@@ -126,7 +126,7 @@ export interface TickKosten {
 /** Änderung der Dauer durch eine Meisterschaft (Paketfeld `tick_aenderung`, Stand 106) */
 export interface TickAenderung {
   quelle: string;
-  ziel: 'wgs' | 'bereitmachen' | 'handlung' | 'fertigkeit' | 'wgs_nebenwaffe';
+  ziel: 'wgs' | 'bereitmachen' | 'handlung' | 'fertigkeit' | 'wgs_nebenwaffe' | 'aktion';
   weniger?: number; ticks?: number; mindestens?: number;
   /** wgs_nebenwaffe: WGS der Nebenwaffe mal diesem Faktor (Meister mit zwei Waffen, Beidhändiger Angriff) */
   faktor?: number;
@@ -134,6 +134,8 @@ export interface TickAenderung {
   fertigkeit?: string;
   merkmal?: string; gruppe?: string;
   handlung?: string; art?: string; nur?: string;
+  /** aktion: Name der Aktion, die die Meisterschaft verleiht (Sammeln, Schlachtplan …) */
+  name?: string;
   titel?: string; dauer?: string;
 }
 /** Alles am Helden, was Ticks ändert: Tick-Zuschlag, Benommen (je Stufe), Meisterschaften */
@@ -338,3 +340,12 @@ export function fertigkeitsTicks(fertigkeit: string, k: Katalog | null = aktiver
   }
   return out;
 }
+
+/** Aktionen, die Meisterschaften des Helden verleihen, als Handlungen mit fester Dauer (Paketfeld tick_aenderung, ziel aktion) */
+export function meisterschaftsAktionen(kx: TickKontext): Handlung[] {
+  return kx.aenderungen.filter((a) => a.ziel === 'aktion' && typeof a.ticks === 'number' && a.name).map((a) => ({
+    gruppe: 'weitere' as const, gruppenName: 'Aus deinen Meisterschaften', name: a.name!, art: a.art ?? '', ticks: a.ticks!, text: null,
+    quelle: a.quelle,
+  }));
+}
+

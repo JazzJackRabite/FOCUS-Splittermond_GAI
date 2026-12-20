@@ -2241,3 +2241,23 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
     die Abzüge der ersten übernehmen (online gesehen: Behinderung aus Schlösser & Fallen in einer Aktiven Abwehr).
 - Test `stand107.test.tsx` (8 Fälle).
 
+## Stand 108 (20.12.2026): dritte Prüfrunde
+
+- Online bestätigt (Test-Held, danach gelöscht): Schildstoß 7 + 2 (falsche Hand) + 2 (Zuschlag) = 11 in Übersicht und
+  Knopf; Nebenwaffe mit Meister mit zwei Waffen 6 statt 10 Ticks; Wolf mit Wundabzug −2 und Lahm: GSW 14 → 6, INI
+  5−1W6 → 7−1W6.
+- Neuer Massentest (`massentest.test.tsx`): jede Meisterschaft und jede Stärke des GRW mit dauerhafter Wirkung auf
+  abgeleitete Werte, jede Waffe (Ticks, Minimum, Zuschlag), jeder Zauber (Zauberdauer lesbar, Summe), jede Handlung.
+- Gefunden und behoben:
+  - „Kann bis zu zweimal gewählt werden“ (Blitzreflexe, Sprinter) war nicht erfasst: die Meisterschaft ließ sich nur
+    einmal wählen, und eine zweite Wahl hätte nicht gezählt. Paket: `mehrfach_waehlbar.anzahl` (textauslese.py); Auswahl
+    bis zur Höchstzahl; Wirkungen, die immer gelten, zählen je Wahl (bedingte wie Feind oder Jäger weiter einmal).
+    Nebenbei erfasst: Tierspezialist (Bestienmeister) „bis zu viermal“.
+  - Aktionen aus Meisterschaften mit fester Dauer fehlten bei den Ticks: Herausforderung, Sammeln, Schlachtplan (Angriff,
+    Verteidigung), Scharfe Zunge, Beißender Spott, Gegner durchschauen, Tier einschätzen (je 5 bzw. 10 Ticks),
+    Gliederpuppe, Durchschlagendes Geschoss, Nicht ins Gesicht! (3), Zauber identifizieren mit Eiliger Identifikation (1),
+    Überlasten (1), Brennend abschütteln mit Brandstifter (5), Schloss aufbrechen mit Schlösserhammer (5). Neue Gruppe
+    „Aus deinen Meisterschaften“ in der Übersicht und Ticks neben der Meisterschaft im Spielen-Tab.
+  - Tooltip der Geschwindigkeit nennt jetzt auch den Wundabzug.
+- Tests: `massentest.test.tsx` (14), `stand108.test.tsx` (4).
+

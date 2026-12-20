@@ -4,7 +4,7 @@
  */
 import React, { useContext, useMemo } from 'react';
 import { Clock } from 'lucide-react';
-import { handlungen, handlungFuer, tickAenderungen, tickregeln, tickText, zauberTicks, zustandsTicks, type TickKontext, type TickKosten } from '../../regelwerk/tickkosten';
+import { handlungen, handlungFuer, meisterschaftsAktionen, tickAenderungen, tickregeln, tickText, zauberTicks, zustandsTicks, type TickKontext, type TickKosten } from '../../regelwerk/tickkosten';
 import { CharacterContext } from '../../context/CharacterContext';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { zauberAnpassungen, zauberdauerAnpassen, zauberTypen } from '../../regelwerk/wirkungen';
@@ -131,6 +131,26 @@ export const HandlungenKarte: React.FC<{ kontext?: TickKontext }> = ({ kontext }
             );
           })}
         </div>
+        {(() => {
+          const ma = meisterschaftsAktionen(kx);
+          if (!ma.length) return null;
+          return (
+            <div className="bg-erhoeht border border-rahmen rounded-knopf p-2" data-testid="handlungen-meisterschaften">
+              <div className="font-bold text-schrift mb-1">Aus deinen Meisterschaften</div>
+              <ul className="space-y-0.5">
+                {ma.map((h) => {
+                  const f = handlungFuer(h, kx, r);
+                  return (
+                    <li key={`${h.quelle}-${h.name}`} className="flex justify-between gap-2" data-testid={`meisterschaft-aktion-${h.name}`}>
+                      <span className="min-w-0">{h.name} <span className="text-leise">· {[h.art, h.quelle].filter(Boolean).join(', ')}</span></span>
+                      <span className="tabular-nums font-bold text-schrift shrink-0" title={f.teile.length ? [String(h.ticks), ...f.teile].join(' + ') : undefined}>{f.text}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })()}
         {r.sonstiges && (
           <p className="text-leise" data-testid="handlungen-sonstiges" title={r.sonstiges.quelle}>
             Sonstiges (Fertigkeit einsetzen, Tür öffnen …): {r.sonstiges.art}, die Dauer legt die Spielleitung fest. Probe bei sofortigen Aktionen {r.sonstiges.probeSofortig}, bei kontinuierlichen {r.sonstiges.probeKontinuierlich}.

@@ -77,11 +77,15 @@ export function wirkungenDesCharakters(k: Katalog, ids: string[], fertigkeitJeId
   for (const id of ids) {
     const e = k.get(id);
     if (!e) continue;
-    // Stärken mit mehreren Stufen wirken über ihre Modifikatoren; in der Liste reicht ein Eintrag
-    if (gesehen.has(e.id)) continue;
+    // Stärken mit mehreren Stufen wirken über ihre Modifikatoren; in der Liste reicht ein Eintrag.
+    // Meisterschaften, die mehrfach gewählt sind (Blitzreflexe, Sprinter: bis zu zweimal): Wirkungen, die immer gelten,
+    // zählen je Wahl; bedingte (Feind, Jäger …: jede Wahl für ein anderes Ziel) nur einmal (Stand 108)
+    const wieder = gesehen.has(e.id);
+    if (wieder && !(e.typ === 'meisterschaft' && e.daten.mehrfach_waehlbar)) continue;
     gesehen.add(e.id);
     for (const w of (e.daten.wirkungen_strukturiert ?? []) as Wirkung[]) {
       if (!FUER_CHARAKTER.has(w.traeger)) continue;
+      if (wieder && w.gilt !== 'immer') continue;
       const cw: CharakterWirkung = { quelle: e.id, quelleName: e.name, quelleTyp: e.typ, wirkung: w, status: status(k, e.id, w) };
       if (fertigkeitJeId?.[e.id]?.length) cw.schulen = fertigkeitJeId[e.id];
       out.push(cw);

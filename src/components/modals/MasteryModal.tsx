@@ -166,7 +166,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
     for (const m of filteredMasteries) {
       const c = masteryCheckMap.get(m.name);
       if (!c || !c.thresholdMet) continue;
-      const taken = existingMasteries.some((em) => em.name === m.name) && !m.mehrfach && !m.jeSchwerpunkt;
+      const taken = existingMasteries.some((em) => em.name === m.name) && !(m.jeSchwerpunkt || (m.mehrfach && (m.mehrfachAnzahl === undefined || existingMasteries.filter((em) => em.name === m.name).length < m.mehrfachAnzahl)));
       if (taken) continue;
       const t = c.tier;
       proSchwelle.set(t, (proSchwelle.get(t) ?? true) && !c.prerequisitesMet);
@@ -178,12 +178,16 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
     return !!c && c.thresholdMet && !c.prerequisitesMet && nurUnerfuellbar.get(c.tier) === true;
   };
 
+  // Mehrfach wählbar: beliebig oft oder bis zur Höchstzahl aus dem Paket (Blitzreflexe, Sprinter: bis zu zweimal, GRW S. 93)
+  const wiederholbar = (m: { name: string; mehrfach?: boolean; mehrfachAnzahl?: number; jeSchwerpunkt?: boolean }) =>
+    !!m.jeSchwerpunkt || (!!m.mehrfach && (m.mehrfachAnzahl === undefined || existingMasteries.filter((em) => em.name === m.name).length < m.mehrfachAnzahl));
+
   const searchedMasteries = useMemo(() => {
     const q = search.trim().toLowerCase();
     return filteredMasteries.filter((m) => {
       const check = masteryCheckMap.get(m.name);
       const isTaken = existingMasteries.some((em) => em.name === m.name);
-      const isRepeatable = !!m.mehrfach || !!m.jeSchwerpunkt;
+      const isRepeatable = wiederholbar(m);
 
       if (onlyAvailable) {
         if (isTaken && !isRepeatable) return false;
@@ -285,7 +289,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
     if (!exists) {
       const available = searchedMasteries.find((m) => {
         const isTaken = existingMasteries.some((em) => em.name === m.name);
-        const isRepeatable = !!m.mehrfach || !!m.jeSchwerpunkt;
+        const isRepeatable = wiederholbar(m);
         const check = masteryCheckMap.get(m.name);
         return (!isTaken || isRepeatable) && check?.canLearn;
       });
@@ -312,7 +316,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
     : isCustom
     ? !customName.trim() || (!(currentValidation?.canLearn ?? true) && !hausregeln)
     : !selectedName ||
-      (existingMasteries.some((m) => m.name === selectedName) && !selectedEntry?.mehrfach && !brauchtSp) ||
+      (existingMasteries.some((m) => m.name === selectedName) && !(selectedEntry && wiederholbar(selectedEntry)) && !brauchtSp) ||
       (!!spFehler && (!hausregeln || !msSp)) ||
       (currentValidation ? !currentValidation.canLearn && !hausregeln && !(isFree && freiTrotzVoraussetzung(selectedName)) : false);
 
@@ -415,7 +419,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
             >
               {searchedMasteries.map((m) => {
                 const isTaken = existingMasteries.some((em) => em.name === m.name);
-                const isRepeatable = !!m.mehrfach || !!m.jeSchwerpunkt;
+                const isRepeatable = wiederholbar(m);
                 const check = masteryCheckMap.get(m.name);
                 const isTierTooHigh = check ? !check.thresholdMet : false;
                 const isMissingPrereqs = check ? !check.prerequisitesMet : false;

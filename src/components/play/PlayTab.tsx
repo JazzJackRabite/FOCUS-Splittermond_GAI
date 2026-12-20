@@ -18,10 +18,15 @@ import {
 } from '../../utils/gameResourceManager';
 import { ohneNatuerlicheHeilung } from '../../regelwerk/zustaende';
 import { grwAttribute, grwFertigkeitsKategorien } from '../../regelwerk/grwListen';
+import { handlungFuer, meisterschaftsAktionen, tickregeln } from '../../regelwerk/tickkosten';
+import { useTickKontext } from './Ticks';
 
 export const PlayTab: React.FC = () => {
   const { state, calc, dispatch } = useCharacter();
   const session = usePlaySession();
+  // Aktionen aus Meisterschaften mit fester Dauer (Sammeln, Scharfe Zunge …): Ticks neben der Meisterschaft
+  const tickKx = useTickKontext();
+  const aktionen = meisterschaftsAktionen(tickKx);
 
   const {
     masteries,
@@ -111,6 +116,11 @@ export const PlayTab: React.FC = () => {
                                 · {m.name}
                                 {m.tier > 1 && !/\(S\d\)/.test(m.name) ? ` (T${m.tier})` : ''}
                               </span>
+                              {aktionen.filter((h) => h.quelle === m.name.replace(/\s*\(S\d\)\s*$/, '')).map((h) => (
+                                <span key={h.name} className="shrink-0 text-leise tabular-nums" data-testid={`meisterschaft-ticks-${h.name}`} title={`${h.name}: ${h.art}`}>
+                                  ⏱ {handlungFuer(h, tickKx, tickregeln()).text}
+                                </span>
+                              ))}
                               <SourceBadge
                                 source={m.source || details.source || 'GRW'}
                                 page={m.page || details.page}
