@@ -36,6 +36,8 @@ describe('Tickregeln aus dem Paket', () => {
     expect(zuschlagGilt(nach('Laufen'), r)).toBe(false); // kontinuierlich
     expect(handlungsTicks(nach('Schildstoß'), 2, r)).toBe(9);
     expect(handlungsTicks(nach('Atemholen'), 2, r)).toBe(8);
+    // Entscheidung des Nutzers 20.12.2026: auch eine sofortige Aktion mit 0 Ticks kostet den Tick-Zuschlag
+    expect(handlungsTicks(nach('Gegenstand fallen lassen'), 2, r)).toBe(2);
   });
   it('Nahkampf: WGS plus Zuschlag, nie unter dem Minimum', () => {
     expect(angriffsTicks(8, true, 0, K)!.gesamt).toBe(8);

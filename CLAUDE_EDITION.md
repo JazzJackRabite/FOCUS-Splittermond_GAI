@@ -2192,3 +2192,5 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
   Angriffsdialog: Dauer im Kopf, nach einem herausragenden Treffer „1 Tick weniger“; Zauberdialog: Gesamtdauer;
   Fertigkeitsprobe: „Im Kampf: …“; Schildstoß mit Zuschlag; Protokoll nennt die Ticks von Angriff und Zauber.
 - Test `stand105.test.tsx` (14 Fälle).
+- Entscheidung des Nutzers (20.12.2026): Auch „Gegenstand fallen lassen“ (sofortige Aktion, 0 Ticks) kostet den
+  Tick-Zuschlag, wie es der Wortlaut des GRW sagt. Im Test festgehalten.
