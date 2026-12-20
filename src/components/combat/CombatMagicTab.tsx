@@ -40,6 +40,9 @@ import { generateId } from '../../utils/id';
 import type { InventoryItem, Spell } from '../../types';
 import { toast } from 'react-hot-toast';
 import { grwFertigkeitsKategorien } from '../../regelwerk/grwListen';
+import { angriffsTicks, handlungen, handlungsTicks, tickregeln } from '../../regelwerk/tickkosten';
+import { isMeleeWeapon } from '../../utils/combatRules';
+import { HandlungenKarte, TickZeile, ZauberTickMarke } from '../play/Ticks';
 
 // Helper to resolve authentic source & page for any item
 const getItemSource = (item: { name: string; source?: string; page?: number | string }) => {
@@ -87,7 +90,8 @@ const QuickSpellCard: React.FC<QuickSpellCardProps> = ({ spell, session }) => {
         <span className="truncate group-hover:text-gold-hell">{spell.name}</span>
         <span className="text-[11px] text-leise shrink-0">(Grad {spell.grade})</span>
       </span>
-      <span className="shrink-0 flex items-center" onClick={(e) => e.stopPropagation()}>
+      <span className="shrink-0 flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+        <ZauberTickMarke spell={spell} />
         <SourceBadge
           source={info.source || 'GRW'}
           page={info.page}
@@ -335,6 +339,9 @@ export const CombatMagicTab: React.FC = () => {
       {/* ── SHARED VITALS: Live-Status, LP, Fokus, Abgeleitete Werte, Splitterpunkte ── */}
       <PlaySharedVitals />
 
+      {/* ── Ticks jeder Handlung (die Tickleiste führt die Spielleitung) ── */}
+      <HandlungenKarte zuschlag={calc.gearTickModifier} />
+
       {/* ── KAMPF & MAGIE GRID ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* ══════════════════════════════════════════════════════════ */}
@@ -401,6 +408,8 @@ export const CombatMagicTab: React.FC = () => {
                     </span>
                   </div>
                 </div>
+
+                <div className="text-xs text-leise"><TickZeile titel="Angriff" testid="ticks-waffenlos" kosten={angriffsTicks(Number(waffenlos?.wgs), true, calc.gearTickModifier, katalog)} /></div>
 
                 {/* Primary Action Buttons */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-rahmen">
@@ -624,6 +633,8 @@ export const CombatMagicTab: React.FC = () => {
                       </div>
                     )}
 
+                    <div className="text-xs text-leise"><TickZeile titel="Angriff" testid={`ticks-${w.id}`} kosten={angriffsTicks((Number(w.wgs) || 7) + mindestFehl + fhWgs, isMeleeWeapon(skillName, w.category), calc.gearTickModifier, katalog)} /></div>
+
                     {/* Primary Combat Action Buttons (Roll Attack & Roll Damage) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-rahmen">
                       <Knopf art="sekundaer"
@@ -824,7 +835,7 @@ export const CombatMagicTab: React.FC = () => {
                         {a.type === 'shield' && a.equipped && schildstossRegel && (
                           <Knopf eng art="sekundaer" className="mt-1.5 text-xs" data-testid={`schildstoss-${a.id}`} title={`Ungezielter Nahkampfangriff mit dem Schild (${schildstossRegel.quelle})`}
                             onClick={() => session.openSchildstoss(a.id)}>
-                            Schildstoß ({schildstossRegel.schaden}, {schildstossRegel.ticks} Ticks)
+                            Schildstoß ({schildstossRegel.schaden}, {(() => { const h = handlungen(katalog).find((x) => x.gruppe === 'nahkampf' && x.ticks === schildstossRegel.ticks); return h ? handlungsTicks(h, calc.gearTickModifier, tickregeln(katalog)) : schildstossRegel.ticks; })()} Ticks)
                           </Knopf>
                         )}
                       </div>
@@ -1049,7 +1060,8 @@ export const CombatMagicTab: React.FC = () => {
                                     {s.name} <span className="text-leise font-medium text-[11px]">(G{s.grade})</span>
                                   </span>
                                 </div>
-                                <div className="shrink-0 ml-auto flex items-center" onClick={(e) => e.stopPropagation()}>
+                                <div className="shrink-0 ml-auto flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                                  <ZauberTickMarke spell={s} />
                                   <SourceBadge
                                     source={info.source || 'GRW'}
                                     page={info.page}

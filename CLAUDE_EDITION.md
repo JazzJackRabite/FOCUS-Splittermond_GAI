@@ -2176,3 +2176,19 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
   (auch fehlende Mindeststärke); Wundabzüge auf INI und GSW; Höchstbonus je Heldengrad für Zauber und Ausrüstung;
   Feinschliff (freie Meisterschaft nur bei 6 Punkten und Schwelle 1); Schwäche ausgespielt +1 SP über den Startwert;
   Schaden von oben, Wundabzug erst ab der zweiten Stufe. Keine Programmänderung nötig: alle Regeln waren richtig umgesetzt.
+
+## Stand 105 (20.12.2026): Tick-Kosten jeder Handlung
+
+- Entscheidung des Nutzers (20.12.2026): Die Tickleiste führt die Spielleitung, nicht das Tool. Das Tool zeigt bei jeder
+  Handlung, wie viele Ticks sie kostet, damit der Spieler sie ansagen kann. Kein Abgleich zwischen Geräten, kein Startfeld.
+- Neues Modul `regelwerk/tickkosten.ts`: Handlungen aus den Tabellen der fünf Handlungsabschnitte (GRW S. 159–167);
+  Tick-Zuschlag von Rüstung und Schild nur bei sofortigen Aktionen und Gelegenheitsangriffen (S. 187); Nahkampfangriff
+  nie unter dem Minimum (S. 160); Fernkampf = Bereitmachen (WGS, kontinuierlich) + Angriff (sofortig); Zauber =
+  Fokussieren (Zauberdauer) + Auslösen (sofortig, S. 222); herausragender Angriff einen Tick weniger (S. 95); Dauer von
+  Fertigkeiten im Kampf aus den Anwendungen, sonst legt sie die Spielleitung fest (S. 166). Neue Felder in kernregeln.py
+  mit Belegsätzen: `tick_zuschlag`, `angriff_mindestens_ticks`, `herausragend`, `sonstiges`.
+- Anzeige: Karte „Handlungen im Kampf: Ticks“ im Kampf-Tab (Zuschlag eingerechnet); Zeile „Angriff: … Ticks“ unter jeder
+  Waffe und waffenlos; Tick-Marke an jedem Zauber der Listen (mit den Anpassungen, die laut Paket immer gelten);
+  Angriffsdialog: Dauer im Kopf, nach einem herausragenden Treffer „1 Tick weniger“; Zauberdialog: Gesamtdauer;
+  Fertigkeitsprobe: „Im Kampf: …“; Schildstoß mit Zuschlag; Protokoll nennt die Ticks von Angriff und Zauber.
+- Test `stand105.test.tsx` (14 Fälle).

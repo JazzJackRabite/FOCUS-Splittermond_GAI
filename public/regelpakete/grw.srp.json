@@ -86089,7 +86089,19 @@
     "text": "Verheerend: Die Aktion misslingt nicht nur, sondern es muss darüber hinaus auf der passenden Patzertabelle (S. 172) für Nah- und Fernkampf gewürfelt werden. (Knapp) Misslungen: Dem Kämpfer unterläuft ein unglücklicher Hieb, Schuss oder eine missglückte Parade, sodass die Aktion scheitert. Gelungen: Die Aktion des Kämpfers gelingt. Er kann Erfolgsgrade nutzen, um Manöver einzusetzen (Manöver aus Meisterschaften müssen vorher angesagt werden, freie Manöver sind auch im Nachhinein einsetzbar, siehe S. 161). Sollte er nicht genug EG für alle angesagten Meisterschafts-Manöver erreicht haben, gilt der Angriff als Streiftreffer (siehe S. 161). Herausragend: Dem Kämpfer gelingt ein meisterlicher Hieb. Zusätzlich zu den normalen Auswirkungen benötigt der Angriff einen Tick weniger.",
     "tabellen": [],
     "kaesten": [],
-    "regelbereich": "fertigkeiten_regeln"
+    "regelbereich": "fertigkeiten_regeln",
+    "strukturiert": {
+     "herausragend": {
+      "einstufung": "Herausragend gelungen",
+      "ticks_weniger": 1
+     },
+     "belege": [
+      {
+       "id": "grw:regel:fertigkeiten-regeln:auswirkungen-kampffertigkeiten",
+       "text": "Herausragend: Dem Kämpfer gelingt ein meisterlicher Hieb. Zusätzlich zu den normalen Auswirkungen benötigt der Angriff einen Tick weniger."
+      }
+     ]
+    }
    }
   },
   {
@@ -91334,8 +91346,13 @@
       {
        "id": "grw:regel:kampf-regeln:nahkampfhandlungen",
        "text": "Schildstoß: Sofortige Aktion, 7 Ticks (Tabelle)"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:nahkampfhandlungen",
+       "text": "Ein Nahkampfangriff kann niemals, auch nicht durch Manöver oder Meisterschaften, weniger als 3 Ticks dauern."
       }
-     ]
+     ],
+     "angriff_mindestens_ticks": 3
     },
     "manoever_regeln": {
      "eg_je_meisterschaftsmanoever": 1,
@@ -92877,7 +92894,29 @@
        "ticks": 5
       }
      ],
-     "quelle": "Tabelle im Abschnitt"
+     "quelle": "Tabelle im Abschnitt",
+     "sonstiges": {
+      "art": "meist kontinuierlich",
+      "dauer": "Spielleitung",
+      "probe": {
+       "sofortig": "zu Beginn",
+       "kontinuierlich": "am Ende"
+      }
+     },
+     "belege": [
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "Meist handelt es sich hierbei um kontinuierliche Aktionen, wobei es dem Spielleiter obliegt, die genaue Art der Aktion und die passende Dauer festzulegen."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "Eine eventuelle Probe (etwa beim Knacken eines Schlosses) findet bei sofortigen Aktionen wie üblich zu Beginn der Handlung statt, bei kontinuierlichen Aktionen am Ende."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "Bei vielen Fertigkeiten sind häufige Anwendungen im Kampf explizit erwähnt, inklusive ihrer Dauer."
+      }
+     ]
     }
    },
    "hinweise": [
@@ -93268,7 +93307,23 @@
    },
    "daten": {
     "regeltext": "Erläuterung der Rüstungs- und Schildwerte VTD+: An dieser Stelle ist der Bonus auf die Verteidigung des Trägers angegeben. SR: Die Schadensreduktion einer Rüstung wird von dem Schaden jedes erfolgreichen Angriffs gegen den Träger, vom Fallschaden und von anderem Schaden nach SL-Maßgabe abgezogen. Sie wird immer zuerst vom Grundschaden einer Quelle abgezogen, nicht von einem etwaigen (z.B. durch Zauber) hinzugefügten Bonusschaden. Sollte der Träger der Rüstung aus der gleichen Quelle gleichzeitig Betäubungs- und echten Schaden erhalten, wird die SR zuerst vom echten Schaden abgezogen. Behinderung: Einige Rüstungen geben einen Malus in Höhe des angegebenen Wertes auf alle Proben auf allgemeine Fertigkeiten (also nicht auf Kampffertigkeiten oder Magieschulen), in denen Beweglichkeit vorkommt. Die halbe Gesamt-Behinderung wird außerdem als Malus auf die Geschwindigkeit angerechnet. Tick-Zuschlag: Schwere Rüstungen behindern im Kampf so stark, dass jede sofortige Aktion und jeder Gelegenheitsangriff einen zusätzlichen Tickaufwand in Höhe des hier angegebenen Zuschlags verursacht. Mindestattribute: Manche Rüstungen und Schilde benötigen eine Mindesthöhe in bestimmten Attributen, um sie effektiv zu nutzen. Wenn man sie ohne die entsprechenden Werte nutzen möchte, wird die Punktedifferenz auf die Behinderung und den Tick-Zuschlag aufgeschlagen. Merkmale: Rüstungen und Schilde können genau wie Waffen bestimmte Merkmale (S. 186) besitzen. Das wichtigste dieser Merkmale ist Defensiv. Für jede Stufe in diesem Merkmal erhält ein Abenteurer einen zusätzlichen EG bei einer gelungenen Aktiven Abwehr mit diesem Schild.",
-    "regelbereich": "kampfausruestung_regeln"
+    "regelbereich": "kampfausruestung_regeln",
+    "strukturiert": {
+     "tick_zuschlag": {
+      "arten": [
+       "Sofortige Aktion"
+      ],
+      "handlungen": [
+       "Gelegenheitsangriff"
+      ]
+     },
+     "belege": [
+      {
+       "id": "grw:regel:kampfausruestung-regeln:erlaeuterung-der-ruestungs-und-schildwerte",
+       "text": "Schwere Rüstungen behindern im Kampf so stark, dass jede sofortige Aktion und jeder Gelegenheitsangriff einen zusätzlichen Tickaufwand in Höhe des hier angegebenen Zuschlags verursacht."
+      }
+     ]
+    }
    }
   },
   {

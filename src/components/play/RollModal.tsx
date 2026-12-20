@@ -3,7 +3,7 @@ import { meisterschaftsIdsVon } from '../../regelwerk/merkmale';
 import { erzwungeneWurfart } from '../../regelwerk/zustaende';
 import { KreaturContext } from '../../context/KreaturContext';
 import React, { useState, useEffect, useRef, useMemo, useContext } from 'react';
-import { X, Sparkles, Zap, Check } from 'lucide-react';
+import { X, Sparkles, Zap, Check, Clock } from 'lucide-react';
 import DiceIcon from '../ui/DiceIcon';
 import { Dialog, Knopf, Wahlknopf } from '../../fundament';
 import { Mondgabe } from './Mondgabe';
@@ -31,6 +31,7 @@ import { gruppierteFertigkeit } from '../../regelwerk/gruppiert';
 import { aktiverKatalog, meisterschaftId } from '../../regelwerk/bruecke';
 import { ProbenartWahl, ProbenartErgebnis, wirksameSchwierigkeit, type ProbenArt } from './Probenart';
 import { abwehrErhoehung, type AbwehrAnzeige } from '../../regelwerk/abwehr';
+import { fertigkeitsTicks, tickregeln } from '../../regelwerk/tickkosten';
 import { AbwehrFolgen, abwehrStufe, knappBonus } from './AbwehrFolgen';
 import { AuswirkungAnzeige } from './AuswirkungAnzeige';
 import { AnwendungWahl, type AnwendungsBonus } from './AnwendungWahl';
@@ -488,6 +489,22 @@ export const RollModal: React.FC<RollModalProps> = ({
             </div>
           )}
         </div>
+
+        {/* Dauer im Kampf (Stand 105): Anwendungen mit Ticks aus dem Paket, sonst legt die Spielleitung die Dauer fest */}
+        {!abwehr && (() => {
+          const r = tickregeln();
+          const l = fertigkeitsTicks(fertigkeit ?? skillName);
+          if (!r?.sonstiges && !l.length) return null;
+          return (
+            <div className="text-xs text-leise flex items-start gap-1.5" data-testid="fertigkeit-ticks" title={l[0]?.quelle ?? r?.sonstiges?.quelle}>
+              <Clock size={12} className="text-gold shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                Im Kampf: {l.map((a) => `${a.titel} ${a.dauer}`).join(' · ')}{l.length && r?.sonstiges ? '; sonst ' : ''}
+                {r?.sonstiges && `Dauer legt die Spielleitung fest (${r.sonstiges.art}, Probe ${r.sonstiges.probeKontinuierlich})`}
+              </span>
+            </div>
+          );
+        })()}
 
         {/* Aktive Zauber-Wirkungen (GRW: Bärenstärke, Katzenreflexe, Sinne verstärken, etc.) */}
         {spellBonuses.length > 0 && (

@@ -32,6 +32,8 @@ import {
 } from '../../utils/magicRules';
 import { staerkenFeld } from '../../regelwerk/staerkenfelder';
 import { CharacterContext } from '../../context/CharacterContext';
+import { angriffsTicks, herausragendTicks } from '../../regelwerk/tickkosten';
+import { TickZeile } from './Ticks';
 import {
   calculateAttackEG,
   getAvailableCombatManeuvers,
@@ -314,6 +316,9 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   );
   // Entfernungssinn: im Fernkampf immer einen Erfolgsgrad weniger für weiter entfernte Ziele (Feld der Stärke, GRW S. 72)
   const charCtxAt = useContext(CharacterContext);
+  // Tick-Kosten des Angriffs (Stand 105): WGS bzw. Bereitmachen + Angriff, Tick-Zuschlag der Ausrüstung des Helden
+  const tickZuschlag = angreifer === 'begleiter' ? 0 : (charCtxAt?.calc?.gearTickModifier ?? 0);
+  const tickKosten = useMemo(() => angriffsTicks(Number(weapon.wgs), nahkampf, tickZuschlag), [weapon.wgs, nahkampf, tickZuschlag]);
   const entfernungssinn = !nahkampf && charCtxAt?.state ? staerkenFeld(charCtxAt.state, 'reichweite_eg_weniger') : null;
   const egReichweite = Math.max(0, reichweite.eg - (reichweite.eg > 0 ? entfernungssinn?.summe ?? 0 : 0));
   // Natürliche Waffe: waffenlos nach Wahl echter Schaden statt Betäubungsschaden
@@ -417,6 +422,9 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const zuWenigReichweite = !!egCalculation?.isSuccess && (reichweite.zuWeit || egGesamt < egReichweite);
   const trifftDeckung = !!egCalculation?.isSuccess && !zuWenigReichweite && egGesamt < egReichweite + egDeckung;
   const trifft = !!egCalculation?.isSuccess && !zuWenigReichweite && !trifftDeckung;
+  // Herausragender Angriff: einen Tick weniger (GRW S. 95); Ansage der Dauer fürs Protokoll
+  const herausragend = trifft && egCalculation ? herausragendTicks(tickKosten, egCalculation.outcomeLabel.split(' – ').pop() ?? '', nahkampf) : null;
+  const tickAnsage = tickKosten?.gesamt != null ? ` · ${herausragend ? tickKosten.gesamt - herausragend.weniger : tickKosten.gesamt} Ticks` : '';
   // Verheerender Misserfolg (Patzer oder EG unter der Grenze): Wurf auf die Patzertabelle im Kampf (GRW S. 172)
   const patzertabelle = useMemo(() => kampfPatzertabelle(), []);
   const verheerend = !!egCalculation && !egCalculation.isSuccess
@@ -579,7 +587,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
           isPatzer: isFumble,
           outcome: `${egCalculation.outcomeLabel} (${egCalculation.eg} EG vs. VTD ${effectiveTargetVTD})${
             damageRollResult ? ` · ${damageRollResult.netDamage} Schaden (${damageRollResult.breakdownText})` : ''
-          }`,
+          }${tickAnsage}`,
         });
       }
 
@@ -619,7 +627,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
           total: totalRollResult,
           isTriumph: false,
           isPatzer: isFumble,
-          outcome: `${trifftDeckung ? 'Trifft die Deckung' : egCalculation.outcomeLabel} (Diff: ${egCalculation.differenz} vs. VTD ${effectiveTargetVTD})`,
+          outcome: `${trifftDeckung ? 'Trifft die Deckung' : egCalculation.outcomeLabel} (Diff: ${egCalculation.differenz} vs. VTD ${effectiveTargetVTD})${tickAnsage}`,
         });
       }
 
@@ -660,7 +668,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
               <span>Basis-AT: <strong className="text-schrift">{skillTotal}</strong></span>
               <span>·</span>
               <span>Schaden: <strong className="text-schrift">{weapon.damage || '1W6'}</strong></span>
-              {weapon.wgs && (<><span>·</span><span>WGS: {weapon.wgs} Ticks</span></>)}
+              {tickKosten ? (<><span>·</span><TickZeile kosten={tickKosten} testid="angriff-ticks" /></>) : weapon.wgs && (<><span>·</span><span>WGS: {weapon.wgs} Ticks</span></>)}
               {weapon.attributes && (<><span>·</span><span className="italic truncate max-w-[180px]" title={weapon.attributes}>{weapon.attributes}</span></>)}
             </span>
           }
@@ -1192,6 +1200,11 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     <div className="text-xs text-leise tabular-nums mt-0.5">
                       Diff: {egCalculation.differenz >= 0 ? `+${egCalculation.differenz}` : egCalculation.differenz} vs. VTD {effectiveTargetVTD}
                     </div>
+                    {herausragend && (
+                      <div className="text-xs text-unverletzt font-semibold mt-0.5" data-testid="angriff-herausragend-ticks" title={herausragend.quelle}>
+                        Herausragend: {herausragend.weniger} Tick weniger, Angriff dauert {herausragend.ticks} Ticks
+                      </div>
+                    )}
                   </div>
                 </div>
 

@@ -3,6 +3,8 @@ import { KreaturContext } from '../../context/KreaturContext';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf, useEscape } from '../../fundament';
 import { Mondgabe } from './Mondgabe';
 import { CharacterContext } from '../../context/CharacterContext';
+import { zauberTicks } from '../../regelwerk/tickkosten';
+import { TickZeile } from './Ticks';
 import { geheimeGaben, mondgabe } from '../../regelwerk/grwListen';
 import { resonanzFuer } from '../../regelwerk/resonanz';
 import { useProbenbonus } from './useProbenbonus';
@@ -378,6 +380,9 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
     if (geistWahl === 'lp' || geistWahl === 'gefaehrte') return { ...f, effectiveExhausted: 0, effectiveChanneled: 0, effectiveConsumed: 0, totalFocus: 0 };
     return f;
   }, [rohKosten, geistWahl, geistV, herausragend, hrSparen]);
+  // Tick-Kosten (Stand 105): Magie fokussieren (Zauberdauer) + Auslösen (sofortige Aktion, mit Tick-Zuschlag der Ausrüstung)
+  const zauberTickKosten = useMemo(() => zauberTicks(zauberdauer, zaubernder === 'begleiter' ? 0 : (charCtx?.calc?.gearTickModifier ?? 0), finalCosts.effectiveCastTicks),
+    [zauberdauer, zaubernder, charCtx?.calc?.gearTickModifier, finalCosts.effectiveCastTicks]);
 
   const currentHealingInfo = useMemo(() => {
     return calculateSpellHealing(spell.name, allocations, permissibleMods.specificEnhancements);
@@ -639,6 +644,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
         enhancements: finalCosts.modificationsSummary,
         notes: [
           `Auslösezeit: ${finalCosts.effectiveCastTicks} Ticks`,
+          zauberTickKosten?.gesamt != null ? `Gesamtdauer: ${zauberTickKosten.gesamt} Ticks` : '',
           `EG: ${totalEarnedEG}`,
           targetItemName ? `Ziel: ${targetItemName}` : '',
           ...finalCosts.modificationsSummary,
@@ -791,6 +797,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
               <p className="font-bold text-schrift mt-0.5 text-sm sm:text-base truncate">{spell.range || '—'}</p>
             </div>
           </div>
+
+          {zauberTickKosten && <p className="text-xs text-leise"><TickZeile kosten={zauberTickKosten} titel="Gesamtdauer" testid="zauber-ticks" /></p>}
 
           <ZauberAnpassungen anpassungen={zauberWirk.anpassungen} gewaehlt={zauberWirk.gewaehlt} onToggle={zauberWirk.umschalten} />
           {(() => {
