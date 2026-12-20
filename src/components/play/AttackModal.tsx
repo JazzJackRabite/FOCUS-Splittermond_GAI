@@ -32,8 +32,8 @@ import {
 } from '../../utils/magicRules';
 import { staerkenFeld } from '../../regelwerk/staerkenfelder';
 import { CharacterContext } from '../../context/CharacterContext';
-import { angriffsTicks, herausragendTicks } from '../../regelwerk/tickkosten';
-import { TickZeile } from './Ticks';
+import { angriffsTicks, herausragendTicks, zustandsTicks } from '../../regelwerk/tickkosten';
+import { TickZeile, useTickKontext } from './Ticks';
 import {
   calculateAttackEG,
   getAvailableCombatManeuvers,
@@ -317,8 +317,16 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   // Entfernungssinn: im Fernkampf immer einen Erfolgsgrad weniger für weiter entfernte Ziele (Feld der Stärke, GRW S. 72)
   const charCtxAt = useContext(CharacterContext);
   // Tick-Kosten des Angriffs (Stand 105): WGS bzw. Bereitmachen + Angriff, Tick-Zuschlag der Ausrüstung des Helden
-  const tickZuschlag = angreifer === 'begleiter' ? 0 : (charCtxAt?.calc?.gearTickModifier ?? 0);
-  const tickKosten = useMemo(() => angriffsTicks(Number(weapon.wgs), nahkampf, tickZuschlag), [weapon.wgs, nahkampf, tickZuschlag]);
+  // Benommen aus den Zuständen des Angreifers (Held oder Begleiter); Zuschlag und Meisterschaften nur beim Helden
+  const heldTicks = useTickKontext();
+  const tickKosten = useMemo(() => {
+    const benommen = zustandsTicks(conditions);
+    const kx = angreifer === 'begleiter' ? { zuschlag: 0, benommen, aenderungen: [] } : { ...heldTicks, benommen };
+    const md = kombi.manoever.find((m) => m.dauer);
+    return angriffsTicks(Number(weapon.wgs), nahkampf, kx, undefined, { skill: skillName, merkmale: weapon.attributes,
+      ...(md?.dauer ? { manoever: { name: md.name, ticks: md.dauer.ticks, wgsFaktor: md.dauer.wgsFaktor } } : {}),
+      ...(vorbereitungTicks > 0 ? { vorbereitung: { name: nahkampf ? 'Lücke suchen' : 'Zielen', ticks: vorbereitungTicks } } : {}) });
+  }, [weapon.wgs, weapon.attributes, nahkampf, heldTicks, angreifer, conditions, skillName, kombi.manoever, vorbereitungTicks]);
   const entfernungssinn = !nahkampf && charCtxAt?.state ? staerkenFeld(charCtxAt.state, 'reichweite_eg_weniger') : null;
   const egReichweite = Math.max(0, reichweite.eg - (reichweite.eg > 0 ? entfernungssinn?.summe ?? 0 : 0));
   // Natürliche Waffe: waffenlos nach Wahl echter Schaden statt Betäubungsschaden

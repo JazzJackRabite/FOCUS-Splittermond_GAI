@@ -65,13 +65,13 @@ describe('Stärken', () => {
     expect(staerkenFeld(mit([{ name: 'Entfernungssinn' }]), 'reichweite_eg_weniger').summe).toBe(1);
     expect(staerkenFeld(mit([{ name: 'Natürliche Waffe' }]), 'waffenlos_echter_schaden').summe).toBe(1);
   });
-  it('Ausdauernd halbiert Erschöpft (abgerundet) und verdoppelt die KON für Überanstrengung', () => {
+  it('Ausdauernd halbiert Erschöpft (kaufmännisch gerundet, GRW S. 11) und verdoppelt die KON für Überanstrengung', () => {
     const z = [{ key: 'Erschöpft', level: 3 }, { key: 'Blutend', level: 2 }];
     expect(zustaendeFuerAbzuege(mit([]), z)).toBe(z);
     const h = zustaendeFuerAbzuege(mit([{ name: 'Ausdauernd' }]), z);
-    expect(h.find((x) => x.key === 'Erschöpft')!.level).toBe(1);
+    expect(h.find((x) => x.key === 'Erschöpft')!.level).toBe(2);
     expect(h.find((x) => x.key === 'Blutend')!.level).toBe(2);
-    expect(zustaendeFuerAbzuege(mit([{ name: 'Ausdauernd' }]), [{ key: 'Erschöpft', level: 1 }])).toEqual([]);
+    expect(zustaendeFuerAbzuege(mit([{ name: 'Ausdauernd' }]), [{ key: 'Erschöpft', level: 1 }])[0].level).toBe(1);
     expect(staerkenFeld(mit([{ name: 'Ausdauernd' }]), 'ueberanstrengung_kon_faktor').werte).toEqual([2]);
   });
 });

@@ -41,7 +41,9 @@ export const AbwehrFolgen: React.FC<{ abwehr: AbwehrAnzeige; stufe: AbwehrStufe 
   const maxLP = ctx.calc.maxLP;
   const ps = ctx.state.playState;
   const log = (titel: string, text: string, badge?: string) => ({ category: 'damage' as const, title: titel, description: `${text} (${f.quelle})`, badge: badge ? { text: badge, variant: 'danger' as const } : undefined });
-  const ticks = abwehr.ticks ? (stufe === 'herausragend' ? Math.min(abwehr.ticks.wert, f.herausragendTicks) : abwehr.ticks.wert) : null;
+  const gespart = abwehr.ticks && stufe === 'herausragend' ? Math.max(0, abwehr.ticks.wert - f.herausragendTicks) : 0;
+  // herausragend: höchstens die Ticks aus dem Paket; Benommen kommt danach dazu (GRW S. 168)
+  const ticks = abwehr.ticks ? (stufe === 'herausragend' ? Math.min(abwehr.ticks.wert, f.herausragendTicks) : abwehr.ticks.wert) + (abwehr.ticks.zusatz ?? 0) : null;
 
   const v = stufe === 'verheerend' ? (abwehr.nahkampf ? f.verheerend.nahkampf : f.verheerend[abwehr.fertigkeit ?? '']) : undefined;
   const anwenden = () => {
@@ -68,7 +70,7 @@ export const AbwehrFolgen: React.FC<{ abwehr: AbwehrAnzeige; stufe: AbwehrStufe 
 
   return (
     <div className="mt-1 text-xs font-medium space-y-1" data-testid="abwehr-folgen">
-      {ticks !== null && <div className="text-leise" data-testid="abwehr-ticks">Dauer: {ticks} Ticks{stufe === 'herausragend' ? ' (herausragend: 1 Tick gespart)' : ''}{abwehr.ticks && abwehr.ticks.quelle !== f.quelle ? ` (${abwehr.ticks.quelle})` : ''}</div>}
+      {ticks !== null && <div className="text-leise" data-testid="abwehr-ticks">Dauer: {ticks} Ticks{gespart > 0 ? ` (herausragend: ${gespart} ${gespart === 1 ? 'Tick' : 'Ticks'} gespart)` : ''}{abwehr.ticks && abwehr.ticks.quelle !== f.quelle ? ` (${abwehr.ticks.quelle})` : ''}</div>}
       {stufe === 'knapp' && f.knappMisslungen && (
         <div className="flex flex-wrap items-center gap-1.5">
           <span>Knapp misslungen: +{f.knappMisslungen.bonus}, aber {f.knappMisslungen.betaeubung} Betäubungsschaden.</span>

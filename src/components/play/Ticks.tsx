@@ -4,7 +4,7 @@
  */
 import React, { useContext, useMemo } from 'react';
 import { Clock } from 'lucide-react';
-import { handlungen, handlungsTicks, tickregeln, tickText, zauberTicks, zuschlagGilt, type TickKosten } from '../../regelwerk/tickkosten';
+import { handlungen, handlungFuer, tickAenderungen, tickregeln, tickText, zauberTicks, zustandsTicks, type TickKontext, type TickKosten } from '../../regelwerk/tickkosten';
 import { CharacterContext } from '../../context/CharacterContext';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { zauberAnpassungen, zauberdauerAnpassen, zauberTypen } from '../../regelwerk/wirkungen';
@@ -12,22 +12,35 @@ import { parseFocusCost } from '../../utils/magicRules';
 import { zauberEgRegeln } from '../../regelwerk/zauberEg';
 import type { Spell } from '../../types';
 
+/** Tick-Zuschlag, Benommen und Meisterschaften des aktiven Helden */
+export function useTickKontext(): TickKontext {
+  const ctx = useContext(CharacterContext);
+  const masteries = ctx?.state?.masteries;
+  const conditions = ctx?.state?.playState?.conditions;
+  const zuschlag = ctx?.calc?.gearTickModifier ?? 0;
+  return useMemo(() => {
+    const k = aktiverKatalog();
+    return { zuschlag, benommen: zustandsTicks(conditions, k), aenderungen: masteries ? tickAenderungen({ masteries }, k) : [] };
+  }, [masteries, conditions, zuschlag]);
+}
+
 /**
- * Ticks eines Zaubers des Helden für Listen: Zauberdauer und Auslösen mit den Anpassungen, die laut Paket immer gelten
+ * Ticks eines Zaubers des Helden für Listen: Zauberdauer und Auslösen mit den Änderungen, die laut Paket immer gelten
  * (wie im Zauberdialog vorausgewählt), und dem Tick-Zuschlag der Ausrüstung. Lagen und EG kommen erst im Dialog dazu.
  */
 export function useZauberTicks(spell: Pick<Spell, 'name' | 'castTime' | 'school' | 'cost'>): TickKosten | null {
   const ctx = useContext(CharacterContext);
   const liste = ctx?.calc?.wirkungen?.liste;
   const zuschlag = ctx?.calc?.gearTickModifier ?? 0;
+  const benommen = zustandsTicks(ctx?.state?.playState?.conditions);
   return useMemo(() => {
     const k = aktiverKatalog();
     const immer = k && liste ? zauberAnpassungen(k, liste, spell.school, parseFocusCost(spell.cost).isChanneled, zauberTypen(k, spell.name)).filter((a) => a.immer && a.art !== 'hinweis') : [];
     const dauer = zauberdauerAnpassen(spell.castTime, immer.flatMap((a) => (a.dauer ? [a.dauer] : [])));
     const r = tickregeln(k);
     const ausl = immer.reduce((n, a) => n + (a.ausloesung ?? 0), 0);
-    return zauberTicks(dauer, zuschlag, r?.ausloesen != null && ausl ? Math.max(zauberEgRegeln().ausloesezeit.minimum ?? 1, r.ausloesen + ausl) : undefined, k);
-  }, [liste, zuschlag, spell.school, spell.cost, spell.name, spell.castTime]);
+    return zauberTicks(dauer, zuschlag, r?.ausloesen != null && ausl ? Math.max(zauberEgRegeln().ausloesezeit.minimum ?? 1, r.ausloesen + ausl) : undefined, k, benommen);
+  }, [liste, zuschlag, benommen, spell.school, spell.cost, spell.name, spell.castTime]);
 }
 
 /** Kleine Marke „⏱ 9 Ticks“; Aufschlüsselung im Tooltip */
@@ -56,8 +69,10 @@ export const TickZeile: React.FC<{ kosten: TickKosten | null; testid?: string; t
   );
 };
 
-/** Übersicht aller Handlungen im Kampf mit ihren Ticks (Tick-Zuschlag eingerechnet, wo er gilt) */
-export const HandlungenKarte: React.FC<{ zuschlag: number }> = ({ zuschlag }) => {
+/** Übersicht aller Handlungen im Kampf mit ihren Ticks (Tick-Zuschlag, Benommen und Meisterschaften eingerechnet, wo sie gelten) */
+export const HandlungenKarte: React.FC<{ kontext?: TickKontext }> = ({ kontext }) => {
+  const eigen = useTickKontext();
+  const kx = kontext ?? eigen;
   const r = tickregeln();
   const l = handlungen();
   if (!r || !l.length) return null;
@@ -69,9 +84,10 @@ export const HandlungenKarte: React.FC<{ zuschlag: number }> = ({ zuschlag }) =>
         <span className="ml-auto text-xs font-sans font-medium text-leise">der Spielleitung ansagen</span>
       </summary>
       <div className="mt-3 space-y-3 text-xs">
-        {zuschlag > 0 && (
+        {(kx.zuschlag > 0 || kx.benommen > 0) && (
           <p className="text-leise" data-testid="handlungen-zuschlag">
-            Tick-Zuschlag deiner Ausrüstung (+{zuschlag}) ist eingerechnet bei: {[...r.zuschlagArten, ...r.zuschlagHandlungen].join(', ')} ({r.zuschlagQuelle}).
+            {kx.zuschlag > 0 && <>Tick-Zuschlag deiner Ausrüstung (+{kx.zuschlag}) ist eingerechnet bei: {[...r.zuschlagArten, ...r.zuschlagHandlungen].join(', ')} ({r.zuschlagQuelle}). </>}
+            {kx.benommen > 0 && <>Benommen: jede Handlung dauert {kx.benommen} {kx.benommen === 1 ? 'Tick' : 'Ticks'} länger.</>}
           </p>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -82,14 +98,14 @@ export const HandlungenKarte: React.FC<{ zuschlag: number }> = ({ zuschlag }) =>
                 <div className="font-bold text-schrift mb-1" title={zeilen[0].quelle}>{g}</div>
                 <ul className="space-y-0.5">
                   {zeilen.map((h) => {
-                    const t = handlungsTicks(h, zuschlag, r);
-                    const z = zuschlag > 0 && zuschlagGilt(h, r);
+                    const f = handlungFuer(h, kx, r);
                     return (
-                      <li key={h.name} className="flex justify-between gap-2" data-testid={`handlung-${h.name}`}>
-                        <span className="min-w-0">{h.name} <span className="text-leise">· {h.art}</span></span>
-                        <span className="tabular-nums font-bold text-schrift shrink-0 text-right" title={z ? `${h.ticks} + Tick-Zuschlag ${zuschlag}` : undefined}>
-                          {t !== null ? `${t} Ticks` : z ? `${h.text} + ${zuschlag}` : h.text}
-                        </span>
+                      <li key={h.name} data-testid={`handlung-${h.name}`}>
+                        <div className="flex justify-between gap-2">
+                          <span className="min-w-0">{h.name} <span className="text-leise">· {f.art}</span></span>
+                          <span className="tabular-nums font-bold text-schrift shrink-0 text-right" title={f.teile.length ? [h.ticks !== null ? `${h.ticks}` : h.text, ...f.teile].join(' + ') : undefined}>{f.text}</span>
+                        </div>
+                        {f.hinweise.map((t) => <div key={t} className="text-leise pl-2" data-testid={`handlung-hinweis-${h.name}`}>{t}</div>)}
                       </li>
                     );
                   })}

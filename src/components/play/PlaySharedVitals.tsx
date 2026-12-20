@@ -1228,7 +1228,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 className="bg-erhoeht rounded-knopf px-2 py-3 border border-rahmen"
                 title={[
                   'Geschwindigkeit (GSW)',
-                  totalHandicap > 0 ? `reduziert um ${Math.floor(totalHandicap / 2)} durch halbe Behinderung von ${totalHandicap}` : '',
+                  totalHandicap > 0 ? `reduziert um ${Math.trunc(totalHandicap / 2 + 0.5)} durch halbe Behinderung von ${totalHandicap}` : '',
                   zustandsErklaerung('GSW', zw),
                 ].filter(Boolean).join('\n')}
               >
@@ -1237,9 +1237,9 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                   {effectiveGSW}
                   {zw.erklaerung.GSW ? (
                     <span className="text-[11px] text-schaden font-bold ml-1 tabular-nums">(Zustand)</span>
-                  ) : totalHandicap > 0 && Math.floor(totalHandicap / 2) > 0 ? (
+                  ) : totalHandicap > 0 && Math.trunc(totalHandicap / 2 + 0.5) > 0 ? (
                     <span className="text-[11px] text-schaden font-bold ml-1 tabular-nums">
-                      (-{Math.floor(totalHandicap / 2)})
+                      (-{Math.trunc(totalHandicap / 2 + 0.5)})
                     </span>
                   ) : null}
                 </span>

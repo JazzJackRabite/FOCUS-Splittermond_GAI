@@ -1,7 +1,7 @@
 /**
  * Wirkung der Zustände auf abgeleitete Werte und Fokus (FUNDAMENT.md, Regelquellen).
  * Die Zahlen stehen im Paketeintrag des Zustands (`daten.zustandswirkung.werte`); dieses Modul rechnet nur:
- *   pro_stufe × Stufe und fest werden addiert, danach faktor (abgerundet), danach setzen;
+ *   pro_stufe × Stufe und fest werden addiert, danach faktor (kaufmännisch gerundet, GRW S. 11), danach setzen;
  *   kanalisiert_anteil_pro_stufe (Fokus): dieser Anteil des gesamten Fokus je Stufe bleibt dauerhaft kanalisiert.
  * „gilt_als“ (z. B. Bewusstlos, Schlafend: gilt als liegend) übernimmt die Hinweise des anderen Zustands.
  */
@@ -65,14 +65,15 @@ export function zustandswerte(conditions: StatusCondition[] = [], k: Katalog | n
 /** Wert nach den Zuständen: erst Zu-/Abschläge, dann Faktor (abgerundet), dann gesetzter Wert; nie unter 0 */
 export function mitZustaenden(wert: Wertname, basis: number, zw: Zustandswerte): number {
   let v = basis + zw.plus[wert];
-  if (zw.faktor[wert] !== undefined) v = Math.floor(v * zw.faktor[wert]!);
+  // halbiert u. ä.: kaufmännisch gerundet, Zu- und Abschläge vorher eingerechnet (GRW S. 11, Kernregel „Rundung“)
+  if (zw.faktor[wert] !== undefined) v = Math.trunc(v * zw.faktor[wert]! + 0.5);
   if (zw.setzen[wert] !== undefined) v = zw.setzen[wert]!;
   return Math.max(0, v);
 }
 
 /** Fokuspunkte, die durch Zustände dauerhaft kanalisiert sind (z. B. Verstoßen: ein Viertel je Stufe) */
 export function fokusDurchZustaende(maxFO: number, zw: Zustandswerte): number {
-  return Math.min(maxFO, Math.floor(maxFO * zw.fokusAnteil));
+  return Math.min(maxFO, Math.trunc(maxFO * zw.fokusAnteil + 0.5)); // kaufmännisch (GRW S. 11)
 }
 
 /** Kurztext für die Anzeige beim Überfahren mit der Maus */

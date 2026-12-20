@@ -2,6 +2,7 @@ import { mindestFehlbetrag, waffeImPaket, waffenlosImPaket } from '../regelwerk/
 import { beschaedigungsMalus, patzerFolgenText, patzerZustaende, priesterPatzertabelle, type PatzerErgebnis } from '../regelwerk/patzer';
 import { sonderlagen } from '../regelwerk/kampflage';
 import { abwehrFolgen, abwehrTicksMeisterschaft, schildstoss } from '../regelwerk/spieltisch';
+import { zustandsTicks } from '../regelwerk/tickkosten';
 import { regelIdsErmitteln } from '../regelwerk/ids';
 import { KAMPFPOSITION_LIEGEND } from '../regelwerk/zustaende';
 import { aktiveAbwehrRegel, ausweichsprungRegel, defensivEg, type AbwehrAnzeige, type AbwehrOption } from '../regelwerk/abwehr';
@@ -491,7 +492,10 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
               const f = abwehrFolgen(); if (!f) return undefined;
               const k = aktiverKatalog();
               const m = k ? abwehrTicksMeisterschaft(Object.values(regelIdsErmitteln(k, state).meisterschaften), !!o.schild) : null;
-              return m ? { wert: m.ticks, quelle: m.quelle } : { wert: f.ticks, quelle: f.quelle };
+              // Benommen verlangsamt jede Handlung (GRW S. 168, Paketfeld handlungen_ticks_je_stufe)
+              const b = zustandsTicks(state.playState.conditions, k);
+              const basis = m ? { wert: m.ticks, quelle: m.quelle } : { wert: f.ticks, quelle: f.quelle };
+              return b ? { ...basis, zusatz: b, quelle: `${basis.quelle}; Benommen +${b}` } : basis;
             })() },
     });
   };

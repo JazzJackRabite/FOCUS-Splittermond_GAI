@@ -634,7 +634,7 @@ die Grimoires), Dateiendung `.grim`. Das Grundregelwerk ist kein Grimoire; es bl
 - **Zustände wirken auf alle Werte** (`regelwerk/zustandswerte.ts`, Zahlen aus `daten.zustandswirkung.werte`):
   Geschwindigkeit, Initiative, Verteidigung, Geistiger und Körperlicher Widerstand, Schadensreduktion und Fokus –
   in „Spielen“, „Kampf & Magie“ (VTD), im Zauberdialog (verfügbarer Fokus) und bei Begleitern (Hinweiszeile, Fokus).
-  Reihenfolge: Zu- und Abschläge, dann Faktor (abgerundet), dann gesetzter Wert. Erschöpft: GSW −1, INI +1 je Stufe;
+  Reihenfolge: Zu- und Abschläge, dann Faktor (seit Stand 106 kaufmännisch gerundet, GRW S. 11), dann gesetzter Wert. Erschöpft: GSW −1, INI +1 je Stufe;
   Ringend: VTD −3, GSW 0; Lahm: halbe GSW; Schwermut: GW −2; Erschaudert: GW −Stufe; Übergangsschock: VTD und GW
   −Stufe; Verstoßen: ein Viertel des Fokus je Stufe dauerhaft kanalisiert. Bewusstlos und Schlafend gelten als liegend
   (`gilt_als`): Hinweis „Nahkampf gegen den Charakter +6, Fernkampf −6“. Entfernt, weil nicht im Regelwerk: VTD 0 bei
@@ -2194,3 +2194,31 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
 - Test `stand105.test.tsx` (14 Fälle).
 - Entscheidung des Nutzers (20.12.2026): Auch „Gegenstand fallen lassen“ (sofortige Aktion, 0 Ticks) kostet den
   Tick-Zuschlag, wie es der Wortlaut des GRW sagt. Im Test festgehalten.
+
+## Stand 106 (20.12.2026): Prüfung auf Herz und Nieren
+
+- Auftrag: aufwändige Tests, gezielt dort, wo das Tool verschachtelte Regeln falsch umsetzen könnte.
+- Vorgehen: (1) alle Regeln im Paket gesucht, die Ticks, WGS, Zauberdauer oder Auslösezeit verändern, und gegen die
+  Anzeige geprüft; (2) alle Rechenbeispiele des Grundregelwerks mit Zahlen als Test nachgerechnet (`buchbeispiele.test.tsx`,
+  10 Beispiele: Steigerung, Meisterschaft, Gegenstandsqualität, Nahkampfangriff, Aktive Abwehr, Taktischer Vorteil,
+  Überzahl, erweiterte Probe, Schaden, Schadensarten – alle richtig); (3) alle Stellen mit Teilen und Runden gegen die
+  Kernregel „Rundung“ (GRW S. 11) geprüft.
+- Gefundene Fehler und Lücken, behoben:
+  - Benommen verlangsamt jede Handlung um 1 Tick je Stufe (GRW S. 168): fehlte in allen Tick-Angaben (Angriff, beide
+    Schritte des Fernkampfs und des Zauberns, Übersicht, Aktive Abwehr, Fertigkeitsprobe).
+  - Meisterschaften, die Ticks ändern, fehlten in der Anzeige: Klingentanz (WGS −1, mindestens 3), Improvisation (WGS −2
+    mit Merkmal Improvisiert, Nah- und Wurfwaffen), Schnellschütze I/II (Bereitmachen −1/insgesamt −2), Schnellziehen
+    (Wurfwaffe −1), Stehaufmännchen (Aufstehen 3 Ticks als sofortige Aktion – damit gilt der Tick-Zuschlag), Flinke
+    Dietriche (10 Ticks je Probe), Lebensretter (Sterbend behandeln 20 Ticks); mit Bedingung als Hinweis: Opportunist,
+    Beidhändige Abwehr, Schnelle Schildabwehr. Paketfeld `tick_aenderung` mit Belegsatz.
+  - Entwaffnen dauert 5 Ticks + halbe WGS statt der WGS (Paketfeld `manoeverwirkung.dauer`; WGS-Änderungen vor dem
+    Halbieren, kaufmännisch gerundet).
+  - Zielen und Lücke suchen verlängern den Angriff um die gewählten Ticks (vorher nur Bonus, Dauer unverändert).
+  - Rundung: Lahm (halbe GSW), Ausdauernd (halbierte Abzüge durch Erschöpft) und dauerhaft kanalisierter Fokus durch
+    Zustände wurden abgerundet; die Kernregel verlangt kaufmännisch (z. B. GSW 7 mit Lahm: 4 statt 3; Erschöpft 1 mit
+    Ausdauernd bleibt 1). Die Anzeige „halbe Behinderung“ bei der Geschwindigkeit zeigte abgerundet, gerechnet wurde
+    kaufmännisch (Behinderung 3: Anzeige −1, Wert −2). Zwei alte Tests hielten das Abrunden fest und sind angepasst.
+  - Aktive Abwehr herausragend: der Hinweis „1 Tick gespart“ stand auch, wenn nichts gespart wurde (Schnelle
+    Schildabwehr); jetzt die tatsächliche Zahl.
+- Tests: `stand106.test.tsx` (22 Fälle), `buchbeispiele.test.tsx` (10 Fälle).
+

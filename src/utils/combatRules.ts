@@ -77,6 +77,8 @@ export interface CombatManeuver {
   hoechstensGk?: number;
   hinweis?: string;
   jeWeiteremEg?: string;
+  /** eigene Dauer des Manövers statt der WGS (Paketfeld manoeverwirkung.dauer) */
+  dauer?: { ticks: number; wgsFaktor?: number };
   belege: string[];
   /** @deprecated nur noch für alte Aufrufer: Schaden je EG beim Wuchtangriff steht jetzt in wuchtangriffJeEg() */
   egDamageRate?: number;
@@ -286,6 +288,8 @@ interface Manoeverwirkung {
   voraussetzung?: 'zielen' | 'ringend';
   hinweis?: string;
   je_weiterem_eg?: string;
+  /** eigene Dauer statt der WGS (Entwaffnen: 5 Ticks + halbe WGS) */
+  dauer?: { ticks: number; wgs_faktor?: number };
   belege: string[];
 }
 
@@ -359,6 +363,7 @@ export function manoeverAusEintrag(e: Eintrag, k: Katalog, werte: AngreiferWerte
     hoechstensGk: w.hoechstens_gk,
     hinweis: w.hinweis,
     jeWeiteremEg: w.je_weiterem_eg,
+    ...(w.dauer ? { dauer: { ticks: w.dauer.ticks, wgsFaktor: w.dauer.wgs_faktor } } : {}),
     belege: w.belege,
     egDamageRate: 1,
   };

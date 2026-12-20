@@ -32,6 +32,7 @@ import { aktiverKatalog, meisterschaftId } from '../../regelwerk/bruecke';
 import { ProbenartWahl, ProbenartErgebnis, wirksameSchwierigkeit, type ProbenArt } from './Probenart';
 import { abwehrErhoehung, type AbwehrAnzeige } from '../../regelwerk/abwehr';
 import { fertigkeitsTicks, tickregeln } from '../../regelwerk/tickkosten';
+import { useTickKontext } from './Ticks';
 import { AbwehrFolgen, abwehrStufe, knappBonus } from './AbwehrFolgen';
 import { AuswirkungAnzeige } from './AuswirkungAnzeige';
 import { AnwendungWahl, type AnwendungsBonus } from './AnwendungWahl';
@@ -178,6 +179,7 @@ export const RollModal: React.FC<RollModalProps> = ({
   initialProbenArt,
   beiSieg,
 }) => {
+  const tickKx = useTickKontext();
   const [rollTypeWahl, setRollType] = useState<RollType>('standard');
   // Angsterfüllt/Rasend erzwingen die Wurfart (Feld `wurfart` des Zustands, GRW S. 168)
   const kreatur = useContext(KreaturContext);
@@ -493,7 +495,7 @@ export const RollModal: React.FC<RollModalProps> = ({
         {/* Dauer im Kampf (Stand 105): Anwendungen mit Ticks aus dem Paket, sonst legt die Spielleitung die Dauer fest */}
         {!abwehr && (() => {
           const r = tickregeln();
-          const l = fertigkeitsTicks(fertigkeit ?? skillName);
+          const l = fertigkeitsTicks(fertigkeit ?? skillName, undefined, wuerfelnder === 'begleiter' ? [] : tickKx.aenderungen);
           if (!r?.sonstiges && !l.length) return null;
           return (
             <div className="text-xs text-leise flex items-start gap-1.5" data-testid="fertigkeit-ticks" title={l[0]?.quelle ?? r?.sonstiges?.quelle}>
@@ -501,6 +503,7 @@ export const RollModal: React.FC<RollModalProps> = ({
               <span>
                 Im Kampf: {l.map((a) => `${a.titel} ${a.dauer}`).join(' · ')}{l.length && r?.sonstiges ? '; sonst ' : ''}
                 {r?.sonstiges && `Dauer legt die Spielleitung fest (${r.sonstiges.art}, Probe ${r.sonstiges.probeKontinuierlich})`}
+                {wuerfelnder === 'held' && tickKx.benommen > 0 && `; Benommen: jede Handlung +${tickKx.benommen} ${tickKx.benommen === 1 ? 'Tick' : 'Ticks'}`}
               </span>
             </div>
           );

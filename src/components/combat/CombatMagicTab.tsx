@@ -40,9 +40,9 @@ import { generateId } from '../../utils/id';
 import type { InventoryItem, Spell } from '../../types';
 import { toast } from 'react-hot-toast';
 import { grwFertigkeitsKategorien } from '../../regelwerk/grwListen';
-import { angriffsTicks, handlungen, handlungsTicks, tickregeln } from '../../regelwerk/tickkosten';
+import { angriffsTicks, handlungen, handlungFuer, tickregeln } from '../../regelwerk/tickkosten';
 import { isMeleeWeapon } from '../../utils/combatRules';
-import { HandlungenKarte, TickZeile, ZauberTickMarke } from '../play/Ticks';
+import { HandlungenKarte, TickZeile, ZauberTickMarke, useTickKontext } from '../play/Ticks';
 
 // Helper to resolve authentic source & page for any item
 const getItemSource = (item: { name: string; source?: string; page?: number | string }) => {
@@ -130,6 +130,7 @@ export const CombatMagicTab: React.FC = () => {
   const session = usePlaySession();
   // Waffenloser Angriff aus dem GRW-Paket (Schaden, WGS, Merkmale, Attribute; GRW S. 183)
   const waffenlos = useMemo(() => waffenlosImPaket(katalog), [katalog]);
+  const tickKx = useTickKontext();
   const waffenlosSchaden = waffenlos?.damage || '';
 
   const { spellsList, masteries, inventory = [] } = state;
@@ -340,7 +341,7 @@ export const CombatMagicTab: React.FC = () => {
       <PlaySharedVitals />
 
       {/* ── Ticks jeder Handlung (die Tickleiste führt die Spielleitung) ── */}
-      <HandlungenKarte zuschlag={calc.gearTickModifier} />
+      <HandlungenKarte kontext={tickKx} />
 
       {/* ── KAMPF & MAGIE GRID ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -409,7 +410,7 @@ export const CombatMagicTab: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="text-xs text-leise"><TickZeile titel="Angriff" testid="ticks-waffenlos" kosten={angriffsTicks(Number(waffenlos?.wgs), true, calc.gearTickModifier, katalog)} /></div>
+                <div className="text-xs text-leise"><TickZeile titel="Angriff" testid="ticks-waffenlos" kosten={angriffsTicks(Number(waffenlos?.wgs), true, tickKx, katalog, { skill: 'Handgemenge', merkmale: waffenlos?.attributes })} /></div>
 
                 {/* Primary Action Buttons */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-rahmen">
@@ -633,7 +634,7 @@ export const CombatMagicTab: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="text-xs text-leise"><TickZeile titel="Angriff" testid={`ticks-${w.id}`} kosten={angriffsTicks((Number(w.wgs) || 7) + mindestFehl + fhWgs, isMeleeWeapon(skillName, w.category), calc.gearTickModifier, katalog)} /></div>
+                    <div className="text-xs text-leise"><TickZeile titel="Angriff" testid={`ticks-${w.id}`} kosten={angriffsTicks((Number(w.wgs) || 7) + mindestFehl + fhWgs, isMeleeWeapon(skillName, w.category), tickKx, katalog, { skill: skillName, merkmale: w.attributes })} /></div>
 
                     {/* Primary Combat Action Buttons (Roll Attack & Roll Damage) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-rahmen">
@@ -835,7 +836,7 @@ export const CombatMagicTab: React.FC = () => {
                         {a.type === 'shield' && a.equipped && schildstossRegel && (
                           <Knopf eng art="sekundaer" className="mt-1.5 text-xs" data-testid={`schildstoss-${a.id}`} title={`Ungezielter Nahkampfangriff mit dem Schild (${schildstossRegel.quelle})`}
                             onClick={() => session.openSchildstoss(a.id)}>
-                            Schildstoß ({schildstossRegel.schaden}, {(() => { const h = handlungen(katalog).find((x) => x.gruppe === 'nahkampf' && x.ticks === schildstossRegel.ticks); return h ? handlungsTicks(h, calc.gearTickModifier, tickregeln(katalog)) : schildstossRegel.ticks; })()} Ticks)
+                            Schildstoß ({schildstossRegel.schaden}, {(() => { const h = handlungen(katalog).find((x) => x.gruppe === 'nahkampf' && x.ticks === schildstossRegel.ticks); return h ? handlungFuer(h, tickKx, tickregeln(katalog)).ticks : schildstossRegel.ticks; })()} Ticks)
                           </Knopf>
                         )}
                       </div>

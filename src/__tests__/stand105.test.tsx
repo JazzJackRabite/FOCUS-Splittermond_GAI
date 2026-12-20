@@ -85,7 +85,7 @@ const mitHeld = (zuschlag: number, kind: React.ReactNode) => (
 
 describe('Anzeige der Ticks', () => {
   it('Übersicht der Handlungen mit eingerechnetem Tick-Zuschlag', () => {
-    render(<HandlungenKarte zuschlag={2} />);
+    render(<HandlungenKarte kontext={{ zuschlag: 2, benommen: 0, aenderungen: [] }} />);
     expect(screen.getByTestId('handlung-Schildstoß').textContent).toContain('9 Ticks');
     expect(screen.getByTestId('handlung-Aktive Abwehr').textContent).toContain('3 Ticks');
     expect(screen.getByTestId('handlung-Laufen').textContent).toContain('5 Ticks');

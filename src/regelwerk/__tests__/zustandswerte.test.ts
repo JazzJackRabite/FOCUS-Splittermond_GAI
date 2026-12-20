@@ -30,8 +30,8 @@ describe('Zustände und abgeleitete Werte (GRW S. 168–169)', () => {
     expect(mitZustaenden('GSW', 8, zw)).toBe(0);
   });
 
-  it('Lahm: halbe Geschwindigkeit (abgerundet), nach Zu- und Abschlägen', () => {
-    expect(mitZustaenden('GSW', 9, zustandswerte([z('Lahm')], K))).toBe(4);
+  it('Lahm: halbe Geschwindigkeit (kaufmännisch gerundet, GRW S. 11), nach Zu- und Abschlägen', () => {
+    expect(mitZustaenden('GSW', 9, zustandswerte([z('Lahm')], K))).toBe(5);
     expect(mitZustaenden('GSW', 9, zustandswerte([z('Lahm'), z('Erschöpft', 1)], K))).toBe(4);
   });
 

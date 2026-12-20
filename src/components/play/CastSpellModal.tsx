@@ -3,7 +3,7 @@ import { KreaturContext } from '../../context/KreaturContext';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf, useEscape } from '../../fundament';
 import { Mondgabe } from './Mondgabe';
 import { CharacterContext } from '../../context/CharacterContext';
-import { zauberTicks } from '../../regelwerk/tickkosten';
+import { zauberTicks, zustandsTicks } from '../../regelwerk/tickkosten';
 import { TickZeile } from './Ticks';
 import { geheimeGaben, mondgabe } from '../../regelwerk/grwListen';
 import { resonanzFuer } from '../../regelwerk/resonanz';
@@ -381,8 +381,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
     return f;
   }, [rohKosten, geistWahl, geistV, herausragend, hrSparen]);
   // Tick-Kosten (Stand 105): Magie fokussieren (Zauberdauer) + Auslösen (sofortige Aktion, mit Tick-Zuschlag der Ausrüstung)
-  const zauberTickKosten = useMemo(() => zauberTicks(zauberdauer, zaubernder === 'begleiter' ? 0 : (charCtx?.calc?.gearTickModifier ?? 0), finalCosts.effectiveCastTicks),
-    [zauberdauer, zaubernder, charCtx?.calc?.gearTickModifier, finalCosts.effectiveCastTicks]);
+  const zauberTickKosten = useMemo(() => zauberTicks(zauberdauer, zaubernder === 'begleiter' ? 0 : (charCtx?.calc?.gearTickModifier ?? 0), finalCosts.effectiveCastTicks, undefined, zustandsTicks(conditions)),
+    [zauberdauer, zaubernder, charCtx?.calc?.gearTickModifier, finalCosts.effectiveCastTicks, conditions]);
 
   const currentHealingInfo = useMemo(() => {
     return calculateSpellHealing(spell.name, allocations, permissibleMods.specificEnhancements);

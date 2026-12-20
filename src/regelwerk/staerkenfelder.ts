@@ -42,7 +42,7 @@ export function lichtVerbesserung(state: MitStaerken, k: Katalog | null = aktive
 const ERSCHOEPFT_ID = 'grw:zustand:erschoepft';
 
 /**
- * Zustände, wie sie für Abzüge zählen: Ausdauernd halbiert die Abzüge durch Erschöpft (abgerundet zugunsten des Abenteurers),
+ * Zustände, wie sie für Abzüge zählen: Ausdauernd halbiert die Abzüge durch Erschöpft (kaufmännisch gerundet, GRW S. 11),
  * gerechnet als halbe Stufe (GRW S. 72). Die Liste im Spielstand bleibt unverändert.
  */
 export function zustaendeFuerAbzuege<Z extends { key: string; level?: number; note?: string }>(state: MitStaerken, zustaende: Z[], k: Katalog | null = aktiverKatalog()): Z[] {
@@ -50,6 +50,6 @@ export function zustaendeFuerAbzuege<Z extends { key: string; level?: number; no
   const faktor = f.werte.find((x): x is number => typeof x === 'number');
   const name = k?.get(ERSCHOEPFT_ID)?.name;
   if (faktor === undefined || !name) return zustaende;
-  return zustaende.map((z) => (z.key === name ? { ...z, level: Math.floor((z.level ?? 1) * faktor), note: [z.note, `${f.quellen.join(', ')}: Abzüge halbiert`].filter(Boolean).join('; ') } : z))
+  return zustaende.map((z) => (z.key === name ? { ...z, level: Math.trunc((z.level ?? 1) * faktor + 0.5), note: [z.note, `${f.quellen.join(', ')}: Abzüge halbiert`].filter(Boolean).join('; ') } : z))
     .filter((z) => z.key !== name || (z.level ?? 0) > 0);
 }

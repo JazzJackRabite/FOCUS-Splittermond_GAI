@@ -5,7 +5,8 @@
  * Das Tool zeigt nur, was eine Handlung kostet; die Tickleiste führt die Spielleitung. Ohne Paket: keine Angaben.
  */
 import type { Katalog } from './katalog';
-import { aktiverKatalog } from './bruecke';
+import { aktiverKatalog, meisterschaftId } from './bruecke';
+import type { CharacterState, StatusCondition } from '../types';
 import { quelleText } from './relikte';
 
 const ID = {
@@ -120,37 +121,159 @@ export interface TickKosten {
   quelle: string;
 }
 
+/** Änderung der Dauer durch eine Meisterschaft (Paketfeld `tick_aenderung`, Stand 106) */
+export interface TickAenderung {
+  quelle: string;
+  ziel: 'wgs' | 'bereitmachen' | 'handlung' | 'fertigkeit';
+  weniger?: number; ticks?: number; mindestens?: number;
+  /** Waffen: Fertigkeit (bei 'eigene' im Paket: die, unter der der Held die Meisterschaft führt); sonst Fertigkeit der Anwendung */
+  fertigkeit?: string;
+  merkmal?: string; gruppe?: string;
+  handlung?: string; art?: string; nur?: string;
+  titel?: string; dauer?: string;
+}
+/** Alles am Helden, was Ticks ändert: Tick-Zuschlag, Benommen (je Stufe), Meisterschaften */
+export interface TickKontext { zuschlag: number; benommen: number; aenderungen: TickAenderung[] }
+export const LEERER_KONTEXT: TickKontext = { zuschlag: 0, benommen: 0, aenderungen: [] };
+
+/** Meisterschaften des Helden mit Feld `tick_aenderung` */
+export function tickAenderungen(c: Pick<CharacterState, 'masteries'>, k: Katalog | null = aktiverKatalog()): TickAenderung[] {
+  if (!k) return [];
+  const out: TickAenderung[] = [];
+  const gesehen = new Set<string>();
+  for (const [skill, l] of Object.entries(c.masteries ?? {})) for (const m of l ?? []) {
+    const id = meisterschaftId(k, m.name, skill);
+    const e = id ? k.get(id) : undefined;
+    const ta = e?.daten.strukturiert?.tick_aenderung as Omit<TickAenderung, 'quelle'>[] | undefined;
+    if (!e || !Array.isArray(ta) || gesehen.has(`${e.id}|${skill}`)) continue;
+    gesehen.add(`${e.id}|${skill}`);
+    for (const a of ta) out.push({ ...a, quelle: e.name, ...(a.fertigkeit === 'eigene' ? { fertigkeit: skill } : {}) });
+  }
+  return out;
+}
+
+/** Ticks, um die Zustände jede Handlung verlangsamen (Benommen: je Stufe, Paketfeld `handlungen_ticks_je_stufe`) */
+export function zustandsTicks(conditions: StatusCondition[] | undefined, k: Katalog | null = aktiverKatalog()): number {
+  if (!k || !conditions?.length) return 0;
+  return conditions.reduce((n, c) => {
+    const je = k.nachName('zustand', c.key)[0]?.daten.strukturiert?.handlungen_ticks_je_stufe;
+    return n + (typeof je === 'number' ? je * (c.level || 1) : 0);
+  }, 0);
+}
+
+const gleicheFertigkeit = (a?: string, b?: string) => !!a && !!b && a.replace(/\s+&\s+/g, ' und ') === b.replace(/\s+&\s+/g, ' und ');
+
 /** Dauer einer Handlung mit fester Grunddauer und dem Tick-Zuschlag der Ausrüstung, falls er für sie gilt */
 export function handlungsTicks(h: Handlung, zuschlag: number, r: Tickregeln | null = tickregeln()): number | null {
   if (h.ticks === null) return null;
   return h.ticks + (zuschlag > 0 && zuschlagGilt(h, r) ? zuschlag : 0);
 }
 
-const schritt = (h: Handlung | null, fallbackName: string, grund: number, grundText: string, zuschlag: number, r: Tickregeln, min?: number | null): TickSchritt => {
-  const name = h?.name ?? fallbackName; const art = h?.art ?? '';
-  const z = zuschlag > 0 && h && zuschlagGilt(h, r) ? zuschlag : 0;
-  const roh = grund + z;
+/** Eine Zeile der Handlungstabellen für diesen Helden: Meisterschaften ohne Bedingung eingerechnet, die übrigen als Hinweis */
+export interface HandlungFuerHeld { ticks: number | null; art: string; text: string; teile: string[]; hinweise: string[] }
+export function handlungFuer(h: Handlung, kx: TickKontext, r: Tickregeln | null = tickregeln()): HandlungFuerHeld {
+  const passend = kx.aenderungen.filter((a) => a.ziel === 'handlung' && a.handlung === h.name);
+  const fest = passend.filter((a) => !a.nur);
+  const hinweise = passend.filter((a) => a.nur).map((a) => `${a.quelle}: ${a.ticks !== undefined ? `${a.ticks} Ticks` : `${a.weniger} Ticks weniger`} ${a.nur}`);
+  let art = h.art; let grund = h.ticks; const teile: string[] = [];
+  for (const a of fest) {
+    if (a.art) art = a.art;
+    if (a.ticks !== undefined) { grund = a.ticks; teile.push(`${a.quelle} ${a.ticks}`); }
+    else if (a.weniger && grund !== null) { grund = Math.max(0, grund - a.weniger); teile.push(`${a.quelle} −${a.weniger}`); }
+  }
+  const z = kx.zuschlag > 0 && r && zuschlagGilt({ art, name: h.name }, r) ? kx.zuschlag : 0;
+  if (z) teile.push(`Tick-Zuschlag ${z}`);
+  if (kx.benommen) teile.push(`Benommen ${kx.benommen}`);
+  if (grund === null) {
+    const zusatz = z + kx.benommen;
+    return { ticks: null, art, text: zusatz ? `${h.text} + ${zusatz}` : (h.text ?? ''), teile, hinweise };
+  }
+  const ticks = grund + z + kx.benommen;
+  return { ticks, art, text: `${ticks} Ticks`, teile, hinweise };
+}
+
+const schritt = (h: Handlung | null, fallbackName: string, grund: number, grundText: string, zuschlag: number, r: Tickregeln,
+  min?: number | null, extra: { text: string; wert: number }[] = [], benommen = 0, art?: string): TickSchritt => {
+  const name = h?.name ?? fallbackName; const a = art ?? h?.art ?? '';
+  const z = zuschlag > 0 && zuschlagGilt({ art: a, name }, r) ? zuschlag : 0;
+  const basis = Math.max(0, grund + extra.reduce((n, x) => n + x.wert, 0));
+  const roh = basis + z + benommen;
   const ticks = min ? Math.max(min, roh) : roh;
-  const teile = [`${grundText} ${grund}`, ...(z ? [`Tick-Zuschlag ${z}`] : []), ...(ticks !== roh ? [`mindestens ${min}`] : [])];
-  return { name, art, ticks, teile };
+  const teile = [`${grundText} ${grund}`, ...extra.map((x) => `${x.text} ${x.wert > 0 ? '+' : '−'}${Math.abs(x.wert)}`),
+    ...(z ? [`Tick-Zuschlag ${z}`] : []), ...(benommen ? [`Benommen ${benommen}`] : []), ...(ticks !== roh ? [`mindestens ${min}`] : [])];
+  return { name, art: a, ticks, teile };
 };
+
+/** Änderungen der WGS durch Meisterschaften (Klingentanz, Improvisation …) für eine Waffe dieser Fertigkeit */
+function wgsAendern(wgs: number, skill: string | undefined, merkmale: string | undefined, l: TickAenderung[]): { text: string; wert: number }[] {
+  const out: { text: string; wert: number }[] = [];
+  let w = wgs;
+  for (const a of l) {
+    if (a.ziel !== 'wgs' || !a.weniger || !gleicheFertigkeit(a.fertigkeit, skill)) continue;
+    if (a.merkmal && !new RegExp(`(^|[,;\\s])${a.merkmal}\\b`, 'i').test(merkmale ?? '')) continue;
+    const neu = Math.max(Math.min(w, a.mindestens ?? 0), w - a.weniger);
+    if (neu !== w) { out.push({ text: a.quelle, wert: neu - w }); w = neu; }
+  }
+  return out;
+}
+
+/** Weniger Ticks fürs Bereitmachen (Schnellschütze, Schnellziehen); innerhalb einer Gruppe zählt die größte Minderung */
+function bereitmachenAendern(skill: string | undefined, l: TickAenderung[]): { text: string; wert: number }[] {
+  const je = new Map<string, TickAenderung>();
+  for (const a of l) {
+    if (a.ziel !== 'bereitmachen' || !a.weniger || !gleicheFertigkeit(a.fertigkeit, skill)) continue;
+    const g = a.gruppe ?? a.quelle; const alt = je.get(g);
+    if (!alt || (alt.weniger ?? 0) < a.weniger) je.set(g, a);
+  }
+  return [...je.values()].map((a) => ({ text: a.quelle, wert: -(a.weniger ?? 0) }));
+}
+
+export interface WaffenInfo {
+  skill?: string; merkmale?: string;
+  /** Manöver mit eigener Dauer (Entwaffnen: Grunddauer + Anteil der WGS, kaufmännisch gerundet, GRW S. 11) */
+  manoever?: { name: string; ticks: number; wgsFaktor?: number };
+  /** Lücke suchen bzw. Zielen vor dem Angriff (kontinuierlich, vom Spieler gewählte Ticks) */
+  vorbereitung?: { name: string; ticks: number };
+}
 
 /**
  * Ticks eines Waffenangriffs. Nahkampf: eine sofortige Aktion in Höhe der WGS (nie unter dem Minimum aus dem Paket);
  * Fernkampf: Bereitmachen (kontinuierlich, WGS) und der Angriff (sofortig, feste Dauer). `wgs` enthält schon die Aufschläge
- * der Waffe (Mindestattribute, falsche Hand).
+ * der Waffe (Mindestattribute, falsche Hand). Kontext: Tick-Zuschlag, Benommen, Meisterschaften des Helden.
  */
-export function angriffsTicks(wgs: number, nahkampf: boolean, zuschlag: number, k: Katalog | null = aktiverKatalog()): TickKosten | null {
+export function angriffsTicks(wgs: number, nahkampf: boolean, kontext: number | TickKontext, k: Katalog | null = aktiverKatalog(), waffe: WaffenInfo = {}): TickKosten | null {
+  const t = angriffsTicksOhneVorbereitung(wgs, nahkampf, kontext, k, waffe);
+  const v = waffe.vorbereitung;
+  if (!t || !v || !(v.ticks > 0)) return t;
+  // vor dem Angriff (Fernkampf: nach dem Bereitmachen): kontinuierliche Aktion, ohne Tick-Zuschlag, mit Benommen
+  const benommen = typeof kontext === 'number' ? 0 : kontext.benommen;
+  const s: TickSchritt = { name: v.name, art: 'Kontinuierliche Aktion', ticks: v.ticks + benommen, teile: [`${v.name} ${v.ticks}`, ...(benommen ? [`Benommen ${benommen}`] : [])] };
+  const schritte = [...t.schritte.slice(0, -1), s, t.schritte[t.schritte.length - 1]];
+  return { ...t, gesamt: t.gesamt === null ? null : t.gesamt + s.ticks, schritte };
+}
+
+function angriffsTicksOhneVorbereitung(wgs: number, nahkampf: boolean, kontext: number | TickKontext, k: Katalog | null, waffe: WaffenInfo): TickKosten | null {
   const r = tickregeln(k);
   if (!r || !Number.isFinite(wgs)) return null;
+  const kx = typeof kontext === 'number' ? { ...LEERER_KONTEXT, zuschlag: kontext } : kontext;
+  const wa = wgsAendern(wgs, waffe.skill, waffe.merkmale, kx.aenderungen);
+  if (nahkampf && waffe.manoever) {
+    // erst alle Änderungen der WGS einrechnen, dann teilen (Kernregel Rundung, GRW S. 11)
+    const m = waffe.manoever;
+    const w = Math.max(0, wgs + wa.reduce((n, x) => n + x.wert, 0));
+    const anteil = m.wgsFaktor ? Math.trunc(w * m.wgsFaktor + 0.5) : 0;
+    const extra = m.wgsFaktor ? [{ text: `${m.wgsFaktor === 0.5 ? 'halbe' : `${m.wgsFaktor} ×`} WGS${wa.length ? ` (${w})` : ` (${wgs})`}`, wert: anteil }] : [];
+    const s = schritt(r.nahkampfAngriff, 'Nahkampfangriff', m.ticks, m.name, kx.zuschlag, r, r.nahkampfMindestens, extra, kx.benommen);
+    return { gesamt: s.ticks, schritte: [s], quelle: r.nahkampfQuelle };
+  }
   if (nahkampf) {
-    const s = schritt(r.nahkampfAngriff, 'Nahkampfangriff', wgs, 'WGS', zuschlag, r, r.nahkampfMindestens);
+    const s = schritt(r.nahkampfAngriff, 'Nahkampfangriff', wgs, 'WGS', kx.zuschlag, r, r.nahkampfMindestens, wa, kx.benommen);
     return { gesamt: s.ticks, schritte: [s], quelle: r.nahkampfQuelle };
   }
   const fa = r.fernkampfAngriff;
   if (!fa || fa.ticks === null) return null;
-  const b = schritt(r.bereitmachen, 'Bereitmachen', wgs, 'WGS', zuschlag, r);
-  const a = schritt(fa, fa.name, fa.ticks, 'Grunddauer', zuschlag, r);
+  const b = schritt(r.bereitmachen, 'Bereitmachen', wgs, 'WGS', kx.zuschlag, r, null, [...wa, ...bereitmachenAendern(waffe.skill, kx.aenderungen)], kx.benommen);
+  const a = schritt(fa, fa.name, fa.ticks, 'Grunddauer', kx.zuschlag, r, null, [], kx.benommen);
   return { gesamt: b.ticks + a.ticks, schritte: [b, a], quelle: fa.quelle };
 }
 
@@ -168,14 +291,14 @@ export function herausragendTicks(kosten: TickKosten | null, einstufung: string,
  * Ticks eines Zaubers: Magie fokussieren (kontinuierlich, Zauberdauer) und Auslösen (sofortig, mit Tick-Zuschlag).
  * `ausloesen`: Auslösezeit nach EG und Meisterschaften, sonst die Grunddauer aus dem Paket.
  */
-export function zauberTicks(zauberdauer: string | undefined, zuschlag: number, ausloesen?: number, k: Katalog | null = aktiverKatalog()): TickKosten | null {
+export function zauberTicks(zauberdauer: string | undefined, zuschlag: number, ausloesen?: number, k: Katalog | null = aktiverKatalog(), benommen = 0): TickKosten | null {
   const r = tickregeln(k);
   if (!r || r.ausloesen === null) return null;
   const m = (zauberdauer ?? '').match(/^\s*(\d+)\s*(Ticks?|Minuten?)\b/i);
-  const a = schritt(r.zauberAusloesen, 'Zauber auslösen', ausloesen ?? r.ausloesen, 'Auslösezeit', zuschlag, r);
+  const a = schritt(r.zauberAusloesen, 'Zauber auslösen', ausloesen ?? r.ausloesen, 'Auslösezeit', zuschlag, r, null, [], benommen);
   if (!m) return { gesamt: null, schritte: [a], sonst: zauberdauer || undefined, quelle: r.ausloesenQuelle };
   if (!/^tick/i.test(m[2])) return { gesamt: null, schritte: [a], sonst: `${m[1]} ${m[2]}`, quelle: r.ausloesenQuelle };
-  const f = schritt(r.magieFokussieren, 'Magie fokussieren', Number(m[1]), 'Zauberdauer', zuschlag, r);
+  const f = schritt(r.magieFokussieren, 'Magie fokussieren', Number(m[1]), 'Zauberdauer', zuschlag, r, null, [], benommen);
   return { gesamt: f.ticks + a.ticks, schritte: [f, a], quelle: r.ausloesenQuelle };
 }
 
@@ -185,13 +308,20 @@ export function tickText(t: TickKosten): string {
   return t.sonst ? `${t.sonst} + ${s}` : s;
 }
 
-/** Dauer von Anwendungen einer Fertigkeit, die das Paket in Ticks angibt (z. B. „20 Ticks je Probe“) */
-export function fertigkeitsTicks(fertigkeit: string, k: Katalog | null = aktiverKatalog()): { titel: string; dauer: string; quelle: string }[] {
+/** Dauer von Anwendungen einer Fertigkeit, die das Paket in Ticks angibt (z. B. „20 Ticks je Probe“), mit Meisterschaften des Helden */
+export function fertigkeitsTicks(fertigkeit: string, k: Katalog | null = aktiverKatalog(), aenderungen: TickAenderung[] = []): { titel: string; dauer: string; quelle: string }[] {
   if (!k) return [];
   // Anzeige „Schlösser & Fallen“, Paket „Schlösser und Fallen“
   const e = k.nachName('fertigkeit', fertigkeit)[0] ?? k.nachName('fertigkeit', fertigkeit.replace(/\s+&\s+/g, ' und '))[0];
   if (!e) return [];
   const l = (e.daten.anwendungen_strukturiert ?? []) as { titel?: string; probe?: { dauer?: string } }[];
-  return l.filter((a) => a.titel && typeof a.probe?.dauer === 'string' && /\bTicks?\b/.test(a.probe.dauer))
+  const out = l.filter((a) => a.titel && typeof a.probe?.dauer === 'string' && /\bTicks?\b/.test(a.probe.dauer))
     .map((a) => ({ titel: a.titel!, dauer: a.probe!.dauer!, quelle: quelleText(k, e) }));
+  for (const a of aenderungen) {
+    if (a.ziel !== 'fertigkeit' || !a.dauer || !gleicheFertigkeit(a.fertigkeit, e.name)) continue;
+    if (a.titel) { out.push({ titel: a.titel, dauer: `${a.dauer} (${a.quelle})`, quelle: a.quelle }); continue; }
+    if (out.length) out.forEach((x) => { x.dauer = `${a.dauer} (${a.quelle})`; x.quelle = a.quelle; });
+    else out.push({ titel: e.name, dauer: `${a.dauer} (${a.quelle})`, quelle: a.quelle });
+  }
+  return out;
 }

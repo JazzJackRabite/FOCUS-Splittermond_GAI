@@ -18200,6 +18200,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Kaum liegt der Abenteurer am Boden, steht er schon wieder auf den Beinen. Aufstehen kostet ihn nur 3 Ticks und zählt für ihn als sofortige Aktion.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "handlung",
+       "handlung": "Aufstehen (liegend)",
+       "ticks": 3,
+       "art": "Sofortige Aktion"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:akrobatik:stehaufmaennchen",
+       "text": "Aufstehen kostet ihn nur 3 Ticks und zählt für ihn als sofortige Aktion."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 1,
@@ -19045,6 +19061,22 @@
       "text": "Kampf mit zwei Waffen"
      }
     },
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "handlung",
+       "handlung": "Aktive Abwehr",
+       "ticks": 2,
+       "nur": "mit zwei Waffen, einer Doppelwaffe oder einer Parierwaffe (Fertigkeit der Meisterschaft)"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:beidhaendige-abwehr",
+       "text": "Wenn der Abenteurer in dieser Kampffertigkeit mit zwei Waffen, einer Doppelwaffe oder einer Waffe und einer Parierwaffe kämpft, benötigt er für eine Aktive Abwehr mit seiner jeweils zugehörigen Kampffertigkeit nur noch 2 Ticks."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 0,
@@ -19125,7 +19157,11 @@
       "Dieses Manöver benötigt fünf Ticks zuzüglich der halben Waffengeschwindigkeit",
       "erleidet der Gegner zwar keinen Schaden, kann aber entwaffnet werden",
       "gegen 20 + die Fertigkeitspunkte des Angreifers in der verwendeten Nahkampffertigkeit ablegen"
-     ]
+     ],
+     "dauer": {
+      "ticks": 5,
+      "wgs_faktor": 0.5
+     }
     }
    }
   },
@@ -19151,6 +19187,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Abenteurer hat gelernt, alltägliche Gegenstände als Waffen einzusetzen. Waffen mit dem Merkmal Improvisiert richten bei Einsatz der entsprechenden Nahkampffertigkeit zwei zusätzliche Punkte Schaden an. Zusätzlich ist ihre Waffengeschwindigkeit um 2 Punkte verbessert.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "wgs",
+       "weniger": 2,
+       "merkmal": "Improvisiert",
+       "fertigkeit": "eigene"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:improvisation",
+       "text": "Zusätzlich ist ihre Waffengeschwindigkeit um 2 Punkte verbessert."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [
      {
       "art": "zusatzschaden",
@@ -19228,6 +19280,22 @@
     "schwelle": 3,
     "manoever": false,
     "beschreibung": "Die Waffengeschwindigkeit aller Waffen und natürlichen Angriffsarten der Nahkampffertigkeit, in der diese Meisterschaft erlernt wurde, zählt für den Abenteurer als um einen Tick gesenkt (Minimum von 3 Ticks).",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "wgs",
+       "weniger": 1,
+       "mindestens": 3,
+       "fertigkeit": "eigene"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:klingentanz",
+       "text": "Die Waffengeschwindigkeit aller Waffen und natürlichen Angriffsarten der Nahkampffertigkeit, in der diese Meisterschaft erlernt wurde, zählt für den Abenteurer als um einen Tick gesenkt (Minimum von 3 Ticks)."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [
      {
       "art": "wert_gesenkt",
@@ -24424,6 +24492,21 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Abenteurer kann verborgene Waffen so ziehen, als würde er sie an der Seite tragen. Trägt er die Waffe schon greifbar, kann er sie um 2 Ticks schneller ziehen. Für das Bereitmachen einer Wurfwaffe benötigt er einen Tick weniger.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "bereitmachen",
+       "weniger": 1,
+       "fertigkeit": "Wurfwaffen"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:fingerfertigkeit:schnellziehen",
+       "text": "Für das Bereitmachen einer Wurfwaffe benötigt er einen Tick weniger."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 1,
@@ -25832,6 +25915,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Wenn der Abenteurer den Zustand Sterbend behandelt, senkt er die Stufe des Zustands bei Gelingen um 1 Stufe +1 pro Erfolgsgrad (nicht wie normalerweise pro 2 Erfolgsgrade). Die Behandlung kostet ihn außerdem nur 20 Ticks.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "fertigkeit",
+       "fertigkeit": "Heilkunde",
+       "titel": "Sterbend behandeln",
+       "dauer": "20 Ticks"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:heilkunde:lebensretter",
+       "text": "Die Behandlung kostet ihn außerdem nur 20 Ticks."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 0,
@@ -30319,6 +30418,21 @@
     "schwelle": 2,
     "manoever": false,
     "beschreibung": "Der Abenteurer benötigt nur 10 Ticks, um eine Probe auf Schlösser und Fallen abzulegen.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "fertigkeit",
+       "fertigkeit": "Schlösser und Fallen",
+       "dauer": "10 Ticks je Probe"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schloesser-und-fallen:flinke-dietriche",
+       "text": "Der Abenteurer benötigt nur 10 Ticks, um eine Probe auf Schlösser und Fallen abzulegen."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 0,
@@ -30847,6 +30961,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Zeitaufwand für das Bereitmachen einer Schusswaffe sinkt für den Abenteurer um 1 Tick.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "bereitmachen",
+       "weniger": 1,
+       "fertigkeit": "eigene",
+       "gruppe": "schnellschuetze"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schusswaffen:schnellschuetze-i",
+       "text": "Der Zeitaufwand für das Bereitmachen einer Schusswaffe sinkt für den Abenteurer um 1 Tick."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 0,
@@ -30885,6 +31015,22 @@
       "hat": "grw:meisterschaft:schusswaffen:schnellschuetze-i",
       "text": "Schnellschütze I"
      }
+    },
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "bereitmachen",
+       "weniger": 2,
+       "fertigkeit": "eigene",
+       "gruppe": "schnellschuetze"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schusswaffen:schnellschuetze-ii",
+       "text": "Der Zeitaufwand für das Bereitmachen einer Schusswaffe sinkt um insgesamt 2 Ticks."
+      }
+     ]
     },
     "wirkungen_text_bleibt": [
      {
@@ -32270,6 +32416,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Abenteurer kann Gelegenheitsangriffe mit Stangenwaffen 3 Ticks schneller ausführen.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "handlung",
+       "handlung": "Gelegenheitsangriff",
+       "weniger": 3,
+       "nur": "mit Stangenwaffen"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:stangenwaffen:opportunist",
+       "text": "Der Abenteurer kann Gelegenheitsangriffe mit Stangenwaffen 3 Ticks schneller ausführen."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 0,
@@ -35044,6 +35206,22 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Abenteurer hat gelernt, alltägliche Gegenstände als Wurfwaffen einzusetzen. Entsprechende Waffen mit dem Merkmal Improvisiert richten zwei zusätzliche Punkte Schaden an. Zusätzlich ist ihre Waffengeschwindigkeit 2 Punkte verbessert.",
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "wgs",
+       "weniger": 2,
+       "merkmal": "Improvisiert",
+       "fertigkeit": "eigene"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:wurfwaffen:improvisation",
+       "text": "Zusätzlich ist ihre Waffengeschwindigkeit 2 Punkte verbessert."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [
      {
       "art": "zusatzschaden",
@@ -35513,6 +35691,18 @@
       {
        "id": "grw:meisterschaft:zaehigkeit:schnelle-schildabwehr",
        "text": "Wenn der Abenteurer einen Schild führt, benötigt er für eine Aktive Abwehr mit diesem nur noch 2 Ticks."
+      },
+      {
+       "id": "grw:meisterschaft:zaehigkeit:schnelle-schildabwehr",
+       "text": "Wenn der Abenteurer einen Schild führt, benötigt er für eine Aktive Abwehr mit diesem nur noch 2 Ticks."
+      }
+     ],
+     "tick_aenderung": [
+      {
+       "ziel": "handlung",
+       "handlung": "Aktive Abwehr",
+       "ticks": 2,
+       "nur": "mit Schild"
       }
      ]
     },
@@ -78880,7 +79070,16 @@
      "Ergänzt am 02.11.2026 (Zustände als Verweisziel; „Liste der Zustände“)."
     ],
     "parameter": "[Stufe]",
-    "hat_stufe": true
+    "hat_stufe": true,
+    "strukturiert": {
+     "handlungen_ticks_je_stufe": 1,
+     "belege": [
+      {
+       "id": "grw:zustand:benommen",
+       "text": "Alle Handlungen sind pro Stufe um 1 Tick verlangsamt."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 02.11.2026 (Zustände als Verweisziel; „Liste der Zustände“)."

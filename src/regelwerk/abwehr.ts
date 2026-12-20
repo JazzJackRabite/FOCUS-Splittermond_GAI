@@ -87,5 +87,5 @@ export interface AbwehrAnzeige {
   /** mit einer Nahkampffertigkeit (Waffe oder Schild): verheerend → Patzertabelle */
   nahkampf?: boolean;
   /** Dauer der Reaktion in Ticks und woher sie kommt (Paket, Meisterschaft) */
-  ticks?: { wert: number; quelle: string };
+  ticks?: { wert: number; quelle: string; /** Zustände (Benommen), kommen nach der Grenze für herausragend dazu */ zusatz?: number };
 }
