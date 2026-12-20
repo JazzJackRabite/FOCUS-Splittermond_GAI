@@ -65,6 +65,7 @@ describe('Tickregeln aus dem Paket', () => {
   });
   it('Fertigkeiten: Dauern in Ticks aus den Anwendungen; sonst legt die Spielleitung fest', () => {
     expect(fertigkeitsTicks('Schlösser und Fallen', K).map((a) => a.dauer)).toContain('20 Ticks je Probe');
+    expect(fertigkeitsTicks('Schlösser & Fallen', K).map((a) => a.dauer)).toContain('20 Ticks je Probe');
     expect(fertigkeitsTicks('Akrobatik', K)).toEqual([]);
     expect(tickregeln(K)!.sonstiges?.art).toBe('meist kontinuierlich');
   });
@@ -113,7 +114,7 @@ describe('Anzeige der Ticks', () => {
     expect(screen.getByTestId('zauber-ticks').textContent).toContain('8 Ticks');
   });
   it('Fertigkeitsprobe: Dauer im Kampf', () => {
-    render(mitHeld(0, <RollModal wuerfelnder="held" skillName="Schlösser und Fallen" baseValue={8} onClose={leer} />));
+    render(mitHeld(0, <RollModal wuerfelnder="held" skillName="Schlösser & Fallen" baseValue={8} onClose={leer} />));
     expect(screen.getByTestId('fertigkeit-ticks').textContent).toContain('20 Ticks je Probe');
     expect(screen.getByTestId('fertigkeit-ticks').textContent).toContain('Spielleitung');
   });

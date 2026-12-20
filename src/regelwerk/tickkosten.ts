@@ -188,7 +188,8 @@ export function tickText(t: TickKosten): string {
 /** Dauer von Anwendungen einer Fertigkeit, die das Paket in Ticks angibt (z. B. „20 Ticks je Probe“) */
 export function fertigkeitsTicks(fertigkeit: string, k: Katalog | null = aktiverKatalog()): { titel: string; dauer: string; quelle: string }[] {
   if (!k) return [];
-  const e = k.nachName('fertigkeit', fertigkeit)[0];
+  // Anzeige „Schlösser & Fallen“, Paket „Schlösser und Fallen“
+  const e = k.nachName('fertigkeit', fertigkeit)[0] ?? k.nachName('fertigkeit', fertigkeit.replace(/\s+&\s+/g, ' und '))[0];
   if (!e) return [];
   const l = (e.daten.anwendungen_strukturiert ?? []) as { titel?: string; probe?: { dauer?: string } }[];
   return l.filter((a) => a.titel && typeof a.probe?.dauer === 'string' && /\bTicks?\b/.test(a.probe.dauer))
