@@ -19116,6 +19116,22 @@
       "text": "Kampf mit zwei Waffen"
      }
     },
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "wgs_nebenwaffe",
+       "faktor": 0.5,
+       "fertigkeit": "eigene",
+       "nur": "abwechselnd mit der Hauptwaffe, nach gelungenem Angriff für 1 EG"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:beidhaendiger-angriff",
+       "text": "kann er bei erfolgreichem Nahkampfangriff seiner Nebenwaffe nachträglich einen Erfolgsgrad nutzen, um seine Waffengeschwindigkeit für diesen Nahkampfangriff zu halbieren."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -19349,6 +19365,22 @@
        }
       ]
      }
+    },
+    "strukturiert": {
+     "tick_aenderung": [
+      {
+       "ziel": "wgs_nebenwaffe",
+       "faktor": 0.5,
+       "fertigkeit": "eigene",
+       "nur": "abwechselnd mit der Hauptwaffe"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:meister-mit-zwei-waffen",
+       "text": "kann er beim Nahkampfangriff seiner Nebenwaffe immer die Waffengeschwindigkeit halbieren, egal ob der Nahkampfangriff gelingt oder nicht."
+      }
+     ]
     },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false

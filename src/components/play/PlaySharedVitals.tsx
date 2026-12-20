@@ -229,7 +229,8 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
   const zw = useMemo(() => zustandswerte(zustaendeFuerAbzuege(state, conditions)), [conditions, state.strengthsList]);
   // Wundabzüge gelten auch für Initiative und Geschwindigkeit (GRW S. 157, 172): GSW sinkt, INI steigt (kleiner ist besser)
   // Gelände halbiert bzw. drittelt die Geschwindigkeit (GRW S. 160)
-  const effectiveGSW = gswImGelaende(Math.max(0, mitZustaenden('GSW', derived.GSW + activeSpellMods.gswBonus, zw) + effectiveWoundPenalty), playState.umgebung?.gelaende);
+  // Zu- und Abschläge (Zauber, Wundabzug) vor dem Halbieren durch Zustände wie Lahm (Kernregel Rundung, GRW S. 11)
+  const effectiveGSW = gswImGelaende(Math.max(0, mitZustaenden('GSW', derived.GSW + activeSpellMods.gswBonus + effectiveWoundPenalty, zw)), playState.umgebung?.gelaende);
   const effectiveINI = mitZustaenden('INI', derived.INI, zw) - effectiveWoundPenalty;
   // Splittergabe Widerstand gegen eine Probe (GRW S. 81), solange sie gilt
   const spW = (w: 'VTD' | 'KW' | 'GW') => (playState.widerstandBonus?.wert === w ? playState.widerstandBonus.punkte : 0);

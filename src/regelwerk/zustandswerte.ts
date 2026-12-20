@@ -62,6 +62,21 @@ export function zustandswerte(conditions: StatusCondition[] = [], k: Katalog | n
   return zw;
 }
 
+/**
+ * Wundabzug wie die Zustände einrechnen (GRW S. 172: auf alle Proben, die Initiative und die Geschwindigkeit): GSW sinkt,
+ * INI steigt (kleiner ist besser). Als Zu-/Abschlag vor einem Faktor wie Lahm (Kernregel Rundung, GRW S. 11).
+ */
+export function mitWundabzug(zw: Zustandswerte | null, wundabzug: number): Zustandswerte | null {
+  if (!wundabzug) return zw;
+  const basis: Zustandswerte = zw ?? { plus: { VTD: 0, GW: 0, KW: 0, GSW: 0, INI: 0, SR: 0 }, faktor: {}, setzen: {}, fokusAnteil: 0, erklaerung: {}, hinweise: [] };
+  const t = `Wundabzug: ${zeichen(wundabzug)}`;
+  return {
+    ...basis,
+    plus: { ...basis.plus, GSW: basis.plus.GSW + wundabzug, INI: basis.plus.INI - wundabzug },
+    erklaerung: { ...basis.erklaerung, GSW: [...(basis.erklaerung.GSW ?? []), t], INI: [...(basis.erklaerung.INI ?? []), `Wundabzug: ${zeichen(-wundabzug)}`] },
+  };
+}
+
 /** Wert nach den Zuständen: erst Zu-/Abschläge, dann Faktor (abgerundet), dann gesetzter Wert; nie unter 0 */
 export function mitZustaenden(wert: Wertname, basis: number, zw: Zustandswerte): number {
   let v = basis + zw.plus[wert];

@@ -2222,3 +2222,22 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
     Schildabwehr); jetzt die tatsächliche Zahl.
 - Tests: `stand106.test.tsx` (22 Fälle), `buchbeispiele.test.tsx` (10 Fälle).
 
+## Stand 107 (20.12.2026): zweite Prüfrunde
+
+- Online mit Test-Held (Kopie von Brokk mit Klingentanz, Entwaffnen, Schnellschütze I/II, Stehaufmännchen, Flinke
+  Dietriche, Opportunist, Benommen 1, Lahm) bestätigt: alle Korrekturen aus Stand 106 (Streitaxt 13, Handarmbrust 6 + 6,
+  Aufstehen 6 als sofortige Aktion, Entwaffnen 13, Lücke suchen 4 → +5, Flinke Dietriche 10 Ticks, Aktive Abwehr
+  herausragend 3 Ticks mit Benommen). Test-Held danach gelöscht, Arrou aktiv.
+- Gefunden und behoben:
+  - Schildstoß dauert wie mit der falschen Hand (+2), außer mit Kampf mit zwei Waffen oder Starker Schildarm I (Paket,
+    GRW S. 161). Der Angriffsdialog rechnete das, Übersicht und Knopf am Schild zeigten 7 Ticks ohne Aufschlag.
+  - Geschwindigkeit: Wundabzug wurde erst nach dem Halbieren durch Lahm abgezogen; die Kernregel Rundung verlangt alle Zu-
+    und Abschläge vorher (GSW 10, Wundabzug −1, Lahm: 5 statt 4).
+  - Begleiter: Wundabzug fehlte bei Geschwindigkeit und Initiative (Blatt und Waffen-INI); jetzt wie beim Helden.
+  - Meister mit zwei Waffen und Beidhändiger Angriff: halbe WGS der Nebenwaffe als zweite Zeile unter der Dauer (mit der
+    Bedingung „abwechselnd mit der Hauptwaffe“ bzw. „nach gelungenem Angriff für 1 EG“), kaufmännisch nach allen
+    Aufschlägen, nie unter 3 Ticks. Paketfeld `tick_aenderung` mit ziel `wgs_nebenwaffe`.
+  - Würfeldialog: jede neue Probe bekommt einen eigenen Schlüssel. Vorher konnten zwei Proben ohne Schlüssel hintereinander
+    die Abzüge der ersten übernehmen (online gesehen: Behinderung aus Schlösser & Fallen in einer Aktiven Abwehr).
+- Test `stand107.test.tsx` (8 Fälle).
+

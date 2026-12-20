@@ -118,14 +118,18 @@ export interface TickKosten {
   schritte: TickSchritt[];
   /** Dauer, die nicht in Ticks angegeben ist (Zauberdauer in Minuten) */
   sonst?: string;
+  /** andere Dauer unter einer Bedingung, die der Spieler prüft (Nebenwaffe mit Meister mit zwei Waffen u. a.) */
+  varianten?: { text: string; gesamt: number; quelle: string }[];
   quelle: string;
 }
 
 /** Änderung der Dauer durch eine Meisterschaft (Paketfeld `tick_aenderung`, Stand 106) */
 export interface TickAenderung {
   quelle: string;
-  ziel: 'wgs' | 'bereitmachen' | 'handlung' | 'fertigkeit';
+  ziel: 'wgs' | 'bereitmachen' | 'handlung' | 'fertigkeit' | 'wgs_nebenwaffe';
   weniger?: number; ticks?: number; mindestens?: number;
+  /** wgs_nebenwaffe: WGS der Nebenwaffe mal diesem Faktor (Meister mit zwei Waffen, Beidhändiger Angriff) */
+  faktor?: number;
   /** Waffen: Fertigkeit (bei 'eigene' im Paket: die, unter der der Held die Meisterschaft führt); sonst Fertigkeit der Anwendung */
   fertigkeit?: string;
   merkmal?: string; gruppe?: string;
@@ -234,6 +238,8 @@ export interface WaffenInfo {
   manoever?: { name: string; ticks: number; wgsFaktor?: number };
   /** Lücke suchen bzw. Zielen vor dem Angriff (kontinuierlich, vom Spieler gewählte Ticks) */
   vorbereitung?: { name: string; ticks: number };
+  /** Waffe in der Nebenhand (zweite Waffe) */
+  nebenwaffe?: boolean;
 }
 
 /**
@@ -268,7 +274,14 @@ function angriffsTicksOhneVorbereitung(wgs: number, nahkampf: boolean, kontext: 
   }
   if (nahkampf) {
     const s = schritt(r.nahkampfAngriff, 'Nahkampfangriff', wgs, 'WGS', kx.zuschlag, r, r.nahkampfMindestens, wa, kx.benommen);
-    return { gesamt: s.ticks, schritte: [s], quelle: r.nahkampfQuelle };
+    // Nebenwaffe: halbe WGS, nachdem alle Änderungen eingerechnet sind (Kernregel Rundung, GRW S. 11)
+    const varianten = waffe.nebenwaffe ? kx.aenderungen.filter((a) => a.ziel === 'wgs_nebenwaffe' && a.faktor && gleicheFertigkeit(a.fertigkeit, waffe.skill)).map((a) => {
+      const w = Math.max(0, wgs + wa.reduce((n, x) => n + x.wert, 0));
+      const teil = Math.trunc(w * a.faktor! + 0.5);
+      const v = schritt(r.nahkampfAngriff, 'Nahkampfangriff', teil, `${a.faktor === 0.5 ? 'halbe' : `${a.faktor} ×`} WGS (${w})`, kx.zuschlag, r, r.nahkampfMindestens, [], kx.benommen);
+      return { text: `${a.quelle}${a.nur ? ` (${a.nur})` : ''}`, gesamt: v.ticks, quelle: a.quelle };
+    }) : [];
+    return { gesamt: s.ticks, schritte: [s], quelle: r.nahkampfQuelle, ...(varianten.length ? { varianten } : {}) };
   }
   const fa = r.fernkampfAngriff;
   if (!fa || fa.ticks === null) return null;

@@ -63,6 +63,8 @@ export interface AttackWeaponData {
   attributes?: string;
   category?: string;
   equipped?: boolean;
+  /** in der Nebenhand / zweite Waffe */
+  falscheHand?: boolean;
 }
 
 export interface AttackTargetConfig {
@@ -323,10 +325,10 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     const benommen = zustandsTicks(conditions);
     const kx = angreifer === 'begleiter' ? { zuschlag: 0, benommen, aenderungen: [] } : { ...heldTicks, benommen };
     const md = kombi.manoever.find((m) => m.dauer);
-    return angriffsTicks(Number(weapon.wgs), nahkampf, kx, undefined, { skill: skillName, merkmale: weapon.attributes,
+    return angriffsTicks(Number(weapon.wgs), nahkampf, kx, undefined, { skill: skillName, merkmale: weapon.attributes, nebenwaffe: !!weapon.falscheHand,
       ...(md?.dauer ? { manoever: { name: md.name, ticks: md.dauer.ticks, wgsFaktor: md.dauer.wgsFaktor } } : {}),
       ...(vorbereitungTicks > 0 ? { vorbereitung: { name: nahkampf ? 'Lücke suchen' : 'Zielen', ticks: vorbereitungTicks } } : {}) });
-  }, [weapon.wgs, weapon.attributes, nahkampf, heldTicks, angreifer, conditions, skillName, kombi.manoever, vorbereitungTicks]);
+  }, [weapon.wgs, weapon.attributes, weapon.falscheHand, nahkampf, heldTicks, angreifer, conditions, skillName, kombi.manoever, vorbereitungTicks]);
   const entfernungssinn = !nahkampf && charCtxAt?.state ? staerkenFeld(charCtxAt.state, 'reichweite_eg_weniger') : null;
   const egReichweite = Math.max(0, reichweite.eg - (reichweite.eg > 0 ? entfernungssinn?.summe ?? 0 : 0));
   // Natürliche Waffe: waffenlos nach Wahl echter Schaden statt Betäubungsschaden

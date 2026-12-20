@@ -8,7 +8,7 @@ import { Activity, Heart, Pencil, ScrollText, Sparkles, Swords, Trash2, Dices, C
 import { useCharacter } from '../../context/CharacterContext';
 import type { Katalog } from '../../regelwerk/katalog';
 import type { Begleiter } from '../../types';
-import { zustandswerte } from '../../regelwerk/zustandswerte';
+import { mitWundabzug, zustandswerte } from '../../regelwerk/zustandswerte';
 import { weitereFelder } from '../../regelwerk/begleiter';
 import { Abschnittstitel, Karte, Knopf, Marke } from '../../fundament';
 import DiceIcon from '../ui/DiceIcon';
@@ -95,7 +95,8 @@ export const BegleiterBlatt: React.FC<{ k: Katalog; b: Begleiter; index: number;
   const info = artInfo(b.art);
   const Symbol = info.symbol;
   const w = a.w;
-  const zw = spiel.zustand.zustaende?.length ? zustandswerte(spiel.zustand.zustaende) : null;
+  // Zustände und Wundabzug (GSW, INI) wie beim Helden (GRW S. 172)
+  const zw = mitWundabzug(spiel.zustand.zustaende?.length ? zustandswerte(spiel.zustand.zustaende) : null, spiel.lage.wundabzug);
   const aendern = (aenderung: Partial<Begleiter>) => dispatch({ type: 'BEGLEITER_AENDERN', payload: { index, aenderung } });
   const merkmale = [
     w?.felder?.typus && { titel: 'Typus', text: w.felder.typus },

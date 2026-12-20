@@ -387,7 +387,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
   // Roll helpers
   const openRollForAttr = (attrKey: string) => {
     const val = currentAttributes[attrKey] ?? 0;
-    setRollConfig({
+    setRollConfig({ schluessel: generateId(),
       skillName: `${attrKey} (Attribut)`,
       baseValue: val,
     });
@@ -398,7 +398,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     if (total === null) return;
     const isAffected = isSkillAffectedByBehinderung(skill);
     const beh = isAffected ? (totalHandicap ?? 0) : 0;
-    setRollConfig({ skillName: skill, baseValue: total, onSuccess, successLabel, behinderung: beh, grossmeister: hatGrossmeister(state.masteries, skill) });
+    setRollConfig({ schluessel: generateId(), skillName: skill, baseValue: total, onSuccess, successLabel, behinderung: beh, grossmeister: hatGrossmeister(state.masteries, skill) });
   };
 
   // Folgeprobe aus der Auswirkung einer Probe (GRW S. 106–139): neue Probe mit vorgegebener Schwierigkeit
@@ -422,7 +422,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     const total = attrs
       ? val + (currentAttributes[attrs[0]] ?? 0) + (currentAttributes[attrs[1]] ?? 0)
       : val;
-    setRollConfig({ skillName: skill, baseValue: total, grossmeister: hatGrossmeister(state.masteries, skill) });
+    setRollConfig({ schluessel: generateId(), skillName: skill, baseValue: total, grossmeister: hatGrossmeister(state.masteries, skill) });
   };
 
   // Aktive Abwehr (GRW S. 163–164): Ausweichen, Parieren mit einer Nahkampfwaffe, Schild (beliebige Nahkampffertigkeit, Attribute aus dem Paket);
@@ -475,7 +475,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     const sp = ausweichsprungRegel();
     const sprung = o.gegen === 'flaechenschaden' && sp;
     const beh = isSkillAffectedByBehinderung(o.fertigkeit) ? (totalHandicap ?? 0) : 0;
-    setRollConfig({
+    setRollConfig({ schluessel: generateId(),
       skillName: sprung ? o.label : `Aktive Abwehr: ${o.label}`,
       fertigkeit: o.fertigkeit,
       baseValue: o.wert,
@@ -1101,7 +1101,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       {/* Global Roll Modal */}
       {rollConfig && (
         <RollModal
-          key={rollConfig.schluessel ?? 'probe'}
+          key={rollConfig.schluessel ?? 'probe' /* jede neue Probe eigener Schlüssel: Zustand des Dialogs (Abzüge) neu */}
           skillName={rollConfig.skillName}
           baseValue={rollConfig.baseValue}
           woundPenalty={effectiveWoundPenalty}

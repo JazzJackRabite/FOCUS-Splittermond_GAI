@@ -40,7 +40,8 @@ import { generateId } from '../../utils/id';
 import type { InventoryItem, Spell } from '../../types';
 import { toast } from 'react-hot-toast';
 import { grwFertigkeitsKategorien } from '../../regelwerk/grwListen';
-import { angriffsTicks, handlungen, handlungFuer, tickregeln } from '../../regelwerk/tickkosten';
+import { angriffsTicks } from '../../regelwerk/tickkosten';
+import { regelIdsErmitteln } from '../../regelwerk/ids';
 import { isMeleeWeapon } from '../../utils/combatRules';
 import { HandlungenKarte, TickZeile, ZauberTickMarke, useTickKontext } from '../play/Ticks';
 
@@ -126,6 +127,13 @@ export const CombatMagicTab: React.FC = () => {
   const WEAPONS_DATA = useMemo(() => ausruestung.filter((i): i is WeaponItem => i.type === 'weapon'), [ausruestung]);
   const ARMORS_DATA = useMemo(() => ausruestung.filter((i): i is ArmorItem => i.type === 'armor'), [ausruestung]);
   const schildstossRegel = useMemo(() => schildstoss(), []);
+  // Schildstoß: WGS wie mit der falschen Hand, außer mit den Meisterschaften aus dem Paket (wie im Angriffsdialog)
+  const schildstossWgs = useMemo(() => {
+    if (!schildstossRegel) return null;
+    const ids = katalog ? Object.values(regelIdsErmitteln(katalog, state).meisterschaften) : [];
+    const fh = schildstossRegel.falscheHand && !schildstossRegel.ohneFalscheHandMit.some((m) => ids.includes(m)) ? (sonderlagen(katalog).falscheHand?.wgs ?? 0) : 0;
+    return schildstossRegel.ticks + fh;
+  }, [schildstossRegel, katalog, state]);
   const SHIELDS_DATA = useMemo(() => ausruestung.filter((i): i is ShieldItem => i.type === 'shield'), [ausruestung]);
   const session = usePlaySession();
   // Waffenloser Angriff aus dem GRW-Paket (Schaden, WGS, Merkmale, Attribute; GRW S. 183)
@@ -634,7 +642,7 @@ export const CombatMagicTab: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="text-xs text-leise"><TickZeile titel="Angriff" testid={`ticks-${w.id}`} kosten={angriffsTicks((Number(w.wgs) || 7) + mindestFehl + fhWgs, isMeleeWeapon(skillName, w.category), tickKx, katalog, { skill: skillName, merkmale: w.attributes })} /></div>
+                    <div className="text-xs text-leise"><TickZeile titel="Angriff" testid={`ticks-${w.id}`} kosten={angriffsTicks((Number(w.wgs) || 7) + mindestFehl + fhWgs, isMeleeWeapon(skillName, w.category), tickKx, katalog, { skill: skillName, merkmale: w.attributes, nebenwaffe: !!w.falscheHand })} /></div>
 
                     {/* Primary Combat Action Buttons (Roll Attack & Roll Damage) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-rahmen">
@@ -836,7 +844,7 @@ export const CombatMagicTab: React.FC = () => {
                         {a.type === 'shield' && a.equipped && schildstossRegel && (
                           <Knopf eng art="sekundaer" className="mt-1.5 text-xs" data-testid={`schildstoss-${a.id}`} title={`Ungezielter Nahkampfangriff mit dem Schild (${schildstossRegel.quelle})`}
                             onClick={() => session.openSchildstoss(a.id)}>
-                            Schildstoß ({schildstossRegel.schaden}, {(() => { const h = handlungen(katalog).find((x) => x.gruppe === 'nahkampf' && x.ticks === schildstossRegel.ticks); return h ? handlungFuer(h, tickKx, tickregeln(katalog)).ticks : schildstossRegel.ticks; })()} Ticks)
+                            Schildstoß ({schildstossRegel.schaden}, {angriffsTicks(schildstossWgs ?? schildstossRegel.ticks, true, tickKx, katalog)?.gesamt ?? schildstossRegel.ticks} Ticks)
                           </Knopf>
                         )}
                       </div>

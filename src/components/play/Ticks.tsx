@@ -10,6 +10,9 @@ import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { zauberAnpassungen, zauberdauerAnpassen, zauberTypen } from '../../regelwerk/wirkungen';
 import { parseFocusCost } from '../../utils/magicRules';
 import { zauberEgRegeln } from '../../regelwerk/zauberEg';
+import { schildstoss } from '../../regelwerk/spieltisch';
+import { sonderlagen } from '../../regelwerk/kampflage';
+import { regelIdsErmitteln } from '../../regelwerk/ids';
 import type { Spell } from '../../types';
 
 /** Tick-Zuschlag, Benommen und Meisterschaften des aktiven Helden */
@@ -65,6 +68,9 @@ export const TickZeile: React.FC<{ kosten: TickKosten | null; testid?: string; t
       <Clock size={12} className="text-gold shrink-0" aria-hidden="true" />
       <span>{titel}: <strong className="text-schrift tabular-nums">{kosten.gesamt !== null ? `${kosten.gesamt} Ticks` : `${kosten.sonst} + ${kosten.schritte.map((s) => s.ticks).join(' + ')} Ticks`}</strong></span>
       {(kosten.schritte.length > 1 || kosten.schritte[0]?.teile.length > 1) && <span className="text-leise">({teile.join('; ')})</span>}
+      {kosten.varianten?.map((v) => (
+        <span key={v.text} className="basis-full text-leise pl-4" data-testid={testid ? `${testid}-variante` : undefined}>{v.text}: <strong className="text-schrift tabular-nums">{v.gesamt} Ticks</strong></span>
+      ))}
     </span>
   );
 };
@@ -73,8 +79,17 @@ export const TickZeile: React.FC<{ kosten: TickKosten | null; testid?: string; t
 export const HandlungenKarte: React.FC<{ kontext?: TickKontext }> = ({ kontext }) => {
   const eigen = useTickKontext();
   const kx = kontext ?? eigen;
+  const ctx = useContext(CharacterContext);
   const r = tickregeln();
   const l = handlungen();
+  // Schildstoß: WGS wie mit der falschen Hand, außer mit den Meisterschaften aus dem Paket (GRW S. 161)
+  const ss = schildstoss();
+  const ssAufschlag = useMemo(() => {
+    const k = aktiverKatalog();
+    if (!ss?.falscheHand || !k) return 0;
+    const ids = ctx?.state ? Object.values(regelIdsErmitteln(k, ctx.state).meisterschaften) : [];
+    return ss.ohneFalscheHandMit.some((m) => ids.includes(m)) ? 0 : (sonderlagen(k).falscheHand?.wgs ?? 0);
+  }, [ss, ctx?.state]);
   if (!r || !l.length) return null;
   const gruppen = [...new Set(l.map((h) => h.gruppenName))];
   return (
@@ -98,7 +113,9 @@ export const HandlungenKarte: React.FC<{ kontext?: TickKontext }> = ({ kontext }
                 <div className="font-bold text-schrift mb-1" title={zeilen[0].quelle}>{g}</div>
                 <ul className="space-y-0.5">
                   {zeilen.map((h) => {
-                    const f = handlungFuer(h, kx, r);
+                    const f0 = handlungFuer(h, kx, r);
+                    const istSchildstoss = !!ss && h.gruppe === 'nahkampf' && h.ticks === ss.ticks && ssAufschlag > 0 && f0.ticks !== null;
+                    const f = istSchildstoss ? { ...f0, ticks: f0.ticks! + ssAufschlag, text: `${f0.ticks! + ssAufschlag} Ticks`, teile: [...f0.teile, `falsche Hand ${ssAufschlag}`] } : f0;
                     return (
                       <li key={h.name} data-testid={`handlung-${h.name}`}>
                         <div className="flex justify-between gap-2">

@@ -86,7 +86,8 @@ const mitHeld = (zuschlag: number, kind: React.ReactNode) => (
 describe('Anzeige der Ticks', () => {
   it('Übersicht der Handlungen mit eingerechnetem Tick-Zuschlag', () => {
     render(<HandlungenKarte kontext={{ zuschlag: 2, benommen: 0, aenderungen: [] }} />);
-    expect(screen.getByTestId('handlung-Schildstoß').textContent).toContain('9 Ticks');
+    // Schildstoß: 7 Ticks + Tick-Zuschlag 2 + falsche Hand 2 (ohne Kampf mit zwei Waffen bzw. Starker Schildarm I, GRW S. 161; Stand 107)
+    expect(screen.getByTestId('handlung-Schildstoß').textContent).toContain('11 Ticks');
     expect(screen.getByTestId('handlung-Aktive Abwehr').textContent).toContain('3 Ticks');
     expect(screen.getByTestId('handlung-Laufen').textContent).toContain('5 Ticks');
     expect(screen.getByTestId('handlung-Nahkampfangriff').textContent).toContain('Waffengeschwindigkeit + 2');
