@@ -142,7 +142,7 @@ export const HandlungenKarte: React.FC<{ kontext?: TickKontext }> = ({ kontext }
                   const f = handlungFuer(h, kx, r);
                   return (
                     <li key={`${h.quelle}-${h.name}`} className="flex justify-between gap-2" data-testid={`meisterschaft-aktion-${h.name}`}>
-                      <span className="min-w-0">{h.name} <span className="text-leise">· {[h.art, h.quelle].filter(Boolean).join(', ')}</span></span>
+                      <span className="min-w-0">{h.name} <span className="text-leise">· {[h.art, h.quelle !== h.name ? h.quelle : ''].filter(Boolean).join(', ')}</span></span>
                       <span className="tabular-nums font-bold text-schrift shrink-0" title={f.teile.length ? [String(h.ticks), ...f.teile].join(' + ') : undefined}>{f.text}</span>
                     </li>
                   );

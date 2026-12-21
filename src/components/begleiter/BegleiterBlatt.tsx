@@ -9,6 +9,8 @@ import { useCharacter } from '../../context/CharacterContext';
 import type { Katalog } from '../../regelwerk/katalog';
 import type { Begleiter } from '../../types';
 import { mitWundabzug, zustandswerte } from '../../regelwerk/zustandswerte';
+import { angriffsTicks, zustandsTicks } from '../../regelwerk/tickkosten';
+import { TickZeile } from '../play/Ticks';
 import { weitereFelder } from '../../regelwerk/begleiter';
 import { Abschnittstitel, Karte, Knopf, Marke } from '../../fundament';
 import DiceIcon from '../ui/DiceIcon';
@@ -41,7 +43,7 @@ const Kachel: React.FC<{ kurz: string; children: React.ReactNode; title?: string
 );
 
 /** Waffenkarte: Werte als Kacheln, darunter Angriff und Schaden als Würfelknöpfe */
-const WaffenKarte: React.FC<{ x: Waffe; zw: ReturnType<typeof zustandswerte> | null; wundabzug: number; angriff: () => void; schaden: () => void }> = ({ x, zw, wundabzug, angriff, schaden }) => (
+const WaffenKarte: React.FC<{ x: Waffe; zw: ReturnType<typeof zustandswerte> | null; wundabzug: number; benommen: number; angriff: () => void; schaden: () => void }> = ({ x, zw, wundabzug, benommen, angriff, schaden }) => (
   <div className="bg-erhoeht rounded-karte border border-rahmen p-4 space-y-3" data-testid="begleiter-waffe">
     <div className="flex items-center gap-2 flex-wrap">
       <span className="font-bold text-base text-schrift">{x.name}</span>
@@ -54,6 +56,7 @@ const WaffenKarte: React.FC<{ x: Waffe; zw: ReturnType<typeof zustandswerte> | n
       {x.reichweite && x.reichweite !== '–' && <Kachel kurz="RW">{x.reichweite}</Kachel>}
       <Kachel kurz="INI"><ZWert name="INI" text={x.ini} zw={zw} /></Kachel>
     </div>
+    <div className="text-xs text-leise"><TickZeile titel="Angriff" testid="begleiter-waffe-ticks" kosten={angriffsTicks(Number(String(x.wgs).replace(/[^\d]/g, '')), !(x.reichweite && x.reichweite !== '–'), { zuschlag: 0, benommen, aenderungen: [] })} /></div>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-rahmen">
       <Knopf art="sekundaer" className="w-full" onClick={angriff} aria-label={`Angriff ${x.name} würfeln`}><DiceIcon size={15} />Angriff</Knopf>
       <Knopf className="w-full" onClick={schaden} aria-label={`Schaden ${x.name} würfeln`}><Dices size={15} aria-hidden />{x.schaden} Schaden</Knopf>
@@ -158,7 +161,7 @@ export const BegleiterBlatt: React.FC<{ k: Katalog; b: Begleiter; index: number;
             {(w?.waffen ?? []).length === 0 ? <p className="text-sm text-leise m-0">Keine Angriffe.</p> : (
               <div className="space-y-3">
                 {w!.waffen!.map((x, i) => (
-                  <WaffenKarte key={i} x={x} zw={zw} wundabzug={spiel.lage.wundabzug} angriff={() => spiel.aktionen.angriff(x)} schaden={() => spiel.aktionen.schaden(x)} />
+                  <WaffenKarte key={i} x={x} zw={zw} wundabzug={spiel.lage.wundabzug} benommen={zustandsTicks(spiel.zustand.zustaende ?? [])} angriff={() => spiel.aktionen.angriff(x)} schaden={() => spiel.aktionen.schaden(x)} />
                 ))}
               </div>
             )}

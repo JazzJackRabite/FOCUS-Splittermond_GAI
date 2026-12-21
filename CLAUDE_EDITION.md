@@ -2261,3 +2261,19 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
   - Tooltip der Geschwindigkeit nennt jetzt auch den Wundabzug.
 - Tests: `massentest.test.tsx` (14), `stand108.test.tsx` (4).
 
+## Stand 109 (21.12.2026): vierte Prüfrunde
+
+- Online bestätigt (Test-Held, danach gelöscht): Blitzreflexe ein zweites Mal wählbar, INI −3 → −6, ein drittes Mal
+  gesperrt („Bereits gewählt“); Sammeln 5 und Scharfe Zunge 10 Ticks im Spielen-Tab und in der Übersicht.
+- Massentests gegen die Tabellen des Pakets, alle richtig: Steigerungskosten (jeder Fertigkeitswert 1–15, jede
+  Attributsteigerung, Meisterschaft je Schwelle, Zauber je Grad, Sprache, Ressource, Stärke), Heldengrade (genau an der
+  Schwelle und einen EP darunter, Höchstwert der Fertigkeit, Widerstände und Splitterpunkte aufsummiert), Ruhephase
+  (KON × 2, WIL × 2, Erhöhte Lebens-/Fokusregeneration, Zusatzpunkte, bedingte nicht).
+- Gefunden und behoben:
+  - Begleiter mit Fernkampfwaffe (Reichweite im Wertekasten, z. B. Söldner mit leichter Armbrust, Orkspäher mit
+    Kurzbogen) wurden im Angriffsdialog als Nahkampf behandelt (Lücke suchen statt Zielen, keine Reichweite/Deckung,
+    Dauer als WGS statt Bereitmachen + Schuss).
+  - Begleiter-Waffenkarten zeigten nur die WGS; jetzt „Angriff: … Ticks“ wie beim Helden (mit Benommen des Begleiters).
+  - Übersicht „Aus deinen Meisterschaften“: Quelle nicht doppelt, wenn sie wie die Aktion heißt.
+- Tests: `stand109.test.tsx` (9), `stand109b.test.tsx` (2).
+

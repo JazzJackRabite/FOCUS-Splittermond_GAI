@@ -96,7 +96,9 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
   const aktionen: Aktionen = {
     probe: (name, wert) => setProbe({ name, wert }),
     angriff: w => setAngriff({
-      weapon: { name: w.name, damage: String(w.schaden).replace(/[−–]/g, '-'), wgs: zahl(w.wgs) || w.wgs, attributes: w.merkmale },
+      // Waffen mit Reichweite im Wertekasten sind Fernkampfwaffen (Zielen, Deckung, Reichweite, Ticks: Bereitmachen + Schuss)
+      weapon: { name: w.name, damage: String(w.schaden).replace(/[−–]/g, '-'), wgs: zahl(w.wgs) || w.wgs, attributes: w.merkmale,
+        ...(w.reichweite && w.reichweite !== '–' ? { category: 'Fernkampf', range: w.reichweite } : { category: 'Nahkampf' }) },
       skillName: `${angaben.name}: ${w.name}`, skillTotal: zahl(w.wert),
     }),
     schaden: w => {
