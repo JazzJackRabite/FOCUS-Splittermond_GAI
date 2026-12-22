@@ -1,8 +1,8 @@
 {
   "format": "fokus-ideen-v1",
-  "exportiert": "2026-11-22T16:15:33+01:00",
+  "exportiert": "2026-12-22T23:38:43+01:00",
   "quelle": "Ideen-Seite https://claude.ai/artifact/TSG9wGyzXasCUaGmNeTV2s (Sammlung ideen)",
-  "anzahl": 19,
+  "anzahl": 18,
   "ideen": [
     {
       "id": "idee-1",
@@ -10,10 +10,11 @@
       "titel": "Thema Schaden/Fokus umbauen (Splitterpunkte usw. berücksichtigen)",
       "bereich": "Charakterwerte & Regeln",
       "datum": "2026-11-06",
-      "umsetzung": "teilweise",
+      "umsetzung": "erledigt",
       "prio": "",
-      "stand": "Es gibt eigene Dialoge für „Schaden erleiden“ und „Heilen“; dort senkt 1 Splitterpunkt den Schaden um 5. Ein grundlegender Umbau von Schaden/Fokus steht noch aus.",
-      "notiz": false
+      "stand": "Geprüft 22.12.2026: Splitterpunkt, Resonanz und Mondgaben wirken in Schaden und Fokus. Rast, kanalisierter Schaden, Verwundet, Pausen und das Sterben kommen aus dem Paket. Offene Frage an dich: Fehlt am „Umbau“ noch etwas?",
+      "notiz": false,
+      "geaendert": "2026-12-22T22:15:00.000Z"
     },
     {
       "id": "idee-2",
@@ -21,10 +22,11 @@
       "titel": "Mondzeichen-Gabe des Helden und Splitterpunkte erweitern",
       "bereich": "Charakterwerte & Regeln",
       "datum": "2026-11-06",
-      "umsetzung": "teilweise",
+      "umsetzung": "erledigt",
       "prio": "",
-      "stand": "Splitterpunkte steigen mit dem Heldengrad und werden als Rauten angezeigt. Von den Mondzeichen wirkt bisher nur „Segen der Mondkraft“ (beim Rasten).",
-      "notiz": false
+      "stand": "Geprüft 22.12.2026: Alle zehn Mondzeichen-Gaben sind umgesetzt, auch verstärkt und geheim. Splitterpunkte steigen mit dem Heldengrad.",
+      "notiz": false,
+      "geaendert": "2026-12-22T22:15:00.000Z"
     },
     {
       "id": "idee-4",
@@ -34,8 +36,9 @@
       "datum": "2026-11-06",
       "umsetzung": "teilweise",
       "prio": "",
-      "stand": "Neuer Regelkasten (ErschaffungRegelwerk) im Charakter-Tab. Ob der Umfang reicht, musst du selbst beurteilen.",
-      "notiz": false
+      "stand": "Geprüft 22.12.2026: Regelkasten (ErschaffungRegelwerk) im Charakter-Tab. Ob der Umfang reicht, entscheidest du.",
+      "notiz": false,
+      "geaendert": "2026-12-22T22:15:00.000Z"
     },
     {
       "id": "idee-5",
@@ -54,10 +57,11 @@
       "titel": "Schnellleiste für Alchemika & Verbrauchsgegenstände",
       "bereich": "Ausrüstung & Handel",
       "datum": "2026-11-06",
-      "umsetzung": "offen",
+      "umsetzung": "teilweise",
       "prio": "",
-      "stand": "Im Inventar gibt es nur einen Filter für Alchemika. Einen Zauber-Schnellzugriff gibt es im Kampf-Tab, für Gegenstände nicht.",
-      "notiz": false
+      "stand": "Geprüft 22.12.2026: Heiltränke aus dem Gepäck stehen im Heildialog. Eine eigene Schnellleiste für Alchemika und Verbrauchsgegenstände fehlt.",
+      "notiz": false,
+      "geaendert": "2026-12-22T22:15:00.000Z"
     },
     {
       "id": "idee-7",
@@ -65,10 +69,11 @@
       "titel": "Automatischer Geldwechsler & Händler-Kaufmodus",
       "bereich": "Ausrüstung & Handel",
       "datum": "2026-11-06",
-      "umsetzung": "offen",
+      "umsetzung": "teilweise",
       "prio": "",
-      "stand": "Geldbeutel (Solare, Lunare, Telare) ist da, rechnet aber nicht automatisch um; kein Kaufmodus.",
-      "notiz": false
+      "stand": "Geprüft 22.12.2026: Kaufen mit automatischem Wechselgeld geht (Haken „Gegenstand kaufen“ im Hinzufügen-Dialog). Verkaufen fehlt.",
+      "notiz": false,
+      "geaendert": "2026-12-22T22:15:00.000Z"
     },
     {
       "id": "idee-8",
@@ -98,10 +103,11 @@
       "titel": "Splittermond-Ticksystem (evtl. als ganz eigenes Tool)",
       "bereich": "Kampf & Spielleitung",
       "datum": "2026-11-06",
-      "umsetzung": "offen",
+      "umsetzung": "erledigt",
       "prio": "",
-      "stand": "Waffengeschwindigkeit und Tick-Zuschlag werden angezeigt, eine Tickleiste gibt es nicht.",
-      "notiz": false
+      "stand": "Geprüft 22.12.2026: Jede Handlung zeigt ihre Tickkosten, dazu ein Initiativwurf. Die Tickleiste selbst führt nach deiner Entscheidung (Stand 105) die Spielleitung.",
+      "notiz": false,
+      "geaendert": "2026-12-22T22:15:00.000Z"
     },
     {
       "id": "idee-11",
@@ -120,10 +126,11 @@
       "titel": "Zauberschwierigkeiten und -auswirkungen überprüfen (Heilung funktioniert nicht)",
       "bereich": "Fehler & Regelprüfung",
       "datum": "2026-11-06",
-      "umsetzung": "testen",
+      "umsetzung": "erledigt",
       "prio": "",
-      "stand": "Seit 10.11. kommen Heilwerte aus den Regelpaketen (Selbstheilung, Leichte Heilung, Heilung, Wiederherstellung), dazu Erfrischung und Giftbann. Bitte im Spiel ausprobieren.",
-      "notiz": false
+      "stand": "Geprüft 22.12.2026: Selbstheilung verstärkt gewirkt, 6 LP geheilt, Fokus richtig abgezogen. Heilwerte kommen aus den Regelpaketen.",
+      "notiz": false,
+      "geaendert": "2026-12-22T22:15:00.000Z"
     },
     {
       "id": "idee-13",
@@ -131,10 +138,11 @@
       "titel": "Patzerauswirkungen umsetzen!!!",
       "bereich": "Fehler & Regelprüfung",
       "datum": "2026-11-07",
-      "umsetzung": "teilweise",
+      "umsetzung": "erledigt",
       "prio": "hoch",
-      "stand": "Patzer werden jetzt einheitlich korrekt erkannt (Augensumme ≤ 3) und angezeigt – Folgen hat ein Patzer aber noch keine.",
-      "notiz": false
+      "stand": "Geprüft 22.12.2026: Patzer werden erkannt, ihre Folgen gewürfelt und angewendet.",
+      "notiz": false,
+      "geaendert": "2026-12-22T22:15:00.000Z"
     },
     {
       "id": "idee-14",
@@ -142,10 +150,11 @@
       "titel": "Waffenmerkmale wie „Scharf 2“ werden nicht berücksichtigt",
       "bereich": "Fehler & Regelprüfung",
       "datum": "2026-11-07",
-      "umsetzung": "offen",
+      "umsetzung": "erledigt",
       "prio": "",
-      "stand": "Merkmale werden nur angezeigt; der Schadenswurf ignoriert sie weiterhin.",
-      "notiz": false
+      "stand": "Geprüft 22.12.2026: Waffenmerkmale wirken im Schadenswurf (Scharf, Kritisch, Exakt, Durchdringung u. a.), Defensiv in der Aktiven Abwehr.",
+      "notiz": false,
+      "geaendert": "2026-12-22T22:15:00.000Z"
     },
     {
       "id": "idee-15",
@@ -153,10 +162,11 @@
       "titel": "Splittergaben regelkonform umsetzen",
       "bereich": "Fehler & Regelprüfung",
       "datum": "2026-11-10",
-      "umsetzung": "teilweise",
+      "umsetzung": "erledigt",
       "prio": "",
-      "stand": "Bei normalen Proben geht +3 nur einmal pro Wurf, „Schaden −5“ gibt es. Beim Angriff und Zaubern lässt sich +3 noch mehrfach drücken. Verteidigung +3 und Resonanz fehlen.",
-      "notiz": true
+      "stand": "Geprüft 22.12.2026: +3 nur einmal je Wurf, auch bei Angriff und Zauber. Widerstand und Resonanz sind vorhanden.",
+      "notiz": true,
+      "geaendert": "2026-12-22T22:15:00.000Z"
     },
     {
       "id": "imwddgrx5n8hj",
@@ -164,12 +174,12 @@
       "titel": "Kampfpositionen umsetzen",
       "bereich": "Kampf & Spielleitung",
       "datum": "2026-11-12",
-      "umsetzung": "offen",
+      "umsetzung": "erledigt",
       "prio": "hoch",
-      "stand": "https://splitterwiki.de/wiki/Kampfposition#Boni_und_Mali_von_Kampfpositionen",
+      "stand": "Geprüft 22.12.2026: Tabelle S. 170 vollständig umgesetzt, im Angriffsdialog mit eigener Position und der des Ziels. Quelle: https://splitterwiki.de/wiki/Kampfposition#Boni_und_Mali_von_Kampfpositionen",
       "notiz": false,
       "erstellt": "2026-11-12T09:55:22.841Z",
-      "geaendert": "2026-11-12T09:55:22.842Z"
+      "geaendert": "2026-12-22T22:15:00.000Z"
     },
     {
       "id": "idee-17",
@@ -177,12 +187,12 @@
       "titel": "Handy-Durchgang durch Charakter, Kampf & Magie, Inventar und Erschaffung",
       "bereich": "Fehler & Regelprüfung",
       "datum": "2026-11-22",
-      "umsetzung": "offen",
+      "umsetzung": "teilweise",
       "prio": "hoch",
-      "stand": "Begleiter-Tab und Kopfzeile sind bei 320–1280 px geprüft (Stand 37, 38). Die übrigen Tabs noch nicht; beim Begleiter-Tab fanden sich dabei fünf kleine Fehler (Umbrüche, Abstände, Tabellenköpfe).",
+      "stand": "Stand 114 (22.12.2026): Die drei Fundstellen sind behoben (Protokoll-Knöpfe, „Schwäche ausgespielt“, Minus-Knöpfe im Inventar), dazu Würfelprotokoll, Rüstungskarte im Kampf-Tab und Relikt-Bausteine. Gemessen bei 320, 360 und 390 px mit drei Archetypen in Charakter, Spielen, Kampf & Magie und Inventar: nichts ragt mehr aus dem Bild. Offen: Dialoge und Erschaffung noch nicht durchgehend geprüft.",
       "notiz": false,
       "erstellt": "2026-11-22T14:56:00.000Z",
-      "geaendert": "2026-11-22T14:56:00.000Z"
+      "geaendert": "2026-12-22T22:50:00.000Z"
     },
     {
       "id": "idee-18",
@@ -190,25 +200,12 @@
       "titel": "PDF-Export vervollständigen: Relikte und situative Boni",
       "bereich": "Kampagne & Verwaltung",
       "datum": "2026-11-22",
-      "umsetzung": "offen",
+      "umsetzung": "testen",
       "prio": "hoch",
-      "stand": "Das PDF enthält seit Stand 37 die Begleiter. Es fehlen die Relikte (Bausteine, geänderte Werte, Chronik, Härte) und die situativen Boni aus Stärken und Meisterschaften (z. B. „+2 gegen Typus …“).",
+      "stand": "Stand 114 (22.12.2026): Fertigkeitswerte jetzt mit dauerhaften Boni wie in der App; Kampffertigkeiten ohne falschen Wert. Neu im PDF: Waffen mit Angriffswert, Rüstung und Schild, Wirkungen und situative Boni (dauerhaft, in Lagen, bei Manövern), Ausrüstung, Traglast, Geld, Relikte mit Bausteinen, geänderten Werten, Härte, Chronik und Beseelung. Bitte einmal mit einem eigenen Helden exportieren und ansehen.",
       "notiz": false,
       "erstellt": "2026-11-22T14:56:00.000Z",
-      "geaendert": "2026-11-22T14:56:00.000Z"
-    },
-    {
-      "id": "idee-19",
-      "n": 19,
-      "titel": "Gesamtprüfung mit einem echten Helden",
-      "bereich": "Fehler & Regelprüfung",
-      "datum": "2026-11-22",
-      "umsetzung": "offen",
-      "prio": "hoch",
-      "stand": "Einmal komplett durchspielen: erschaffen, steigern, Relikt bauen, Begleiter anlegen, kämpfen, rasten, PDF exportieren – um Brüche zwischen den Tabs zu finden. Bisher wurden die Teile meist einzeln getestet.",
-      "notiz": false,
-      "erstellt": "2026-11-22T14:56:00.000Z",
-      "geaendert": "2026-11-22T14:56:00.000Z"
+      "geaendert": "2026-12-22T22:50:00.000Z"
     },
     {
       "id": "idee-20",
@@ -237,6 +234,20 @@
       "notiz": false,
       "geaendert": "2026-11-12T14:25:36.205Z",
       "geloescht": "2026-11-12T14:25:36.205Z"
+    },
+    {
+      "id": "idee-19",
+      "n": 19,
+      "titel": "Gesamtprüfung mit einem echten Helden",
+      "bereich": "Fehler & Regelprüfung",
+      "datum": "2026-11-22",
+      "umsetzung": "offen",
+      "prio": "hoch",
+      "stand": "Einmal komplett durchspielen: erschaffen, steigern, Relikt bauen, Begleiter anlegen, kämpfen, rasten, PDF exportieren – um Brüche zwischen den Tabs zu finden. Bisher wurden die Teile meist einzeln getestet.",
+      "notiz": false,
+      "erstellt": "2026-11-22T14:56:00.000Z",
+      "geaendert": "2026-12-22T16:59:31.694Z",
+      "geloescht": "2026-12-22T16:59:31.694Z"
     }
   ]
 }
