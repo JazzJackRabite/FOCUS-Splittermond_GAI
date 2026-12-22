@@ -34,13 +34,14 @@ function isArray(v: unknown): v is unknown[] {
   return Array.isArray(v);
 }
 
-function validateAttrMap(v: unknown): AttrMap | undefined {
+/** `ersatz`: Wert für fehlende oder ungültige Angaben (Grundwert 1, Steigerungen 0) */
+function validateAttrMap(v: unknown, ersatz: number): AttrMap | undefined {
   if (!isRecord(v)) return undefined;
   const keys: (keyof AttrMap)[] = ['AUS', 'BEW', 'INT', 'KON', 'MYS', 'STA', 'VER', 'WIL'];
   const result: Partial<AttrMap> = {};
   for (const k of keys) {
     const val = v[k];
-    result[k] = isNumber(val) ? Math.round(val) : 1;
+    result[k] = isNumber(val) ? Math.round(val) : ersatz;
   }
   return result as AttrMap;
 }
@@ -76,26 +77,23 @@ function validateItemEntry(v: unknown): ItemEntry | null {
   };
 }
 
-function validateItemEntries(v: unknown): ItemEntry[] | undefined {
-  if (!isArray(v)) return undefined;
-  if (v.length === 0) return [];
-  const result: ItemEntry[] = [];
-  for (const item of v) {
-    const entry = validateItemEntry(item);
-    if (!entry) {
-      // If any entry in the list is corrupted/invalid, reject the list to avoid silent data loss
-      return undefined;
-    }
-    result.push(entry);
-  }
+/**
+ * Liste prüfen: ungültige Einträge werden übersprungen und in `uebersprungen` genannt, die übrigen bleiben.
+ * (Ein Import ersetzt den ganzen Charakter; die Liste ganz zu verwerfen, hieße alle Einträge zu verlieren.)
+ */
+function gueltigeEintraege<T>(v: unknown, pruefe: (x: unknown) => T | null, bereich: string, uebersprungen: string[]): T[] | undefined {
+  if (!isArray(v)) { uebersprungen.push(`${bereich}: ganze Liste unlesbar`); return undefined; }
+  const result = v.map(pruefe).filter((x): x is T => x !== null);
+  const fehlt = v.length - result.length;
+  if (fehlt) uebersprungen.push(`${bereich}: ${fehlt} ${fehlt === 1 ? 'Eintrag' : 'Einträge'}`);
   return result;
 }
 
 function validateMastery(v: unknown): Mastery | null {
   if (!isRecord(v)) return null;
-  if (!isString(v.id) || !isString(v.name)) return null;
+  if (!isString(v.name)) return null;
   return {
-    id: v.id,
+    id: isString(v.id) && v.id ? v.id : generateId(),
     name: v.name,
     tier: isNumber(v.tier) ? v.tier : 1,
     cost: isNumber(v.cost) ? v.cost : 0,
@@ -109,22 +107,6 @@ function validateMastery(v: unknown): Mastery | null {
     ...(isString(v.schwerpunkt) ? { schwerpunkt: v.schwerpunkt } : {}),
     ...(isString(v.regelId) ? { regelId: v.regelId } : {}),
   };
-}
-
-function validateMasteries(v: unknown): Record<string, Mastery[]> | undefined {
-  if (!isRecord(v)) return undefined;
-  const result: Record<string, Mastery[]> = {};
-  for (const [skill, arr] of Object.entries(v)) {
-    if (!isString(skill) || !isArray(arr)) return undefined;
-    const validatedList: Mastery[] = [];
-    for (const item of arr) {
-      const m = validateMastery(item);
-      if (!m) return undefined;
-      validatedList.push(m);
-    }
-    result[skill] = validatedList;
-  }
-  return result;
 }
 
 function validateSpell(v: unknown): Spell | null {
@@ -151,18 +133,6 @@ function validateSpell(v: unknown): Spell | null {
   };
 }
 
-function validateSpells(v: unknown): Spell[] | undefined {
-  if (!isArray(v)) return undefined;
-  if (v.length === 0) return [];
-  const result: Spell[] = [];
-  for (const item of v) {
-    const s = validateSpell(item);
-    if (!s) return undefined;
-    result.push(s);
-  }
-  return result;
-}
-
 const VALID_LOG_CATEGORIES: AdvancementLogEntry['category'][] = [
   'xp', 'attr', 'skill', 'mastery', 'spell', 'strength', 'resource', 'language', 'weakness', 'note'
 ];
@@ -181,18 +151,6 @@ function validateAdvancementLogEntry(v: unknown): AdvancementLogEntry | null {
     detail: isString(v.detail) ? v.detail : undefined,
     xpDelta: isNumber(v.xpDelta) ? v.xpDelta : undefined,
   };
-}
-
-function validateAdvancementLog(v: unknown): AdvancementLogEntry[] | undefined {
-  if (!isArray(v)) return undefined;
-  if (v.length === 0) return [];
-  const result: AdvancementLogEntry[] = [];
-  for (const item of v) {
-    const entry = validateAdvancementLogEntry(item);
-    if (!entry) return undefined;
-    result.push(entry);
-  }
-  return result;
 }
 
 /**
@@ -440,19 +398,6 @@ function validateInventoryItem(v: unknown): InventoryItem | null {
   };
 }
 
-function validateInventory(v: unknown): InventoryItem[] | undefined {
-  if (!isArray(v)) return undefined;
-  if (v.length === 0) return [];
-  const result: InventoryItem[] = [];
-  for (const item of v) {
-    const it = validateInventoryItem(item);
-    if (it) {
-      result.push(it);
-    }
-  }
-  return result;
-}
-
 function validateMoney(v: unknown): Money | undefined {
   if (!isRecord(v)) return undefined;
   const parseCoin = (val: unknown): number => {
@@ -489,9 +434,10 @@ function reliktBeseelung(v: Record<string, unknown>): ReliktBeseelung {
 /**
  * Validates an unknown JSON import and returns a Partial<CharacterState>.
  * Invalid fields are filtered out rather than blindly accepted.
+ * `uebersprungen` nennt danach, was nicht übernommen werden konnte (für die Meldung an den Nutzer).
  * Throws if the data is completely invalid (missing all identifying fields).
  */
-export function validateCharacterImport(data: unknown): Partial<CharacterState> {
+export function validateCharacterImport(data: unknown, uebersprungen: string[] = []): Partial<CharacterState> {
   if (!isRecord(data)) {
     throw new Error('Importdaten sind kein gültiges Objekt.');
   }
@@ -514,14 +460,14 @@ export function validateCharacterImport(data: unknown): Partial<CharacterState> 
   if (isString(data.moonSign)) result.moonSign = data.moonSign;
   if (isString(data.homeRegion)) result.homeRegion = data.homeRegion;
 
-  const attrBase = validateAttrMap(data.attrBase);
+  const attrBase = validateAttrMap(data.attrBase, 1);
   if (attrBase) result.attrBase = attrBase;
 
   if (isArray(data.raceBonusAttrs) && data.raceBonusAttrs.every(isString)) {
     result.raceBonusAttrs = data.raceBonusAttrs as string[];
   }
 
-  const attrIncrements = validateAttrMap(data.attrIncrements);
+  const attrIncrements = validateAttrMap(data.attrIncrements, 0);
   if (attrIncrements) result.attrIncrements = attrIncrements;
 
   const skillsBase = validateNumberRecord(data.skillsBase);
@@ -531,32 +477,23 @@ export function validateCharacterImport(data: unknown): Partial<CharacterState> 
   if (skillsXp) result.skillsXp = skillsXp;
 
   if (data.masteries !== undefined) {
-    const masteries = validateMasteries(data.masteries);
-    if (masteries !== undefined) result.masteries = masteries;
+    if (isRecord(data.masteries)) {
+      result.masteries = Object.fromEntries(Object.entries(data.masteries)
+        .map(([skill, arr]) => [skill, gueltigeEintraege(arr, validateMastery, `Meisterschaften (${skill})`, uebersprungen) ?? []]));
+    } else uebersprungen.push('Meisterschaften: ganze Liste unlesbar');
   }
-  if (data.strengthsList !== undefined) {
-    const strengthsList = validateItemEntries(data.strengthsList);
-    if (strengthsList !== undefined) result.strengthsList = strengthsList;
-  }
-  if (data.resourcesList !== undefined) {
-    const resourcesList = validateItemEntries(data.resourcesList);
-    if (resourcesList !== undefined) result.resourcesList = resourcesList;
-  }
-  if (data.weaknessesList !== undefined) {
-    const weaknessesList = validateItemEntries(data.weaknessesList);
-    if (weaknessesList !== undefined) result.weaknessesList = weaknessesList;
-  }
-  if (data.languagesList !== undefined) {
-    const languagesList = validateItemEntries(data.languagesList);
-    if (languagesList !== undefined) result.languagesList = languagesList;
+  for (const [feld, bereich] of [['strengthsList', 'Stärken'], ['resourcesList', 'Ressourcen'], ['weaknessesList', 'Schwächen'], ['languagesList', 'Sprachen']] as const) {
+    if (data[feld] === undefined) continue;
+    const liste = gueltigeEintraege(data[feld], validateItemEntry, bereich, uebersprungen);
+    if (liste) result[feld] = liste;
   }
   if (data.spellsList !== undefined) {
-    const spellsList = validateSpells(data.spellsList);
-    if (spellsList !== undefined) result.spellsList = spellsList;
+    const spellsList = gueltigeEintraege(data.spellsList, validateSpell, 'Zauber', uebersprungen);
+    if (spellsList) result.spellsList = spellsList;
   }
   if (data.advancementLog !== undefined) {
-    const advancementLog = validateAdvancementLog(data.advancementLog);
-    if (advancementLog !== undefined) result.advancementLog = advancementLog;
+    const advancementLog = gueltigeEintraege(data.advancementLog, validateAdvancementLogEntry, 'Steigerungsprotokoll', uebersprungen);
+    if (advancementLog) result.advancementLog = advancementLog;
   }
 
   const playState = validatePlayState(data.playState);
@@ -565,7 +502,7 @@ export function validateCharacterImport(data: unknown): Partial<CharacterState> 
   // Support inventory and common German / English aliases
   const rawInventory = data.inventory ?? data.inventar ?? data.items ?? data.equipment ?? data.ausruestung;
   if (rawInventory !== undefined) {
-    const inventory = validateInventory(rawInventory);
+    const inventory = gueltigeEintraege(rawInventory, validateInventoryItem, 'Inventar', uebersprungen);
     if (inventory !== undefined) result.inventory = inventory;
   }
 
@@ -645,6 +582,7 @@ export function validateCharacterImport(data: unknown): Partial<CharacterState> 
         ...(x.kulturWahl && typeof x.kulturWahl === 'object' && !Array.isArray(x.kulturWahl) ? { kulturWahl: kulturWahl(x.kulturWahl as Record<string, unknown>) } : {}),
       }));
     if (b.length) result.begleiter = b;
+    if (b.length < data.begleiter.length) uebersprungen.push(`Begleiter: ${data.begleiter.length - b.length}`);
   }
   if (Array.isArray(data.relikte)) {
     const r = (data.relikte as unknown[]).filter((x): x is Record<string, unknown> => !!x && typeof x === 'object'
@@ -662,6 +600,7 @@ export function validateCharacterImport(data: unknown): Partial<CharacterState> 
         ...(isRecord(x.beseelung) && isString(x.beseelung.domaene) ? { beseelung: reliktBeseelung(x.beseelung) } : {}),
       }));
     if (r.length) result.relikte = r;
+    if (r.length < data.relikte.length) uebersprungen.push(`Relikte: ${data.relikte.length - r.length}`);
   }
 
   // Regel-IDs (Claude-Edition): nur Zuordnungen Text → Text übernehmen

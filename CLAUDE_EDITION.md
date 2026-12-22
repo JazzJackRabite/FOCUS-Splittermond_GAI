@@ -2326,3 +2326,18 @@ Anlass: Code-Review von Stand 110. Sechs Fehler, durch die Angaben eines Charakt
 - **Charakter löschen** fragt nach.
 - Offen: Was vor diesem Stand schon verloren ging, lässt sich nicht wiederherstellen.
 - Tests: `charakterdatenSicher.test.tsx` (9).
+
+## Stand 112 (22.12.2026): Fehlerfälle beim Speichern, Laden, Importieren und Exportieren
+
+Fortsetzung von Stand 111 (Fehler 7 bis 11 des Code-Reviews):
+
+- **Voller Browserspeicher:** Anlegen, Importieren, Duplizieren und Archetypen melden nur noch Erfolg, wenn wirklich
+  gespeichert wurde. Sonst bleibt der bisherige Charakter aktiv, und es entsteht kein halbes Profil.
+- **Import mit ungültigen Einträgen:** Nur diese Einträge fallen weg, die übrige Liste bleibt; die Meldung nennt, was fehlt.
+  Vorher ging die ganze Liste ohne Hinweis verloren. (Alte Regel „Liste ganz verwerfen“ entfällt: Ein Import ersetzt immer
+  den ganzen Charakter.) Meisterschaften ohne ID bekommen eine neue; fehlende Attributsteigerungen zählen 0 statt 1.
+- **Unlesbare Speicherdaten** bleiben unverändert liegen, der neue Held bekommt ein eigenes Profil. „Meine Charaktere“ nennt
+  den betroffenen Charakter und bietet „Rohdaten herunterladen“ an.
+- **Fehlerseite:** dazu „Rohdaten herunterladen“ und „Mit neuem Charakter starten“ (löscht nichts).
+- **Export:** ohne Rückgängig-Verlauf; das Mondzeichen bleibt auch mit „Nur gewöhnliche Sterbliche“ in der Datei.
+- Tests: `charakterdatenFehlerfaelle.test.tsx` (8), `importValidation.test.ts` angepasst und ergänzt.

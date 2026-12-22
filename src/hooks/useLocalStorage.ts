@@ -32,11 +32,13 @@ export function getProfilesList(): CharacterProfileMeta[] {
 /**
  * Saves profiles list index to localStorage.
  */
-export function saveProfilesList(list: CharacterProfileMeta[]): void {
+export function saveProfilesList(list: CharacterProfileMeta[]): boolean {
   try {
     localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(list));
+    return true;
   } catch (err) {
     toast.error('Speicherfehler: Der lokale Browserspeicher ist nicht beschreibbar.', { id: 'storage_err' });
+    return false;
   }
 }
 
@@ -99,8 +101,9 @@ function getStorageKeyForProfile(profileId: string = getActiveProfileId()): stri
 
 /**
  * Saves the full character state object to localStorage for active or specified profile.
+ * false: nicht (vollständig) gespeichert; der Nutzer hat dann schon eine Fehlermeldung.
  */
-export function saveToLocalStorage(state: Record<string, unknown>, profileId?: string): void {
+export function saveToLocalStorage(state: Record<string, unknown>, profileId?: string): boolean {
   try {
     const activeId = profileId ?? getActiveProfileId();
     const key = getStorageKeyForProfile(activeId);
@@ -127,10 +130,34 @@ export function saveToLocalStorage(state: Record<string, unknown>, profileId?: s
         updatedAt: Date.now(),
       });
     }
-    saveProfilesList(list);
+    return saveProfilesList(list);
   } catch (err) {
     toast.error('Speicherfehler: Der Charakter konnte nicht im Browserspeicher gesichert werden (Speicher voll oder blockiert).', { id: 'storage_save_err' });
+    return false;
   }
+}
+
+/** Legt einen neuen Charakter an; bei Misserfolg bleibt nichts Halbes zurück */
+export function neuesProfilSpeichern(state: Record<string, unknown>, id: string): boolean {
+  if (saveToLocalStorage(state, id)) return true;
+  try { localStorage.removeItem(getStorageKeyForProfile(id)); } catch { /* ignore */ }
+  return false;
+}
+
+/** Gibt es unter dieser ID gespeicherte Daten, die sich nicht lesen lassen? */
+export function istUnlesbar(profileId: string = getActiveProfileId()): boolean {
+  try {
+    return !!localStorage.getItem(getStorageKeyForProfile(profileId)) && loadFromLocalStorage(profileId) === null;
+  } catch {
+    return false;
+  }
+}
+
+/** Alles, was der Editor im Browserspeicher abgelegt hat, unverändert als Text (zum Herunterladen, wenn nichts anderes mehr geht) */
+export function rohdaten(): string {
+  const alles: Record<string, string | null> = {};
+  for (const k of Object.keys(localStorage)) if (k.startsWith('splittermond_')) alles[k] = localStorage.getItem(k);
+  return JSON.stringify(alles, null, 2);
 }
 
 function fixV93AttrIncrements(data: Record<string, unknown>): Record<string, unknown> {
@@ -151,7 +178,10 @@ export function loadFromLocalStorage(profileId?: string): Record<string, unknown
     const activeId = profileId ?? getActiveProfileId();
     const key = getStorageKeyForProfile(activeId);
     const current = localStorage.getItem(key);
-    if (current) return JSON.parse(current) as Record<string, unknown>;
+    if (current) {
+      const x: unknown = JSON.parse(current);
+      return x && typeof x === 'object' && !Array.isArray(x) ? x as Record<string, unknown> : null;
+    }
 
     if (activeId === 'default') {
       // Migrate from legacy keys

@@ -6,7 +6,9 @@ import {
   getActiveProfileId,
   setActiveProfileId,
   deleteProfile,
-  saveToLocalStorage,
+  neuesProfilSpeichern,
+  istUnlesbar,
+  rohdaten,
   loadFromLocalStorage,
   type CharacterProfileMeta,
 } from '../../hooks/useLocalStorage';
@@ -18,6 +20,7 @@ import { validateCharacterImport } from '../../utils/importValidation';
 import { referenceCharacterResources } from '../../utils/gameResourceManager';
 import type { CharacterState } from '../../types';
 import { toast } from 'react-hot-toast';
+import { herunterladen } from '../../utils/herunterladen';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 interface ProfileModalProps {
@@ -38,7 +41,15 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
   const [activeId, setActiveId] = useState<string>(() => getActiveProfileId());
   const [tab, setTab] = useState<'profiles' | 'presets'>('profiles');
 
+  /** gespeicherter Charakter; unlesbar: melden, statt still den Grundzustand zu nehmen */
+  const lesen = (id: string) => {
+    const daten = loadFromLocalStorage(id);
+    if (!daten) toast.error('Dieser Charakter lässt sich nicht lesen. Es wurde nichts geändert.');
+    return daten;
+  };
+
   const handleSwitchProfile = (id: string) => {
+    if (id !== activeId && !lesen(id)) return;
     setActiveProfileId(id);
     setActiveId(id);
     onSelectProfile(id);
@@ -49,7 +60,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
   const handleCreateNewProfile = () => {
     const newId = `char_${generateId()}`;
     const newState = { ...DEFAULT_STATE, name: 'Neuer Heldencharakter' };
-    saveToLocalStorage(newState as unknown as Record<string, unknown>, newId);
+    if (!neuesProfilSpeichern(newState as unknown as Record<string, unknown>, newId)) return;
     setActiveProfileId(newId);
     toast.success('Neuer Charakter erstellt!');
     onSelectProfile(newId);
@@ -67,7 +78,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
     reader.onload = (ev) => {
       try {
         const raw = JSON.parse((ev.target?.result as string) || '{}');
-        const validated = validateCharacterImport(raw);
+        const uebersprungen: string[] = [];
+        const validated = validateCharacterImport(raw, uebersprungen);
         const newId = `char_${generateId()}`;
         const rawState: Partial<CharacterState> = {
           ...DEFAULT_STATE,
@@ -82,13 +94,17 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
           advancementLog: validated.advancementLog ?? [],
         };
         const completeState = referenceCharacterResources(rawState);
-        saveToLocalStorage(completeState as unknown as Record<string, unknown>, newId);
+        if (!neuesProfilSpeichern(completeState as unknown as Record<string, unknown>, newId)) return;
         setActiveProfileId(newId);
         setActiveId(newId);
         const updated = getProfilesList();
         setProfiles(updated);
         onSelectProfile(newId);
-        toast.success(`Charakter "${completeState.name || 'Neuer Held'}" importiert!`);
+        if (uebersprungen.length) {
+          toast.error(`Charakter „${completeState.name || 'Neuer Held'}“ importiert, aber nicht vollständig. Nicht übernommen: ${uebersprungen.join('; ')}. Bewahre die Datei auf.`, { duration: 15000 });
+        } else {
+          toast.success(`Charakter "${completeState.name || 'Neuer Held'}" importiert!`);
+        }
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Fehler beim Lesen der Datei.');
       }
@@ -99,19 +115,17 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
 
   const handleExportProfile = (id: string, name: string) => {
     // If exporting the active profile, always prioritize in-memory state directly to avoid any latency
-    const sourceData = (id === activeId && currentState) ? currentState : (loadFromLocalStorage(id) || DEFAULT_STATE);
-    const blob = new Blob([JSON.stringify(mitRegelIds(sourceData as Partial<CharacterState>), null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${(name || 'Held').replace(/[^a-z0-9_-]/gi, '_')}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const sourceData = (id === activeId && currentState) ? currentState : lesen(id);
+    if (!sourceData) return;
+    // der Rückgängig-Verlauf gehört nicht in die Datei
+    const { advancementHistory: _verlauf, ...daten } = sourceData as Partial<CharacterState>;
+    herunterladen(`${(name || 'Held').replace(/[^a-z0-9_-]/gi, '_')}.json`, JSON.stringify(mitRegelIds(daten), null, 2));
     toast.success(`Charakter "${name}" exportiert!`);
   };
 
   const handleGenerateProfilePDF = async (id: string) => {
-    const sourceData = loadFromLocalStorage(id) || DEFAULT_STATE;
+    const sourceData = lesen(id);
+    if (!sourceData) return;
     try {
       const { generatePdfForState } = await import('../export/PdfExport');
       await generatePdfForState(sourceData as unknown as CharacterState);
@@ -133,7 +147,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
       creationFinalized: true,
       mode: 'play' as const,
     });
-    saveToLocalStorage(newState as unknown as Record<string, unknown>, newId);
+    if (!neuesProfilSpeichern(newState as unknown as Record<string, unknown>, newId)) return;
     setActiveProfileId(newId);
     toast.success(`Archetyp "${preset.name}" geladen! Charaktererschaffung ist abgeschlossen.`);
     onSelectProfile(newId);
@@ -141,13 +155,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
   };
 
   const handleDuplicateProfile = (id: string) => {
-    const sourceData = loadFromLocalStorage(id) || DEFAULT_STATE;
+    const sourceData = lesen(id);
+    if (!sourceData) return;
     const newId = `char_${generateId()}`;
     const duplicated = {
       ...sourceData,
       name: `${(sourceData.name as string) || 'Held'} (Kopie)`,
     };
-    saveToLocalStorage(duplicated, newId);
+    if (!neuesProfilSpeichern(duplicated, newId)) return;
     const updated = getProfilesList();
     setProfiles(updated);
     toast.success('Profil dupliziert!');
@@ -161,11 +176,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
       toast.error('Das letzte Profil kann nicht gelöscht werden!');
       return;
     }
+    // nach dem Löschen des aktiven Charakters geht es mit dem ersten lesbaren weiter
+    const nextId = profiles.find((p) => p.id !== id && loadFromLocalStorage(p.id))?.id;
+    if (activeId === id && !nextId) {
+      toast.error('Kein anderer Charakter lässt sich lesen. Lege zuerst einen neuen an.');
+      return;
+    }
     deleteProfile(id);
     const updated = getProfilesList();
     setProfiles(updated);
-    if (activeId === id) {
-      const nextId = updated[0]?.id || 'default';
+    if (activeId === id && nextId) {
       setActiveProfileId(nextId);
       setActiveId(nextId);
       onSelectProfile(nextId);
@@ -222,6 +242,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
                   </Knopf>
                 </div>
               </div>
+
+              {profiles.some((p) => istUnlesbar(p.id)) && (
+                <div role="alert" className="p-3 rounded-knopf border border-schaden bg-schaden-grund text-schrift text-xs flex flex-wrap items-center gap-3">
+                  <p className="flex-1 min-w-[200px]">Nicht lesbar: {profiles.filter((p) => istUnlesbar(p.id)).map((p) => p.name).join(', ')}. Die Daten liegen unverändert im Browser und lassen sich herunterladen.</p>
+                  <Knopf onClick={() => herunterladen('FOCUS_Rohdaten.json', rohdaten())}><Download size={16} /> Rohdaten herunterladen</Knopf>
+                </div>
+              )}
 
               <div className="space-y-2">
                 {profiles.map((p) => {

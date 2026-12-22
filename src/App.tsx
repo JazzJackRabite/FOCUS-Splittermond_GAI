@@ -280,7 +280,7 @@ const App: React.FC = () => {
           {/* Profile Modal */}
           {showProfileModal && (
             <ProfileModal
-              currentState={state}
+              currentState={gespeichert}
               onClose={() => setShowProfileModal(false)}
               onSelectProfile={(profileId) => {
                 const loaded = loadFromLocalStorage(profileId);

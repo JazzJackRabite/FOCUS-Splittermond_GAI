@@ -145,9 +145,8 @@ describe('validateCharacterImport (Data Integrity & Robustness)', () => {
     expect(parsed.advancementLog).toBeUndefined();
   });
 
-  it('rejects corrupted list contents so existing state is not overwritten (Fix P1)', () => {
-    // If incoming JSON has a corrupted list entry, it should reject the list (returning undefined)
-    // rather than returning a truncated or empty list that silently clears data.
+  it('skips corrupted list entries, keeps the valid ones and reports what is missing', () => {
+    // Ein Import ersetzt den ganzen Charakter: Die Liste ganz zu verwerfen, verlöre alle Einträge (Stand 112).
     const corruptData = {
       name: 'Corrupt Strengths Hero',
       race: 'Mensch',
@@ -165,11 +164,16 @@ describe('validateCharacterImport (Data Integrity & Robustness)', () => {
       ],
     };
 
-    const parsed = validateCharacterImport(corruptData);
-    // Because items were corrupt, the lists are returned as undefined to prevent overwriting
-    expect(parsed.strengthsList).toBeUndefined();
-    expect(parsed.spellsList).toBeUndefined();
-    expect(parsed.advancementLog).toBeUndefined();
+    const uebersprungen: string[] = [];
+    const parsed = validateCharacterImport(corruptData, uebersprungen);
+    expect(parsed.strengthsList?.map((s) => s.name)).toEqual(['Gute Stärke']);
+    expect(parsed.spellsList?.map((s) => s.name)).toEqual(['Zauber 1']);
+    expect(parsed.advancementLog?.map((e) => e.title)).toEqual(['Valid Log']);
+    expect(uebersprungen).toEqual(['Stärken: 1 Eintrag', 'Zauber: 1 Eintrag', 'Steigerungsprotokoll: 1 Eintrag']);
+  });
+
+  it('fills missing attribute increases with 0, not with 1', () => {
+    expect(validateCharacterImport({ name: 'X', attrIncrements: { KON: 2 } }).attrIncrements).toMatchObject({ KON: 2, AUS: 0 });
   });
 
   it('guarantees lossless round-trip serialization and deserialization (Export -> Import)', () => {

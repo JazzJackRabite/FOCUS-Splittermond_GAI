@@ -1,5 +1,8 @@
 import { Knopf } from '../fundament';
 import React from 'react';
+import { rohdaten, setActiveProfileId } from '../hooks/useLocalStorage';
+import { generateId } from '../utils/id';
+import { herunterladen } from '../utils/herunterladen';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -32,9 +35,16 @@ export class ErrorBoundary extends React.Component<React.PropsWithChildren, Erro
                 {this.state.error.message}
               </p>
             )}
-            <Knopf art="primaer" onClick={() => window.location.reload()} className="font-bold">
-              Neu laden
-            </Knopf>
+            <div className="flex flex-wrap justify-center gap-2.5">
+              <Knopf art="primaer" onClick={() => window.location.reload()} className="font-bold">
+                Neu laden
+              </Knopf>
+              <Knopf onClick={() => herunterladen('FOCUS_Rohdaten.json', rohdaten())}>Rohdaten herunterladen</Knopf>
+              <Knopf onClick={() => { setActiveProfileId(`char_${generateId()}`); window.location.reload(); }}>Mit neuem Charakter starten</Knopf>
+            </div>
+            <p className="text-leise text-xs mt-4">
+              Hilft „Neu laden“ nicht, sichere zuerst die Rohdaten. „Mit neuem Charakter starten“ löscht nichts: Deine Helden bleiben unter „Meine Charaktere“.
+            </p>
           </div>
         </div>
       );

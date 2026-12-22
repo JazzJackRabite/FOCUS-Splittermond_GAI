@@ -18,7 +18,7 @@ import type {
 
 import { mitRegelIds } from '../regelwerk/bruecke';
 import { toast } from 'react-hot-toast';
-import { saveToLocalStorage, loadFromLocalStorage, speicherSchluessel } from './useLocalStorage';
+import { saveToLocalStorage, loadFromLocalStorage, speicherSchluessel, istUnlesbar, setActiveProfileId } from './useLocalStorage';
 import { generateId } from '../utils/id';
 import { getSkillXpCost, getAttrXpCost, calculateItemCost } from '../utils/costCalculations';
 import { getResolvedResources, referenceCharacterResources } from '../utils/gameResourceManager';
@@ -1581,7 +1581,11 @@ function characterReducer(
 
 function hydrateState(): CharacterState {
   const saved = loadFromLocalStorage();
-  if (!saved) return DEFAULT_STATE;
+  if (!saved) {
+    // unlesbare Daten nicht überschreiben: der neue Held bekommt ein eigenes Profil
+    if (istUnlesbar()) setActiveProfileId(`char_${generateId()}`);
+    return DEFAULT_STATE;
+  }
   const raw: CharacterState = {
     mode: (saved.mode as AppMode) ?? DEFAULT_STATE.mode,
     xpTotal: (saved.xpTotal as number) ?? DEFAULT_STATE.xpTotal,
