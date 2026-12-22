@@ -10,7 +10,11 @@ import type {
 } from '../../types';
 import { grwAttribute, grwFertigkeitsKategorien, grwFertigkeitsattribute, grwRassen } from '../../regelwerk/grwListen';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
-import { begleiterSeiten } from './begleiterPdf';
+import { begleiterSeiten, pdfText } from './begleiterPdf';
+import { alleAusruestung, findeAusruestung, mindestattributeVon, mindestFehlbetrag, waffenAttribute, waffenlosImPaket } from '../../regelwerk/ausruestung';
+import { beschaedigungsMalus } from '../../regelwerk/patzer';
+import { auswahlAnzeige, bausteineAktiv, reliktWerte } from '../../regelwerk/relikte';
+import { wirkungKurz, type WirkungsStatus } from '../../regelwerk/wirkungen';
 
 interface GroupedItem<T> {
   skill: string;
@@ -55,6 +59,16 @@ export async function generatePDF(opts: GeneratePdfOptions): Promise<void> {
     import('jspdf-autotable'),
   ]);
   const autoTable = (autoTableModule.default || autoTableModule) as unknown as (d: jsPDF, options: unknown) => void;
+  const doc = charakterbogen(opts, jsPDFClass, autoTable);
+  doc.save(`${opts.state.name}_charakter.pdf`);
+}
+
+type AutoTable = (d: jsPDF, options: unknown) => void;
+const ART: Record<string, string> = { gear: 'Ausrüstung', alchemika: 'Alchemikum', other: 'Sonstiges' };
+const vz = (n: number) => (n > 0 ? `+${n}` : String(n));
+
+/** Charakterbogen als PDF-Dokument (ohne Speichern); Werte wie in der App aus calculateCharacter und den geladenen Paketen */
+export function charakterbogen(opts: GeneratePdfOptions, jsPDFClass: new () => jsPDF, autoTable: AutoTable): jsPDF {
 
   const {
     state,
@@ -86,6 +100,25 @@ export async function generatePDF(opts: GeneratePdfOptions): Promise<void> {
 
   const doc = new jsPDFClass();
   let y = 20;
+  // dieselben Werte wie in der App: Fertigkeitswerte mit dauerhaften Boni, Angriffswerte, Rüstung, Traglast, Wirkungen
+  const calc = calculateCharacter(state);
+  const katalog = aktiverKatalog();
+  const inventory = state.inventory ?? [];
+  const endY = () => (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
+  const platz = (hoehe: number) => { if (y > 287 - hoehe) { doc.addPage(); y = 20; } };
+  const ueberschrift = (t: string, groesse = 12) => {
+    doc.setFont('times', 'bold'); doc.setFontSize(groesse); doc.setTextColor(colBlue[0], colBlue[1], colBlue[2]); doc.text(pdfText(t), 14, y);
+  };
+  const tabelle = (head: string[] | null, body: Array<Array<string | number>>, extra: Record<string, unknown> = {}) => {
+    autoTable(doc, {
+      startY: y, ...(head ? { head: [head.map(pdfText)] } : {}), body: body.map((r) => r.map((c) => (typeof c === 'string' ? pdfText(c) : c))),
+      theme: 'grid',
+      headStyles: { fillColor: colBlue, textColor: 255, font: 'times', fontSize: 9 },
+      bodyStyles: { font: 'times', textColor: colText, fontSize: 9, cellPadding: 1.5 },
+      margin: { left: 14, right: 14 }, styles: { overflow: 'linebreak' }, ...extra,
+    });
+    y = endY() + 8;
+  };
 
   // Title Section
   doc.setFillColor(colBlue[0], colBlue[1], colBlue[2]);
@@ -202,9 +235,13 @@ export async function generatePDF(opts: GeneratePdfOptions): Promise<void> {
     const skillsInCat = catSkills.map((s) => {
       const val = (Number(skillsBase[s]) || 0) + (Number(skillsXp[s]) || 0);
       const attrKeys = grwFertigkeitsattribute()[s];
-      const total = attrKeys
+      // Kampffertigkeiten haben keinen festen Wert: Attribute und Angriffswert hängen an der Waffe (GRW S. 185)
+      if (cat.key === 'COMBAT') return { name: s, val, total: '–' as string | number };
+      const ohneBoni = attrKeys
         ? val + Number(currentAttributes[attrKeys[0]]) + Number(currentAttributes[attrKeys[1]])
         : val;
+      // wie in der App: mit dauerhaften Boni aus Stärken und Meisterschaften
+      const total: string | number = calc.getSkillTotal(s) ?? ohneBoni;
       return { name: s, val, total };
     });
 
@@ -268,7 +305,47 @@ export async function generatePDF(opts: GeneratePdfOptions): Promise<void> {
       y =
         (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY +
         8;
+      if (cat.key === 'COMBAT') {
+        doc.setFont('times', 'italic'); doc.setFontSize(8); doc.setTextColor(colText[0], colText[1], colText[2]);
+        doc.text('Kampffertigkeiten: Der Angriffswert hängt von der Waffe ab, siehe Waffen.', 14, y - 4);
+        y += 2;
+      }
     }
+  }
+
+  // Waffen, Rüstung und Schild mit den Werten des Kampf-Tabs
+  const waffen = inventory.filter((i) => i.type === 'weapon');
+  const waffenlos = waffenlosImPaket(katalog);
+  const attrText = (l: string[]) => l.map((a) => (a === 'STA' ? 'STÄ' : a)).join('+');
+  const waffenZeilen: Array<Array<string | number>> = [];
+  if (waffenlos) {
+    const att = waffenlos.kampfAttribute ?? [];
+    waffenZeilen.push(['Waffenlos', 'Handgemenge', `${calc.getAttackValue('Handgemenge', att)} (${attrText(att)})`, waffenlos.damage ?? '', String(waffenlos.wgs ?? ''), '–', waffenlos.attributes || '–']);
+  }
+  for (const w of waffen) {
+    const skill = w.weaponSkill || 'Klingenwaffen';
+    const att = waffenAttribute(w, katalog);
+    // Mindestattribute nicht erreicht: Fehlbetrag vom Angriff ab, auf die WGS auf (GRW S. 186); Beschädigung (GRW S. 172)
+    const fehl = mindestFehlbetrag(mindestattributeVon({ ...w, type: 'weapon' }, katalog), calc.currentAttributes as unknown as Record<string, number>);
+    const malus = beschaedigungsMalus(w.beschaedigung, katalog);
+    const at = malus === null ? 'unbrauchbar' : `${calc.getAttackValue(skill, att) - fehl - malus}${att.length ? ` (${attrText(att)})` : ''}`;
+    const wgs = w.wgs !== undefined && w.wgs !== '' ? `${w.wgs}${fehl ? ` (+${fehl})` : ''}` : '–';
+    waffenZeilen.push([`${w.name}${w.equipped ? '' : ' (im Gepäck)'}${w.beschaedigung ? ` – ${w.beschaedigung}` : ''}`, skill, at, w.damage || '–', wgs, w.range || '–', w.attributes || '–']);
+  }
+  if (waffenZeilen.length) {
+    platz(30); ueberschrift('WAFFEN'); y += 2;
+    tabelle(['Waffe', 'Fertigkeit', 'Angriff', 'Schaden', 'WGS', 'Reichw.', 'Merkmale'], waffenZeilen,
+      { columnStyles: { 0: { cellWidth: 38, fontStyle: 'bold' }, 1: { cellWidth: 26 }, 2: { cellWidth: 24 }, 3: { cellWidth: 20 }, 4: { cellWidth: 14 }, 5: { cellWidth: 16 } } });
+  }
+  const schutz = inventory.filter((i) => i.type === 'armor' || i.type === 'shield');
+  if (schutz.length) {
+    platz(30); ueberschrift('RÜSTUNG UND SCHILD'); y += 2;
+    tabelle(['Gegenstand', 'VTD', 'SR', 'Behinderung', 'Tick-Zuschlag', 'Merkmale'],
+      schutz.map((i) => [`${i.name}${i.type === 'shield' ? ' (Schild)' : ''}${i.equipped ? '' : ' (abgelegt)'}`, i.vtdBonus ? vz(i.vtdBonus) : '–', i.sr ?? '–', i.handicap ?? '–', i.tickModifier ?? '–', i.attributes || '–']),
+      { columnStyles: { 0: { cellWidth: 50, fontStyle: 'bold' } } });
+    doc.setFont('times', 'normal'); doc.setFontSize(9); doc.setTextColor(colText[0], colText[1], colText[2]);
+    doc.text(pdfText(`Angelegt gesamt: SR ${calc.armorSR}, Behinderung ${calc.totalHandicap}, Tick-Zuschlag ${calc.gearTickModifier}`), 14, y - 4);
+    y += 6;
   }
 
   // S/W/R/Languages
@@ -416,9 +493,84 @@ export async function generatePDF(opts: GeneratePdfOptions): Promise<void> {
     });
   }
 
-  // Begleiter: je Begleiter ein Wertekasten mit Kästchen für LP und Fokus (braucht die geladenen Pakete)
-  const katalog = aktiverKatalog();
-  if (katalog) begleiterSeiten(doc, autoTable, katalog, state, calculateCharacter(state), { blau: colBlue, gold: colGold, text: colText, hell: colLight });
+  // Wirkungen, die nicht als Zahl im Bogen stehen: dauerhaft, in bestimmten Lagen, bei Manövern (wie die Karte „Wirkungen“)
+  const gruppen: Array<{ status: WirkungsStatus; titel: string }> = [
+    { status: 'dauerhaft', titel: 'Dauerhaft' }, { status: 'bedingt', titel: 'In bestimmten Lagen' }, { status: 'manoever', titel: 'Bei Manövern' },
+  ];
+  const wl = calc.wirkungen?.liste ?? [];
+  const wZeilen: Array<Array<string | number>> = [];
+  for (const g of gruppen) {
+    const l = wl.filter((x) => x.status === g.status);
+    if (!l.length) continue;
+    wZeilen.push([{ content: pdfText(g.titel), colSpan: 2, styles: { fontStyle: 'bold', fillColor: colLight } } as unknown as string]);
+    for (const cw of l) {
+      const bed = cw.wirkung.bedingung || (cw.wirkung.gegen_typus ? `gegen ${cw.wirkung.gegen_typus}` : '');
+      wZeilen.push([cw.quelleName, `${wirkungKurz(cw.wirkung)}${bed ? ` – ${bed}` : ''}`]);
+    }
+  }
+  if (wZeilen.length) {
+    y += 6; platz(30); ueberschrift('WIRKUNGEN UND SITUATIVE BONI'); y += 2;
+    tabelle(null, wZeilen, { columnStyles: { 0: { cellWidth: 50, fontStyle: 'bold' } } });
+  }
 
-  doc.save(`${name}_charakter.pdf`);
+  // Ausrüstung, Traglast und Geld
+  const sonstiges = inventory.filter((i) => i.type !== 'weapon' && i.type !== 'armor' && i.type !== 'shield');
+  const geld = state.money ?? { solare: 0, lunare: 0, telare: 0 };
+  platz(30); ueberschrift('AUSRÜSTUNG UND GELD'); y += 2;
+  if (sonstiges.length) {
+    tabelle(['Gegenstand', 'Art', 'Anzahl', 'Last'],
+      sonstiges.map((i) => [i.name, i.category || ART[i.type] || '', i.quantity ?? 1, i.weight ?? '–']),
+      { columnStyles: { 0: { cellWidth: 90, fontStyle: 'bold' }, 2: { halign: 'center' }, 3: { halign: 'center' } } });
+  } else y += 4;
+  doc.setFont('times', 'normal'); doc.setFontSize(10); doc.setTextColor(colText[0], colText[1], colText[2]);
+  const last = Number.isFinite(calc.loadCapacity) ? `Traglast: ${calc.totalLoad} von ${calc.loadCapacity}` : `Last gesamt: ${calc.totalLoad}`;
+  doc.text(pdfText(`Geld: ${geld.solare ?? 0} Solare, ${geld.lunare ?? 0} Lunare, ${geld.telare ?? 0} Telare    ${last}`), 14, y - 3);
+  y += 6;
+
+  // Relikte: Bausteine, geänderte Werte, Härte, Chronik und Beseelung (wie die Relikt-Karte im Inventar)
+  const relikte = state.relikte ?? [];
+  if (relikte.length) {
+    const bausteine = katalog ? bausteineAktiv(katalog) : [];
+    const nachId = new Map(bausteine.map((b) => [b.id, b]));
+    const ausruestung = katalog ? alleAusruestung(katalog) : [];
+    platz(30); ueberschrift('RELIKTE'); y += 2;
+    for (const r of relikte) {
+      const basis = findeAusruestung(ausruestung, r.basisId);
+      const item = inventory.find((i) => i.id === r.inventarId);
+      const z: Array<Array<string | number>> = [];
+      const art = r.art ? r.art.charAt(0).toUpperCase() + r.art.slice(1) : '';
+      z.push(['Gegenstand', [r.basisName || basis?.name || '', art].filter(Boolean).join(', ') || '–']);
+      if (r.bausteine.length) {
+        z.push(['Bausteine', r.bausteine.map((w) => {
+          const b = nachId.get(w.id);
+          const wahl = auswahlAnzeige(b, w, katalog);
+          return `${w.name || b?.name || w.id}${w.anzahl > 1 ? ` ×${w.anzahl}` : ''}${w.grad !== undefined ? ` (Grad ${w.grad})` : ''}${w.stufe !== undefined ? ` (Stufe ${w.stufe})` : ''}${wahl ? `: ${wahl}` : ''}`;
+        }).join('; ')]);
+        const werte = katalog ? reliktWerte(r, bausteine, basis).zeilen : [];
+        if (werte.length) z.push(['Geänderte Werte', werte.join('; ')]);
+      }
+      if (item?.hardness !== undefined) z.push(['Härte', item.hardness]);
+      for (const c of r.chronik ?? []) z.push([`Chronik (${c.punkte > 0 ? '+' : ''}${c.punkte} P.)`, [c.text, c.heldengrad ? `Heldengrad ${c.heldengrad}` : '', c.datum ?? ''].filter(Boolean).join(' – ')]);
+      if (r.beseelung) {
+        const be = r.beseelung;
+        z.push(['Beseelung', [katalog?.get(be.domaene)?.name ?? be.domaene, be.heiliger, be.gebote ? `Gebote: ${be.gebote}` : ''].filter(Boolean).join(' – ')]);
+        const ruht = be.ruht ?? 0;
+        be.kraefte.forEach((kr, i) => z.push([`Kraft ${i + 1}`, [katalog?.get(kr.id)?.name ?? kr.id, kr.queste ? `Queste: ${kr.queste}` : '', kr.erfuellt ? 'erfüllt' : '',
+          i >= be.kraefte.length - ruht ? 'ruht' : ''].filter(Boolean).join(' – ')]));
+      }
+      if (r.notiz) z.push(['Notiz', r.notiz]);
+      platz(25);
+      doc.setFillColor(colLight[0], colLight[1], colLight[2]); doc.rect(14, y, 182, 6, 'F');
+      doc.setFont('times', 'bold'); doc.setFontSize(10); doc.setTextColor(colBlue[0], colBlue[1], colBlue[2]);
+      doc.text(pdfText(`${r.name} (${r.punkte} Punkte)`), 16, y + 4.5);
+      y += 6;
+      tabelle(null, z, { theme: 'plain', columnStyles: { 0: { cellWidth: 40, fontStyle: 'bold' } } });
+      y -= 4;
+    }
+  }
+
+  // Begleiter: je Begleiter ein Wertekasten mit Kästchen für LP und Fokus (braucht die geladenen Pakete)
+  if (katalog) begleiterSeiten(doc, autoTable, katalog, state, calc, { blau: colBlue, gold: colGold, text: colText, hell: colLight });
+
+  return doc;
 }

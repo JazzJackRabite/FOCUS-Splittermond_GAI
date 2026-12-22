@@ -406,7 +406,7 @@ export const ReliktKarte: React.FC = () => {
                     {r.bausteine.map((w, i) => {
                       const b = nachId.get(w.id);
                       const extra = auswahlAnzeige(b, w, k);
-                      return <Marke key={i} klein>{b?.name ?? w.name ?? w.id}{w.anzahl > 1 ? ` ×${w.anzahl}` : ''}{extra ? ` (${extra})` : ''}</Marke>;
+                      return <Marke key={i} klein umbrechen>{b?.name ?? w.name ?? w.id}{w.anzahl > 1 ? ` ×${w.anzahl}` : ''}{extra ? ` (${extra})` : ''}</Marke>;
                     })}
                   </div>
                 )}

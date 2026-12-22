@@ -679,7 +679,7 @@ export const CombatMagicTab: React.FC = () => {
 
           {/* ── NEU: RÜSTUNGEN UND SCHILDE ── */}
           <div className="bg-flaeche rounded-karte border border-rahmen p-5">
-            <div className="flex items-center justify-between gap-3 border-b border-gold pb-3 mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gold pb-3 mb-4">
               <h3 className="font-bold text-[17px] fantasy-font text-gold-hell flex items-center gap-2">
                 <Shield size={20} className="text-gold shrink-0" />
                 <span>Rüstungen &amp; Schilde</span>

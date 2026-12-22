@@ -97,12 +97,12 @@ export const DiceLog: React.FC<DiceLogProps> = ({
 
   return (
     <div id="protocol-section" className="bg-flaeche rounded-karte border border-rahmen p-5 text-schrift">
-      <div className="flex justify-between items-center border-b border-gold pb-2 mb-3">
+      <div className="flex flex-wrap justify-between items-center gap-2 border-b border-gold pb-2 mb-3">
         <div className="flex items-center gap-2">
           <History className="text-gold" size={20} />
           <h3 className="font-bold text-[17px] fantasy-font">Protokoll &amp; Schnellwürfler</h3>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {onUndo && (
             <Knopf art="sekundaer" id="undo-protocol-btn" onClick={onUndo} disabled={!canUndo} className="text-xs font-bold"
               title={
@@ -117,13 +117,17 @@ export const DiceLog: React.FC<DiceLogProps> = ({
               id="clear-protocol-btn"
               onClick={onClearRolls}
               title="Protokoll leeren"
+              aria-label="Protokoll leeren"
             >
               <Trash2 size={16} />
             </Knopf>
           )}
-          <Knopf
+          <Knopf nurSymbol
             id="toggle-protocol-btn"
             onClick={() => setIsExpanded(!isExpanded)}
+            title={isExpanded ? 'Einklappen' : 'Ausklappen'}
+            aria-label={isExpanded ? 'Protokoll einklappen' : 'Protokoll ausklappen'}
+            aria-expanded={isExpanded}
           >
             {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
           </Knopf>

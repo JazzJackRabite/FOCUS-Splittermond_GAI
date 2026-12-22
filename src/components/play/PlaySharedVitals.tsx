@@ -1416,7 +1416,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           ))}
 
           {/* SP controls */}
-          <div className="flex items-center gap-2 pt-2 border-t border-rahmen mt-3">
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-rahmen mt-3">
             <Knopf art="primaer"
               disabled={splitterPoints <= 0}
               onClick={() => {
@@ -1472,10 +1472,10 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
               </Knopf>
             </div>
             {(state.weaknessesList ?? []).length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 mt-2 text-xs" data-testid="schwaeche-sp" title="GRW S. 81, 83: Splitterpunkt, wenn eine Schwäche einen tatsächlichen Spielnachteil bringt; auch über den Startwert hinaus">
+              <div className="flex flex-wrap items-center gap-1.5 mt-2 text-xs basis-full min-w-0" data-testid="schwaeche-sp" title="GRW S. 81, 83: Splitterpunkt, wenn eine Schwäche einen tatsächlichen Spielnachteil bringt; auch über den Startwert hinaus">
                 <span className="text-leise">Schwäche mit Spielnachteil ausgespielt:</span>
                 {(state.weaknessesList ?? []).map((w, i) => (
-                  <Knopf key={`${w.name}-${i}`} eng className="text-xs" data-testid="schwaeche-ausgespielt"
+                  <Knopf key={`${w.name}-${i}`} eng className="text-xs max-w-full whitespace-normal text-left" data-testid="schwaeche-ausgespielt"
                     onClick={() => session.logAndDispatch({ type: 'PLAY_SET_SPLITTER', payload: splitterPoints + 1 },
                       { category: 'splitter', title: `Schwäche ausgespielt: ${w.name}`, description: 'Splitterpunkt für einen tatsächlichen Spielnachteil (GRW S. 83)', badge: { text: '+1 SP', variant: 'gold' } })}>
                     {w.name} +1 SP

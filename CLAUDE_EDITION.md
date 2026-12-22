@@ -2352,3 +2352,26 @@ Fortsetzung von Stand 111 (Fehler 7 bis 11 des Code-Reviews):
 - **Beim Ändern von Abhängigkeiten** `package.json` und `package-lock.json` zusammen einchecken, sonst schlägt `npm ci` fehl.
   Bricht npm 10 dabei ab: `npx npm@11 install`.
 - README: benötigte Node-Version richtiggestellt.
+
+## Stand 114 (22.12.2026): PDF-Bogen vollständig und richtig, Handy-Ansicht ohne abgeschnittene Knöpfe
+
+Anlass: Prüfung der Ideensammlung (Ideen #17 und #18).
+
+- **PDF: falsche Werte behoben** (`components/export/PdfExport.ts`, neu `charakterbogen()` ohne Speichern, testbar):
+  - Fertigkeitswerte wie in der App über `calc.getSkillTotal`, also mit dauerhaften Boni aus Stärken und Meisterschaften
+    (vorher fehlten sie, z. B. Anführen 11 statt 13).
+  - Kampffertigkeiten zeigen keinen festen Wert mehr (vorher nur die Fertigkeitspunkte als „Wert“); der Angriffswert steht
+    je Waffe (GRW S. 185).
+- **PDF: neue Abschnitte** mit denselben Berechnungen wie Kampf-Tab und Inventar:
+  - Waffen (auch waffenlos): Fertigkeit, Angriffswert mit Attributen, Schaden, WGS, Reichweite, Merkmale; Fehlbetrag der
+    Mindestattribute auf Angriff und WGS (GRW S. 186), beschädigte Waffen (S. 172).
+  - Rüstung und Schild mit VTD, SR, Behinderung, Tick-Zuschlag, Merkmalen und den angelegten Summen.
+  - Wirkungen und situative Boni wie die Karte „Wirkungen“: dauerhaft, in bestimmten Lagen (mit Bedingung), bei Manövern.
+    Eingerechnete Boni stehen im Wert und nicht noch einmal.
+  - Ausrüstung mit Anzahl und Last, Traglast, Geld.
+  - Relikte: Gegenstand, Bausteine mit Auswahl, geänderte Werte (`reliktWerte`), Härte, Chronik, Beseelung mit Kräften.
+- **Handy (320–390 px):** Kopf des Steigerungsprotokolls und des Würfelprotokolls, Splitterpunkte mit „Schwäche ausgespielt“,
+  Kopf der Rüstungskarte im Kampf-Tab und die Mengenknöpfe im Inventar brechen jetzt um, statt aus dem Bild zu ragen.
+  Bausteine von Relikten dürfen umbrechen (`Marke` mit `umbrechen`). Symbolknöpfe der Protokolle sind schmal und benannt.
+  Geprüft mit drei Archetypen in Charakter, Spielen, Kampf & Magie und Inventar; Dialoge noch nicht durchgehend.
+- Tests: `pdfBogen.test.ts` (7).

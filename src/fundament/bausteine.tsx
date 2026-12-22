@@ -181,10 +181,12 @@ export const TON: Record<Ton, string> = {
 };
 
 /** Kleine Kennzeichnung (Zustand, Bonus, Kosten). Die Bedeutung trägt der Rahmen, der Text bleibt gut lesbar. */
-export const Marke: React.FC<React.HTMLAttributes<HTMLSpanElement> & { ton?: Ton; klein?: boolean }> = ({ ton = 'neutral', klein, className, ...rest }) => (
+/** umbrechen: lange Texte (etwa Bausteine mit Auswahl) dürfen umbrechen statt aus der Karte zu ragen */
+export const Marke: React.FC<React.HTMLAttributes<HTMLSpanElement> & { ton?: Ton; klein?: boolean; umbrechen?: boolean }> = ({ ton = 'neutral', klein, umbrechen, className, ...rest }) => (
   <span
     className={zusammen(
-      'inline-flex items-center gap-1.5 border whitespace-nowrap',
+      'inline-flex items-center gap-1.5 border',
+      umbrechen ? 'whitespace-normal break-words max-w-full' : 'whitespace-nowrap',
       klein ? 'text-[11px] px-2 py-0.5 rounded-[10px]' : 'text-xs px-3 py-1.5 rounded-2xl',
       ton === 'neutral' ? 'text-leise' : ton === 'gold' ? 'text-gold-hell' : 'text-schrift',
       TON[ton],

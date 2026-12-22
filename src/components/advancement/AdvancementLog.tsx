@@ -218,7 +218,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
             <History size={20} className="text-schrift" />
           </div>
           <div>
-            <h3 className="font-bold text-[17px] fantasy-font leading-tight text-gold-hell flex items-center gap-2">
+            <h3 className="font-bold text-[17px] fantasy-font leading-tight text-gold-hell flex flex-wrap items-center gap-2">
               Protokoll: Steigerungen &amp; Erfahrungspunkte
               <span className="text-xs font-medium text-schrift bg-erhoeht px-2 py-0.5 rounded-full border border-rahmen">
                 {entries.length} Einträge
@@ -230,7 +230,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {onUndo && (
             <Knopf art="sekundaer" onClick={onUndo} disabled={!canUndo} className="text-xs font-bold"
               title={
@@ -255,16 +255,19 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
             <FileText size={14} /> Notiz
           </Knopf>
           {entries.length > 0 && (
-            <Knopf
+            <Knopf nurSymbol
               onClick={handleCopyLog}
               title="Protokoll in Zwischenablage kopieren"
+              aria-label="Protokoll in Zwischenablage kopieren"
             >
               {copied ? <Check size={16} className="text-unverletzt" /> : <Copy size={16} />}
             </Knopf>
           )}
-          <Knopf
+          <Knopf nurSymbol
             onClick={() => setIsExpanded(!isExpanded)}
             title={isExpanded ? 'Einklappen' : 'Ausklappen'}
+            aria-label={isExpanded ? 'Protokoll einklappen' : 'Protokoll ausklappen'}
+            aria-expanded={isExpanded}
           >
             {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
           </Knopf>

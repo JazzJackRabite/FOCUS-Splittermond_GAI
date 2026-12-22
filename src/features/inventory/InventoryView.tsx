@@ -610,7 +610,7 @@ export const InventoryView: React.FC = () => {
                 </div>
 
                 {/* Action Controls */}
-                <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                <div className="flex flex-wrap items-center justify-end gap-2 max-w-full self-end sm:self-center sm:shrink-0">
                   {/* Quantity Controls */}
                   <div className="flex items-center bg-seite rounded-knopf border border-rahmen px-1 py-0.5">
                     <Knopf nurSymbol onClick={() => handleAdjustQuantity(item, -1)} title="Menge -1" aria-label="Menge -1">
