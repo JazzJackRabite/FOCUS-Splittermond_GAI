@@ -2341,3 +2341,14 @@ Fortsetzung von Stand 111 (Fehler 7 bis 11 des Code-Reviews):
 - **Fehlerseite:** dazu „Rohdaten herunterladen“ und „Mit neuem Charakter starten“ (löscht nichts).
 - **Export:** ohne Rückgängig-Verlauf; das Mondzeichen bleibt auch mit „Nur gewöhnliche Sterbliche“ in der Datei.
 - Tests: `charakterdatenFehlerfaelle.test.tsx` (8), `importValidation.test.ts` angepasst und ergänzt.
+
+## Stand 113 (22.12.2026): Installation und automatische Prüfung
+
+- **Installation:** `npm install` brach auf einem frischen Klon mit npm 10 ab. Jetzt liegt `package-lock.json` im Repository;
+  `npm ci` installiert damit überall dieselben Versionen. `@testing-library/dom` steht ausdrücklich in der `package.json`
+  (`@testing-library/react` setzt es voraus). Neue Pakete für den Editor selbst sind es keine.
+- **GitHub Action** `.github/workflows/pruefung.yml`: Typen, Tests und Build bei jedem Push und Pull Request. Tests mit
+  Grimoires laufen weiterhin nur lokal.
+- **Beim Ändern von Abhängigkeiten** `package.json` und `package-lock.json` zusammen einchecken, sonst schlägt `npm ci` fehl.
+  Bricht npm 10 dabei ab: `npx npm@11 install`.
+- README: benötigte Node-Version richtiggestellt.

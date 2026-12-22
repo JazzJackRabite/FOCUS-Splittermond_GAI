@@ -1,0 +1,34 @@
+# Prüft jeden Push und jeden Pull Request: Typen, Tests, Build (FUNDAMENT.md, Teil 4).
+# Die Tests mit Grimoires laufen hier nicht, weil die Bücher nicht im Repository liegen.
+name: Prüfung
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruefung-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  pruefung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Abhängigkeiten aus dem Lockfile
+        run: npm ci
+      - name: Typen
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build

@@ -50,8 +50,8 @@ FOCUS ersetzt den klassischen Papiercharakterbogen durch eine digitale, benutzer
 ## 🚀 Schnelleinstieg
 
 ### Voraussetzungen
-- Node.js (empfohlen: 18+)
-- npm oder yarn
+- Node.js 22 (ab 22.22.2) oder 24 (ab 24.15)
+- npm
 
 ### Installation & Start
 
@@ -61,7 +61,7 @@ git clone https://github.com/JazzJackRabite/FOCUS-Splittermond_GAI.git
 cd FOCUS-Splittermond_GAI
 
 # Abhängigkeiten installieren
-npm install
+npm ci
 
 # Entwicklungsserver starten
 npm run dev
