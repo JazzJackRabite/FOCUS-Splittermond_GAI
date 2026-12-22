@@ -4,11 +4,12 @@
  * Erstellen und Ändern geschehen im Assistenten (Knopf „Bearbeiten“).
  */
 import React, { useState } from 'react';
-import { Activity, Heart, Pencil, ScrollText, Sparkles, Swords, Trash2, Dices, ChevronDown, ChevronRight } from 'lucide-react';
+import { Activity, Heart, Pencil, ScrollText, Sparkles, Swords, Trash2, Dices, ChevronDown, ChevronRight, Timer } from 'lucide-react';
 import { useCharacter } from '../../context/CharacterContext';
 import type { Katalog } from '../../regelwerk/katalog';
 import type { Begleiter } from '../../types';
-import { mitWundabzug, zustandswerte } from '../../regelwerk/zustandswerte';
+import { mitWundabzug, textMitZustaenden, zustandswerte } from '../../regelwerk/zustandswerte';
+import { initiativeAusText, initiativRegel } from '../../regelwerk/kampfbeginn';
 import { angriffsTicks, zustandsTicks } from '../../regelwerk/tickkosten';
 import { TickZeile } from '../play/Ticks';
 import { weitereFelder } from '../../regelwerk/begleiter';
@@ -43,7 +44,9 @@ const Kachel: React.FC<{ kurz: string; children: React.ReactNode; title?: string
 );
 
 /** Waffenkarte: Werte als Kacheln, darunter Angriff und Schaden als Würfelknöpfe */
-const WaffenKarte: React.FC<{ x: Waffe; zw: ReturnType<typeof zustandswerte> | null; wundabzug: number; benommen: number; angriff: () => void; schaden: () => void }> = ({ x, zw, wundabzug, benommen, angriff, schaden }) => (
+const WaffenKarte: React.FC<{ x: Waffe; zw: ReturnType<typeof zustandswerte> | null; wundabzug: number; benommen: number; angriff: () => void; schaden: () => void; initiative: (wert: number) => void }> = ({ x, zw, wundabzug, benommen, angriff, schaden, initiative }) => {
+  const ini = initiativeAusText(zw ? textMitZustaenden('INI', x.ini, zw).text : x.ini);
+  return (
   <div className="bg-erhoeht rounded-karte border border-rahmen p-4 space-y-3" data-testid="begleiter-waffe">
     <div className="flex items-center gap-2 flex-wrap">
       <span className="font-bold text-base text-schrift">{x.name}</span>
@@ -60,9 +63,13 @@ const WaffenKarte: React.FC<{ x: Waffe; zw: ReturnType<typeof zustandswerte> | n
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-rahmen">
       <Knopf art="sekundaer" className="w-full" onClick={angriff} aria-label={`Angriff ${x.name} würfeln`}><DiceIcon size={15} />Angriff</Knopf>
       <Knopf className="w-full" onClick={schaden} aria-label={`Schaden ${x.name} würfeln`}><Dices size={15} aria-hidden />{x.schaden} Schaden</Knopf>
+      {ini !== null && initiativRegel() && (
+        <Knopf className="w-full sm:col-span-2 text-xs" onClick={() => initiative(ini)} data-testid="begleiter-initiative"><Timer size={14} aria-hidden />Initiative würfeln …</Knopf>
+      )}
     </div>
   </div>
-);
+  );
+};
 
 /** Angaben einer Gruppe (Abrichtungen, Instruktionen …): Name aufklappbar, wenn ein Text dazu da ist */
 const AngabeListe: React.FC<{ a: Angabe }> = ({ a }) => {
@@ -161,7 +168,7 @@ export const BegleiterBlatt: React.FC<{ k: Katalog; b: Begleiter; index: number;
             {(w?.waffen ?? []).length === 0 ? <p className="text-sm text-leise m-0">Keine Angriffe.</p> : (
               <div className="space-y-3">
                 {w!.waffen!.map((x, i) => (
-                  <WaffenKarte key={i} x={x} zw={zw} wundabzug={spiel.lage.wundabzug} benommen={zustandsTicks(spiel.zustand.zustaende ?? [])} angriff={() => spiel.aktionen.angriff(x)} schaden={() => spiel.aktionen.schaden(x)} />
+                  <WaffenKarte key={i} x={x} zw={zw} wundabzug={spiel.lage.wundabzug} benommen={zustandsTicks(spiel.zustand.zustaende ?? [])} angriff={() => spiel.aktionen.angriff(x)} schaden={() => spiel.aktionen.schaden(x)} initiative={(wert) => spiel.aktionen.initiative?.(x, wert)} />
                 ))}
               </div>
             )}

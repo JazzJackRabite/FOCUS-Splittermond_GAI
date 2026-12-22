@@ -81,6 +81,7 @@ describe('Heildialog mit Heilkunde-Probe', () => {
   const Huelle: React.FC<{ onA: (a: HeilkundeAnwendung) => void; verbraucht?: { schaden?: boolean } }> = ({ onA, verbraucht = {} }) => {
     const { state, dispatch } = useCharacterState();
     const calc = useCalculations(state);
+    React.useEffect(() => { dispatch({ type: 'SET_SKILLS_BASE', payload: { Heilkunde: 1 } }); }, []);
     return (
       <CharacterContext.Provider value={{ state, dispatch, calc }}><PlaySessionProvider>
         <HealModal onClose={() => {}} maxLP={6} currentHealthSlots={Array.from({ length: 30 }, (_, i) => ({ type: i < 8 ? 'consumed' : 'empty' }))}

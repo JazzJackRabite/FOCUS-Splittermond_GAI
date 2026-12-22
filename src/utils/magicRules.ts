@@ -6,6 +6,7 @@ import type { Katalog } from '../regelwerk/katalog';
 import { aktiverKatalog, idNachName } from '../regelwerk/bruecke';
 import { istVerstaerkt, istWaffenlos, kampfwerte, lpWirkung, probenboni, spielwerteDesZaubers, waffenschaden, zielTrifft, geltenderWert } from '../regelwerk/zauberwerte';
 import { grwFertigkeitsattribute, grwZauber } from '../regelwerk/grwListen';
+import type { CharakterWirkung } from '../regelwerk/wirkungen';
 import { erfolgsgrade } from '../regelwerk/proben';
 import { verstaerkungsZustandText, zauberEgRegeln, zauberErfolgsgrade, type VerstaerkungsZustand, type ZauberErfolgsgrade } from '../regelwerk/zauberEg';
 
@@ -621,6 +622,8 @@ export interface ActiveSpellModifiers {
   gwBonus: number;
   kwBonus: number;
   gswBonus: number;
+  /** Änderung der Initiative (negativ = besser) */
+  iniBonus: number;
   woundPenaltyReduction: number;
   /** Hinweise, wenn Boni begrenzt wurden oder ein Zauber wegen eines stärkeren gleichen Typs nicht zählt */
   hinweise: string[];
@@ -631,6 +634,7 @@ export interface ActiveSpellModifiers {
     gw?: number;
     kw?: number;
     gsw?: number;
+    ini?: number;
     woundPenaltyReduction?: number;
     description: string;
   }>;
@@ -648,15 +652,18 @@ export function isSpellEnhanced(cs: import('../types').ChanneledSpell, _searchPa
  * Höchstbonus aus der Quelle Zauberei auf eine Probe oder einen abgeleiteten Wert: zu Spielbeginn 3, je Heldengrad +1
  * (GRW S. 18–19, S. 88–89). Ausrüstung ist eine eigene Quelle mit eigenem Höchstbonus.
  */
-export function zauberHoechstbonus(calc?: { regelwerk?: { hoechstbonus?: number } | null; heldengrad?: { name?: string } } | null): number {
+export function zauberHoechstbonus(calc?: { regelwerk?: { hoechstbonus?: number } | null; heldengrad?: { name?: string }; wirkungen?: { liste: CharakterWirkung[] } | null } | null): number {
+  // Meisterschaft, die den Höchstbonus für eigene Zauber anhebt (Feld `maximalbonus` im Paket)
+  const mehr = (calc?.wirkungen?.liste ?? []).filter((c) => c.wirkung.bezug === 'maximalbonus' && c.wirkung.gilt === 'immer' && typeof c.wirkung.wert === 'number')
+    .reduce((s, c) => s + (c.wirkung.wert as number), 0);
   const ausPaket = calc?.regelwerk?.hoechstbonus;
-  if (typeof ausPaket === 'number' && ausPaket > 0) return ausPaket;
+  if (typeof ausPaket === 'number' && ausPaket > 0) return ausPaket + mehr;
   const m = (calc?.heldengrad?.name ?? '').match(/Heldengrad\s*(\d)/);
-  return 3 + Math.max(0, (m ? Number(m[1]) : 1) - 1);
+  return 3 + Math.max(0, (m ? Number(m[1]) : 1) - 1) + mehr;
 }
 
 /**
- * Boni aktiver Zauber auf Kampfwerte (VTD, SR, GW, KW, GSW, Wundabzüge). Die Werte kommen aus den Regelpaketen
+ * Boni aktiver Zauber auf Kampfwerte (VTD, SR, GW, KW, GSW, INI, Wundabzüge). Die Werte kommen aus den Regelpaketen
  * (daten.spielwerte, siehe regelwerk/zauberwerte.ts) – der Editor führt keine eigene Zaubertabelle.
  * `hoechstbonus`: Höchstbonus aus Zauberei (siehe zauberHoechstbonus); VTD, GW, KW und GSW werden darauf begrenzt.
  */
@@ -667,8 +674,8 @@ export function getActiveSpellModifiers(
 ): ActiveSpellModifiers {
   const w = kampfwerte(katalog, channeledSpells, hoechstbonus);
   return {
-    vtdBonus: w.vtd, srBonus: w.sr, gwBonus: w.gw, kwBonus: w.kw, gswBonus: w.gsw, woundPenaltyReduction: w.wundabzug, hinweise: w.hinweise,
-    breakdown: w.jeZauber.map((z) => ({ spellName: z.name, vtd: z.vtd, sr: z.sr, gw: z.gw, kw: z.kw, gsw: z.gsw, woundPenaltyReduction: z.wundabzug, description: z.text })),
+    vtdBonus: w.vtd, srBonus: w.sr, gwBonus: w.gw, kwBonus: w.kw, gswBonus: w.gsw, iniBonus: w.ini, woundPenaltyReduction: w.wundabzug, hinweise: w.hinweise,
+    breakdown: w.jeZauber.map((z) => ({ spellName: z.name, vtd: z.vtd, sr: z.sr, gw: z.gw, kw: z.kw, gsw: z.gsw, ini: z.ini, woundPenaltyReduction: z.wundabzug, description: z.text })),
   };
 }
 

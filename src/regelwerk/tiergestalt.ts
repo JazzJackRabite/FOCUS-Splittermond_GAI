@@ -8,7 +8,7 @@ import type { Katalog } from './katalog';
 import type { Eintrag } from './typen';
 import { aktiverKatalog } from './bruecke';
 import { typusListe, wertekasten } from './begleiter';
-import { gesundheitsstufen, type BegleiterZustand } from './vitals';
+import { gesundheitsfelder, gesundheitsstufen, lebenslage, type BegleiterZustand, type Lebenslage } from './vitals';
 
 export const TIERGESTALT_ID = 'grw:regel:magie-regeln:tiergestalt';
 
@@ -16,6 +16,8 @@ export interface Form {
   zauber: string; typus: string[]; gk_von: number; gk_bis: number; monstergrad_bis: number;
   /** true = nur flugfähige, false = nur nicht flugfähige, null = beides */
   fliegend: boolean | null;
+  /** Bonus auf die vom Tier übernommenen Fertigkeiten, wenn der Zauber verstärkt ist */
+  verstaerkt_bonus?: number;
   belege: { id: string; text: string }[];
 }
 export interface TiergestaltRegeln {
@@ -114,6 +116,23 @@ export function gestaltLeben(g: Gestalt, k: Katalog | null = aktiverKatalog()): 
   return { lp: Number.isFinite(lp) ? lp : 0, stufen: gesundheitsstufen(k, merkmalTexte(g.eintrag)).stufen };
 }
 
+export interface TiergestaltLage {
+  name: string; lp: number; gesamt: number; stufen: Lebenslage['stufen'];
+  /** Lebenspunkte des Tieres als Kästchen (wie die Leiste des Helden) */
+  felder: ReturnType<typeof gesundheitsfelder>;
+  lage: Lebenslage;
+}
+
+/** Lebenspunkte in Tiergestalt; null ohne Tiergestalt oder ohne Werte des Wesens */
+export function tiergestaltLage(t: { gestalt: string; zustand: BegleiterZustand } | undefined, k: Katalog | null = aktiverKatalog()): TiergestaltLage | null {
+  const g = t ? gestalt(t.gestalt, k) : null;
+  if (!t || !g) return null;
+  const l = gestaltLeben(g, k);
+  if (!l.lp || !l.stufen.length) return null;
+  const lage = lebenslage(l.lp, l.stufen, t.zustand);
+  return { name: g.name, lp: l.lp, gesamt: lage.gesamt, stufen: l.stufen, felder: gesundheitsfelder(lage.gesamt, t.zustand), lage };
+}
+
 /** Schaden anteilig übertragen (GRW S. 218): jede Schadensart im gleichen Verhältnis, kaufmännisch gerundet (GRW S. 11) */
 export function anteilig(z: BegleiterZustand, gesamtVon: number, gesamtNach: number): BegleiterZustand {
   if (gesamtVon <= 0 || gesamtNach <= 0) return { schaden: 0, betaeubung: 0, kanalisiert: 0 };
@@ -129,6 +148,11 @@ export function ausruestungInTiergestalt(items: { weight?: number; quantity?: nu
   const hoechstens = tiergestaltRegeln(k)?.lastHoechstens ?? null;
   const last = items.filter((i) => i.equipped).reduce((n, i) => n + (Number(i.weight) || 0) * Math.max(1, Number(i.quantity) || 1), 0);
   return { last, hoechstens, zuViel: hoechstens !== null && last > hoechstens };
+}
+
+/** Bonus der Verstärkung eines Verwandlungszaubers auf die Fertigkeiten des Tieres; 0 ohne Angabe */
+export function verstaerktBonus(zauber: string | undefined, k: Katalog | null = aktiverKatalog()): number {
+  return tiergestaltRegeln(k)?.formen.find((f) => f.zauber === zauber)?.verstaerkt_bonus ?? 0;
 }
 
 export interface WertInTiergestalt { kuerzel: string; wert: string; quelle: 'tier' | 'held' }
@@ -185,15 +209,31 @@ export function werteInTiergestalt(
 /**
  * Berechnete Werte des Helden in Tiergestalt mit der Optionalregel (GRW S. 218–219): körperliche Attribute, GSW, VTD, SR, KW und
  * Größenklasse sowie die Fertigkeiten des Tieres ersetzen die eigenen; nichts wird neu berechnet (andere Fertigkeiten behalten
- * ihren Gesamtwert). Ohne Optionalregel oder ohne Wesen: die Werte unverändert.
+ * ihren Gesamtwert). Getragene Ausrüstung ist mitverwandelt: keine Behinderung und kein Tick-Zuschlag.
+ * Immer (auch ohne Optionalregel): Gesundheitsstufe und Wundabzug nach den Lebenspunkten des Tieres, denn Schaden geht anteilig über.
+ * Ohne Wesen: die Werte unverändert.
  */
 export function mitTiergestalt<C extends {
   currentAttributes: Record<string, number>; getAttrValue: (k: string) => number; derived: Record<string, number> | object; groessenklasse: number | null;
   getSkillValue: (s: string) => number; getSkillTotal: (s: string) => number | null; getSkillBonus: (s: string) => number; maxFO: number;
-}>(calc: C, tg: { gestalt: string; optional?: boolean } | undefined, k: Katalog | null = aktiverKatalog()): C {
-  if (!tg?.optional) return calc;
+  currentWoundPenalty?: number; currentHealthLevelName?: string; gearHandicap?: number; totalHandicap?: number; gearTickModifier?: number;
+}>(calcHeld: C, tg: { gestalt: string; zauber?: string; zustand?: BegleiterZustand; optional?: boolean; verstaerkt?: boolean } | undefined, k: Katalog | null = aktiverKatalog(),
+  /** Zustände (Verwundet verschiebt die Wundstufe) und Minderung der Wundabzüge des Helden */
+  wunden: { zustaende?: { key: string; level?: number }[]; minderung?: number } = {}): C {
+  if (!tg) return calcHeld;
   const g = gestalt(tg.gestalt, k);
-  if (!g) return calc;
+  if (!g) return calcHeld;
+  let calc = calcHeld;
+  const l = tg.zustand ? tiergestaltLage({ gestalt: tg.gestalt, zustand: tg.zustand }, k) : null;
+  if (l) {
+    // nur echter Schaden zählt (wie beim Helden); ohne ihn die erste Stufe, auch bei Tieren mit nur einer Gesundheitsstufe
+    const echt = tg.zustand!.schaden ?? 0;
+    const abzug = lebenslage(l.lp, l.stufen, { schaden: echt, zustaende: (wunden.zustaende ?? []).map((z, n) => ({ id: String(n), ...z })) }).wundabzug;
+    const alle = gesundheitsstufen(k).stufen;
+    const stufe = echt > 0 ? l.stufen[Math.min(l.stufen.length - 1, Math.floor((echt - 1) / l.lp))] : alle[0];
+    calc = { ...calcHeld, currentWoundPenalty: abzug < 0 ? Math.min(0, abzug + (wunden.minderung ?? 0)) : 0, currentHealthLevelName: stufe?.name ?? calcHeld.currentHealthLevelName };
+  }
+  if (!tg.optional) return calc;
   const held = { attribute: calc.currentAttributes, abgeleitet: { ...(calc.derived as Record<string, number>), FO: calc.maxFO }, fertigkeiten: {} as Record<string, number> };
   const w = werteInTiergestalt(g, held, k);
   if (!w) return calc;
@@ -207,13 +247,16 @@ export function mitTiergestalt<C extends {
     if (n === null) continue;
     if (a.kuerzel === 'GK') gk = n; else if (a.kuerzel !== 'LP' && a.kuerzel in derived) derived[a.kuerzel] = n; // LP führt die Karte der Tiergestalt
   }
-  const tierF = new Map(w.fertigkeiten.filter((f) => f.quelle === 'tier').map((f) => [f.name, f.wert]));
+  // Verstärkung des Zaubers: Bonus auf die vom Tier übernommenen Fertigkeiten
+  const plus = tg.verstaerkt ? verstaerktBonus(tg.zauber, k) : 0;
+  const tierF = new Map(w.fertigkeiten.filter((f) => f.quelle === 'tier').map((f) => [f.name, f.wert + plus]));
   return {
     ...calc,
     currentAttributes: attr,
     getAttrValue: (kz: string) => attr[kz] ?? calc.getAttrValue(kz),
     derived: derived as C['derived'],
     groessenklasse: gk,
+    ...(calc.totalHandicap !== undefined ? { gearHandicap: 0, totalHandicap: 0, gearTickModifier: 0 } : {}),
     getSkillValue: (s: string) => (tierF.has(s) ? tierF.get(s)! : calc.getSkillValue(s)),
     getSkillTotal: (s: string) => (tierF.has(s) ? tierF.get(s)! : calc.getSkillTotal(s)),
     getSkillBonus: (s: string) => (tierF.has(s) ? 0 : calc.getSkillBonus(s)),

@@ -1,4 +1,4 @@
-import { anteilig } from '../regelwerk/tiergestalt';
+import { anteilig, tiergestaltLage } from '../regelwerk/tiergestalt';
 import { lpKaestchen, standardGesundheitsstufen, sterbestand, sterberegeln } from '../regelwerk/schadenUndHeilung';
 import { istZustand, zustandHatStufe, nachPause, ohneNatuerlicheHeilung } from '../regelwerk/zustaende';
 import { useReducer, useEffect } from 'react';
@@ -138,10 +138,37 @@ const ADVANCEMENT_ACTION_TYPES = new Set([
   'REMOVE_LANGUAGE',
 ]);
 
+/** Aktionen, die Lebenspunkte ändern: in Tiergestalt treffen sie das Tier (GRW S. 218) */
+const LP_AKTIONEN = new Set<string>(['PLAY_TAKE_DAMAGE', 'PLAY_UNDO_DAMAGE', 'PLAY_KANALISIERT_FREIGEBEN', 'PLAY_HEAL_EXHAUSTED', 'PLAY_REST_HEAL']);
+
+/**
+ * Schaden und Heilung in Tiergestalt: dieselben Regeln (Betäubung, Sterben, Pausen) auf der Leiste des Tieres. Hat das Tier weniger
+ * Gesundheitsstufen (Schwächlich, Zerbrechlich), sind die fehlenden Stufen vorn als verloren gerechnet, damit die letzte Stufe die letzte bleibt.
+ */
+function lpInTiergestalt(state: CharacterState, action: CharacterAction): CharacterState | null {
+  const t = state.playState?.tiergestalt;
+  const l = tiergestaltLage(t);
+  if (!t || !l || l.lp <= 0) return null;
+  const fehlend = Math.max(0, standardGesundheitsstufen().length - l.stufen.length) * l.lp;
+  const n = Math.max(lpKaestchen(l.lp), fehlend + l.gesamt);
+  const { schaden = 0, betaeubung = 0, kanalisiert = 0 } = t.zustand;
+  const slots: HealthSlot[] = Array.from({ length: n }, (_, i) => ({
+    type: (i < fehlend + schaden ? 'consumed' : i < fehlend + schaden + betaeubung ? 'exhausted' : i < fehlend + schaden + betaeubung + kanalisiert ? 'channeled' : 'empty') as HealthSlot['type'],
+  }));
+  const p = (action as { payload?: Record<string, unknown> }).payload;
+  const a = p && typeof p === 'object' && 'maxLP' in p && p.maxLP !== undefined ? { ...action, payload: { ...p, maxLP: l.lp } } as CharacterAction : action;
+  const neu = baseCharacterReducer({ ...state, playState: { ...state.playState, tiergestalt: undefined, healthSlots: slots } }, a);
+  const zaehl = (typ: string) => neu.playState.healthSlots.filter((x) => x.type === typ).length;
+  return { ...neu, playState: { ...neu.playState, healthSlots: state.playState.healthSlots,
+    tiergestalt: { ...t, zustand: { schaden: Math.max(0, zaehl('consumed') - fehlend), betaeubung: zaehl('exhausted'), kanalisiert: zaehl('channeled') } } } };
+}
+
 export function baseCharacterReducer(
   state: CharacterState,
   action: CharacterAction,
 ): CharacterState {
+  const inTiergestalt = LP_AKTIONEN.has(action.type) ? lpInTiergestalt(state, action) : null;
+  if (inTiergestalt) return inTiergestalt;
   switch (action.type) {
     case 'LOAD_STATE': {
       const KNOWN_KEYS: (keyof CharacterState)[] = [
@@ -289,21 +316,21 @@ export function baseCharacterReducer(
     case 'PLAY_TIERGESTALT_BEGINN': {
       const sl = state.playState.healthSlots;
       const zaehl = (t: string) => sl.filter((x) => x.type === t).length;
-      const zustand = anteilig({ schaden: zaehl('consumed'), betaeubung: zaehl('exhausted'), kanalisiert: zaehl('channeled') }, action.payload.gesamtHeld, action.payload.gesamtTier);
-      return { ...state, playState: { ...state.playState, tiergestalt: { gestalt: action.payload.gestalt, zauber: action.payload.zauber, zustand, optional: action.payload.optional } } };
-    }
-    case 'PLAY_TIERGESTALT_ZUSTAND': {
-      const t = state.playState.tiergestalt;
-      return t ? { ...state, playState: { ...state.playState, tiergestalt: { ...t, zustand: { ...action.payload } } } } : state;
+      const eigen = { schaden: zaehl('consumed'), betaeubung: zaehl('exhausted'), kanalisiert: zaehl('channeled') };
+      const zustand = anteilig(eigen, action.payload.gesamtHeld, action.payload.gesamtTier);
+      return { ...state, playState: { ...state.playState, tiergestalt: { gestalt: action.payload.gestalt, zauber: action.payload.zauber, zustand, optional: action.payload.optional,
+        ...(action.payload.verstaerkt ? { verstaerkt: true } : {}), vorher: { eigen, tier: zustand } } } };
     }
     case 'PLAY_TIERGESTALT_OPTIONAL': {
       const t = state.playState.tiergestalt;
-      return t ? { ...state, playState: { ...state.playState, tiergestalt: { ...t, optional: action.payload } } } : state;
+      return t ? { ...state, playState: { ...state.playState, tiergestalt: { ...t, ...action.payload } } } : state;
     }
     case 'PLAY_TIERGESTALT_ENDE': {
       const t = state.playState.tiergestalt;
       if (!t) return state;
-      const z = anteilig(t.zustand, action.payload.gesamtTier, action.payload.gesamtHeld);
+      const gleich = (a: typeof t.zustand, b: typeof t.zustand) => (['schaden', 'betaeubung', 'kanalisiert'] as const).every((f) => (a[f] ?? 0) === (b[f] ?? 0));
+      // ohne Änderung in Tiergestalt genau der frühere Schaden (Runden hin und zurück darf nichts heilen), sonst anteilig (GRW S. 218)
+      const z = t.vorher && gleich(t.vorher.tier, t.zustand) ? t.vorher.eigen : anteilig(t.zustand, action.payload.gesamtTier, action.payload.gesamtHeld);
       const n = state.playState.healthSlots.length;
       const healthSlots = Array.from({ length: n }, (_, i) => ({
         type: (i < (z.schaden ?? 0) ? 'consumed' : i < (z.schaden ?? 0) + (z.betaeubung ?? 0) ? 'exhausted'

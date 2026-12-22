@@ -1,6 +1,6 @@
 /**
- * Tiergestalt (GRW S. 218–219): Form und Wesen wählen, Schaden anteilig übertragen, Lebenspunkte der Tiergestalt
- * führen, Hinweise (Geste und Formel, Mondzeichen, Ausrüstung bis Last 6) und auf Wunsch die Werte der Optionalregel.
+ * Tiergestalt (GRW S. 218–219): Form und Wesen wählen, Schaden anteilig übertragen (die Lebenspunkte des Tieres stehen dann
+ * im Bereich „Lebenspunkte“), Verstärkung des Zaubers, Angriffe des Tieres, Hinweise (Geste und Formel, Mondzeichen, Ausrüstung bis Last 6) und auf Wunsch die Werte der Optionalregel.
  * Alle Regeln aus dem Paket (regelwerk/tiergestalt.ts).
  */
 import React, { useContext, useMemo, useState } from 'react';
@@ -10,8 +10,9 @@ import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { standardGesundheitsstufen } from '../../regelwerk/schadenUndHeilung';
 import { gesteFormelMalus } from '../../regelwerk/zaubervorgang';
 import { grwFertigkeitsKategorien } from '../../regelwerk/grwListen';
-import { lebenslage, schadenEintragen } from '../../regelwerk/vitals';
-import { ausruestungInTiergestalt, gestalt as gestaltNach, gestaltLeben, moeglicheGestalten, tiergestaltRegeln, werteInTiergestalt } from '../../regelwerk/tiergestalt';
+import { usePlaySessionOptional } from '../../context/PlaySessionContext';
+import { istVerstaerkt } from '../../regelwerk/zauberwerte';
+import { ausruestungInTiergestalt, gestalt as gestaltNach, gestaltLeben, moeglicheGestalten, tiergestaltLage, tiergestaltRegeln, verstaerktBonus, werteInTiergestalt } from '../../regelwerk/tiergestalt';
 
 export const Tiergestalt: React.FC = () => {
   const ctx = useContext(CharacterContext);
@@ -19,6 +20,8 @@ export const Tiergestalt: React.FC = () => {
   const [zauber, setZauber] = useState<string>('');
   const [wesen, setWesen] = useState<string>('');
   const [optional, setOptional] = useState(false);
+  const [verstaerktWahl, setVerstaerkt] = useState<boolean | null>(null);
+  const session = usePlaySessionOptional();
   const liste = useMemo(() => (zauber ? moeglicheGestalten(zauber) : []), [zauber]);
   if (!ctx || !r || !r.formen.length) return null;
   const { state, dispatch, calc } = ctx;
@@ -39,9 +42,8 @@ export const Tiergestalt: React.FC = () => {
         </div>
       );
     }
-    const leben = gestaltLeben(g);
-    const lage = lebenslage(leben.lp, leben.stufen, t.zustand);
-    const setze = (z: typeof t.zustand) => dispatch({ type: 'PLAY_TIERGESTALT_ZUSTAND', payload: z });
+    const tl = tiergestaltLage(t);
+    const bonus = verstaerktBonus(t.zauber);
     const k = aktiverKatalog();
     const kat = grwFertigkeitsKategorien(k);
     const fert = Object.fromEntries([...kat.GENERAL, ...kat.MAGIC].map((n) => [n, calc?.getSkillValue(n) ?? 0]).filter(([, v]) => (v as number) > 0));
@@ -52,15 +54,12 @@ export const Tiergestalt: React.FC = () => {
           <h3 className="font-bold text-[17px] fantasy-font text-gold-hell">Tiergestalt: {g.name}</h3>
           <span className="text-xs text-leise">{form?.name ?? ''} · GRW S. 218</span>
         </div>
-        <div className="text-sm" data-testid="tiergestalt-lp">
-          LP {lage.frei} / {lage.gesamt} ({leben.lp} je Stufe) · {lage.stufenName}{lage.wundabzug ? ` · Wundabzug ${lage.wundabzug}` : ''}
-        </div>
-        <div className="flex flex-wrap gap-1">
-          <Knopf art="gefahr" eng onClick={() => setze(schadenEintragen(lage.gesamt, t.zustand, 'consumed', 1))} data-testid="tiergestalt-schaden">+1 Schaden</Knopf>
-          <Knopf art="neutral" eng onClick={() => setze(schadenEintragen(lage.gesamt, t.zustand, 'exhausted', 1))}>+1 Betäubung</Knopf>
-          <Knopf art="erholung" eng onClick={() => setze({ ...t.zustand, schaden: Math.max(0, (t.zustand.schaden ?? 0) - 1) })}>−1 Schaden</Knopf>
-          <Knopf art="erholung" eng onClick={() => setze({ ...t.zustand, betaeubung: Math.max(0, (t.zustand.betaeubung ?? 0) - 1) })}>−1 Betäubung</Knopf>
-        </div>
+        {tl && (
+          <div className="text-sm" data-testid="tiergestalt-lp">
+            LP {tl.lage.frei} / {tl.gesamt} ({tl.lp} je Stufe) · {tl.lage.stufenName}{calc?.currentWoundPenalty ? ` · Wundabzug ${calc.currentWoundPenalty}` : ''}
+            <div className="text-xs text-leise">Schaden und Heilung trägst du wie gewohnt bei den Lebenspunkten ein; sie gelten hier für das Tier.</div>
+          </div>
+        )}
         <ul className="text-xs text-leise leading-relaxed list-disc pl-4">
           {r.schadenAnteilig && <li>Bei der Rückverwandlung geht der Schaden anteilig auf deine Lebenspunkte über.</li>}
           {r.gesteFormelFehlen && gf !== null && <li>Zaubern ohne Geste und Formel: {gf} (im Zauberdialog vorgewählt).</li>}
@@ -69,29 +68,52 @@ export const Tiergestalt: React.FC = () => {
         </ul>
         <label className="flex items-center gap-2 text-sm cursor-pointer min-h-11">
           <input type="checkbox" className="h-5 w-5 accent-gold" checked={!!t.optional} data-testid="tiergestalt-optional"
-            onChange={(e) => dispatch({ type: 'PLAY_TIERGESTALT_OPTIONAL', payload: e.target.checked })} />
+            onChange={(e) => dispatch({ type: 'PLAY_TIERGESTALT_OPTIONAL', payload: { optional: e.target.checked } })} />
           Optionalregel: Werte in Tiergestalt
         </label>
+        {t.optional && bonus > 0 && (
+          <label className="flex items-center gap-2 text-sm cursor-pointer min-h-11">
+            <input type="checkbox" className="h-5 w-5 accent-gold" checked={!!t.verstaerkt} data-testid="tiergestalt-verstaerkt"
+              onChange={(e) => dispatch({ type: 'PLAY_TIERGESTALT_OPTIONAL', payload: { verstaerkt: e.target.checked } })} />
+            Zauber verstärkt: +{bonus} auf die Fertigkeiten des Tieres
+          </label>
+        )}
         {werte && (
           <div className="text-xs space-y-1" data-testid="tiergestalt-werte">
             <div>{werte.attribute.map((a) => `${a.kuerzel} ${a.wert}${a.quelle === 'tier' ? '*' : ''}`).join(' · ')}</div>
             <div>{werte.abgeleitet.map((a) => `${a.kuerzel} ${a.wert}${a.quelle === 'tier' ? '*' : ''}`).join(' · ')}</div>
-            <div>Fertigkeiten: {werte.fertigkeiten.filter((f) => f.quelle !== 'spielleitung').map((f) => `${f.name} ${f.wert}${f.quelle === 'tier' ? '*' : ''}`).join(', ')}</div>
+            <div>Fertigkeiten: {werte.fertigkeiten.filter((f) => f.quelle !== 'spielleitung').map((f) => `${f.name} ${f.wert + (f.quelle === 'tier' && t.verstaerkt ? bonus : 0)}${f.quelle === 'tier' ? '*' : ''}`).join(', ')}</div>
             {werte.fertigkeiten.some((f) => f.quelle === 'spielleitung') && (
               <div className="text-leise">Nach Entscheid der Spielleitung: {werte.fertigkeiten.filter((f) => f.quelle === 'spielleitung').map((f) => `${f.name} ${f.wert}`).join(', ')}</div>
             )}
             {werte.meisterschaften.length > 0 && <div>Meisterschaften*: {werte.meisterschaften.join(', ')}</div>}
             {werte.merkmale.length > 0 && <div>Merkmale*: {werte.merkmale.join(', ')}{werte.ohneMerkmale.length ? ` (nicht: ${werte.ohneMerkmale.join(', ')})` : ''}</div>}
-            {(werte.waffen ?? []).map((w) => <div key={w.name}>Angriff* {w.name}: {w.wert}, {w.schaden}, WGS {w.wgs}{w.merkmale && w.merkmale !== '–' ? `, ${w.merkmale}` : ''}</div>)}
+            {(werte.waffen ?? []).map((w) => (
+              <div key={w.name} className="flex flex-wrap items-center gap-2">
+                <span>Angriff* {w.name}: {w.wert}, {w.schaden}, WGS {w.wgs}{w.merkmale && w.merkmale !== '–' ? `, ${w.merkmale}` : ''}</span>
+                {session && Number.isFinite(parseInt(String(w.wert), 10)) && (
+                  <Knopf eng className="text-xs" data-testid={`tiergestalt-angriff-${w.name}`} onClick={() => session.setAttackTarget({
+                    weapon: { name: `${g.name}: ${w.name}`, damage: String(w.schaden).replace(/[−–]/g, '-'), wgs: parseInt(String(w.wgs), 10) || w.wgs, attributes: w.merkmale === '–' ? '' : w.merkmale,
+                      ...(w.reichweite && w.reichweite !== '–' ? { category: 'Fernkampf', range: w.reichweite } : { category: 'Nahkampf', range: 'Nahkampf' }) },
+                    skillName: `${g.name}: ${w.name}`, skillTotal: parseInt(String(w.wert), 10),
+                  })}>Angreifen …</Knopf>
+                )}
+              </div>
+            ))}
             <div className="text-leise">* vom Tier übernommen, nicht neu berechnet (GRW S. 218–219)</div>
           </div>
         )}
         <Knopf art="sekundaer" data-testid="tiergestalt-ende"
-          onClick={() => dispatch({ type: 'PLAY_TIERGESTALT_ENDE', payload: { gesamtHeld, gesamtTier: lage.gesamt } })}>Zurückverwandeln</Knopf>
+          onClick={() => dispatch({ type: 'PLAY_TIERGESTALT_ENDE', payload: { gesamtHeld, gesamtTier: tl?.gesamt ?? 1 } })}>Zurückverwandeln</Knopf>
       </div>
     );
   }
 
+  // läuft der Zauber schon (kanalisiert, verstärkt gewirkt), ist die Verstärkung vorgewählt
+  const formName = r.formen.find((f) => f.zauber === zauber)?.name;
+  const aktiv = (state.playState.channeledSpells ?? []).find((s) => s.name === formName);
+  const bonusWahl = verstaerktBonus(zauber || undefined);
+  const verstaerkt = verstaerktWahl ?? (!!aktiv && istVerstaerkt(aktiv));
   const g = wesen ? gestaltNach(wesen) : null;
   return (
     <div className="bg-flaeche rounded-karte border border-rahmen p-5 space-y-3" data-testid="tiergestalt">
@@ -125,8 +147,14 @@ export const Tiergestalt: React.FC = () => {
         <input type="checkbox" className="h-5 w-5 accent-gold" checked={optional} onChange={(e) => setOptional(e.target.checked)} />
         Optionalregel: Werte in Tiergestalt
       </label>
+      {optional && bonusWahl > 0 && (
+        <label className="flex items-center gap-2 text-sm cursor-pointer min-h-11">
+          <input type="checkbox" className="h-5 w-5 accent-gold" checked={verstaerkt} data-testid="tiergestalt-verstaerkt" onChange={(e) => setVerstaerkt(e.target.checked)} />
+          Zauber verstärkt: +{bonusWahl} auf die Fertigkeiten des Tieres
+        </label>
+      )}
       <Knopf art="primaer" disabled={!g} data-testid="tiergestalt-beginn"
-        onClick={() => { if (!g) return; const l = gestaltLeben(g); dispatch({ type: 'PLAY_TIERGESTALT_BEGINN', payload: { gestalt: g.id, zauber, gesamtHeld, gesamtTier: l.lp * l.stufen.length, optional } }); }}>
+        onClick={() => { if (!g) return; const l = gestaltLeben(g); dispatch({ type: 'PLAY_TIERGESTALT_BEGINN', payload: { gestalt: g.id, zauber, gesamtHeld, gesamtTier: l.lp * l.stufen.length, optional, verstaerkt } }); }}>
         Verwandeln
       </Knopf>
     </div>

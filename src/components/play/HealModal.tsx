@@ -3,7 +3,7 @@ import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf,
 import React, { useId, useMemo, useState } from 'react';
 import { Heart, X, Plus, Minus, Check, Sparkles, Activity } from 'lucide-react';
 import type { HealthSlot, StatusCondition } from '../../types';
-import { heilkundeAuswirkungen, heiltraenke, standardGesundheitsstufen, sterberegeln, rueckholZauber } from '../../regelwerk/schadenUndHeilung';
+import { heilkundeAuswirkungen, heiltraenke, standardGesundheitsstufen, sterberegeln, rueckholZauber, type Heiltrank } from '../../regelwerk/schadenUndHeilung';
 import { regelverstoss, useHausregeln } from '../../fundament/hausregeln';
 import { HeilkundeProbe, type HeilkundeAnwendung } from './HeilkundeProbe';
 
@@ -18,6 +18,8 @@ export interface HealModalProps {
   begleiter?: string;
   /** Heiltränke im Gepäck (ID des Alchemikums → Anzahl); ein benutzter Trank wird abgezogen */
   vorrat?: Record<string, number>;
+  /** selbst gebraute Tränke mit sofortiger Heilung aus dem Gepäck */
+  eigeneTraenke?: Heiltrank[];
   /** hilfreiche Alchemika seit der Ruhephase und ihre Grenze (KON + 2, GRW S. 144) */
   alchemika?: { genutzt: number; grenze: number; quelle: string };
   /** Heilkunde mit Probe (GRW S. 139–140); ohne: Heilkunde wie die übrigen Methoden mit Punkten */
@@ -53,6 +55,7 @@ export const HealModal: React.FC<HealModalProps> = ({
   stufen: stufenProp,
   begleiter,
   vorrat,
+  eigeneTraenke,
   alchemika,
   heilkunde: heilkundeProps,
   onClose,
@@ -64,7 +67,7 @@ export const HealModal: React.FC<HealModalProps> = ({
   const stufen = useMemo(() => stufenProp ?? standardGesundheitsstufen(), [stufenProp]);
   const hausregeln = useHausregeln();
   const heilkunde = useMemo(() => heilkundeAuswirkungen(), []);
-  const traenke = useMemo(() => heiltraenke(), []);
+  const traenke = useMemo(() => [...(eigeneTraenke ?? []), ...heiltraenke()], [eigeneTraenke]);
   const [trank, setTrank] = useState<string | null>(null);
   // Tot (GRW: unwiederbringlich): Heilung wirkt nicht mehr, nur ein Zauber aus den Paketen, der Verstorbene zurückholt
   const todZustand = activeConditions.find((c) => c.key === 'Tod');

@@ -1,4 +1,5 @@
 import { mitTiergestalt } from './regelwerk/tiergestalt';
+import { wundabzugMinderung } from './regelwerk/spielwirkungen';
 import { regelverstoss } from './fundament/hausregeln';
 import { pruefeErschaffungImEditor } from './regelwerk/erschaffungEditor';
 import { lpKaestchen, standardGesundheitsstufen } from './regelwerk/schadenUndHeilung';
@@ -83,8 +84,9 @@ const App: React.FC = () => {
   const calcHeld = useCalculations(state);
   // Tiergestalt mit der Optionalregel (GRW S. 218–219): Werte des Tieres im Spiel und in den Würfeldialogen, nicht im Charakterbogen
   const tiergestaltZustand = state.playState?.tiergestalt;
-  const calc = useMemo(() => (state.mode === 'creation' || state.mode === 'xp' ? calcHeld : mitTiergestalt(calcHeld, tiergestaltZustand)),
-    [calcHeld, state.mode, tiergestaltZustand]);
+  const calc = useMemo(() => (state.mode === 'creation' || state.mode === 'xp' ? calcHeld : mitTiergestalt(calcHeld, tiergestaltZustand, undefined,
+    { zustaende: state.playState?.conditions, minderung: tiergestaltZustand ? wundabzugMinderung(state).summe : 0 })),
+    [calcHeld, state, tiergestaltZustand]);
   useNamensAbgleich(state, dispatch);
 
   const { mode } = state;
@@ -126,12 +128,16 @@ const App: React.FC = () => {
 
   // Kanalisierte Zauber (GRW S. 195): neue Gesundheitsstufe mit Probe auf Entschlossenheit erreicht → Hinweis im Spielmodus
   const stufeVorher = useRef(calc.currentHealthLevelName);
+  const gestaltVorher = useRef(tiergestaltZustand?.gestalt);
   useEffect(() => {
     const vorher = stufeVorher.current; stufeVorher.current = calc.currentHealthLevelName;
+    // Verwandeln und Zurückverwandeln ist kein Schaden: andere Stufen des Tieres lösen keine Probe aus
+    const verwandelt = gestaltVorher.current !== tiergestaltZustand?.gestalt; gestaltVorher.current = tiergestaltZustand?.gestalt;
+    if (verwandelt) return;
     if ((state.playState.channeledSpells ?? []).length === 0) return;
     const neu = erreichteProbenstufen(vorher, calc.currentHealthLevelName, standardGesundheitsstufen().map((x) => x.name));
     if (neu.length) dispatch({ type: 'PLAY_KANAL_PROBE', payload: neu });
-  }, [calc.currentHealthLevelName, state.playState.channeledSpells, dispatch]);
+  }, [calc.currentHealthLevelName, state.playState.channeledSpells, tiergestaltZustand?.gestalt, dispatch]);
 
   // Lebenspunkte je Stufe geändert (Stärke Robust, Konstitution …): Kästchen mitziehen, erlittener Schaden bleibt
   useEffect(() => {

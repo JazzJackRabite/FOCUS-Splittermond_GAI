@@ -5,12 +5,13 @@
 import React, { useState } from 'react';
 import { Dialog, Knopf, Wahlknopf } from '../../fundament';
 import { useCharacter } from '../../context/CharacterContext';
-import { usePlaySession } from '../../context/PlaySessionContext';
+import { usePlaySession, usePlaySessionOptional } from '../../context/PlaySessionContext';
 import type { CharacterAction, PlayState } from '../../types';
 import { generateId } from '../../utils/id';
 import { wuerfeln } from '../../utils/wuerfeln';
 import { wuerfelAusdruck } from '../../regelwerk/patzer';
-import { erfolgsgrade, type ProbenErgebnis } from '../../regelwerk/proben';
+import { egBegrenzen, erfolgsgrade, ohnePunkteBegrenzen, type ProbenErgebnis } from '../../regelwerk/proben';
+import { gruppierteFertigkeit, gruppierteOptionen, gruppierteVorwahl } from '../../regelwerk/gruppiert';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { staerkenFeld } from '../../regelwerk/staerkenfelder';
 import { giftSchwierigkeit, heilkundeFolge, heilkundeRegeln, krankheitBehandelt, krankheitSchwierigkeit } from '../../regelwerk/heilkunde';
@@ -31,26 +32,40 @@ const Zahl: React.FC<{ wert: string; setze: (s: string) => void; testid?: string
     className={`${breit ? 'w-20' : 'w-16'} bg-flaeche border border-rahmen rounded-knopf px-2 py-0.5 text-schrift`} />
 );
 
-/** Probe mit Ergebnis von Hand oder Standardwurf (Fertigkeitswert + Wundabzug) */
-export const Probe: React.FC<{ fertigkeit: string; schwierigkeit: number; onErgebnis: (e: ProbenErgebnis | null) => void; testid: string }> = ({ fertigkeit, schwierigkeit, onErgebnis, testid }) => {
-  const { calc } = useCharacter();
+/**
+ * Probe, deren Ergebnis hier weiterverwendet wird: im Würfeldialog mit allen Modifikatoren (Zustände, Wundabzug, Schwerpunkte,
+ * Splitterpunkte, Wurfart) oder das Gesamtergebnis vom Tisch von Hand. Ohne Fertigkeitspunkte höchstens 0 EG (GRW S. 18).
+ * `wert`/`titel`: anderer Basiswert als der Fertigkeitswert (z. B. Fertigkeitspunkte mit anderen Attributen).
+ */
+export const Probe: React.FC<{ fertigkeit: string; schwierigkeit: number; onErgebnis: (e: ProbenErgebnis | null) => void; testid: string; wert?: number; titel?: string;
+  /** Gruppierte Fertigkeit: Schwerpunkt der Probe; fehlt: beste Meisterschaft zählt */
+  schwerpunkt?: string }> = ({ fertigkeit, schwierigkeit, onErgebnis, testid, wert: basis, titel, schwerpunkt }) => {
+  const { state, calc } = useCharacter();
+  const session = usePlaySessionOptional();
   const [wert, setWert] = useState('');
   const [e, setE] = useState<ProbenErgebnis | null>(null);
   const name = fName(fertigkeit);
-  const fw = (calc.getSkillTotal(name) ?? 0) + (calc.currentWoundPenalty ?? 0);
+  const fw = basis ?? calc.getSkillTotal(name) ?? 0;
+  const ohnePunkte = (calc.getSkillValue?.(name) ?? 1) === 0;
   const setze = (s: string, p = false, t = false) => {
     setWert(s);
     const n = parseInt(s, 10);
-    const r = isNaN(n) ? null : erfolgsgrade(n, schwierigkeit, p, t);
+    const roh = isNaN(n) ? null : erfolgsgrade(n, schwierigkeit, p, t);
+    const b = roh && ohnePunkte ? ohnePunkteBegrenzen(roh) : roh;
+    // Gruppierte Fertigkeit (GRW S. 93): höchstens die EG der Meisterschaft im Schwerpunkt
+    const g = gruppierteFertigkeit(name); const vor = g ? gruppierteVorwahl(gruppierteOptionen(name, state?.masteries?.[name] ?? []), schwerpunkt) : undefined;
+    const r = b && g ? egBegrenzen(b, vor ? vor.maxEg : g.ohne) : b;
     setE(r); onErgebnis(r);
+  };
+  const wuerfle = () => {
+    if (session) { session.openErgebnisProbe(name, schwierigkeit, (r) => { setWert(''); setE(r); onErgebnis(r); }, { ...(basis !== undefined ? { wert: basis } : {}), ...(titel ? { titel } : {}), ...(schwerpunkt ? { schwerpunkt } : {}) }); return; }
+    const w = wuerfeln('standard', false, Math.random); setze(String(fw + (calc.currentWoundPenalty ?? 0) + w.result), w.isFumble, w.isCrit);
   };
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
-      <span className="text-leise">{name}-Probe gegen {schwierigkeit}:</span>
-      <Zahl wert={wert} setze={(s) => setze(s)} testid={`${testid}-wert`} />
-      <Knopf eng className="text-xs" data-testid={`${testid}-wurf`} onClick={() => { const w = wuerfeln('standard', false, Math.random); setze(String(fw + w.result), w.isFumble, w.isCrit); }}>
-        Würfeln ({fw} + 2W10)
-      </Knopf>
+      <span className="text-leise">{titel ?? name}-Probe gegen {schwierigkeit}:</span>
+      <Knopf eng className="text-xs" data-testid={`${testid}-wurf`} onClick={wuerfle}>Würfeln … ({fw} + 2W10)</Knopf>
+      <label className="flex items-center gap-1 text-xs text-leise">oder Ergebnis vom Tisch <Zahl wert={wert} setze={(s) => setze(s)} testid={`${testid}-wert`} /></label>
       {e && <span className="font-bold text-schrift">{e.einstufung} ({e.eg >= 0 ? '+' : ''}{e.eg} EG)</span>}
     </div>
   );

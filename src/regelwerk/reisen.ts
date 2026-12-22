@@ -20,6 +20,8 @@ interface Struktur {
   gewaltmarsch?: { strecke_prozent: number; je_weiterem_tag: number };
   schlechte_umstaende_km?: { min: number; max: number };
   reise_erschoepfung_rast_tage_je_stufe?: number;
+  /** Regeln, deren Grundschwierigkeit die Versorgung der Zone ersetzt (Kräuter, Zutaten, Nahrung) */
+  versorgung_ersetzt_grundschwierigkeit?: string[];
   reisekosten?: { kupfer_je_tag: { ohne_pferd: number; mit_pferd: number }; vermoegen_land_ab: number; vermoegen_schiff_ab: number; passage_lunar_je_tag: number;
     selbstversorgung_prozent_je_punkt: number; selbstversorgung_fertigkeiten: string[] };
   zonen?: Zone[];
@@ -40,6 +42,11 @@ export function reiseregeln(k: Katalog | null = aktiverKatalog()) {
     selbstversorgungFertigkeiten: (s.reisekosten?.selbstversorgung_fertigkeiten ?? []).map((id) => k.get(id)?.name).filter((n): n is string => !!n),
     quelle: quelleText(k, e),
   };
+}
+
+/** Ersetzt die Versorgung der Zone die Grundschwierigkeit dieser Regel? (GRW S. 153) */
+export function versorgungErsetzt(regelId: string, k: Katalog | null = aktiverKatalog()): boolean {
+  return !!struktur(k)?.versorgung_ersetzt_grundschwierigkeit?.includes(regelId);
 }
 
 export function zone(name: string | undefined, k: Katalog | null = aktiverKatalog()): Zone | null {

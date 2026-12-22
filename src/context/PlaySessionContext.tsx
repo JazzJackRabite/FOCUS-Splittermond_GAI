@@ -1,3 +1,5 @@
+import type { ProbenErgebnis } from '../regelwerk/proben';
+import { tiergestaltLage } from '../regelwerk/tiergestalt';
 import { mindestFehlbetrag, waffeImPaket, waffenlosImPaket } from '../regelwerk/ausruestung';
 import { beschaedigungsMalus, patzerFolgenText, patzerZustaende, priesterPatzertabelle, type PatzerErgebnis } from '../regelwerk/patzer';
 import { sonderlagen } from '../regelwerk/kampflage';
@@ -84,6 +86,10 @@ export interface RollModalConfig {
   probenArt?: ProbenArt;
   /** Knopf nach gewonnener vergleichender Probe */
   beiSieg?: { label: string; aktion: () => void };
+  /** Ergebnis der Probe an den Aufrufer zurückgeben (Werkstatt, Heilkunde, Gifte …) */
+  uebernehmen?: (e: ProbenErgebnis) => void;
+  /** Schwerpunkt der Probe bei Gruppierten Fertigkeiten (siehe RollModal) */
+  gruppiertSchwerpunkt?: string;
 }
 
 export type { AbwehrAnzeige };
@@ -131,6 +137,8 @@ export interface PlaySessionContextType {
   openFolgeprobe: (skill: string, schwierigkeit: number) => void;
   /** Probe mit einer Anwendung (Überlandreise) */
   openAnwendung: (skill: string, anwendung: string) => void;
+  /** Probe, deren Ergebnis der Aufrufer weiterverwendet (Werkstatt, Heilkunde, Gifte …); `wert`: anderer Basiswert, z. B. mit anderen Attributen */
+  openErgebnisProbe: (skill: string, schwierigkeit: number, onErgebnis: (e: ProbenErgebnis) => void, opt?: { wert?: number; titel?: string; schwerpunkt?: string }) => void;
   /** Aktive Abwehr bzw. Ausweichsprung: Möglichkeiten nach Ausrüstung und Fertigkeiten (GRW S. 163–164) */
   abwehrOptionen: () => AbwehrOption[];
   openAktiveAbwehr: (o: AbwehrOption, aktuellerWiderstand: number) => void;
@@ -210,7 +218,9 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     totalHandicap,
   } = calc;
 
-  const { healthSlots, focus, splitterPoints, conditions = [] } = playState;
+  const { focus, splitterPoints, conditions = [] } = playState;
+  // In Tiergestalt gelten die Lebenspunkte des Tieres (GRW S. 218)
+  const healthSlots = tiergestaltLage(playState.tiergestalt)?.felder ?? playState.healthSlots;
 
   // State
   const [protocolHistory, setProtocolHistory] = useState<LogEntry[]>([]);
@@ -409,6 +419,15 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     setRollConfig({ skillName: skill, baseValue: total, initialSchwierigkeit: schwierigkeit, behinderung: beh, grossmeister: hatGrossmeister(state.masteries, skill), schluessel: generateId() });
   };
 
+  // Probe mit allen Modifikatoren im Würfeldialog; das Ergebnis geht an den Aufrufer zurück
+  const openErgebnisProbe: PlaySessionContextType['openErgebnisProbe'] = (skill, schwierigkeit, onErgebnis, opt = {}) => {
+    const total = opt.wert ?? getSkillTotal(skill);
+    if (total === null) return;
+    const beh = isSkillAffectedByBehinderung(skill) ? (totalHandicap ?? 0) : 0;
+    setRollConfig({ skillName: opt.titel ?? skill, ...(opt.titel ? { fertigkeit: skill } : {}), baseValue: total, initialSchwierigkeit: schwierigkeit, behinderung: beh,
+      grossmeister: hatGrossmeister(state.masteries, skill), uebernehmen: onErgebnis, gruppiertSchwerpunkt: opt.schwerpunkt ?? '', schluessel: generateId() });
+  };
+
   const openAnwendung = (skill: string, anwendung: string) => {
     const total = getSkillTotal(skill);
     if (total === null) return;
@@ -583,7 +602,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       { type: 'PLAY_SET_SPLITTER', payload: splitterPoints },
       {
         category: 'combat',
-        title: `Angriff getroffen: ${result.weapon.name} (${result.eg} EG)${result.damageRoll ? ` · ${result.damageRoll.netDamage} Schaden` : ''}`,
+        title: result.hilfe ? `Hilfsangriff getroffen: ${result.weapon.name} · ${result.hilfe}` : `Angriff getroffen: ${result.weapon.name} (${result.eg} EG)${result.damageRoll ? ` · ${result.damageRoll.netDamage} Schaden` : ''}`,
         description: `Manöver: ${result.maneuver.name} · Wurf: ${result.totalRoll} vs. VTD ${result.targetVTD} (${result.eg} EG erzielt)${dmgText}${condText}${result.notes ? ` · Ziel: ${result.notes}` : ''}`,
         badge: {
           text: result.damageRoll ? `${result.damageRoll.netDamage} Schaden · ${result.eg} EG` : `${result.eg} EG`,
@@ -648,7 +667,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       { type: 'PLAY_SET_SPLITTER', payload: splitterPoints },
       {
         category: 'combat',
-        title: `Angriff verfehlt: ${result.weapon.name}`,
+        title: result.hilfe ? `Hilfsangriff verfehlt: ${result.weapon.name} · ${result.hilfe}` : `Angriff verfehlt: ${result.weapon.name}`,
         description: `Manöver: ${result.maneuver.name} · Wurf: ${result.totalRoll} vs. VTD ${result.targetVTD} (Diff ${result.differenz})${result.isFumble ? ' · PATZER!' : ''}${result.patzer ? ` · Patzertabelle ${result.patzer.summe}: ${result.patzer.zeile.name} – ${result.patzer.zeile.wirkung}` : ''}`,
         badge: {
           text: result.isFumble ? 'Patzer' : 'Fehlschlag',
@@ -1067,6 +1086,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
         openRollForSkill,
         openRollForCombat,
         openFolgeprobe,
+        openErgebnisProbe,
         openAnwendung,
         abwehrOptionen,
         openAktiveAbwehr,
@@ -1138,6 +1158,8 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
           grossmeister={rollConfig.grossmeister}
           initialProbenArt={rollConfig.probenArt}
           beiSieg={rollConfig.beiSieg}
+          onUebernehmen={rollConfig.uebernehmen}
+          gruppiertSchwerpunkt={rollConfig.gruppiertSchwerpunkt}
           attributsumme={(() => { const at = grwFertigkeitsattribute()[rollConfig.fertigkeit ?? rollConfig.skillName]; return at ? (currentAttributes[at[0]] ?? 0) + (currentAttributes[at[1]] ?? 0) : undefined; })()}
         />
       )}

@@ -94,7 +94,7 @@ export function aktiveZauber(k: Katalog | null, zauber: AktiverZauber[]): { gilt
     const sw = spielwerteDesZaubers(k, cs.name);
     if (sw) alle.push({ cs, sw, verstaerkt: istVerstaerkt(cs) });
   }
-  const staerke = (a: Aktiv) => a.sw.werte.reduce((s, x) => s + zahl(geltenderWert(x, a.verstaerkt)), 0);
+  const staerke = (a: Aktiv) => a.sw.werte.reduce((s, x) => s + (x.bezug === 'INI' ? -1 : 1) * zahl(geltenderWert(x, a.verstaerkt)), 0);
   const schliesstAus = (a: Aktiv, b: Aktiv) => a.sw.nichtKombinierbar.length > 0 && a.sw.nichtKombinierbar.every(t => b.sw.typus.includes(t));
   const gilt: Aktiv[] = []; const verdraengt: { cs: AktiverZauber; durch: string }[] = [];
   for (const a of [...alle].sort((x, y) => staerke(y) - staerke(x))) {
@@ -108,13 +108,15 @@ export function aktiveZauber(k: Katalog | null, zauber: AktiverZauber[]): { gilt
 
 export interface Kampfwerte {
   vtd: number; sr: number; gw: number; kw: number; gsw: number;
+  /** Änderung der Initiative (negativ = besser) */
+  ini: number;
   /** Senkung der Wundabzüge (999 = ignoriert) */
   wundabzug: number;
   hinweise: string[];
-  jeZauber: { name: string; vtd?: number; sr?: number; gw?: number; kw?: number; gsw?: number; wundabzug?: number; text: string }[];
+  jeZauber: { name: string; vtd?: number; sr?: number; gw?: number; kw?: number; gsw?: number; ini?: number; wundabzug?: number; text: string }[];
 }
 
-const KAMPF: Partial<Record<SpielwertBezug, 'vtd' | 'sr' | 'gw' | 'kw' | 'gsw'>> = { VTD: 'vtd', SR: 'sr', GW: 'gw', KW: 'kw', GSW: 'gsw' };
+const KAMPF: Partial<Record<SpielwertBezug, 'vtd' | 'sr' | 'gw' | 'kw' | 'gsw' | 'ini'>> = { VTD: 'vtd', SR: 'sr', GW: 'gw', KW: 'kw', GSW: 'gsw', INI: 'ini' };
 
 /** Kurztext eines Spielwerts für die Anzeige am aktiven Zauber */
 export function spielwertText(k: Katalog | null, x: Spielwert, v: number | 'alle'): string {
@@ -136,10 +138,10 @@ export function spielwertText(k: Katalog | null, x: Spielwert, v: number | 'alle
 
 /**
  * Boni aktiver Zauber auf Kampfwerte. Werte, die nur in einer Lage gelten, werden nicht eingerechnet (nur als Text gezeigt).
- * VTD, GW, KW und GSW sind auf den Höchstbonus aus Zauberei begrenzt, wenn er übergeben wird.
+ * VTD, GW, KW, GSW und INI (Senkung) sind auf den Höchstbonus aus Zauberei begrenzt, wenn er übergeben wird.
  */
 export function kampfwerte(k: Katalog | null, zauber: AktiverZauber[], hoechstbonus?: number): Kampfwerte {
-  const out: Kampfwerte = { vtd: 0, sr: 0, gw: 0, kw: 0, gsw: 0, wundabzug: 0, hinweise: [], jeZauber: [] };
+  const out: Kampfwerte = { vtd: 0, sr: 0, gw: 0, kw: 0, gsw: 0, ini: 0, wundabzug: 0, hinweise: [], jeZauber: [] };
   const { gilt, verdraengt } = aktiveZauber(k, zauber);
   for (const a of gilt) {
     const zeile: Kampfwerte['jeZauber'][number] = { name: a.cs.name, text: '' };
@@ -168,6 +170,11 @@ export function kampfwerte(k: Katalog | null, zauber: AktiverZauber[], hoechstbo
         out.hinweise.push(`${label}: Zauberbonus ${out[feld]} auf Höchstbonus ${hoechstbonus} begrenzt (GRW S. 18)`);
         out[feld] = hoechstbonus;
       }
+    }
+    // Bei der Initiative ist der Bonus eine Senkung
+    if (-out.ini > hoechstbonus) {
+      out.hinweise.push(`INI: Zauberbonus ${-out.ini} auf Höchstbonus ${hoechstbonus} begrenzt (GRW S. 18)`);
+      out.ini = -hoechstbonus;
     }
   }
   return out;

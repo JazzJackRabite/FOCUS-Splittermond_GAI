@@ -68,6 +68,9 @@ function validateItemEntry(v: unknown): ItemEntry | null {
     page: isNumber(v.page) ? v.page : undefined,
     isRacial: typeof v.isRacial === 'boolean' ? v.isRacial : undefined,
     onlyCreation: typeof v.onlyCreation === 'boolean' ? v.onlyCreation : undefined,
+    // Stufen einer Ressource mit EP bzw. als Belohnung: ohne sie stimmen die ausgegebenen EP nach dem Import nicht
+    ...(isNumber(v.xpStufen) ? { xpStufen: v.xpStufen } : {}),
+    ...(isNumber(v.belohnungStufen) ? { belohnungStufen: v.belohnungStufen } : {}),
   };
 }
 
@@ -101,6 +104,8 @@ function validateMastery(v: unknown): Mastery | null {
     desc: isString(v.desc) ? v.desc : undefined,
     skill: isString(v.skill) ? v.skill : undefined,
     userNote: isString(v.userNote) ? v.userNote : undefined,
+    ...(isString(v.schwerpunkt) ? { schwerpunkt: v.schwerpunkt } : {}),
+    ...(isString(v.regelId) ? { regelId: v.regelId } : {}),
   };
 }
 
@@ -136,6 +141,11 @@ function validateSpell(v: unknown): Spell | null {
     page: isNumber(v.page) ? v.page : undefined,
     isFree: typeof v.isFree === 'boolean' ? v.isFree : undefined,
     source: isString(v.source) ? v.source : undefined,
+    ...(isNumber(v.xpCost) ? { xpCost: v.xpCost } : {}),
+    ...(isString(v.sourceMode) ? { sourceMode: v.sourceMode as Spell['sourceMode'] } : {}),
+    ...(isString(v.difficulty) ? { difficulty: v.difficulty } : {}),
+    ...(isString(v.difficultyType) && ['fest', 'VTD', 'GW', 'KW'].includes(v.difficultyType) ? { difficultyType: v.difficultyType as Spell['difficultyType'] } : {}),
+    ...(isNumber(v.difficultyValue) ? { difficultyValue: v.difficultyValue } : {}),
   };
 }
 
@@ -183,6 +193,30 @@ function validateAdvancementLog(v: unknown): AdvancementLogEntry[] | undefined {
   return result;
 }
 
+/**
+ * Übrige Felder des Spielzustands (laufende Proben, Gifte, Krankheiten, Umgebung, Tiergestalt …): nur bekannte Felder mit der
+ * erwarteten Grundform werden übernommen, sonst fehlen sie nach dem Import eines Spielstands.
+ */
+const SPIELFELDER: Partial<Record<keyof PlayState, 'liste' | 'zahlen' | 'objekt' | 'zahl' | 'ja' | 'text' | 'texte'>> = {
+  tagesmali: 'liste', vorgemerkteBoni: 'liste', erweiterteProben: 'liste', vergiftungen: 'liste', krankheiten: 'liste', beiseiteWuerfel: 'zahlen', kanalProbe: 'texte',
+  umgebung: 'objekt', heilkunde: 'objekt', widerstandBonus: 'objekt', wundschock: 'objekt', tiergestalt: 'objekt',
+  alchemikaSeitRuhe: 'zahl', ruhephasenTag: 'zahl', wundabzugUebernommen: 'zahl', segenRegenerationen: 'zahl',
+  wundabzugGetragen: 'ja', reservenGepluendert: 'ja', ueberrascht: 'ja', zauberGesperrtBis: 'text',
+};
+function weitereSpielfelder(v: Record<string, unknown>): Partial<PlayState> {
+  const out: Record<string, unknown> = {};
+  for (const [feld, form] of Object.entries(SPIELFELDER)) {
+    const x = v[feld];
+    const passt = form === 'liste' ? isArray(x) && x.every(isRecord) : form === 'zahlen' ? isArray(x) && x.every(isNumber) : form === 'texte' ? isArray(x) && x.every(isString)
+      : form === 'objekt' ? isRecord(x) : form === 'zahl' ? isNumber(x) : form === 'ja' ? typeof x === 'boolean' : isString(x);
+    if (passt) out[feld] = x;
+  }
+  // Tiergestalt nur mit Wesen, Zauber und Schaden
+  const t = out.tiergestalt as Record<string, unknown> | undefined;
+  if (t && !(isString(t.gestalt) && isString(t.zauber) && isRecord(t.zustand))) delete out.tiergestalt;
+  return out as Partial<PlayState>;
+}
+
 function validatePlayState(v: unknown): PlayState | undefined {
   if (!isRecord(v)) return undefined;
   const focus = isRecord(v.focus)
@@ -215,6 +249,10 @@ function validatePlayState(v: unknown): PlayState | undefined {
           range: isString(s.range) ? s.range : undefined,
           target: isString(s.target) ? s.target : undefined,
           enhancements: isArray(s.enhancements) && s.enhancements.every(isString) ? s.enhancements as string[] : undefined,
+          // Verstärkung und verzaubertes Ziel: ohne sie rechnet der Zauber nach dem Import falsch
+          selectedEnhancementIds: isArray(s.selectedEnhancementIds) && s.selectedEnhancementIds.every(isString) ? s.selectedEnhancementIds as string[] : undefined,
+          targetItemId: isString(s.targetItemId) ? s.targetItemId : undefined,
+          targetItemName: isString(s.targetItemName) ? s.targetItemName : undefined,
           notes: isString(s.notes) ? s.notes : undefined,
           activeRounds: isNumber(s.activeRounds) ? s.activeRounds : undefined,
           activeTicks: isNumber(s.activeTicks) ? s.activeTicks : undefined,
@@ -233,10 +271,13 @@ function validatePlayState(v: unknown): PlayState | undefined {
           key: c.key as string,
           level: isNumber(c.level) ? c.level : undefined,
           note: isString(c.note) ? c.note : undefined,
+          ...(c.bisRuhephase === true ? { bisRuhephase: true } : {}),
+          ...(c.rastTage === true ? { rastTage: true } : {}),
         }))
     : [];
 
   return {
+    ...weitereSpielfelder(v),
     healthSlots,
     focus,
     splitterPoints: isNumber(v.splitterPoints) ? v.splitterPoints : 3,
@@ -382,6 +423,18 @@ function validateInventoryItem(v: unknown): InventoryItem | null {
     tickModifier,
     minStrength,
     hardness,
+    ...(v.beschaedigung === 'angeschlagen' || v.beschaedigung === 'demoliert' ? { beschaedigung: v.beschaedigung } : {}),
+    ...(v.irreparabel === true ? { irreparabel: true } : {}),
+    ...(v.falscheHand === true ? { falscheHand: true } : {}),
+    ...(isNumber(v.qualitaet) ? { qualitaet: v.qualitaet } : {}),
+    ...(isArray(v.verbesserungen) && v.verbesserungen.every(isString) ? { verbesserungen: v.verbesserungen as string[] } : {}),
+    ...(isNumber(v.heilungLp) ? { heilungLp: v.heilungLp } : {}),
+    ...(isNumber(v.zutatenQualitaet) ? { zutatenQualitaet: v.zutatenQualitaet } : {}),
+    ...(isString(v.basisId) ? { basisId: v.basisId } : {}),
+    ...(isRecord(v.artefakt) && (v.artefakt.art === 'strukturgeber' || v.artefakt.art === 'einmalig') && isNumber(v.artefakt.qualitaet)
+      ? { artefakt: { art: v.artefakt.art, qualitaet: v.artefakt.qualitaet, ...(isNumber(v.artefakt.gw) ? { gw: v.artefakt.gw } : {}), ...(isNumber(v.artefakt.kw) ? { kw: v.artefakt.kw } : {}),
+        ...(isArray(v.artefakt.zauber) ? { zauber: v.artefakt.zauber.filter(isRecord).filter((z) => isString(z.id) && isNumber(z.grad)).map((z) => ({ id: z.id as string, grad: z.grad as number })) } : {}) } } : {}),
+    ...(isString(v.startausruestung) && ['grund', 'handwerkszeug', 'waffe'].includes(v.startausruestung) ? { startausruestung: v.startausruestung as InventoryItem['startausruestung'] } : {}),
   };
 }
 

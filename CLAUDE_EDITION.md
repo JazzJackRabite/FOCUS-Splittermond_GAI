@@ -2263,7 +2263,7 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
 
 ## Stand 109 (21.12.2026): vierte Prüfrunde
 
-- Online bestätigt (Test-Held, danach gelöscht): Blitzreflexe ein zweites Mal wählbar, INI −3 → −6, ein drittes Mal
+- Online bestätigt (Test-Held, danach gelöscht): Blitzreflexe ein zweites Mal wählbar, INI −2 → −5, ein drittes Mal
   gesperrt („Bereits gewählt“); Sammeln 5 und Scharfe Zunge 10 Ticks im Spielen-Tab und in der Übersicht.
 - Massentests gegen die Tabellen des Pakets, alle richtig: Steigerungskosten (jeder Fertigkeitswert 1–15, jede
   Attributsteigerung, Meisterschaft je Schwelle, Zauber je Grad, Sprache, Ressource, Stärke), Heldengrade (genau an der
@@ -2277,3 +2277,35 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
   - Übersicht „Aus deinen Meisterschaften“: Quelle nicht doppelt, wenn sie wie die Aktion heißt.
 - Tests: `stand109.test.tsx` (9), `stand109b.test.tsx` (2).
 
+## Stand 110 (22.12.2026): Kampfbeginn, Hilfe im Kampf und ein Spielabend mit Werkstatt, Reise und Tiergestalt
+
+- Neu, Zahlen aus dem Paket (`regelwerk/kampfbeginn.ts`):
+  - Initiativwurf (GRW S. 157): „Initiative würfeln …“ bei den abgeleiteten Werten und an der Waffenkarte des Begleiters;
+    Initiative − 1W6 ergibt das Startfeld, auch als Wurf vom Tisch; Überrascht +10 Ticks, Gabe des Mondzeichens und
+    Meisterschaften mit Lage wählbar. Das Startfeld steht im Protokoll, die Tickleiste führt die Spielleitung.
+  - Überraschung (S. 158): Wahrnehmung, Anwendung „Hinterhalt bemerken“ (vergleichend); wer verliert, kann es für den
+    Initiativwurf merken.
+  - Zusammenarbeit im Kampf (S. 167): „Ich helfe“ im Angriffsdialog (Verteidigung −5, 8 Ticks, kein Schaden, keine Manöver);
+    der Beitrag steht als Ergebnis im Protokoll, der Hauptangreifer trägt die Summe unter „Hilfe“ ein. Meisterschaften für
+    Darbietung und Geistigen Widerstand sind berücksichtigt. Tick-Zuschlag und Benommen kommen zu den 8 Ticks dazu.
+- Gefunden und behoben (Regeltexte Wort für Wort gegen den Code, dann gespielt):
+  - Initiative aus Zaubern zählte nie; bei sechs GRW-Zaubern fehlten die Werte der Verstärkung. Drei Einträge aus dem
+    Magie-Band galten fälschlich nur in bestimmten Lagen (magie.grim neu laden).
+  - Proben in Werkstatt, Heilkunde, Gift, Krankheit und Umwelt liefen an Zuständen, Behinderung, Schwerpunkten, Wurfart und
+    Splitterpunkten vorbei. Jetzt öffnet „Würfeln …“ den Würfeldialog, das Ergebnis wird übernommen. Beim Ergebnis vom
+    Tisch gelten die Grenzen ohne Fertigkeitspunkte (0 EG) und bei Gruppierten Fertigkeiten (GRW S. 93); die passende
+    Meisterschaft ist im Dialog vorgewählt.
+  - Werkstatt: Materialkosten kaufmännisch gerundet statt aufgerundet; Material für „knapp misslungen“ und Geschickte Rettung
+    wird bezahlt; Alchemika mit Höchststufen; gesammelte Zutaten werden beim Brauen verbraucht (Material nur ein Zehntel),
+    auch „Material vorhanden“; selbst gebraute Heiltränke stehen im Heildialog (Held und Begleiter) und werden abgezogen;
+    Reparieren verheerend = unwiederbringlich beschädigt, herausragend = halbe Zeit; Einschätzen auch mit
+    Handwerksfertigkeit + Verstand + Intuition.
+  - Reise: Bei Kräutern, Zutaten und Nahrung ersetzt die Versorgung der Zone die Grundschwierigkeit (S. 153).
+  - Tiergestalt: Schaden, Heilung und Rast treffen das Tier (vorher den Helden); Wundabzug nach den Lebenspunkten des Tieres;
+    Angriffe des Tieres mit Würfeldialog; Bonus der Verstärkung; verwandelte Rüstung behindert nicht (Optionalregel); hin und
+    zurück ohne Treffer heilt nichts mehr durch Rundung.
+  - Import eines Charakters verlor Angaben (beschädigte und verbesserte Ausrüstung, Artefakte, Schwerpunkt einer
+    Meisterschaft, Ressourcenstufen mit EP, Teile des Spielstands).
+- Auslegungen: Bonus der Verstärkung bei Tiergestalt nur auf die Fertigkeiten des Tieres, nicht auf Angriffe; feste
+  Alchemika-Wirkungen (Bewusstlos, Siechtum, benannte Gifte) nur einmal je Alchemikum.
+- Tests: `stand110.test.tsx` (19), `stand110Spielabend.test.tsx` (16, darunter Export und Import aller Archetypen).

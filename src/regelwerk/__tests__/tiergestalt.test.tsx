@@ -49,7 +49,8 @@ describe('Tiergestalt aus dem Paket', () => {
     s = baseCharacterReducer(s, { type: 'PLAY_TIERGESTALT_BEGINN', payload: { gestalt: 'grw:kreatur:wolf', zauber: 'grw:zauber:tierform', gesamtHeld: 35, gesamtTier: 20 } });
     expect(s.playState.tiergestalt!.zustand).toEqual({ schaden: 4, betaeubung: 0, kanalisiert: 0 });
     expect(s.playState.healthSlots.filter((x) => x.type === 'consumed')).toHaveLength(7); // ruht
-    s = baseCharacterReducer(s, { type: 'PLAY_TIERGESTALT_ZUSTAND', payload: { schaden: 10 } });
+    s = baseCharacterReducer(s, { type: 'PLAY_TAKE_DAMAGE', payload: { kind: 'consumed', amount: 6, maxLP: 7 } });
+    expect(s.playState.tiergestalt!.zustand.schaden).toBe(10);
     s = baseCharacterReducer(s, { type: 'PLAY_TIERGESTALT_ENDE', payload: { gesamtHeld: 35, gesamtTier: 20 } });
     expect(s.playState.tiergestalt).toBeUndefined();
     expect(s.playState.healthSlots.filter((x) => x.type === 'consumed')).toHaveLength(18); // 10/20 × 35 = 17,5 → 18

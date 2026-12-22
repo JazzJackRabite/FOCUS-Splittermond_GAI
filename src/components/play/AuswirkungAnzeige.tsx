@@ -106,7 +106,12 @@ export const AuswirkungAnzeige: React.FC<{
         if (f.alles) return <span className="font-bold" data-testid="auswirkung-ergebnis">{f.text}: {f.einheit}</span>;
         const fe = f.meisterschaft_ersatz && ergebnisErsatz ? { ...f, basis: ergebnisErsatz.basis, je_eg: ergebnisErsatz.je_eg } : f;
         const w = f.mit_aufwand ? mitAufwand(ergebnisWert(fe, eg), aufwandFaktor) : ergebnisWert(fe, eg);
-        return <span className="font-bold" data-testid="auswirkung-ergebnis">{f.text}: {String(w).replace('.', ',')} {f.einheit}</span>;
+        const anzeige = <span className="font-bold" data-testid="auswirkung-ergebnis">{f.text}: {f.ueberrascht && w > 0 ? '+' : ''}{String(w).replace('.', ',')} {f.einheit}</span>;
+        if (!f.ueberrascht) return anzeige;
+        const gemerkt = !!ctx.state.playState.ueberrascht;
+        return <span className="flex flex-wrap items-center gap-2">{anzeige}
+          <Knopf eng className="text-xs" disabled={gemerkt} data-testid="auswirkung-ueberrascht" onClick={() => ctx.dispatch({ type: 'PLAY_FELDER', payload: { ueberrascht: true } })}>
+            {gemerkt ? 'Für den Initiativwurf gemerkt' : 'Für den Initiativwurf merken'}</Knopf></span>;
       }
       default: return null;
     }

@@ -4,7 +4,7 @@
  * Werte aus der Regel „Gruppierte Fertigkeiten“ (`strukturiert.hoechstens_ohne`, `strukturiert.meisterschaften`, `strukturiert.triumph_voll`).
  */
 import type { Katalog } from './katalog';
-import { aktiverKatalog, norm } from './bruecke';
+import { aktiverKatalog, meisterschaftId, norm } from './bruecke';
 import { quelleText } from './relikte';
 
 const REGEL = 'grw:regel:fertigkeiten-regeln:gruppierte-fertigkeiten';
@@ -28,4 +28,23 @@ export function gruppierteFertigkeit(fertigkeit: string, k: Katalog | null = akt
     meisterschaften: Object.entries(m).map(([id, maxEg]) => ({ id, name: k.get(id)?.name ?? id, maxEg })),
     triumphVoll: !!s.triumph_voll, quelle: quelleText(k, k.get(REGEL)!),
   };
+}
+
+export interface GruppierteOption { schluessel: string; text: string; maxEg: number | null; schwerpunkt?: string }
+
+/** Meisterschaften des Helden, die bei einer Gruppierten Fertigkeit mehr Erfolgsgrade erlauben; leer bei anderen Fertigkeiten */
+export function gruppierteOptionen(fertigkeit: string, eigene: { id: string; name: string; schwerpunkt?: string; userNote?: string }[], k: Katalog | null = aktiverKatalog()): GruppierteOption[] {
+  const g = gruppierteFertigkeit(fertigkeit, k);
+  if (!g || !k) return [];
+  return eigene.flatMap((m) => {
+    const id = meisterschaftId(k, m.name, fertigkeit);
+    const s = g.meisterschaften.find((x) => x.id === id); const sp = m.schwerpunkt || m.userNote;
+    return s ? [{ schluessel: m.id, text: `${s.name}${sp ? ` (${sp})` : ''}`, maxEg: s.maxEg, ...(m.schwerpunkt ? { schwerpunkt: m.schwerpunkt } : {}) }] : [];
+  });
+}
+
+/** beste Meisterschaft für den Schwerpunkt einer Probe; ohne Angabe die beste überhaupt (Meisterschaften ohne Schwerpunkt gelten immer) */
+export function gruppierteVorwahl(optionen: GruppierteOption[], schwerpunkt?: string): GruppierteOption | undefined {
+  const wert = (o: GruppierteOption) => o.maxEg ?? Infinity;
+  return optionen.filter((o) => !schwerpunkt || !o.schwerpunkt || o.schwerpunkt === schwerpunkt).sort((a, b) => wert(b) - wert(a))[0];
 }

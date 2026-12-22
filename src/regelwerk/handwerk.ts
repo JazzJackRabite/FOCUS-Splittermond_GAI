@@ -8,10 +8,11 @@ import { aktiverKatalog, fertigkeitId, meisterschaftId, norm } from './bruecke';
 import { quelleText } from './relikte';
 import { probenregeln, type ProbenErgebnis } from './proben';
 import { verheerendAbEg } from './patzer';
+import { versorgungErsetzt } from './reisen';
 
 /** Einstufungen aus dem Paket: verheerend (EG-Grenze), herausragend (höchste Stufe der Tabelle) */
-const istVerheerend = (e: ProbenErgebnis, k: Katalog | null) => { const g = verheerendAbEg(k); return !e.gelungen && g !== null && e.eg <= g; };
-const istHerausragend = (e: ProbenErgebnis, k: Katalog | null = aktiverKatalog()) => { const st = probenregeln(k).stufen[0]; return e.gelungen && !!st && e.einstufung === st.einstufung; };
+export const istVerheerend = (e: ProbenErgebnis, k: Katalog | null = aktiverKatalog()) => { const g = verheerendAbEg(k); return !e.gelungen && g !== null && e.eg <= g; };
+export const istHerausragend = (e: ProbenErgebnis, k: Katalog | null = aktiverKatalog()) => { const st = probenregeln(k).stufen[0]; return e.gelungen && !!st && e.einstufung === st.einstufung; };
 
 const ID = {
   qualitaet: 'grw:regel:herstellung-regeln:gegenstandsqualitaet',
@@ -103,6 +104,7 @@ export function qualitaetAus(wahl: VerbesserungsWahl, k: Katalog | null = aktive
 }
 
 const lunareInTelare = 100;
+const kaufmaennisch = (n: number) => Math.trunc(n + 0.5);
 
 /** Preis in Telaren für einen Gegenstand dieser Qualität (Grundpreis bei Qualität 0) */
 export function preisMitQualitaet(grundTelare: number, qualitaet: number, k: Katalog | null = aktiverKatalog()): number {
@@ -176,11 +178,11 @@ export function herstellRegeln(qualitaet: number, faelschung = false, k: Katalog
   return { schwierigkeit: s.schwierigkeit_grund + jeS * qualitaet, zielFp: Math.max(s.fp_mindestens, jeF * qualitaet), verlauf: s.verlauf };
 }
 
-/** Materialkosten in Telaren: ein Drittel des Preises (Sparfuchs: eigener Teiler), mit vorhandenem Material ein Zehntel */
+/** Materialkosten in Telaren: ein Drittel des Preises (Sparfuchs: eigener Teiler), mit vorhandenem Material ein Zehntel; kaufmännisch gerundet (GRW S. 11) */
 export function materialkosten(preisTelare: number, vorhanden = false, k: Katalog | null = aktiverKatalog(), teiler?: number | null): number | null {
   const s = strukt(k, ID.herstellen);
   if (!s) return null;
-  return Math.ceil(preisTelare / (vorhanden ? s.material_vorhanden_teiler : teiler ?? s.material_teiler));
+  return kaufmaennisch(preisTelare / (vorhanden ? s.material_vorhanden_teiler : teiler ?? s.material_teiler));
 }
 
 /** Herstellen nach den Meisterschaften des Helden in einer Fertigkeit (GRW S. 103, 111–112) */
@@ -259,13 +261,16 @@ export function projektFortschritt(v: Verlauf, e: ProbenErgebnis, qualitaet: num
 /** Reparieren (GRW S. 144): Schwierigkeit 20 + Qualität, 2 Stunden */
 export function reparierenRegeln(qualitaet: number, k: Katalog | null = aktiverKatalog()) {
   const s = strukt(k, ID.reparieren);
-  return s ? { schwierigkeit: s.schwierigkeit_grund + s.schwierigkeit_je_qualitaet * qualitaet, stunden: s.stunden, knappStunden: s.knapp_zusatz_stunden } : null;
+  return s ? { schwierigkeit: s.schwierigkeit_grund + s.schwierigkeit_je_qualitaet * qualitaet, stunden: s.stunden, knappStunden: s.knapp_zusatz_stunden,
+    verheerendZerstoert: !!s.verheerend_zerstoert, herausragendHalb: !!s.herausragend_halbe_zeit } : null;
 }
 
 /** Einschätzen (GRW S. 145): Schwierigkeit 20, bei Fälschungen 20 + 2 × vorgetäuschte Qualität */
 export function einschaetzenRegeln(faelschungQualitaet = 0, k: Katalog | null = aktiverKatalog()) {
   const s = strukt(k, ID.einschaetzen);
-  return s ? { schwierigkeit: s.schwierigkeit + s.faelschung_je_qualitaet * faelschungQualitaet, fertigkeit: k?.get(s.fertigkeit)?.name ?? '' } : null;
+  return s ? { schwierigkeit: s.schwierigkeit + s.faelschung_je_qualitaet * faelschungQualitaet, fertigkeit: k?.get(s.fertigkeit)?.name ?? '',
+    /** wahlweise eine Handwerksfertigkeit mit diesen Attributen */
+    attribute: ((s.handwerk_attribute as string[] | undefined) ?? []).map((a) => a.replace('Ä', 'A')) } : null;
 }
 
 /** Komplexität eines Gegenstands (U, G, F, M, A) mit Voraussetzung */
@@ -275,7 +280,7 @@ export function komplexitaet(buchstabe: string | undefined, k: Katalog | null = 
 }
 
 // ---------------------------------------------------------------- Alchemika
-export interface AlchemieWirkung { name: string; kosten: number; je_grad?: boolean }
+export interface AlchemieWirkung { name: string; kosten: number; je_grad?: boolean; /** Höchstzahl der Stufen (z. B. höchstens 12 Punkte Heilung); fehlt: keine Grenze */ hoechstens?: number; /** sofortige Heilung je Stufe in Lebenspunkten */ heilung_lp?: number }
 export function alchemieRegeln(k: Katalog | null = aktiverKatalog()) {
   const s = strukt(k, ID.alchemika);
   return s ? { wirkungen: s.wirkungen as AlchemieWirkung[], frei: s.freie_stufen as number, hoechstens: s.hoechstens_wirkungen as number, artZusatz: s.zusaetzliche_wirkungsart as number, arten: s.wirkungsarten as string[] } : null;
@@ -288,19 +293,24 @@ export function alchemikumQualitaet(wahl: { index: number; stufen: number }[], a
   const fehler: string[] = [];
   const genutzt = wahl.filter((w) => w.stufen > 0);
   if (genutzt.length > r.hoechstens) fehler.push(`höchstens ${r.hoechstens} Wirkungen`);
+  for (const w of genutzt) { const x = r.wirkungen[w.index]; if (x?.hoechstens !== undefined && w.stufen > x.hoechstens) fehler.push(`${x.name}: höchstens ${x.hoechstens} ${x.hoechstens === 1 ? 'Stufe' : 'Stufen'}`); }
   const summe = genutzt.reduce((s, w) => s + (r.wirkungen[w.index]?.kosten ?? 0) * w.stufen, 0);
   return { qualitaet: Math.max(0, summe - r.frei) + Math.max(0, arten - 1) * r.artZusatz, fehler };
 }
 
 // ---------------------------------------------------------------- Sammeln
-export function kraeuterRegeln(k: Katalog | null = aktiverKatalog()) {
+/** Grundschwierigkeit beim Sammeln: auf einer Reise ersetzt die Versorgung der Zone den Grundwert (GRW S. 153) */
+const sammelGrund = (id: string, grund: number, versorgung: number | null | undefined, k: Katalog | null) =>
+  versorgung !== null && versorgung !== undefined && versorgungErsetzt(id, k) ? versorgung : grund;
+
+export function kraeuterRegeln(k: Katalog | null = aktiverKatalog(), versorgung?: number | null) {
   const s = strukt(k, ID.kraeuter);
-  return s ? { fertigkeit: k?.get(s.fertigkeit)?.name ?? '', grund: s.schwierigkeit_grund as number, stunden: s.stunden as number, hoechstens: s.hoechstens_wirkungen as number,
+  return s ? { fertigkeit: k?.get(s.fertigkeit)?.name ?? '', grund: sammelGrund(ID.kraeuter, s.schwierigkeit_grund as number, versorgung, k), stunden: s.stunden as number, hoechstens: s.hoechstens_wirkungen as number,
     wirkungen: s.wirkungen as { name: string; zuschlag: number; je_grad?: boolean }[], ergebnis: s.ergebnis } : null;
 }
 
-export function kraeuterSchwierigkeit(wahl: { index: number; grad: number }[], k: Katalog | null = aktiverKatalog()): number | null {
-  const r = kraeuterRegeln(k);
+export function kraeuterSchwierigkeit(wahl: { index: number; grad: number }[], k: Katalog | null = aktiverKatalog(), versorgung?: number | null): number | null {
+  const r = kraeuterRegeln(k, versorgung);
   if (!r) return null;
   return r.grund + wahl.slice(0, r.hoechstens).reduce((s, w) => s + (r.wirkungen[w.index]?.zuschlag ?? 0) * (r.wirkungen[w.index]?.je_grad ? Math.max(1, w.grad) : 1), 0);
 }
@@ -315,15 +325,15 @@ export function kraeuterErgebnis(e: ProbenErgebnis, k: Katalog | null = aktiverK
   return { anwendungen: 0, tage: 0 };
 }
 
-export function zutatenRegeln(qualitaet: number, k: Katalog | null = aktiverKatalog()): (Projektregeln & { fertigkeit: string; stunden: number }) | null {
+export function zutatenRegeln(qualitaet: number, k: Katalog | null = aktiverKatalog(), versorgung?: number | null): (Projektregeln & { fertigkeit: string; stunden: number }) | null {
   const s = strukt(k, ID.zutaten);
-  return s ? { fertigkeit: k?.get(s.fertigkeit)?.name ?? '', stunden: s.stunden, schwierigkeit: s.schwierigkeit_grund + s.schwierigkeit_je_qualitaet * qualitaet,
+  return s ? { fertigkeit: k?.get(s.fertigkeit)?.name ?? '', stunden: s.stunden, schwierigkeit: sammelGrund(ID.zutaten, s.schwierigkeit_grund, versorgung, k) + s.schwierigkeit_je_qualitaet * qualitaet,
     zielFp: Math.max(1, s.fp_je_qualitaet * qualitaet), verlauf: s.verlauf } : null;
 }
 
-export function nahrungRegeln(k: Katalog | null = aktiverKatalog()) {
+export function nahrungRegeln(k: Katalog | null = aktiverKatalog(), versorgung?: number | null) {
   const s = strukt(k, ID.nahrung);
-  return s ? { fertigkeit: k?.get(s.fertigkeit)?.name ?? '', schwierigkeit: s.schwierigkeit as number, stunden: s.stunden as number, ergebnis: s.ergebnis } : null;
+  return s ? { fertigkeit: k?.get(s.fertigkeit)?.name ?? '', schwierigkeit: sammelGrund(ID.nahrung, s.schwierigkeit as number, versorgung, k), stunden: s.stunden as number, ergebnis: s.ergebnis } : null;
 }
 
 export function nahrungErgebnis(e: ProbenErgebnis, k: Katalog | null = aktiverKatalog()): { rationen: number; haltbarTage: number; heilung?: number; gefahr?: boolean } | null {
@@ -518,4 +528,9 @@ export interface MeisterschaftMitSchwerpunkt { id: string; schwerpunkt?: string 
  */
 export function imSchwerpunkt(ms: MeisterschaftMitSchwerpunkt[], schwerpunkt: string | null | undefined, k: Katalog | null = aktiverKatalog()): string[] {
   return ms.filter((m) => !schwerpunkt || !m.schwerpunkt || !jeSchwerpunkt(m.id, k) || m.schwerpunkt === schwerpunkt).map((m) => m.id);
+}
+
+/** Materialkosten eines Strukturgebers in Telaren: Teil des Preises, kaufmännisch gerundet */
+export function artefaktMaterial(preisTelare: number, k: Katalog | null = aktiverKatalog()): number {
+  return kaufmaennisch(preisTelare / (artefaktRegeln(k)?.herstellung.material_teiler ?? 3));
 }

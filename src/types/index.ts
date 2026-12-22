@@ -185,8 +185,14 @@ export interface PlayState {
   kanalProbe?: string[];
   /** erster echter Schaden auf der letzten Gesundheitsstufe: Probe gegen Wundschock offen (GRW S. 172–173) */
   wundschock?: { fertigkeit: string; schwierigkeit: number };
+  /** Hinterhalt nicht bemerkt (GRW S. 158): gilt für den nächsten Initiativwurf */
+  ueberrascht?: boolean;
   /** Tiergestalt (GRW S. 218): Wesen, Zauber, Schaden der Tiergestalt; Schaden des Helden ruht bis zur Rückverwandlung */
-  tiergestalt?: { gestalt: string; zauber: string; zustand: { schaden?: number; betaeubung?: number; kanalisiert?: number }; optional?: boolean };
+  tiergestalt?: { gestalt: string; zauber: string; zustand: { schaden?: number; betaeubung?: number; kanalisiert?: number }; optional?: boolean;
+    /** Zauber verstärkt gewirkt: Bonus auf die vom Tier übernommenen Fertigkeiten (Wert aus dem Paket) */
+    verstaerkt?: boolean;
+    /** Schaden beim Verwandeln (eigene Gestalt und Tier): ohne Änderung in Tiergestalt kommt er unverändert zurück */
+    vorher?: { eigen: { schaden?: number; betaeubung?: number; kanalisiert?: number }; tier: { schaden?: number; betaeubung?: number; kanalisiert?: number } } };
   /** wirkende Gifte (GRW S. 175–176): eingetragene Zustandsstufen, damit ein Gegengift sie aufheben kann */
   vergiftungen?: { id: string; name: string; grad: number; dauer?: string; anteile: { id: string; stufe?: number }[]; heilkunde?: boolean }[];
   /** Krankheiten (GRW S. 176–178): Phase (null = noch nicht ausgebrochen), Ruhephasen im Intervall, Wirkungen der Phase */
@@ -216,6 +222,8 @@ export interface ErweiterteProbe {
   zeitraum?: string;
   /** Projekt der Werkstatt (GRW S. 125, 143–144, 255): eigene Regeln für den Fortschritt, Ergebnis als Gegenstand */
   projekt?: { art: 'herstellen' | 'alchemie' | 'artefakt' | 'zutaten'; qualitaet: number; name: string; ergebnis?: InventoryItem; materialTelare?: number;
+    /** Schwerpunkt der Fertigkeit (z. B. Schmied): begrenzt die Erfolgsgrade nach der Meisterschaft (GRW S. 93) */
+    schwerpunkt?: string;
     /** Geschickte Rettung (GRW S. 112): Lunare, um ein verheerendes Ergebnis zu ignorieren */
     rettungL?: number;
     /** Strukturgeber (GRW S. 255): Fortschrittspunkte je Magieschule und Fokus je Probe */
@@ -256,11 +264,17 @@ export interface InventoryItem {
   hardness?: number;
   /** Beschädigung nach der Patzertabelle (GRW S. 172, 180): angeschlagen (Malus) oder demoliert (unbrauchbar) */
   beschaedigung?: 'angeschlagen' | 'demoliert';
+  /** verheerend repariert (GRW S. 144): lässt sich nicht mehr reparieren */
+  irreparabel?: boolean;
   /** mit der falschen Hand bzw. als zweite Waffe geführt (GRW S. 171): WGS steigt */
   falscheHand?: boolean;
   /** Gegenstandsqualität (GRW S. 142–143) mit den gewählten Verbesserungen */
   qualitaet?: number;
   verbesserungen?: string[];
+  /** gesammelte Zutaten: Qualität des Alchemikums, für das sie reichen (GRW S. 125) */
+  zutatenQualitaet?: number;
+  /** selbst gebrautes Alchemikum mit sofortiger Heilung: Lebenspunkte je Anwendung (GRW S. 144) */
+  heilungLp?: number;
   /** ID des Grundgegenstands im Paket (Relikte): Angriffsattribute und Mindestattribute kommen von dort */
   basisId?: string;
   /** Strukturgeber, dauerhaft oder einmalig (GRW S. 254–255): Widerstandsbonus und verankerte Zauber */
@@ -462,9 +476,8 @@ export type CharacterAction =
   | { type: 'SET_SYSTEMANPASSUNGEN'; payload: string[] }
   | { type: 'PLAY_KANAL_PROBE'; payload: string[] | null }
   | { type: 'PLAY_WUNDSCHOCK'; payload: { misslungen?: boolean } | null }
-  | { type: 'PLAY_TIERGESTALT_BEGINN'; payload: { gestalt: string; zauber: string; gesamtHeld: number; gesamtTier: number; optional?: boolean } }
-  | { type: 'PLAY_TIERGESTALT_ZUSTAND'; payload: { schaden?: number; betaeubung?: number; kanalisiert?: number } }
-  | { type: 'PLAY_TIERGESTALT_OPTIONAL'; payload: boolean }
+  | { type: 'PLAY_TIERGESTALT_BEGINN'; payload: { gestalt: string; zauber: string; gesamtHeld: number; gesamtTier: number; optional?: boolean; verstaerkt?: boolean } }
+  | { type: 'PLAY_TIERGESTALT_OPTIONAL'; payload: { optional?: boolean; verstaerkt?: boolean } }
   | { type: 'PLAY_TIERGESTALT_ENDE'; payload: { gesamtHeld: number; gesamtTier: number } }
   | { type: 'SET_HOME_REGION'; payload: string }
   | { type: 'MOD_ATTR_BASE'; payload: { key: keyof AttrMap; delta: number } }
@@ -528,7 +541,7 @@ export type CharacterAction =
   | { type: 'PLAY_SET_SPLITTER'; payload: number }
   | { type: 'PLAY_ADD_CONDITION'; payload: StatusCondition }
   /** Einzelne Felder des Spielzustands setzen (Zaubersperre, Widerstand, beiseitegelegte Würfel …) */
-  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung' | 'heilkunde' | 'alchemikaSeitRuhe' | 'tagesmali' | 'vorgemerkteBoni' | 'reservenGepluendert'>> }
+  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung' | 'heilkunde' | 'alchemikaSeitRuhe' | 'tagesmali' | 'vorgemerkteBoni' | 'reservenGepluendert' | 'ueberrascht'>> }
   | { type: 'PLAY_REMOVE_CONDITION'; payload: { id: string } }
   | { type: 'PLAY_DIVINE_MERCY'; payload: { maxLP: number } }
   | { type: 'PLAY_ADD_TEMP_HP'; payload: { amount: number } }

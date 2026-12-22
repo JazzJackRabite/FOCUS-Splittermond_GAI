@@ -26,9 +26,9 @@ import { SituativeBoni, useSituativeBoni } from './SituativeBoni';
 type RollType = 'standard' | 'safe' | 'risk';
 
 import { wuerfeln, type WurfErgebnis as RollResult } from '../../utils/wuerfeln';
-import { egBegrenzen, erfolgsgrade, knappAlsMisserfolg, ohnePunkteBegrenzen, vergleich } from '../../regelwerk/proben';
-import { gruppierteFertigkeit } from '../../regelwerk/gruppiert';
-import { aktiverKatalog, meisterschaftId } from '../../regelwerk/bruecke';
+import { egBegrenzen, erfolgsgrade, knappAlsMisserfolg, ohnePunkteBegrenzen, vergleich, type ProbenErgebnis } from '../../regelwerk/proben';
+import { gruppierteFertigkeit, gruppierteOptionen, gruppierteVorwahl } from '../../regelwerk/gruppiert';
+import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { ProbenartWahl, ProbenartErgebnis, wirksameSchwierigkeit, type ProbenArt } from './Probenart';
 import { abwehrErhoehung, type AbwehrAnzeige } from '../../regelwerk/abwehr';
 import { fertigkeitsTicks, tickregeln } from '../../regelwerk/tickkosten';
@@ -66,7 +66,7 @@ function calcEG(
   ohnePunkte = false,
   knappAlsMisslungen = false,
   maxEg: number | null = null,
-): EGResult & { begrenzt?: boolean; knapp?: boolean; gruppiertBegrenzt?: boolean } {
+): EGResult & { begrenzt?: boolean; knapp?: boolean; gruppiertBegrenzt?: boolean; ergebnis: ProbenErgebnis } {
   // Erfolgsgrade und Einstufung nach den Probenregeln des Pakets (regelwerk/proben.ts, GRW S. 17–18);
   // ohne Fertigkeitspunkte höchstens 0 EG, knapp misslungen wahlweise als Misserfolg
   const roh = erfolgsgrade(total, schwierigkeit, isFumble, isCrit);
@@ -75,7 +75,7 @@ function calcEG(
   const g = egBegrenzen(b, maxEg);
   const km = knappAlsMisserfolg(g);
   const r = knappAlsMisslungen && km ? km : g;
-  return { eg: r.eg, differenz: r.differenz, qualitaet: r.einstufung, qualitaetEmoji: '', hasFumbleModifier: isFumble, hasCritModifier: r.triumph, begrenzt: b !== roh, knapp: !!km, gruppiertBegrenzt: g !== b };
+  return { eg: r.eg, differenz: r.differenz, qualitaet: r.einstufung, qualitaetEmoji: '', hasFumbleModifier: isFumble, hasCritModifier: r.triumph, begrenzt: b !== roh, knapp: !!km, gruppiertBegrenzt: g !== b, ergebnis: r };
 }
 
 export interface RollModalProps {
@@ -124,6 +124,10 @@ export interface RollModalProps {
   initialProbenArt?: ProbenArt;
   /** Knopf nach gewonnener vergleichender Probe (z. B. Ringend aufheben) */
   beiSieg?: { label: string; aktion: () => void };
+  /** Ergebnis an den Aufrufer zurückgeben (Werkstatt, Heilkunde, Gifte …): Knopf nach dem Wurf, eigene Auswirkungen dort */
+  onUebernehmen?: (e: ProbenErgebnis) => void;
+  /** Gruppierte Fertigkeit: Schwerpunkt der Probe, dessen beste Meisterschaft vorgewählt ist (leer: die beste überhaupt); fehlt: keine Vorwahl */
+  gruppiertSchwerpunkt?: string;
 }
 
 // ---------------------------------------------------------------
@@ -178,6 +182,8 @@ export const RollModal: React.FC<RollModalProps> = ({
   attributsumme,
   initialProbenArt,
   beiSieg,
+  onUebernehmen,
+  gruppiertSchwerpunkt,
 }) => {
   const tickKx = useTickKontext();
   const [rollTypeWahl, setRollType] = useState<RollType>('standard');
@@ -280,17 +286,8 @@ export const RollModal: React.FC<RollModalProps> = ({
   const [knappMisslungen, setKnappMisslungen] = useState(false);
   // Gruppierte Fertigkeit (GRW S. 93): passende Meisterschaft im Schwerpunkt dieser Probe; ohne nur wenige EG
   const gruppiert = wuerfelnder === 'held' && !abwehr ? gruppierteFertigkeit(fertigkeit ?? skillName) : null;
-  const gruppiertOptionen = (() => {
-    if (!gruppiert) return [];
-    const k = aktiverKatalog(); const name = fertigkeit ?? skillName;
-    const eigene = (charCtx?.state.masteries?.[name] ?? []) as { id: string; name: string; userNote?: string }[];
-    return eigene.flatMap((m) => {
-      const id = k ? meisterschaftId(k, m.name, name) : undefined;
-      const g = gruppiert.meisterschaften.find((x) => x.id === id);
-      return g ? [{ schluessel: m.id, text: `${g.name}${m.userNote ? ` (${m.userNote})` : ''}`, maxEg: g.maxEg }] : [];
-    });
-  })();
-  const [gruppiertWahl, setGruppiertWahl] = useState<string>('');
+  const gruppiertOptionen = gruppiert ? gruppierteOptionen(fertigkeit ?? skillName, charCtx?.state.masteries?.[fertigkeit ?? skillName] ?? []) : [];
+  const [gruppiertWahl, setGruppiertWahl] = useState<string>(() => (gruppiertSchwerpunkt !== undefined ? gruppierteVorwahl(gruppiertOptionen, gruppiertSchwerpunkt)?.schluessel ?? '' : ''));
   const gruppiertMax = gruppiert ? (gruppiertOptionen.find((o) => o.schluessel === gruppiertWahl)?.maxEg ?? (gruppiertWahl ? null : gruppiert.ohne)) : null;
   const [wiederholt, setWiederholt] = useState(false);
   const verbrauchtRef = useRef(new Set<string>());
@@ -898,7 +895,13 @@ export const RollModal: React.FC<RollModalProps> = ({
                 beiSieg={beiSieg ? { label: beiSieg.label, aktion: () => { beiSieg.aktion(); onClose(); } } : undefined} />
             )}
 
-            {!abwehr && auswirkungsWurf && wuerfelnder !== 'begleiter' && (
+            {onUebernehmen && egResult && (
+              <Knopf art="primaer" className="w-full mt-2" data-testid="probe-uebernehmen" onClick={() => { onUebernehmen(egResult.ergebnis); onClose(); }}>
+                Ergebnis übernehmen ({egResult.qualitaet}, {egResult.eg >= 0 ? '+' : ''}{egResult.eg} EG)
+              </Knopf>
+            )}
+
+            {!abwehr && !onUebernehmen && auswirkungsWurf && wuerfelnder !== 'begleiter' && (
               <AuswirkungAnzeige fertigkeit={fertigkeit ?? skillName} differenz={auswirkungsWurf.differenz} eg={auswirkungsWurf.eg} patzer={auswirkungsWurf.patzer}
                 anwendungTitel={anwendungTitel} erweitert={probenArt === 'erweitert'} aufwandFaktor={aufwandFaktor} ergebnisErsatz={ergebnisErsatz}
                 onWiederholen={(malus, kumulativ) => {

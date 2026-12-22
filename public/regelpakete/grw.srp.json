@@ -15558,7 +15558,55 @@
        "beleg": "Nach Ablauf von 10 Ticks kann er einen erneuten Versuch mit einem kumulativen Malus in Höhe von 3 Punkten wagen."
       }
      ]
-    }
+    },
+    "anwendungen_strukturiert": [
+     {
+      "titel": "Hinterhalt bemerken",
+      "probe": {
+       "art": "vergleichend",
+       "beleg": "Eine Anführen- oder Heimlichkeit-Probe des Angreifers (nach Wahl des Angreifers) wird dabei mit einer Wahrnehmung-Probe des Verteidigers verglichen."
+      },
+      "probe_text": "Derartige Überraschungsversuche werden mittels einer vergleichenden Probe abgehandelt. Eine Anführen- oder Heimlichkeit-Probe des Angreifers (nach Wahl des Angreifers) wird dabei mit einer Wahrnehmung-Probe des Verteidigers verglichen. Bei mehreren Personen wird für jeden Angreifer eine einzelne Probe gewürfelt (das Vorbereiten eines Hinterhalts dauert 5 Minuten), auch die Verteidiger würfeln einzeln. Das niedrigste Ergebnis der Angreifer wird mit dem höchsten Ergebnis der Verteidiger verglichen.",
+      "auswirkungen": {
+       "Verheerend": "Sollte der Angreifer als Sieger aus diesem Vergleich hervorgehen, muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren. Außerdem erhält der erste gegen ihn gerichtete Angriff einen Taktischen Vorteil, sofern er vor der ersten Aktion des Überraschten erfolgt.",
+       "Misslungen": "Sollte der Angreifer als Sieger aus diesem Vergleich hervorgehen, muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren. Außerdem erhält der erste gegen ihn gerichtete Angriff einen Taktischen Vorteil, sofern er vor der ersten Aktion des Überraschten erfolgt.",
+       "Knapp misslungen": "Sollte der Angreifer als Sieger aus diesem Vergleich hervorgehen, muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren. Außerdem erhält der erste gegen ihn gerichtete Angriff einen Taktischen Vorteil, sofern er vor der ersten Aktion des Überraschten erfolgt."
+      },
+      "folgen": {
+       "Verheerend": [
+        {
+         "art": "ergebnis",
+         "basis": 10,
+         "text": "Überrascht: auf deine Initiative",
+         "einheit": "Ticks",
+         "ueberrascht": true,
+         "beleg": "muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren."
+        }
+       ],
+       "Knapp misslungen": [
+        {
+         "art": "ergebnis",
+         "basis": 10,
+         "text": "Überrascht: auf deine Initiative",
+         "einheit": "Ticks",
+         "ueberrascht": true,
+         "beleg": "muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren."
+        }
+       ],
+       "Misslungen": [
+        {
+         "art": "ergebnis",
+         "basis": 10,
+         "text": "Überrascht: auf deine Initiative",
+         "einheit": "Ticks",
+         "ueberrascht": true,
+         "beleg": "muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren."
+        }
+       ]
+      },
+      "aus": "grw:regel:kampf-regeln:hinterhalt-und-ueberraschung"
+     }
+    ]
    }
   },
   {
@@ -21716,6 +21764,18 @@
       "text": "Pass ja auf!"
      }
     },
+    "strukturiert": {
+     "zusammenarbeit_kampf": {
+      "widerstand": "GW",
+      "verteidigung": 0
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:darbietung:haha-schurke",
+       "text": "Bei der Zusammenarbeit im Kampf kann er sich entscheiden, nicht gegen die um 5 verminderte Verteidigung, sondern gegen den (normalen) Geistigen Widerstand des Gegners zu würfeln."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 1,
@@ -21871,6 +21931,17 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Abenteurer hat (etwa durch Erfahrung im Bühnenfechten) gelernt, bedrohlicher auszusehen als er ist. Das bringt Gegner dazu, seinen eigentlich ungefährlichen Scheinattacken besondere Aufmerksamkeit zu schenken. Bei Verwendung der Regeln zur Zusammenarbeit im Kampf darf er Darbietung anstelle einer Kampffertigkeit einsetzen und kann seine EG voll nutzen.",
+    "strukturiert": {
+     "zusammenarbeit_kampf": {
+      "fertigkeit": "grw:fertigkeit:darbietung"
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:darbietung:pass-ja-auf",
+       "text": "Bei Verwendung der Regeln zur Zusammenarbeit im Kampf darf er Darbietung anstelle einer Kampffertigkeit einsetzen und kann seine EG voll nutzen."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -37042,9 +37113,11 @@
        "bezug": "fertigkeit",
        "fertigkeiten": [
         "grw:fertigkeit:zaehigkeit"
-       ]
+       ],
+       "verstaerkt": 3
       }
-     ]
+     ],
+     "quelle": "tabelle"
     }
    }
   },
@@ -41853,7 +41926,18 @@
       "gruppe": "A"
      }
     ],
-    "wirkung_erkannt": true
+    "wirkung_erkannt": true,
+    "spielwerte": {
+     "werte": [
+      {
+       "bezug": "GW",
+       "wert": 3,
+       "verstaerkt": 4,
+       "lage": true
+      }
+     ],
+     "quelle": "tabelle"
+    }
    }
   },
   {
@@ -44496,8 +44580,14 @@
        "wert": 2,
        "bezug": "attribut",
        "attribut": "Beweglichkeit"
+      },
+      {
+       "bezug": "INI",
+       "wert": 0,
+       "verstaerkt": -2
       }
-     ]
+     ],
+     "quelle": "tabelle"
     }
    }
   },
@@ -53653,19 +53743,23 @@
       {
        "wert": 1,
        "lage": true,
-       "bezug": "VTD"
+       "bezug": "VTD",
+       "verstaerkt": 2
       },
       {
        "wert": 1,
        "lage": true,
-       "bezug": "GW"
+       "bezug": "GW",
+       "verstaerkt": 2
       },
       {
        "wert": 1,
        "lage": true,
-       "bezug": "KW"
+       "bezug": "KW",
+       "verstaerkt": 2
       }
-     ]
+     ],
+     "quelle": "tabelle"
     }
    }
   },
@@ -55370,7 +55464,18 @@
      ]
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "spielwerte": {
+     "werte": [
+      {
+       "bezug": "GSW",
+       "wert": 0,
+       "verstaerkt": 2,
+       "lage": true
+      }
+     ],
+     "quelle": "tabelle"
+    }
    }
   },
   {
@@ -55545,9 +55650,11 @@
        "bezug": "fertigkeit",
        "fertigkeiten": [
         "grw:fertigkeit:heimlichkeit"
-       ]
+       ],
+       "verstaerkt": 3
       }
-     ]
+     ],
+     "quelle": "tabelle"
     }
    }
   },
@@ -89626,7 +89733,9 @@
      "wirkungen": [
       {
        "name": "sofortige Heilung von 4 Punkten Schaden, maximal 12 Punkte",
-       "kosten": 1
+       "kosten": 1,
+       "hoechstens": 3,
+       "heilung_lp": 4
       },
       {
        "name": "Heilung eines Giftes, pro Giftgrad",
@@ -89640,11 +89749,13 @@
       },
       {
        "name": "Attributsbonus (+1 auf alle Proben mit dem Attribut, 1 Stunde, maximal 2 Punkte)",
-       "kosten": 1
+       "kosten": 1,
+       "hoechstens": 2
       },
       {
        "name": "Heilung des Zustandes Bewusstlos",
-       "kosten": 2
+       "kosten": 2,
+       "hoechstens": 1
       },
       {
        "name": "Heilung einer Stufe des Zustandes Erschöpft",
@@ -89652,19 +89763,23 @@
       },
       {
        "name": "Heilung von Siechtum 1",
-       "kosten": 2
+       "kosten": 2,
+       "hoechstens": 1
       },
       {
        "name": "Heilung von Siechtum 2 (nur gegen eine einzelne konkrete Ursache)",
-       "kosten": 4
+       "kosten": 4,
+       "hoechstens": 1
       },
       {
        "name": "Gift (Klingenfett: Blut 1/ Blutend (Gift)/60 Ticks)",
-       "kosten": 1
+       "kosten": 1,
+       "hoechstens": 1
       },
       {
        "name": "Gift (Echsentarr: Blut 2/ Benommen (Gift)/5 Minuten)",
-       "kosten": 2
+       "kosten": 2,
+       "hoechstens": 1
       }
      ],
      "freie_stufen": 1,
@@ -89746,7 +89861,15 @@
       {
        "id": "grw:regel:herstellung-regeln:gegenstaende-einschaetzen",
        "text": "Die Schwierigkeit beträgt 20, bei Fälschungen 20 zuzüglich der doppelten (vorgetäuschten) Gegenstandsqualität."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-einschaetzen",
+       "text": "Einfache Probe, wahlweise auf Straßenkunde oder auf Verstand + Intuition + Handwerksfertigkeit."
       }
+     ],
+     "handwerk_attribute": [
+      "VER",
+      "INT"
      ]
     }
    },
@@ -89910,8 +90033,13 @@
       {
        "id": "grw:regel:herstellung-regeln:gegenstaende-reparieren",
        "text": "Anstatt den Gegenstand zu reparieren, wird er irreparabel beschädigt."
+      },
+      {
+       "id": "grw:regel:herstellung-regeln:gegenstaende-reparieren",
+       "text": "Herausragend: Die Probe gelingt in der halben Zeit."
       }
-     ]
+     ],
+     "herausragend_halbe_zeit": true
     }
    },
    "hinweise": [
@@ -91083,8 +91211,32 @@
        "Gelungen": "Sollte der Angreifer als Sieger aus diesem Vergleich hervorgehen, muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren. Außerdem erhält der erste gegen ihn gerichtete Angriff einen Taktischen Vorteil, sofern er vor der ersten Aktion des Überraschten erfolgt.",
        "Herausragend": "Sollte der Angreifer als Sieger aus diesem Vergleich hervorgehen, muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren. Außerdem erhält der erste gegen ihn gerichtete Angriff einen Taktischen Vorteil, sofern er vor der ersten Aktion des Überraschten erfolgt."
       }
+     },
+     {
+      "titel": "Hinterhalt bemerken",
+      "probe": "Derartige Überraschungsversuche werden mittels einer vergleichenden Probe abgehandelt. Eine Anführen- oder Heimlichkeit-Probe des Angreifers (nach Wahl des Angreifers) wird dabei mit einer Wahrnehmung-Probe des Verteidigers verglichen. Bei mehreren Personen wird für jeden Angreifer eine einzelne Probe gewürfelt (das Vorbereiten eines Hinterhalts dauert 5 Minuten), auch die Verteidiger würfeln einzeln. Das niedrigste Ergebnis der Angreifer wird mit dem höchsten Ergebnis der Verteidiger verglichen.",
+      "auswirkungen": {
+       "Verheerend": "Sollte der Angreifer als Sieger aus diesem Vergleich hervorgehen, muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren. Außerdem erhält der erste gegen ihn gerichtete Angriff einen Taktischen Vorteil, sofern er vor der ersten Aktion des Überraschten erfolgt.",
+       "(Knapp) Misslungen": "Sollte der Angreifer als Sieger aus diesem Vergleich hervorgehen, muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren. Außerdem erhält der erste gegen ihn gerichtete Angriff einen Taktischen Vorteil, sofern er vor der ersten Aktion des Überraschten erfolgt."
+      }
      }
-    ]
+    ],
+    "strukturiert": {
+     "ueberrascht": {
+      "initiative_ticks": 10,
+      "erster_angriff_taktischer_vorteil": true
+     },
+     "belege": [
+      {
+       "id": "grw:regel:kampf-regeln:hinterhalt-und-ueberraschung",
+       "text": "Sollte der Angreifer als Sieger aus diesem Vergleich hervorgehen, muss der Überraschte 10 Ticks zu seiner Initiative hinzuaddieren."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:hinterhalt-und-ueberraschung",
+       "text": "Außerdem erhält der erste gegen ihn gerichtete Angriff einen Taktischen Vorteil, sofern er vor der ersten Aktion des Überraschten erfolgt."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -91317,8 +91469,16 @@
       {
        "id": "grw:regel:kampf-regeln:kampfbeginn-und-initiative",
        "text": "Die Initiative wird nur einmalig zum Zeitpunkt des Kampfbeitritts ermittelt."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:kampfbeginn-und-initiative",
+       "text": "Bei einem negativen Ergebnis des Initiativewurfes wird der Kämpfer entsprechend viele Plätze vor der Position 0 auf den Zeitstrahl gesetzt."
       }
-     ]
+     ],
+     "initiative_wurf": {
+      "anzahl": 1,
+      "seiten": 6
+     }
     }
    },
    "hinweise": [
@@ -93424,7 +93584,35 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "kampf_regeln"
+    "regelbereich": "kampf_regeln",
+    "strukturiert": {
+     "hilfsangriff": {
+      "ticks": 8,
+      "verteidigung": -5,
+      "bonus": 1,
+      "je_eg": 1,
+      "kein_schaden": true,
+      "nur_nahkampf": true
+     },
+     "belege": [
+      {
+       "id": "grw:regel:kampf-regeln:zusammenarbeit-im-kampf",
+       "text": "Der Nahkampfangriff des Unterstützers erfordert nicht die übliche Waffengeschwindigkeit, sondern stets 8 Ticks."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:zusammenarbeit-im-kampf",
+       "text": "Die Verteidigung des Gegners gilt jedoch als um 5 Punkte reduziert."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:zusammenarbeit-im-kampf",
+       "text": "Gelingt ein Nahkampfangriff eines Helfers, richtet er keinen Schaden an, allerdings erhält der Hauptangreifer einen Bonus in Höhe von 1 Punkt (und zusätzlich +1 pro Erfolgsgrad) auf seinen nächsten Nahkampfangriff gegen diesen Gegner."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:zusammenarbeit-im-kampf",
+       "text": "Gescheiterte Proben werden äquivalent mit einem Malus in Höhe von 1 Punkt eingerechnet (dieser Malus steigt ebenfalls pro negativen Erfolgsgrad um 1)."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -95192,8 +95380,13 @@
         {
          "id": "grw:zauber:kleintierform",
          "text": "Der Zauberer verwandelt sich in ein nicht flugfähiges Wesen des Typus Tier der Größenklasse 1, sowie bis maximal Monstergrad (als Einzelgegner) 1."
+        },
+        {
+         "id": "grw:zauber:kleintierform",
+         "text": "Alle Proben auf Fertigkeiten, die von der Tiergestalt übernommen wurden, erhalten einen Bonus in Höhe von 2 Punkten."
         }
-       ]
+       ],
+       "verstaerkt_bonus": 2
       },
       {
        "zauber": "grw:zauber:tierform",
@@ -95212,8 +95405,13 @@
         {
          "id": "grw:zauber:tierform",
          "text": "Der Zauberer verwandelt sich in ein nicht flugfähiges Wesen des Typus Tier der Größenklasse 1 bis 5 sowie bis maximal Monstergrad (als Einzelgegner) 2."
+        },
+        {
+         "id": "grw:zauber:tierform",
+         "text": "Alle Proben auf Fertigkeiten, die von der Tiergestalt übernommen wurden, erhalten einen Bonus in Höhe von 2 Punkten."
         }
-       ]
+       ],
+       "verstaerkt_bonus": 2
       },
       {
        "zauber": "grw:zauber:vogelform",
@@ -95232,8 +95430,13 @@
         {
          "id": "grw:zauber:vogelform",
          "text": "Der Zauberer verwandelt sich in ein flugfähiges Wesen des Typus Tier der Größenklasse 1 bis maximal Monstergrad (als Einzelgegner) 2."
+        },
+        {
+         "id": "grw:zauber:vogelform",
+         "text": "Alle Proben auf Fertigkeiten, die von der Tiergestalt übernommen wurden, erhalten einen Bonus in Höhe von 2 Punkten."
         }
-       ]
+       ],
+       "verstaerkt_bonus": 2
       },
       {
        "zauber": "grw:zauber:bestienform",
@@ -95257,8 +95460,13 @@
         {
          "id": "grw:zauber:bestienform",
          "text": "Es können nur Kreaturen bis Monstergrad (als Einzelgegner) 3 gewählt werden."
+        },
+        {
+         "id": "grw:zauber:bestienform",
+         "text": "Alle Proben auf Fertigkeiten, die von der Tiergestalt übernommen wurden, erhalten einen Bonus in Höhe von 2 Punkten."
         }
-       ]
+       ],
+       "verstaerkt_bonus": 2
       }
      ],
      "fliegend_merkmal": "grw:monstermerkmal:fliegend",
@@ -99298,7 +99506,16 @@
       {
        "id": "grw:regel:welt-regeln:ueberlandreisen",
        "text": "Zonen (Schwierigkeit, Versorgung, Tagesleistung, Ereignisse) und Reisegeschwindigkeit (GRW S. 151, 154–155)"
+      },
+      {
+       "id": "grw:regel:welt-regeln:ueberlandreisen",
+       "text": "Die bei Versorgung angegebene Schwierigkeit ersetzt auch die Grundschwierigkeit (20) bei der Kräuter-, Nahrungs- und Zutatensuche (siehe S. 125)."
       }
+     ],
+     "versorgung_ersetzt_grundschwierigkeit": [
+      "grw:regel:kraeuterregeln:kraeuter-suchen",
+      "grw:regel:kraeuterregeln:nahrungssuche",
+      "grw:regel:kraeuterregeln:zutaten-sammeln"
      ]
     }
    },

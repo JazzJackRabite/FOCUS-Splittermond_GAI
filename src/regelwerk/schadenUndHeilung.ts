@@ -89,6 +89,10 @@ export function heiltraenke(k: Katalog | null = aktiverKatalog()): Heiltrank[] {
   return out.sort((a, b) => a.lp - b.lp || a.name.localeCompare(b.name, 'de'));
 }
 
+/** selbst gebraute Alchemika mit sofortiger Heilung im Gepäck (Feld `heilungLp`), für den Heildialog */
+export const eigeneHeiltraenke = (inventar: { id: string; name: string; quantity?: number; heilungLp?: number; source?: string }[]): Heiltrank[] =>
+  inventar.filter((i) => (i.heilungLp ?? 0) > 0 && (i.quantity ?? 1) > 0).map((i) => ({ id: `gepaeck:${i.id}`, name: i.name, lp: i.heilungLp!, quelle: 'selbst gebraut' }));
+
 // ---------------------------------------------------------------- Sterben (GRW S. 172–173)
 const STERBEN_ID = 'grw:regel:kampf-regeln:sterben';
 

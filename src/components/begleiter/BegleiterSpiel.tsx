@@ -3,6 +3,7 @@
  * Die Modale bekommen die Werte und Wundabzüge des Begleiters; Boni aus Stärken und Meisterschaften des Charakters gelten
  * nicht (der Charakter-Kontext wird für die Modale ohne Wirkungen weitergegeben), Splitterpunkte hat nur der Abenteurer.
  */
+import { InitiativWurf } from '../play/InitiativWurf';
 import { fokusDurchZustaende, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
 import { alleZustaende, zustandHatStufe, zustandQuelle } from '../../regelwerk/zustaende';
 import React, { useContext, useMemo, useState } from 'react';
@@ -19,6 +20,7 @@ import { AttackModal, type AttackTargetConfig } from '../play/AttackModal';
 import { CastSpellModal } from '../play/CastSpellModal';
 import { TakeDamageModal } from '../play/TakeDamageModal';
 import { HealModal } from '../play/HealModal';
+import { useGepaeckTraenke } from '../play/useGepaeckTraenke';
 import type { RollEntry } from '../play/DiceLog';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { betaeubungsimmun, fokusFrei, gesundheitsfelder, gesundheitsstufen, lebenslage, schadenEintragen, type BegleiterZustand } from '../../regelwerk/vitals';
@@ -35,6 +37,8 @@ export interface Aktionen {
   probe: (fertigkeit: string, wert: number) => void;
   angriff: (w: Waffe) => void;
   schaden: (w: Waffe) => void;
+  /** Initiativwurf mit der Initiative der Waffe (Zustände und Wundabzug eingerechnet) */
+  initiative?: (w: Waffe, initiative: number) => void;
   zaubern?: (z: Spell, schulwert: number) => void;
 }
 
@@ -72,6 +76,7 @@ export interface BegleiterSpielDaten {
 export function useBegleiterSpiel(b: Begleiter, index: number, angaben: BegleiterSpielDaten) {
   const { dispatch } = useCharacter();
   const play = usePlaySessionOptional();
+  const gepaeckTraenke = useGepaeckTraenke();
   const k = aktiverKatalog();
   const z: BegleiterZustand = b.zustand ?? {};
   const { stufen, quelle } = useMemo(() => gesundheitsstufen(k, angaben.merkmale), [k, angaben.merkmale]);
@@ -84,6 +89,7 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
   const [angriff, setAngriff] = useState<AttackTargetConfig | null>(null);
   const [zauber, setZauber] = useState<{ spell: Spell; wert: number } | null>(null);
   const [lpModal, setLpModal] = useState<'schaden' | 'heilen' | null>(null);
+  const [ini, setIni] = useState<{ name: string; wert: number } | null>(null);
 
   const setze = (zustand: BegleiterZustand) => {
     const a = { type: 'BEGLEITER_AENDERN' as const, payload: { index, aenderung: { zustand } } };
@@ -108,6 +114,7 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
         outcome: `[${r.wuerfel.join(', ')}]${r.mod ? (r.mod > 0 ? ` + ${r.mod}` : ` − ${-r.mod}`) : ''} = ${r.summe}` });
       toast.success(`${angaben.name}, ${w.name}: ${r.summe} Schaden (${r.formel} [${r.wuerfel.join(', ')}])`);
     },
+    initiative: (w, wert) => setIni({ name: w.name, wert }),
     zaubern: (spell, wert) => setZauber({ spell, wert }),
   };
   const zahlSR = zahl(angaben.sr);
@@ -120,11 +127,12 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
         <RollModal wuerfelnder="begleiter" skillName={`${angaben.name}: ${probe.name}`} baseValue={probe.wert} woundPenalty={lage.wundabzug} healthLevelName={lage.stufenName}
           conditions={zustaendeWirksam} splitterPoints={0} onClose={() => setProbe(null)} onRecordRoll={wurfLog} />
       )}
+      {ini && <InitiativWurf begleiter={`${angaben.name} (${ini.name})`} initiative={ini.wert} onClose={() => setIni(null)} />}
       {angriff && (
         <AttackModal angreifer="begleiter" target={angriff} conditions={zustaendeWirksam} woundPenalty={lage.wundabzug} splitterpunkte={0} onClose={() => setAngriff(null)} onSpendSplitterpunkt={() => {}}
           onRecordRoll={wurfLog}
           onAttackSuccess={r => {
-            log('combat', `Angriff getroffen: ${r.weapon.name} (${r.eg} EG)${r.damageRoll ? ` · ${r.damageRoll.netDamage} Schaden` : ''}`,
+            log('combat', r.hilfe ? `Hilfsangriff getroffen: ${r.weapon.name} · ${r.hilfe}` : `Angriff getroffen: ${r.weapon.name} (${r.eg} EG)${r.damageRoll ? ` · ${r.damageRoll.netDamage} Schaden` : ''}`,
               `Wurf ${r.totalRoll} gegen VTD ${r.targetVTD}${r.damageRoll ? ` · ${r.damageRoll.breakdownText}` : ''}`,
               { text: r.damageRoll ? `${r.damageRoll.netDamage} SP · ${r.eg} EG` : `${r.eg} EG`, variant: r.damageRoll ? 'danger' : 'success' });
             // Streiftreffer: Betäubungsschaden für den Angreifer (GRW S. 161)
@@ -135,7 +143,7 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
             setAngriff(null);
           }}
           onAttackFailure={r => {
-            log('combat', `Angriff verfehlt: ${r.weapon.name}`, `Wurf ${r.totalRoll} gegen VTD ${r.targetVTD}${r.isFumble ? ' · Patzer' : ''}`, { text: r.isFumble ? 'Patzer' : 'verfehlt', variant: 'warning' });
+            log('combat', r.hilfe ? `Hilfsangriff verfehlt: ${r.weapon.name} · ${r.hilfe}` : `Angriff verfehlt: ${r.weapon.name}`, `Wurf ${r.totalRoll} gegen VTD ${r.targetVTD}${r.isFumble ? ' · Patzer' : ''}`, { text: r.isFumble ? 'Patzer' : 'verfehlt', variant: 'warning' });
             setAngriff(null);
           }} />
       )}
@@ -180,8 +188,10 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
       )}
       {lpModal === 'heilen' && (
         <HealModal begleiter={angaben.name} stufen={stufen} maxLP={angaben.lp} currentHealthSlots={gesundheitsfelder(lage.gesamt, z)} activeConditions={z.zustaende ?? []}
+          eigeneTraenke={gepaeckTraenke.eigeneTraenke} vorrat={gepaeckTraenke.vorrat}
           onClose={() => setLpModal(null)}
-          onApplyHeal={({ consumedHealed, exhaustedHealed, channeledHealed, kanalisiertFreigegeben = 0, conditionsToRemove = [], note, healMethod }) => {
+          onApplyHeal={({ consumedHealed, exhaustedHealed, channeledHealed, kanalisiertFreigegeben = 0, conditionsToRemove = [], note, healMethod, trankId }) => {
+            gepaeckTraenke.benutze(trankId);
             const summe = consumedHealed + exhaustedHealed + channeledHealed;
             const frei = Math.min(kanalisiertFreigegeben, z.kanalisiert ?? 0);
             const weg = (z.zustaende ?? []).filter((c) => conditionsToRemove.includes(c.id));

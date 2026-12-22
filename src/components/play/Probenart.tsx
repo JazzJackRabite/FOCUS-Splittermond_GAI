@@ -98,7 +98,7 @@ export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit,
         <div className="text-xs text-leise">Hilfsprobe gegen {schwierigkeit + zr.helferSchwierigkeit} (Schwierigkeit {schwierigkeit} {zahlStr(zr.helferSchwierigkeit)})</div>
       )}
       {art === 'vergleichend' && vr && (
-        <div className="text-xs text-leise">Im Feld Schwierigkeit das Ergebnis des Kontrahenten eintragen. Patzer/Triumph: {zahlStr(-vr.patzerMalus)}/{zahlStr(vr.triumphBonus)} auf das Ergebnis statt EG.</div>
+        <div className="text-xs text-leise">Das Ergebnis des Gegenübers oben unter „Ergebnis Kontrahent“ eintragen. Patzer/Triumph: {zahlStr(-vr.patzerMalus)}/{zahlStr(vr.triumphBonus)} auf das Ergebnis statt EG.</div>
       )}
       {art === 'erweitert' && er && (
         <div className="rounded-knopf border border-rahmen p-2 space-y-2 text-sm">

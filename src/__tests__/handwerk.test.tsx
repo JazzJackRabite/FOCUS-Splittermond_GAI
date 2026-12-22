@@ -65,8 +65,8 @@ describe('Herstellen, Reparieren, Einschätzen (GRW S. 143–145)', () => {
     expect(projektFortschritt(v, erfolgsgrade(45, 26), 3).halbeZeit).toBe(true);
   });
   it('Reparieren 20 + Qualität (2 Stunden); Einschätzen 20, Fälschung + 2 × Qualität', () => {
-    expect(reparierenRegeln(2)).toEqual({ schwierigkeit: 22, stunden: 2, knappStunden: 2 });
-    expect(einschaetzenRegeln(3)).toEqual({ schwierigkeit: 26, fertigkeit: 'Straßenkunde' });
+    expect(reparierenRegeln(2)).toEqual({ schwierigkeit: 22, stunden: 2, knappStunden: 2, verheerendZerstoert: true, herausragendHalb: true });
+    expect(einschaetzenRegeln(3)).toMatchObject({ schwierigkeit: 26, fertigkeit: 'Straßenkunde' });
   });
   it('Alchemika: Beispiel Krafttonikum (Erschöpft 2, Attributsbonus 1, zwei Anwendungen) = Qualität 3', () => {
     expect(alchemikumQualitaet([{ index: 5, stufen: 2 }, { index: 3, stufen: 1 }], 2).qualitaet).toBe(3);
@@ -127,7 +127,8 @@ const Huelle: React.FC<{ meisterschaften?: string[]; fertigkeit?: string }> = ({
   const { state, dispatch } = useCharacterState();
   const calc = useCalculations(state);
   stand = state;
-  React.useEffect(() => { dispatch({ type: 'SET_MONEY', payload: { solare: 0, lunare: 50, telare: 0 } }); for (const n of meisterschaften) dispatch({ type: 'ADD_MASTERY', payload: { skill: fertigkeit, mastery: { id: n, name: n, tier: 1, cost: 0, isFree: true, isCreationBonus: false, source: 'GRW' } } }); }, []);
+  // geübt: ohne Fertigkeitspunkte bringt eine Probe höchstens 0 Erfolgsgrade (GRW S. 18)
+  React.useEffect(() => { dispatch({ type: 'SET_SKILLS_BASE', payload: { Handwerk: 1, Edelhandwerk: 1, Alchemie: 1, Naturkunde: 1, Überleben: 1, Straßenkunde: 1 } }); dispatch({ type: 'SET_MONEY', payload: { solare: 0, lunare: 50, telare: 0 } }); for (const n of meisterschaften) dispatch({ type: 'ADD_MASTERY', payload: { skill: fertigkeit, mastery: { id: n, name: n, tier: 1, cost: 0, isFree: true, isCreationBonus: false, source: 'GRW' } } }); }, []);
   return <CharacterContext.Provider value={{ state, dispatch, calc }}><PlaySessionProvider><Werkstatt onClose={() => {}} /></PlaySessionProvider></CharacterContext.Provider>;
 };
 
@@ -146,7 +147,10 @@ describe('Werkstatt', () => {
     const mat = stand!.playState.erweiterteProben![0].projekt!.materialTelare!;
     expect(mat).toBeGreaterThan(0);
     expect(stand!.money!.lunare * 100 + stand!.money!.telare).toBe(5000 - mat);
-    fireEvent.change(screen.getByTestId('projekt-probe-wert'), { target: { value: '33' } }); // 3 EG → 4 FP
+    fireEvent.change(screen.getByTestId('projekt-probe-wert'), { target: { value: '33' } }); // 3 EG, mit Geselle höchstens 2 (GRW S. 93) → 3 FP
+    fireEvent.click(screen.getByTestId('projekt-eintragen'));
+    expect(screen.getByTestId('projekt-stand').textContent).toContain('3/4 FP');
+    fireEvent.change(screen.getByTestId('projekt-probe-wert'), { target: { value: '24' } });
     fireEvent.click(screen.getByTestId('projekt-eintragen'));
     expect(screen.getByTestId('projekt-stand').textContent).toContain('4/4 FP');
     fireEvent.click(screen.getByTestId('projekt-fertig'));

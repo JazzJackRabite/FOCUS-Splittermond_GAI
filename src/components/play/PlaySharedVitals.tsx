@@ -1,7 +1,7 @@
 import { dauerHalbiert, einsaetzeImSpiel } from '../../regelwerk/meisterschaftseinsatz';
 import { meisterschaftsIdsVon } from '../../regelwerk/merkmale';
 import { KanalHinweis } from './KanalHinweis';
-import { heiltraenke, standardGesundheitsstufen, sterberegeln } from '../../regelwerk/schadenUndHeilung';
+import { standardGesundheitsstufen, sterberegeln } from '../../regelwerk/schadenUndHeilung';
 import { fokusDurchZustaende, mitZustaenden, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
 import { alchemikaGrenze, gswImGelaende, schadensResistenzen } from '../../regelwerk/spieltisch';
 import { DAUER } from './SituativeBoni';
@@ -18,10 +18,14 @@ import {
   Heart,
   Zap,
   RefreshCw,
+  Timer,
 } from 'lucide-react';
 import { useCharacter } from '../../context/CharacterContext';
 import { usePlaySession } from '../../context/PlaySessionContext';
 import { AktiveAbwehr } from './AktiveAbwehr';
+import { InitiativWurf } from './InitiativWurf';
+import { tiergestaltLage } from '../../regelwerk/tiergestalt';
+import { initiativRegel } from '../../regelwerk/kampfbeginn';
 import { Splittergaben } from './Splittergaben';
 import { grwFertigkeitsattribute, grwGesundheitsstufen } from '../../regelwerk/grwListen';
 import { zustandTooltip } from '../../utils/conditionModifiers';
@@ -30,6 +34,7 @@ import { generateId } from '../../utils/id';
 import type { StatusCondition, HealthSlot, ChanneledSpell } from '../../types';
 import { TakeDamageModal } from './TakeDamageModal';
 import { AussenSchaden } from './AussenSchaden';
+import { useGepaeckTraenke } from './useGepaeckTraenke';
 import { Umgebung } from './Umgebung';
 import { sonderlagen, unterbrechenSchwierigkeit } from '../../regelwerk/kampflage';
 import { HealModal } from './HealModal';
@@ -180,8 +185,13 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
   } = calc;
   const ohneSplitter = anpassungsWirkungen(aktiverKatalog()).splitterpunkte === 0;
 
-  const { healthSlots, focus, splitterPoints, channeledSpells, dyingLevel } = playState;
+  const { focus, splitterPoints, channeledSpells, dyingLevel } = playState;
+  // In Tiergestalt gelten die Lebenspunkte des Tieres (GRW S. 218): Leiste, Schaden und Heilung laufen darüber
+  const tier = tiergestaltLage(playState.tiergestalt);
+  const healthSlots = tier?.felder ?? playState.healthSlots;
+  const lpJeStufe = tier?.lp ?? maxLP;
   const [abwehrOffen, setAbwehrOffen] = useState(false);
+  const [initiativeOffen, setInitiativeOffen] = useState(false);
   const conditions = playState.conditions ?? [];
   const tempHP = playState.tempHP ?? 0;
   const tempHPUsed = playState.tempHPUsed ?? 0;
@@ -210,10 +220,11 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
   const channeledLP = healthSlots.filter((s) => s.type === 'channeled').length;
   // Lebenspunkte = LP je Gesundheitsstufe × Zahl der Stufen (GRW S. 172: 5 × LP). Die Kästchen dahinter gehören zur
   // Sterbe-Rechnung (Stufe nach Todgeweiht) und zählen nicht als Lebenspunkte.
-  const totalLP = maxLP > 0 ? maxLP * standardGesundheitsstufen().length || healthSlots.length : healthSlots.length;
+  const totalLP = tier ? tier.gesamt : maxLP > 0 ? maxLP * standardGesundheitsstufen().length || healthSlots.length : healthSlots.length;
   const freeLP = healthSlots.slice(0, totalLP).filter((s) => s.type === 'empty').length;
   const totalDamage = consumedLP + exhaustedLP + channeledLP;
 
+  const gepaeckTraenke = useGepaeckTraenke();
   const zwFokus = useMemo(() => zustandswerte(conditions), [conditions]);
   const fokusGesperrt = fokusDurchZustaende(maxFO, zwFokus);
   const focusAvailable = Math.max(0, maxFO - focus.exhausted - focus.channeled - focus.consumed - fokusGesperrt);
@@ -231,7 +242,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
   // Gelände halbiert bzw. drittelt die Geschwindigkeit (GRW S. 160)
   // Zu- und Abschläge (Zauber, Wundabzug) vor dem Halbieren durch Zustände wie Lahm (Kernregel Rundung, GRW S. 11)
   const effectiveGSW = gswImGelaende(Math.max(0, mitZustaenden('GSW', derived.GSW + activeSpellMods.gswBonus + effectiveWoundPenalty, zw)), playState.umgebung?.gelaende);
-  const effectiveINI = mitZustaenden('INI', derived.INI, zw) - effectiveWoundPenalty;
+  const effectiveINI = mitZustaenden('INI', derived.INI + activeSpellMods.iniBonus, zw) - effectiveWoundPenalty;
   // Splittergabe Widerstand gegen eine Probe (GRW S. 81), solange sie gilt
   const spW = (w: 'VTD' | 'KW' | 'GW') => (playState.widerstandBonus?.wert === w ? playState.widerstandBonus.punkte : 0);
   const effectiveVTD = mitZustaenden('VTD', derived.VTD + activeSpellMods.vtdBonus, zw) + spW('VTD');
@@ -684,7 +695,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           {/* Header: LEBENSPUNKTE on left, Unverletzt / Wundstufe pill on right */}
           <div className="flex justify-between items-center pb-1.5 border-b border-rahmen gap-2">
             <h3 className={`text-[17px] font-bold fantasy-font tracking-wide text-gold-hell`}>
-              LEBENSPUNKTE
+              LEBENSPUNKTE{tier && <span className="font-text text-xs text-leise font-normal normal-case tracking-normal" data-testid="lp-tiergestalt"> in Tiergestalt ({tier.name})</span>}
             </h3>
 
             <div>
@@ -854,9 +865,9 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
 
               {/* ── Health level rows (5 standard Splittermond levels) ── */}
               <div className="space-y-1.5">
-                {grwGesundheitsstufen().slice(0, 5).map(({ name: label, wundabzug: penalty }, level: number) => {
-                  const start = level * maxLP;
-                  const levelSlots = healthSlots.slice(start, start + maxLP);
+                {(tier?.stufen ?? grwGesundheitsstufen().slice(0, 5)).map(({ name: label, wundabzug: penalty }, level: number) => {
+                  const start = level * lpJeStufe;
+                  const levelSlots = healthSlots.slice(start, start + lpJeStufe);
                   return (
                     <div key={level} className="flex items-center gap-2 sm:gap-3">
                       <div className="w-32 sm:w-36 text-xs font-semibold text-schrift shrink-0 leading-tight flex items-center justify-between">
@@ -1246,7 +1257,10 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                   ) : null}
                 </span>
               </div>
-              <div className="bg-erhoeht rounded-knopf px-2 py-3 border border-rahmen" title={['Initiative (INI)', zustandsErklaerung('INI', zw)].filter(Boolean).join('\n')}>
+              <div className="bg-erhoeht rounded-knopf px-2 py-3 border border-rahmen" title={['Initiative (INI)',
+                activeSpellMods.iniBonus !== 0 ? `Zauber ${activeSpellMods.iniBonus} (${activeSpellMods.breakdown.filter((b) => b.ini).map((b) => b.spellName).join(', ')})` : '',
+                effectiveWoundPenalty < 0 ? `Wundabzug +${-effectiveWoundPenalty}` : '',
+                zustandsErklaerung('INI', zw)].filter(Boolean).join('\n')}>
                 <span className="text-[11px] uppercase tracking-widest text-leise block mb-1">INI</span>
                 <span className="font-titel text-2xl font-bold text-schrift tabular-nums">
                   {effectiveINI}
@@ -1329,6 +1343,11 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
               </div>
             </div>
             {/* Aktive Abwehr und Ausweichsprung (GRW S. 163–164) */}
+            {initiativRegel() && (
+              <Knopf data-testid="initiative-oeffnen" className="w-full mt-3 text-xs" onClick={() => setInitiativeOffen(true)}>
+                <Timer size={14} /> Initiative würfeln …{playState.ueberrascht ? ' (überrascht)' : ''}
+              </Knopf>
+            )}
             {session.abwehrOptionen().length > 0 && (
               <Knopf data-testid="aktive-abwehr" className="w-full mt-3 text-xs" onClick={() => setAbwehrOffen(true)}>
                 <Shield size={14} /> Aktive Abwehr …
@@ -1474,13 +1493,16 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           onWahl={session.openAktiveAbwehr} onClose={() => setAbwehrOffen(false)} />
       )}
 
+      {initiativeOffen && <InitiativWurf initiative={effectiveINI} onClose={() => setInitiativeOffen(false)} />}
+
       {aussenOffen && <AussenSchaden kw={effectiveKW} onClose={() => setAussenOffen(false)} />}
 
       {/* ── Take Damage Modal ── */}
       {showTakeDamageModal && (
         <TakeDamageModal
           onClose={() => setShowTakeDamageModal(false)}
-          maxLP={maxLP}
+          maxLP={lpJeStufe}
+          stufen={tier?.stufen}
           derivedSR={effectiveSR}
           armorSR={armorSR || 0}
           currentSplitterPoints={splitterPoints}
@@ -1641,7 +1663,8 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
       {showHealModal && (
         <HealModal
           onClose={() => setShowHealModal(false)}
-          maxLP={maxLP}
+          maxLP={lpJeStufe}
+          stufen={tier?.stufen}
           currentHealthSlots={healthSlots}
           activeConditions={conditions}
           heilkunde={{
@@ -1652,20 +1675,12 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
             onAnwenden: (a: HeilkundeAnwendung) => heilkundeAnwenden(a),
           }}
           alchemika={(() => { const g = alchemikaGrenze(calc.currentAttributes?.KON ?? 0); return g ? { genutzt: playState.alchemikaSeitRuhe ?? 0, grenze: g.grenze, quelle: g.quelle } : undefined; })()}
-          vorrat={Object.fromEntries(heiltraenke().map((t) => [t.id, (state.inventory ?? []).filter((i) => i.name === t.name).reduce((n, i) => n + (i.quantity ?? 1), 0)]))}
+          eigeneTraenke={gepaeckTraenke.eigeneTraenke}
+          vorrat={gepaeckTraenke.vorrat}
           onApplyHeal={({ consumedHealed, exhaustedHealed, channeledHealed, kanalisiertFreigegeben = 0, conditionsToRemove, note, healMethod, trankId }) => {
             const totalHealed = consumedHealed + exhaustedHealed + channeledHealed;
-            // benutzter Heiltrank: einen aus dem Gepäck abziehen
-            const trank = trankId ? heiltraenke().find((t) => t.id === trankId) : undefined;
-            const imGepaeck = trank ? (state.inventory ?? []).find((i) => i.name === trank.name && (i.quantity ?? 1) > 0) : undefined;
-            if (trank) dispatch({ type: 'PLAY_FELDER', payload: { alchemikaSeitRuhe: (playState.alchemikaSeitRuhe ?? 0) + 1 } });
-            if (imGepaeck) {
-              const rest = (imGepaeck.quantity ?? 1) - 1;
-              dispatch(rest > 0
-                ? { type: 'UPDATE_INVENTORY_ITEM', payload: { id: imGepaeck.id, updates: { quantity: rest } } }
-                : { type: 'REMOVE_INVENTORY_ITEM', payload: { id: imGepaeck.id } });
-              toast.success(`${trank!.name} benutzt (noch ${rest} im Gepäck)`);
-            }
+            // benutzter Heiltrank: einen aus dem Gepäck abziehen, zählt zur Grenze hilfreicher Alchemika
+            if (gepaeckTraenke.benutze(trankId)) dispatch({ type: 'PLAY_FELDER', payload: { alchemikaSeitRuhe: (playState.alchemikaSeitRuhe ?? 0) + 1 } });
             if (kanalisiertFreigegeben > 0) {
               session.logAndDispatch(
                 { type: 'PLAY_KANALISIERT_FREIGEBEN', payload: { amount: kanalisiertFreigegeben } },

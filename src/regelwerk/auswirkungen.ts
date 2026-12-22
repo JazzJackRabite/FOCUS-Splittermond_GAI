@@ -24,6 +24,8 @@ export interface AuswirkungsFolge {
   meisterschaft_ersatz?: boolean;
   /** Ergebnis „alles“ (Investition verheerend: ganz verloren) */
   alles?: boolean;
+  /** Ergebnis gilt für den nächsten Initiativwurf (Hinterhalt nicht bemerkt, GRW S. 158) */
+  ueberrascht?: boolean;
   zustand?: string; stufe?: number;
   fertigkeit?: string; schwierigkeit?: number; einmalig?: boolean; bei_erfolg_gelungen?: boolean;
   malus?: number; kumulativ?: boolean; warten_ticks?: number;
