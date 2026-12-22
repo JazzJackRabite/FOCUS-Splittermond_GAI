@@ -2309,3 +2309,20 @@ Tests: stand95.test.tsx (2), takeDamageModal.test.tsx angepasst.
 - Auslegungen: Bonus der Verstärkung bei Tiergestalt nur auf die Fertigkeiten des Tieres, nicht auf Angriffe; feste
   Alchemika-Wirkungen (Bewusstlos, Siechtum, benannte Gifte) nur einmal je Alchemikum.
 - Tests: `stand110.test.tsx` (19), `stand110Spielabend.test.tsx` (16, darunter Export und Import aller Archetypen).
+
+## Stand 111 (22.12.2026): Charakterdaten sicher speichern, laden und zurücknehmen
+
+Anlass: Code-Review von Stand 110. Sechs Fehler, durch die Angaben eines Charakters verloren gingen:
+
+- **Mehrere Tabs:** Jeder Tab merkt sich seinen Charakter selbst (`hooks/useLocalStorage.ts`, auch über das Neuladen). Vorher
+  überschrieb ein Tab den Charakter, den ein anderer Tab gerade geöffnet hatte. Ist derselbe Charakter in zwei Tabs offen,
+  warnt der Editor bei einer Änderung im anderen Tab; der zuletzt speichernde Tab gewinnt weiterhin.
+- **Rückgängig für eine Steigerung** nimmt nur die Felder zurück, die der Schritt geändert hat. Spielstand, Inventar, Geld,
+  Relikte und Schaden der Begleiter bleiben. Auch „Gesamt-EP korrigieren“ lässt sich jetzt zurücknehmen.
+- **Neuladen** behält den Schwerpunkt einer Meisterschaft sowie Stufe und Seite eigener Meisterschaften.
+- **Eigene Zauber** und Zauber aus einem nicht geladenen Grimoire behalten Grad, Kosten und Schwierigkeit
+  (vorher Grad 0 und K1). Die Quelle zeigt weiterhin „unbekannt“.
+- **Import** übernimmt Chronik und Beseelung der Relikte.
+- **Charakter löschen** fragt nach.
+- Offen: Was vor diesem Stand schon verloren ging, lässt sich nicht wiederherstellen.
+- Tests: `charakterdatenSicher.test.tsx` (9).

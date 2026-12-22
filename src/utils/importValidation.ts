@@ -11,6 +11,8 @@ import type {
   Money,
   ChanneledSpell,
   Begleiter,
+  ReliktBeseelung,
+  ReliktChronikEintrag,
 } from '../types';
 import { generateId } from './id';
 
@@ -464,6 +466,26 @@ function validateMoney(v: unknown): Money | undefined {
   return { solare, lunare, telare };
 }
 
+/** Wachsen eines Relikts (Anlass, Punkte, Beschreibung) */
+function reliktChronik(v: unknown[]): ReliktChronikEintrag[] {
+  return v.filter(isRecord).filter((c) => isString(c.id) && isString(c.art)).map((c) => ({
+    id: c.id as string, art: c.art as string, punkte: isNumber(c.punkte) ? c.punkte : 0, text: isString(c.text) ? c.text : '',
+    ...(isNumber(c.heldengrad) ? { heldengrad: c.heldengrad } : {}), ...(isString(c.datum) ? { datum: c.datum } : {}),
+  }));
+}
+
+/** Beseelter Gegenstand: Domäne, Kräfte mit Questen, ruhende Kräfte */
+function reliktBeseelung(v: Record<string, unknown>): ReliktBeseelung {
+  return {
+    domaene: v.domaene as string,
+    ...(isString(v.heiliger) ? { heiliger: v.heiliger } : {}), ...(isString(v.gebote) ? { gebote: v.gebote } : {}),
+    kraefte: (isArray(v.kraefte) ? v.kraefte : []).filter(isRecord).filter((k) => isString(k.id)).map((k) => ({
+      id: k.id as string, ...(isString(k.queste) ? { queste: k.queste } : {}), ...(typeof k.erfuellt === 'boolean' ? { erfuellt: k.erfuellt } : {}),
+    })),
+    ...(isNumber(v.ruht) ? { ruht: v.ruht } : {}),
+  };
+}
+
 /**
  * Validates an unknown JSON import and returns a Partial<CharacterState>.
  * Invalid fields are filtered out rather than blindly accepted.
@@ -636,6 +658,8 @@ export function validateCharacterImport(data: unknown): Partial<CharacterState> 
           .map(b => ({ id: String(b.id), anzahl: Number(b.anzahl) || 1,
             ...(typeof b.name === 'string' ? { name: b.name } : {}), ...(typeof b.grad === 'number' ? { grad: b.grad } : {}),
             ...(typeof b.stufe === 'number' ? { stufe: b.stufe } : {}), ...(typeof b.auswahl === 'string' ? { auswahl: b.auswahl } : {}) })),
+        ...(Array.isArray(x.chronik) ? { chronik: reliktChronik(x.chronik) } : {}),
+        ...(isRecord(x.beseelung) && isString(x.beseelung.domaene) ? { beseelung: reliktBeseelung(x.beseelung) } : {}),
       }));
     if (r.length) result.relikte = r;
   }

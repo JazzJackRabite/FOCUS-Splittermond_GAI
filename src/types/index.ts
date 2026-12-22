@@ -335,7 +335,8 @@ export interface CharacterState {
   inventory?: InventoryItem[];
   money?: Money;
   advancementLog?: AdvancementLogEntry[];
-  advancementHistory?: CharacterState[];
+  /** Rückgängig für Steigerungen: je Schritt nur die Felder, die er geändert hat, mit ihrem Wert davor */
+  advancementHistory?: Partial<CharacterState>[];
   creationFinalized?: boolean;
   ignoreEncumbrance?: boolean;
   /** Erschaffung nach Regelwerk: gewählte Kultur- und Abstammungsmodule (Katalog-IDs) und was davon eingetragen wurde */

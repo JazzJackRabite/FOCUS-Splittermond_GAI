@@ -18,6 +18,7 @@ import { validateCharacterImport } from '../../utils/importValidation';
 import { referenceCharacterResources } from '../../utils/gameResourceManager';
 import type { CharacterState } from '../../types';
 import { toast } from 'react-hot-toast';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 interface ProfileModalProps {
   onClose: () => void;
@@ -152,6 +153,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
     toast.success('Profil dupliziert!');
   };
 
+  // Löschen ist endgültig: erst nachfragen
+  const [zuLoeschen, setZuLoeschen] = useState<CharacterProfileMeta | null>(null);
+
   const handleDeleteProfile = (id: string) => {
     if (profiles.length <= 1) {
       toast.error('Das letzte Profil kann nicht gelöscht werden!');
@@ -170,8 +174,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
   };
 
   const titelId = useId();
-  useEscape(onClose);
+  // Escape schließt nur die Rückfrage, solange sie offen ist
+  useEscape(zuLoeschen ? () => {} : onClose);
   return (
+    <>
     <Dialoghintergrund>
       <Dialogfenster role="dialog" aria-modal="true" aria-labelledby={titelId} id="profile-modal-dialog" breite="2xl">
         {/* Header */}
@@ -268,7 +274,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
                           <Copy size={16} />
                         </Knopf>
                         {profiles.length > 1 && (
-                          <Knopf art="gefahr" nurSymbol onClick={() => handleDeleteProfile(p.id)} title="Löschen" aria-label={`${p.name} löschen`}>
+                          <Knopf art="gefahr" nurSymbol onClick={() => setZuLoeschen(p)} title="Löschen" aria-label={`${p.name} löschen`}>
                             <Trash2 size={16} />
                           </Knopf>
                         )}
@@ -344,5 +350,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
         </div>
       </Dialogfenster>
     </Dialoghintergrund>
+    {zuLoeschen && (
+      <ConfirmDialog
+        title="Charakter löschen?"
+        message={`„${zuLoeschen.name}“ wird endgültig aus diesem Browser gelöscht. Exportiere den Charakter vorher, wenn du ihn behalten möchtest.`}
+        onConfirm={() => { handleDeleteProfile(zuLoeschen.id); setZuLoeschen(null); }}
+        onCancel={() => setZuLoeschen(null)}
+      />
+    )}
+    </>
   );
 };

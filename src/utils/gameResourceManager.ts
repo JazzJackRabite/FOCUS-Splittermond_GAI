@@ -755,17 +755,18 @@ export function referenceCharacterResources(rawState: Partial<CharacterState>): 
       resolvedMasteries[skill] = list.map((m) => {
         const details = getMasteryDetails(skill, m.name, m.desc);
         return {
+          // Eigene Angaben (Schwerpunkt, Notiz, Regel-ID) bleiben; das Paket überschreibt nur, was es kennt
+          ...m,
           id: m.id || generateId(),
           name: details.name,
-          tier: details.tier,
+          tier: details.found ? details.tier : (m.tier ?? details.tier),
           cost: m.cost ?? (m.isFree || m.isCreationBonus ? 0 : details.tier * 5),
           isFree: m.isFree ?? false,
           isCreationBonus: m.isCreationBonus ?? false,
           source: details.source,
-          page: details.page,
+          page: details.found ? details.page : m.page,
           desc: details.desc,
           skill: skill,
-          userNote: m.userNote,
         };
       });
     }
@@ -776,6 +777,20 @@ export function referenceCharacterResources(rawState: Partial<CharacterState>): 
   if (Array.isArray(state.spellsList)) {
     state.spellsList = state.spellsList.map((s) => {
       const details = getSpellDetails(s.name, s.school, s.description);
+      if (!details.found) {
+        // Eigener Zauber oder Grimoire gerade nicht geladen: gespeicherte Werte behalten, nur die Quelle kennzeichnen.
+        // Eine Zahl in cost ist eine alte EP-Angabe, keine Fokuskosten.
+        return {
+          ...s,
+          school: s.school || details.school,
+          grade: s.grade ?? details.grade,
+          cost: typeof s.cost === 'string' && s.cost ? s.cost : details.cost,
+          description: details.description,
+          source: details.source,
+          isFree: s.isFree ?? false,
+          sourceMode: s.sourceMode || 'creation',
+        };
+      }
       return {
         name: details.name,
         school: details.school,

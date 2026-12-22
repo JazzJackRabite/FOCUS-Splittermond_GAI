@@ -17,7 +17,8 @@ import type {
 } from '../types';
 
 import { mitRegelIds } from '../regelwerk/bruecke';
-import { saveToLocalStorage, loadFromLocalStorage } from './useLocalStorage';
+import { toast } from 'react-hot-toast';
+import { saveToLocalStorage, loadFromLocalStorage, speicherSchluessel } from './useLocalStorage';
 import { generateId } from '../utils/id';
 import { getSkillXpCost, getAttrXpCost, calculateItemCost } from '../utils/costCalculations';
 import { getResolvedResources, referenceCharacterResources } from '../utils/gameResourceManager';
@@ -115,6 +116,7 @@ function normalizeHealthSlots(slots: HealthSlot[]): HealthSlot[] {
 const ADVANCEMENT_ACTION_TYPES = new Set([
   'SET_XP_TOTAL',
   'ADD_XP_WITH_NOTE',
+  'EDIT_XP_TOTAL_WITH_NOTE',
   'ADD_ADVANCEMENT_LOG',
   'REMOVE_ADVANCEMENT_LOG_ENTRY',
   'CLEAR_ADVANCEMENT_LOG',
@@ -1526,6 +1528,18 @@ export function kanalisierteZauberOhneBewusstsein(state: CharacterState): Charac
   };
 }
 
+/** Spielstand: gehört nicht zur Steigerung und bleibt beim Rückgängigmachen, wie er ist */
+const NICHT_IM_VERLAUF = new Set<string>(['advancementHistory', 'mode', 'playState', 'inventory', 'money', 'relikte']);
+
+/** Felder, die ein Steigerungsschritt geändert hat, mit ihrem Wert davor */
+function geaenderteFelder(vorher: CharacterState, nachher: CharacterState): Partial<CharacterState> {
+  const out: Record<string, unknown> = {};
+  for (const k of new Set([...Object.keys(vorher), ...Object.keys(nachher)]) as Set<keyof CharacterState>) {
+    if (!NICHT_IM_VERLAUF.has(k) && vorher[k] !== nachher[k]) out[k] = vorher[k];
+  }
+  return out as Partial<CharacterState>;
+}
+
 function characterReducer(
   state: CharacterState,
   action: CharacterAction,
@@ -1534,9 +1548,16 @@ function characterReducer(
     if (!state.advancementHistory || state.advancementHistory.length === 0) {
       return state;
     }
-    const [previousState, ...remainingHistory] = state.advancementHistory;
+    const [vorher, ...remainingHistory] = state.advancementHistory;
+    const { begleiter: begleiterVorher, ...felder } = vorher;
     return {
-      ...previousState,
+      ...state,
+      ...felder,
+      // Die Steigerung hebt bei Begleitern nur die Stufe der Ressource Kreatur; Schaden und neue Begleiter bleiben
+      ...(begleiterVorher ? { begleiter: state.begleiter?.map((b, i) => {
+        const alt = begleiterVorher[i];
+        return alt && alt.id === b.id && alt.art === b.art ? { ...b, kreatur: alt.kreatur } : b;
+      }) } : {}),
       advancementHistory: remainingHistory,
     };
   }
@@ -1544,11 +1565,10 @@ function characterReducer(
   const newState = kanalisierteZauberOhneBewusstsein(baseCharacterReducer(state, action));
 
   if (state.mode === 'xp' && ADVANCEMENT_ACTION_TYPES.has(action.type) && newState !== state) {
-    const { advancementHistory: _h, ...stateSnapshot } = state;
     const history = state.advancementHistory ?? [];
     return {
       ...newState,
-      advancementHistory: [stateSnapshot as CharacterState, ...history].slice(0, 50),
+      advancementHistory: [geaenderteFelder(state, newState), ...history].slice(0, 50),
     };
   }
 
@@ -1616,6 +1636,16 @@ export function useCharacterState() {
     const { advancementHistory: _h, ...stateToSave } = state;
     saveToLocalStorage(mitRegelIds(stateToSave) as unknown as Record<string, unknown>);
   }, [state]);
+
+  // Derselbe Charakter in einem zweiten Tab geändert: der zuletzt speichernde Tab gewinnt, deshalb warnen
+  useEffect(() => {
+    const beiSpeicherung = (e: StorageEvent) => {
+      if (e.key !== speicherSchluessel() || !e.newValue) return;
+      toast.error('Dieser Charakter ist auch in einem anderen Tab offen und wurde dort geändert. Bitte nur einen Tab benutzen und diesen neu laden, sonst gehen Änderungen verloren.', { id: 'zweiter_tab', duration: 15000 });
+    };
+    window.addEventListener('storage', beiSpeicherung);
+    return () => window.removeEventListener('storage', beiSpeicherung);
+  }, []);
 
   // Initialize automatic languages if empty
   useEffect(() => {

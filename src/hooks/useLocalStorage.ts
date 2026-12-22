@@ -41,25 +41,56 @@ export function saveProfilesList(list: CharacterProfileMeta[]): void {
 }
 
 /**
- * Gets currently active profile ID or 'default'.
+ * Aktiver Charakter DIESES Tabs. localStorage gilt für alle Tabs; ein Wechsel in einem anderen Tab darf nicht umlenken,
+ * wohin dieser Tab speichert. sessionStorage hält die Wahl über das Neuladen des Tabs.
  */
-export function getActiveProfileId(): string {
+let tabProfil: string | null = null;
+
+function tabProfilErmitteln(): string {
+  const allgemein = localStorage.getItem(ACTIVE_PROFILE_KEY) || 'default';
   try {
-    return localStorage.getItem(ACTIVE_PROFILE_KEY) || 'default';
+    const ausTab = sessionStorage.getItem(ACTIVE_PROFILE_KEY);
+    // inzwischen gelöschte Charaktere nicht wieder anlegen
+    if (ausTab && localStorage.getItem(getStorageKeyForProfile(ausTab)) !== null) return ausTab;
   } catch {
-    return 'default';
+    // ohne sessionStorage gilt die allgemeine Wahl
   }
+  return allgemein;
 }
 
 /**
- * Sets active profile ID.
+ * Gets currently active profile ID or 'default' (fest für diesen Tab, bis er selbst wechselt).
+ */
+export function getActiveProfileId(): string {
+  if (tabProfil !== null) return tabProfil;
+  try {
+    setActiveProfileId(tabProfilErmitteln());
+  } catch {
+    tabProfil = 'default';
+  }
+  return tabProfil ?? 'default';
+}
+
+/**
+ * Sets active profile ID: für diesen Tab und als Vorgabe für neu geöffnete Tabs.
  */
 export function setActiveProfileId(id: string): void {
+  tabProfil = id;
+  try {
+    sessionStorage.setItem(ACTIVE_PROFILE_KEY, id);
+  } catch {
+    // ignore
+  }
   try {
     localStorage.setItem(ACTIVE_PROFILE_KEY, id);
   } catch {
     // ignore
   }
+}
+
+/** Schlüssel im Browserspeicher, unter dem dieser Tab seinen Charakter sichert */
+export function speicherSchluessel(): string {
+  return getStorageKeyForProfile();
 }
 
 function getStorageKeyForProfile(profileId: string = getActiveProfileId()): string {
