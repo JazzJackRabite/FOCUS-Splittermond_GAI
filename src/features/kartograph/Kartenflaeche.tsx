@@ -108,19 +108,24 @@ const Auflage: React.FC<{ map: OlKarte; bei: Punkt; lage: Positioning; versatz?:
 };
 
 /** Maßstabsleiste und Koordinaten; eigener Baustein, damit nicht bei jeder Mausbewegung die ganze Ansicht neu entsteht */
-const Fusszeile: React.FC<{ map: OlKarte; massstab: Massstab | null }> = ({ map, massstab }) => {
+const Fusszeile: React.FC<{ map: OlKarte; bild: Kartenbild; massstab: Massstab | null }> = ({ map, bild, massstab }) => {
   const [stand, setStand] = useState<{ p: number[]; zeiger: boolean; aufloesung: number }>({ p: [0, 0], zeiger: false, aufloesung: 1 });
   useEffect(() => {
     let zeiger: number[] | null = null;
     const neu = () => { const v = map.getView(); setStand({ p: zeiger ?? v.getCenter() ?? [0, 0], zeiger: !!zeiger, aufloesung: v.getResolution() ?? 1 }); };
-    const bewegt = map.on('pointermove', (e) => { zeiger = (e.originalEvent as PointerEvent).pointerType === 'touch' ? null : e.coordinate; neu(); });
+    const bewegt = map.on('pointermove', (e) => {
+      const [x, y] = e.coordinate;
+      // am Finger ist nichts abzulesen, und neben dem Bild gibt es keine Koordinaten: dann gilt die Mitte
+      zeiger = (e.originalEvent as PointerEvent).pointerType === 'touch' || x < 0 || y < 0 || x > bild.breite || y > bild.hoehe ? null : e.coordinate;
+      neu();
+    });
     const sicht = [map.getView().on('change:resolution', neu), map.getView().on('change:center', neu)];
     const weg = () => { zeiger = null; neu(); };
     const el = map.getViewport()!;
     el.addEventListener('pointerleave', weg);
     neu();
     return () => { unByKey([bewegt, ...sicht]); el.removeEventListener('pointerleave', weg); };
-  }, [map]);
+  }, [map, bild.breite, bild.hoehe]);
   const l = massstab && leiste(massstab, stand.aufloesung, 120);
   return (
     <div className="absolute left-2 right-2 bottom-2 z-10 flex items-end justify-between gap-2 pointer-events-none text-[11px] sm:text-xs">
@@ -367,7 +372,7 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
         <Knopf nurSymbol aria-label="Verkleinern" title="Verkleinern" onClick={() => zoom(2)}><ZoomOut size={18} aria-hidden /></Knopf>
         <Knopf nurSymbol aria-label="Ganze Karte" title="Ganze Karte" onClick={() => { const v = map?.getView(); v?.cancelAnimations(); v?.fit([0, 0, bild.breite, bild.hoehe], { padding: [6, 6, 6, 6], duration: 250 }); }}><Maximize size={17} aria-hidden /></Knopf>
       </div>
-      {map && <Fusszeile map={map} massstab={karte.massstab} />}
+      {map && <Fusszeile map={map} bild={bild} massstab={karte.massstab} />}
       {map && popup && popupBei && !zieht && <Auflage key={`${auswahl?.id}`} map={map} bei={popupBei} lage="bottom-center" versatz={[0, auswahl?.art === 'ort' ? -56 : -12]} insBild>{popup}</Auflage>}
       {map && zeigt.map((z) => (
         <Auflage key={z.id} map={map} bei={[z.x, z.y]} lage="center-center" durchlaessig>

@@ -26,7 +26,7 @@ export const RegelwerkTor: React.FC<{ children: React.ReactNode }> = ({ children
   return (
     <main className="min-h-screen bg-seite text-schrift font-text flex items-center justify-center p-4">
       <div className="bg-flaeche border border-rahmen rounded-karte p-6 max-w-md w-full text-center space-y-3" role="status" aria-live="polite">
-        <h1 className="font-titel text-gold-hell text-xl">FOKUS</h1>
+        <h1 className="font-titel text-gold-hell text-xl">FOCUS</h1>
         {status === 'fehler' ? (
           <>
             <p>Das Grundregelwerk konnte nicht geladen werden.</p>

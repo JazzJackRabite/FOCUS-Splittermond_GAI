@@ -202,6 +202,10 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
       : teilVon ? 'Zeichne den weiteren Teil. Er gehört dann zur selben Linie.' : WERKZEUGE.find((w) => w.id === werkzeug)!.hinweis;
   const voll = (werkzeug === 'marker' && karte.orte.length >= ORTE_HOECHSTENS) || (werkzeug === 'weg' && !teilVon && karte.wege.length >= WEGE_HOECHSTENS);
   const werkzeugKlasse = 'w-11 p-0!';
+  // niedrige Fenster (kleine Laptops): Platz für eine zweite Spalte Werkzeuge, damit die Karte ganz hineinpasst; der Host hat zwei mehr
+  const niedrig = darfKarte
+    ? 'lg:[@media(max-height:744px)]:grid-cols-[94px_272px_minmax(0,1fr)] lg:[@media(max-height:744px)]:min-h-[340px]'
+    : 'lg:[@media(max-height:744px)]:min-h-[352px]';
 
   return (
     <div className={`${gross ? GROSS_KLASSE : 'p-2 lg:p-3 w-full'} flex flex-col gap-2.5 sm:gap-3`}>
@@ -235,8 +239,8 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
       </div>
       {!dauerhaft && !istGast && <p role="alert" className="m-0 p-3 rounded-knopf border border-erschoepft bg-erschoepft-grund text-schrift text-sm">Dieser Browser speichert die Karte nicht dauerhaft (privates Fenster oder Speicher voll). Sichere sie über „Speichern“ als Datei.</p>}
 
-      <div ref={rahmen} className={`grid gap-2.5 sm:gap-3 lg:grid-cols-[44px_272px_minmax(0,1fr)] ${gross ? 'lg:flex-1 lg:min-h-[420px]' : 'lg:h-[calc(100dvh-var(--oben,228px)-20px)] lg:min-h-[460px]'}`}>
-        <div role="toolbar" aria-label="Werkzeuge" className="flex flex-wrap lg:flex-col gap-1.5">
+      <div ref={rahmen} className={`grid gap-2.5 sm:gap-3 lg:grid-cols-[44px_272px_minmax(0,1fr)] ${gross ? 'lg:flex-1 lg:min-h-[420px]' : `lg:h-[calc(100dvh-var(--oben,228px)-20px)] lg:min-h-[460px] ${niedrig}`}`}>
+        <div role="toolbar" aria-label="Werkzeuge" className="flex flex-wrap lg:flex-col lg:content-start gap-1.5 min-h-0">
           {WERKZEUGE.filter((w) => w.id !== 'zeigen' || inRunde).map((w) => (
             <Wahlknopf key={w.id} gewaehlt={werkzeug === w.id && !teilVon} mittig aria-label={w.name} title={w.name} disabled={!bereit && w.id !== 'hand' && w.id !== 'messen'} className={werkzeugKlasse} onClick={() => { setTeilVon(null); setWerkzeug(werkzeug === w.id ? 'hand' : w.id); }}>{w.symbol}</Wahlknopf>
           ))}

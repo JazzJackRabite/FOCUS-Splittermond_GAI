@@ -2580,3 +2580,20 @@ Vermittlungsdienst. Verbinden, Rechte, Ziehen, Entfernung, Reihenfolge, gleichze
 anderen Browser wiederkommt, ist eine neue Person; der Host gibt ihm seine Figuren über „Figur ändern → Gehört“. Noch nicht geprüft: mehrere Haushalte.
 
 Tests: `spielbrett.test.ts` und `experimente.test.tsx` erweitert.
+
+## Stand 121 (23.12.2026): Kartograph – Befunde aus dem Test der Online-Fassung
+
+Geprüft auf focus-splittermond.ai.studio (Stand 119) mit Host und Gast über die echten Vermittlungsdienste, jeder mit eigenem Speicher:
+Beitreten 0,7 s; Kartenbild 6,1 MB in rund 9 s über HiveMQ und 6,5 MB in rund 10 s über EMQX, kein Block fehlte oder kam doppelt;
+Verbindungsabriss und Neuladen auf beiden Seiten; eine Runde war nach über zwei Stunden im Hintergrund noch synchron; Rechte, Linien,
+Messen, Reisezeit (alle Reisearten und Zonen), Kartenwechsel, Speichern, Laden und beschädigte Dateien. Beide Tabs liefen auf einem Rechner.
+
+Protokoll, Höhe und die Meldung ohne Vermittlungsdienst sind mit Stand 120 behoben. Dazu kommt:
+- **Niedrige Fenster** (kleine Laptops, z. B. 1366 × 650): Die Werkzeugleiste drückte die Karte unter den Fensterrand, Maßstabsleiste und
+  Koordinaten waren nicht zu sehen. Beim Host stehen die Werkzeuge dort jetzt in zwei Spalten.
+- Ist beim Beitreten **nur einer der beiden Dienste** erreichbar, steht das jetzt in der Meldung: Der Code kann stimmen und die Runde beim
+  anderen Dienst laufen. Gilt auch für das Spielbrett (`runde/kern.ts`).
+- Neben dem Kartenbild zeigte die Fußzeile Koordinaten außerhalb der Karte, auch negative. Dort gilt jetzt die Kartenmitte.
+- Der Ladebildschirm heißt FOCUS statt FOKUS.
+
+Noch nicht geprüft: mehrere Haushalte, Safari auf dem iPhone. Test: `spielbrett.test.ts` (Meldung bei einem gesperrten Dienst).

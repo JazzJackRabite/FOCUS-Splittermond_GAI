@@ -29,6 +29,7 @@ export interface KernStand {
 /** Zeiten in Millisekunden; ein Tab im Hintergrund meldet sich im ungünstigsten Fall nur einmal je Minute */
 export const ZEITEN = { suche: 20_000, antwort: 5_000, vorsprung: 8_000, nachschlag: 900, takt: 1_000, standAlle: 10_000, halloAlle: 15_000, stille: 100_000, nochmal: 3_000, aufgeben: 15_000, pause: [1_000, 2_000, 4_000, 8_000, 15_000] };
 const KEIN_DIENST = 'Der Vermittlungsdienst ist gerade nicht erreichbar. Prüfe deine Internetverbindung und versuche es noch einmal. Manche Firmen- und Schulnetze lassen die Verbindung nicht zu.';
+const EIN_DIENST_FEHLT = ' Einer der Vermittlungsdienste ist von hier aus nicht erreichbar. Läuft die Runde dort, hilft ein anderes Netz, zum Beispiel der Hotspot deines Handys.';
 export const warte = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
 
 // ---------------------------------------------------------------- Speicher (nur dieser Browser)
@@ -78,6 +79,8 @@ export abstract class Kern<Z, A, S extends KernStand> {
   private suchlauf = 0;
   /** Hat bei der letzten Suche überhaupt ein Dienst geantwortet? */
   private dienstDa = false;
+  /** … und hat einer nicht geantwortet? Dann kann die Runde dort laufen. */
+  private dienstFehlt = false;
   /** beim erneuten Verbinden zuerst derselbe Dienst: dort warten die anderen */
   private letzteAdresse: string | undefined;
   // Host
@@ -206,7 +209,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
     const klappt = rolle === 'host' ? await this.hostVerbinden() : await this.hostSuchen();
     if (lauf !== this.lauf) return;
     if (!klappt && !still) {
-      this.raeumeAuf(rolle === 'gast' && this.dienstDa ? this.art.texte.nichtGefunden(code) : KEIN_DIENST, false);
+      this.raeumeAuf(rolle === 'gast' && this.dienstDa ? this.art.texte.nichtGefunden(code) + (this.dienstFehlt ? EIN_DIENST_FEHLT : '') : KEIN_DIENST, false);
       return;
     }
     const merken: Merkzettel = { code, id, name: ich.name };
@@ -301,7 +304,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
     const lauf = this.lauf, suche = ++this.suchlauf;
     const alte = this.leitung;
     this.leitung = null;
-    this.dienstDa = false;
+    this.dienstDa = false; this.dienstFehlt = false;
     alte?.schliesse();
     const leitungen: Leitung[] = [];
     return new Promise<boolean>((fertig) => {
@@ -335,7 +338,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
           leitungen.push(l);
           l.sende('host', this.hallo());
           einerMehr();
-        }, einerMehr);
+        }, () => { if (gilt()) this.dienstFehlt = true; einerMehr(); });
       }
     });
   }

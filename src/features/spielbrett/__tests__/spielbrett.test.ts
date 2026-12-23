@@ -306,6 +306,11 @@ describe('Runde über den Vermittlungsdienst', () => {
     await r.trittBei('ABCD-2345', 'Mira');
     expect(r.lies().phase).toBe('aus');
     expect(r.lies().hinweis).toContain('ABCD-2345');
+    expect(r.lies().hinweis).not.toContain('Vermittlungsdienst');
+    // nur ein Dienst gesperrt: Die Runde kann dort laufen
+    dienste.get('eins')!.aus = true;
+    await r.trittBei('ABCD-2345', 'Mira');
+    expect(r.lies().hinweis).toMatch(/ABCD-2345.*Einer der Vermittlungsdienste/);
     dienste.forEach((d) => { d.aus = true; });
     const h = runde();
     await h.hoste('Johann');
