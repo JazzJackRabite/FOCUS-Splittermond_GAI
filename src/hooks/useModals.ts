@@ -3,6 +3,8 @@ import { useState } from 'react';
 export interface ConfirmDialogState {
   title?: string;
   message: string;
+  /** Beschriftung der Bestätigung (sonst „Ja“) */
+  jaText?: string;
   onConfirm: () => void;
 }
 

@@ -2,6 +2,7 @@
  * Schaden von außen (GRW S. 174–178, 191): Brand, Sturz, Hitze, Kälte, Ersticken, Überanstrengung, Verhungern,
  * Gifte mit Gegengift, Krankheiten mit Phasen und Auskurieren, Ausdauertrunk. Zahlen aus dem Paket (regelwerk/aussenschaden.ts).
  */
+import { anzahl } from '../../utils/worte';
 import React, { useState } from 'react';
 import { Dialog, Knopf, Wahlknopf } from '../../fundament';
 import { useCharacter } from '../../context/CharacterContext';
@@ -465,7 +466,7 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
                                   if (d) phaseSetzen(x.id, (x.phase ?? 0) + d, { auskurierenBonus: undefined });
                                   else felder({ krankheiten: krListe.map((y) => (y.id === x.id ? { ...y, auskurierenBonus: undefined } : y)) }, { title: `${x.name}: Auskurieren außer der Reihe ohne Veränderung` });
                                   setKurProbe(null);
-                                }}>{d === 0 ? 'Keine Veränderung' : `${-d} Phase(n) besser`} übernehmen</Knopf>
+                                }}>{d === 0 ? 'Keine Veränderung' : `${anzahl(-d, 'Phase', 'Phasen')} besser`} übernehmen</Knopf>
                               );
                             })()}
                           </div>
@@ -478,7 +479,7 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
                               const d = auskurieren(kurProbe, zweite) ?? 0;
                               return (
                                 <Knopf eng className="text-xs" data-testid="auskurieren-anwenden" onClick={() => { phaseSetzen(x.id, (x.phase ?? 0) + d); setKurProbe(null); }}>
-                                  {d === 0 ? 'Keine Veränderung' : d > 0 ? `${d} Phase(n) schlimmer` : `${-d} Phase(n) besser`} übernehmen
+                                  {d === 0 ? 'Keine Veränderung' : d > 0 ? `${anzahl(d, 'Phase', 'Phasen')} schlimmer` : `${anzahl(-d, 'Phase', 'Phasen')} besser`} übernehmen
                                 </Knopf>
                               );
                             })()}

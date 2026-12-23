@@ -3,7 +3,9 @@
  * Strukturgeber fertigen (dauerhaft oder einmalig), reparieren und einschätzen, Kräuter, Zutaten und Nahrung sammeln,
  * unbelebte Objekte beschädigen. Projekte laufen als erweiterte Probe im Spielzustand. Zahlen aus regelwerk/handwerk.ts.
  */
-import React, { useMemo, useState } from 'react';
+import { anzahl } from '../../utils/worte';
+import React, { useMemo, useRef, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { Dialog, Knopf, Wahlknopf } from '../../fundament';
 import { regelverstoss, useHausregeln } from '../../fundament/hausregeln';
 import { useCharacter } from '../../context/CharacterContext';
@@ -78,6 +80,7 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     return true;
   };
   /** true, wenn das Projekt begonnen wurde; bei fehlendem Geld bleibt die Auswahl stehen */
+  const projektliste = useRef<HTMLDivElement>(null);
   const neuesProjekt = (p: Omit<ErweiterteProbe, 'id' | 'fp' | 'proben'>): boolean => {
     // Materialkosten werden beim Beginn bezahlt (GRW S. 143–144); reicht das Geld nicht, ist das ein Regelverstoß
     const m = p.projekt?.materialTelare ?? 0;
@@ -88,7 +91,10 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       if (neu) dispatch({ type: 'SET_MONEY', payload: neu });
     }
     setzeProjekte([...projekte, { ...p, id: generateId(), fp: 0, proben: 0 }]);
-    protokoll(`Projekt begonnen: ${p.projekt?.name}`, [`gegen ${p.schwierigkeit}, ${p.zielFp} Fortschrittspunkte`, m > 0 ? `Material ${telareText(m)} bezahlt` : ''].filter(Boolean).join('; '));
+    protokoll(`Projekt begonnen: ${p.projekt?.name}`, [`gegen ${p.schwierigkeit}, ${anzahl(p.zielFp, 'Fortschrittspunkt', 'Fortschrittspunkte')}`, m > 0 ? `Material ${telareText(m)} bezahlt` : ''].filter(Boolean).join('; '));
+    toast.success(`Projekt begonnen: ${p.projekt?.name ?? 'Projekt'}`);
+    // das neue Projekt steht über dem Formular: am Handy sonst außer Sicht
+    setTimeout(() => projektliste.current?.lastElementChild?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 50);
     return true;
   };
 
@@ -290,7 +296,7 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       </div>
 
       {projekte.length > 0 && ['herstellen', 'alchemie', 'artefakt', 'natur'].includes(reiter) && (
-        <div className="space-y-2 mb-4" data-testid="projekte">
+        <div ref={projektliste} className="space-y-2 mb-4" data-testid="projekte">
           {projekte.map((p) => <ProjektKarte key={p.id} p={p} alle={projekte} setze={setzeProjekte} protokoll={protokoll}
             fertig={(it) => dispatch({ type: 'ADD_INVENTORY_ITEM', payload: { ...it, id: generateId() } })}
             fokus={(n) => dispatch({ type: 'PLAY_SPEND_FOCUS', payload: { kind: 'exhausted', amount: n } })} zahlen={(l) => materialZahlen(l * 100)} />)}
@@ -323,7 +329,7 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                       const einsaetze = 1 + iEg * impro.einsaetze_je_eg;
                       dispatch({ type: 'ADD_INVENTORY_ITEM', payload: { id: generateId(), name: `${iName.trim()} (improvisiert)`, type: 'gear', quantity: 1, qualitaet: impro.qualitaet, source: 'Eigen',
                         desc: `Qualität ${impro.qualitaet}: Malus ${impro.malus} auf Proben mit dem Gegenstand; Haltbarkeit gegen Zerstörung geteilt durch ${impro.haltbarkeit_teiler}; ${einsaetze} ${einsaetze > 1 ? 'Einsätze' : 'Einsatz'}, danach unbrauchbar (${impro.quelle}).` } });
-                      protokoll(`Improvisiert: ${iName.trim()}`, `${impro.dauer[iDauer]?.minuten} Minuten, ${einsaetze} Einsätze`); setIName(''); setIEg(0);
+                      protokoll(`Improvisiert: ${iName.trim()}`, `${impro.dauer[iDauer]?.minuten} Minuten, ${anzahl(einsaetze, 'Einsatz', 'Einsätze')}`); setIName(''); setIEg(0);
                     }}>eintragen</Knopf>
                   </div>
                 </div>
@@ -360,7 +366,7 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               </div>
               <div className="rounded-knopf border border-rahmen p-2 space-y-0.5" data-testid="herstellen-werte">
                 <Zeile k="Gegenstandsqualität">{q}{qErgebnis !== q ? ` (fertig ${qErgebnis} durch ${hm?.zusatz?.name})` : ''} · höchstens {qGrenze}{hm?.qualitaetQuelle ? ` (${hm.qualitaetQuelle}${werkSp && werkSp !== ANDERER ? `, ${werkSp}` : ''})` : ' (ohne Geselle)'}</Zeile>
-                {hr && <Zeile k="Probe">{handwerk} gegen {hr.schwierigkeit}, {hr.zielFp} Fortschrittspunkte{zeitraum ? `, je Probe ${zeitraum}` : ''}</Zeile>}
+                {hr && <Zeile k="Probe">{handwerk} gegen {hr.schwierigkeit}, {anzahl(hr.zielFp, 'Fortschrittspunkt', 'Fortschrittspunkte')}{zeitraum ? `, je Probe ${zeitraum}` : ''}</Zeile>}
                 <Zeile k="Preis des fertigen Gegenstands">{telareText(faelschung ? vorlage.grund : preisFertig)}</Zeile>
                 {material !== null && <Zeile k="Materialkosten (beim Beginn bezahlt)">{telareText(material)}{hm?.sparfuchs && !vorhanden ? ` (${hm.sparfuchs})` : ''}</Zeile>}
                 {vorlage.verf && <Zeile k="Verfügbarkeit beim Kauf">{verfuegbarkeitMitQualitaet(vorlage.verf, faelschung ? 0 : q)}</Zeile>}
@@ -391,7 +397,7 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           <input value={aName} onChange={(e) => setAName(e.target.value)} placeholder="Name des Alchemikums" className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1 text-schrift" />
           <div className="rounded-knopf border border-rahmen p-2 space-y-0.5" data-testid="alchemie-werte">
             <Zeile k="Qualität">{aQ.qualitaet}{aQErgebnis !== aQ.qualitaet ? ` (fertig ${aQErgebnis} durch ${am?.zusatz?.name})` : ''} · höchstens {aGrenze}{am?.qualitaetQuelle ? ` (${am.qualitaetQuelle})` : ' (ohne Geselle)'}</Zeile>
-            {aRegeln && <Zeile k="Probe">Alchemie gegen {aRegeln.schwierigkeit}, {aRegeln.zielFp} Fortschrittspunkte{am ? `, je Probe ${zeitraumJeProbe(am.probenJeTag)}` : ''}</Zeile>}
+            {aRegeln && <Zeile k="Probe">Alchemie gegen {aRegeln.schwierigkeit}, {anzahl(aRegeln.zielFp, 'Fortschrittspunkt', 'Fortschrittspunkte')}{am ? `, je Probe ${zeitraumJeProbe(am.probenJeTag)}` : ''}</Zeile>}
             {aPreis !== null && <Zeile k="Preis / Material">{telareText(aPreis)} / {telareText(aMaterial ?? 0)}{aHatMaterial ? ` (${aZutaten && !aVorhanden ? aZutaten.name : 'Material vorhanden'})` : am?.sparfuchs ? ` (${am.sparfuchs})` : ''}</Zeile>}
             {[...aQ.fehler, ...(aQ.qualitaet > aGrenze ? [`Qualität höchstens ${aGrenze}${am?.qualitaetQuelle ? ` mit ${am.qualitaetQuelle}` : ' ohne Meisterschaft Geselle'}${hausregeln ? ' – Hausregel' : ''}`] : [])].map((f) => <div key={f} className="text-xs border border-schaden rounded-knopf px-2">{f}</div>)}
             <div className="text-xs text-leise">{handwerkQuelle('alchemika')}</div>
@@ -434,7 +440,7 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           </label>
           <div className="rounded-knopf border border-rahmen p-2 space-y-0.5" data-testid="artefakt-werte">
             <Zeile k="Artefaktqualität">{atQ.qualitaet} ({atr.qMin}–{atr.qMax})</Zeile>
-            {atProjekt && <Zeile k="Probe">Magieschule gegen {atProjekt.schwierigkeit}, {atProjekt.zielFp} Fortschrittspunkte</Zeile>}
+            {atProjekt && <Zeile k="Probe">Magieschule gegen {atProjekt.schwierigkeit}, {anzahl(atProjekt.zielFp, 'Fortschrittspunkt', 'Fortschrittspunkte')}</Zeile>}
             {atPreis !== null && <Zeile k="Preis">{telareText(atPreis)}</Zeile>}
             {aArt === 'strukturgeber' && <Zeile k="Fokus je Probe">{atFokus} ({(gw + kw) * (atr.herstellung.fokus_je_widerstandspunkt ?? 0)} für den Widerstand{zauber.length ? ' + Kosten der Zauber, kanalisierte nur erschöpft' : ''})</Zeile>}
             {atZeit && <Zeile k="Zeit je Probe">{atZeit}</Zeile>}
@@ -517,7 +523,7 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               {kWahl.length > 0 && kS !== null && <Probe key={kS} fertigkeit={kr.fertigkeit} schwierigkeit={kS} onErgebnis={setKErg} testid="kraut-probe" />}
               {kE && (kE.anwendungen > 0 ? (
                 <div className="flex items-center gap-2 text-xs" data-testid="kraut-ergebnis">
-                  {kE.anwendungen} Anwendung(en), wirksam {kE.tage} Tag(e){kE.gegenteil ? ' – die Pflanze hat in Wahrheit die gegenteilige Wirkung' : ''}
+                  {anzahl(kE.anwendungen, 'Anwendung', 'Anwendungen')}, wirksam {anzahl(kE.tage, 'Tag', 'Tage')}{kE.gegenteil ? ' – die Pflanze hat in Wahrheit die gegenteilige Wirkung' : ''}
                   <Knopf eng className="text-xs" data-testid="kraut-inventar" onClick={() => { insInventar({ name: `Kräuter: ${kWahl.map((x) => kr.wirkungen[x.index].name).join(' / ')}`, type: 'alchemika', quantity: kE.anwendungen, desc: `wirksam ${kE.tage} Tag(e) (${handwerkQuelle('kraeuter')})`, source: 'Eigen' }); setKErg(null); }}>Ins Inventar</Knopf>
                 </div>) : <div className="text-xs text-leise">Nichts gefunden.</div>)}
               <div className="text-xs text-leise">{kr.fertigkeit}, je Probe {kr.stunden} Stunden ({handwerkQuelle('kraeuter')})</div>
@@ -539,7 +545,7 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               <Probe fertigkeit={nr.fertigkeit} schwierigkeit={nr.schwierigkeit} onErgebnis={setNErg} testid="nahrung-probe" />
               {nE && (nE.rationen > 0 ? (
                 <div className="flex items-center gap-2 text-xs" data-testid="nahrung-ergebnis">
-                  {nE.rationen} Tagesration(en), haltbar {nE.haltbarTage} Tag(e){nE.heilung ? `, nächtliche Heilung +${nE.heilung}` : ''}{nErg && !nErg.gelungen ? ' – Werkzeug oder Ausrüstung leicht beschädigt' : ''}
+                  {anzahl(nE.rationen, 'Tagesration', 'Tagesrationen')}, haltbar {anzahl(nE.haltbarTage, 'Tag', 'Tage')}{nE.heilung ? `, nächtliche Heilung +${nE.heilung}` : ''}{nErg && !nErg.gelungen ? ' – Werkzeug oder Ausrüstung leicht beschädigt' : ''}
                   <Knopf eng className="text-xs" onClick={() => { insInventar({ name: 'Halbe Tagesration (gesammelt)', type: 'gear', quantity: Math.round(nE.rationen * 2), desc: `haltbar ${nE.haltbarTage} Tag(e)`, source: 'Eigen' }); setNErg(null); }}>Ins Inventar</Knopf>
                 </div>) : <div className="text-xs text-leise">{nE.gefahr ? 'Nichts gefunden – und in Gefahr geraten.' : 'Nichts gefunden.'}</div>)}
             </section>
@@ -604,7 +610,7 @@ const ProjektKarte: React.FC<{ p: ErweiterteProbe; alle: ErweiterteProbe[]; setz
     <div className="rounded-knopf border border-rahmen p-2 space-y-1 text-sm" data-testid="projekt">
       <div className="flex justify-between gap-2">
         <b>{pr.name}</b>
-        <span data-testid="projekt-stand">{p.fp}/{p.zielFp} FP · {p.proben} Proben{p.gescheitert ? ' · gescheitert' : ''}</span>
+        <span data-testid="projekt-stand">{p.fp}/{p.zielFp} FP · {anzahl(p.proben, 'Probe', 'Proben')}{p.gescheitert ? ' · gescheitert' : ''}</span>
       </div>
       {(pr.materialTelare !== undefined || p.zeitraum) && <div className="text-xs text-leise">{[pr.materialTelare !== undefined ? `Materialkosten ${telareText(pr.materialTelare)}` : '', p.zeitraum ? `je Probe ${p.zeitraum}` : ''].filter(Boolean).join(' · ')}</div>}
       {pr.anteile && pr.anteile.length > 1 && (

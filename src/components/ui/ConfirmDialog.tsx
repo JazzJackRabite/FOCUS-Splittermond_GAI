@@ -6,6 +6,8 @@ interface ConfirmDialogProps {
   message: string;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Beschriftung der Bestätigung: sagt, was geschieht */
+  jaText?: string;
 }
 
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
@@ -13,6 +15,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   message,
   onConfirm,
   onCancel,
+  jaText = 'Ja',
 }) => (
   <Dialog
     titel={title}
@@ -20,7 +23,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     breite="schmal"
     fuss={<>
       <Knopf onClick={onCancel}>Abbrechen</Knopf>
-      <Knopf art="primaer" onClick={onConfirm}>OK</Knopf>
+      <Knopf art="primaer" onClick={onConfirm}>{jaText}</Knopf>
     </>}
   >
     <p id="confirm-dialog-card" className="text-sm text-schrift leading-relaxed m-0">{message}</p>

@@ -92,7 +92,7 @@ export const InitiativWurf: React.FC<{
       ))}
       <Eingabe beschriftung="Sonstiger Modifikator (Spielleitung, + später dran)" type="number" value={mod} placeholder="0" className="w-24" data-testid="initiative-modifikator" onChange={(e) => setMod(e.target.value)} />
       <div className="flex flex-wrap items-end gap-2">
-        <Knopf art="primaer" onClick={() => setWurf(initiativWuerfel(r))} data-testid="initiative-wuerfeln"><DiceIcon size={15} />{wurf === null ? `${r.anzahl}W${r.seiten} würfeln` : 'Neu würfeln'}</Knopf>
+        <Knopf art="primaer" onClick={() => setWurf(initiativWuerfel(r))} data-testid="initiative-wuerfeln"><DiceIcon size={15} stroke="currentColor" />{wurf === null ? `${r.anzahl}W${r.seiten} würfeln` : 'Neu würfeln'}</Knopf>
         <Eingabe beschriftung="oder Wurf vom Tisch" type="number" min={r.anzahl} max={r.anzahl * r.seiten} className="w-20" value={wurf ?? ''} data-testid="initiative-tisch"
           onChange={(e) => { const n = parseInt(e.target.value, 10); setWurf(n >= r.anzahl && n <= r.anzahl * r.seiten ? n : null); }} />
       </div>

@@ -6,11 +6,12 @@
  * - daten.baustein: Kosten, Höchstzahl, Gegenstandsart, Auswahl, Bedingungen und Wertänderungen je Baustein
  * Der Editor prüft nur und warnt; er sperrt nichts (viele Relikt-Regeln sind Spielleiterentscheid).
  */
+import { anzahl } from '../utils/worte';
 import type { Katalog } from './katalog';
 import type { Eintrag } from './typen';
 import type { InventoryItem, Relikt, ReliktBaustein, ReliktBeseelung, ReliktChronikEintrag, Spell } from '../types';
 import { alleAusruestung, findeAusruestung, type AusruestungsItem } from './ausruestung';
-import { aktiverKatalog } from './bruecke';
+import { aktiverKatalog, schwierigkeitVon } from './bruecke';
 
 /** Gegenstandsarten, wie sie daten.baustein.gilt_fuer nennt */
 export const GEGENSTANDSARTEN: Record<string, string> = {
@@ -379,16 +380,13 @@ export function zauberZumWirken(k: Katalog, zauber: string, grad: number | undef
   const d = z.daten as D;
   const schulen = (d.schulen ?? []) as Array<{ id: string; schule: string; grad: number | null }>;
   const s = schulen.find(x => x.grad === (grad ?? 0)) ?? schulen[0];
-  const sw = d.schwierigkeit_strukturiert as { art?: string; wert?: number } | undefined;
   const spell: Spell = {
     name: z.name, school: (s && k.get(s.id)?.name) ?? s?.schule ?? '', grade: grad ?? s?.grad ?? 0, cost: txt(d.kosten),
     castTime: txt(d.zauberdauer) || undefined, range: txt(d.reichweite) || undefined, duration: txt(d.wirkungsdauer) || undefined,
     target: (d.typus ?? []).join(', ') || undefined,
     description: [txt(d.wirkung), txt(d.erfolgsgrade) ? `Erfolgsgrade:\n${txt(d.erfolgsgrade)}` : ''].filter(Boolean).join('\n\n'),
     page: (z.quelle.buch_seiten ?? [])[0], source: k.pakete[z.quelle.paket]?.kuerzel ?? z.quelle.paket.toUpperCase(),
-    difficulty: txt(d.schwierigkeit) || undefined,
-    ...(sw?.art === 'fest' && typeof sw.wert === 'number' ? { difficultyType: 'fest' as const, difficultyValue: sw.wert }
-      : sw?.art && ['VTD', 'GW', 'KW'].includes(sw.art) ? { difficultyType: sw.art as 'VTD' | 'GW' | 'KW' } : {}),
+    ...schwierigkeitVon(d),
     probeFertigkeit: fert, ausRelikt: quelle,
   };
   return spell;
@@ -434,7 +432,7 @@ export function reliktAlsInventar(relikt: Relikt, bausteine: BausteinInfo[], bas
     return `• ${name}${(w.anzahl ?? 1) > 1 ? ` ×${w.anzahl}` : ''}${extra ? ` (${extra})` : ''}${b ? ` – ${kostenVon(b, w)} P., ${b.quelle}` : ''}`;
   });
   const werte = reliktWerte(relikt, bausteine, basis);
-  const kopf = `Relikt mit ${relikt.punkte} Punkten${basis ? ` auf Basis von ${basis.name}` : ''}.`;
+  const kopf = `Relikt mit ${relikt.punkte === 1 ? '1 Punkt' : `${relikt.punkte} Punkten`}${basis ? ` auf Basis von ${basis.name}` : ''}.`;
   const kraefte = relikt.beseelung ? aktiveKraefte(relikt.beseelung).map(id => k?.get(id)?.name ?? id) : [];
   const beseelt = relikt.beseelung ? `Beseelt${relikt.beseelung.heiliger ? ` (${relikt.beseelung.heiliger})` : ''}: ${kraefte.join(', ') || 'noch keine Kraft'}.` : '';
   const desc = [kopf, ...zeilen, werte.zeilen.length ? `Werte: ${werte.zeilen.join('; ')}.` : '', beseelt, relikt.notiz ?? ''].filter(Boolean).join('\n');
@@ -539,8 +537,8 @@ export function pruefeChronik(k: Katalog | null, chronik: ReliktChronikEintrag[]
     const a = R.anlaesse.find(x => x.art === c.art);
     if (!a) { W.push(`Chronik: Anlass „${c.art}“ kennen die Regeln nicht.`); continue; }
     if (a.beschreibung_noetig && !c.text.trim()) W.push(`Chronik: ${ANLASS_NAME[c.art] ?? c.art} ohne Beschreibung.`);
-    if (a.punkte_mindestens && c.punkte < a.punkte_mindestens) W.push(`Chronik: ${ANLASS_NAME[c.art] ?? c.art} bringt mindestens ${a.punkte_mindestens} Punkt(e).`);
-    if (a.punkte_je_heldengrad !== undefined && c.punkte > a.punkte_je_heldengrad) W.push(`Chronik: Ein neuer Heldengrad bringt höchstens ${a.punkte_je_heldengrad} Punkt(e).`);
+    if (a.punkte_mindestens && c.punkte < a.punkte_mindestens) W.push(`Chronik: ${ANLASS_NAME[c.art] ?? c.art} bringt mindestens ${anzahl(a.punkte_mindestens, 'Punkt', 'Punkte')}.`);
+    if (a.punkte_je_heldengrad !== undefined && c.punkte > a.punkte_je_heldengrad) W.push(`Chronik: Ein neuer Heldengrad bringt höchstens ${anzahl(a.punkte_je_heldengrad, 'Punkt', 'Punkte')}.`);
   }
   const hg = chronik.filter(c => c.art === 'heldengrad');
   if (heldengrad !== undefined && hg.length > Math.max(0, heldengrad - 1)) W.push(`Chronik: ${hg.length}× Wachsen durch Heldengrad, erreicht sind aber erst ${Math.max(0, heldengrad - 1)} neue Heldengrade.`);

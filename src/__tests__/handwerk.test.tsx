@@ -191,7 +191,7 @@ describe('Werkstatt', () => {
     fireEvent.change(screen.getByTestId('werkstatt-suche'), { target: { value: 'Breitschw' } });
     fireEvent.click(screen.getAllByTestId('werkstatt-treffer')[0]);
     fireEvent.click(screen.getAllByRole('button', { name: / erhöhen$/ })[0]);
-    expect(screen.getByTestId('herstellen-werte').textContent).toMatch(/gegen 18, 1 Fortschrittspunkte/);
+    expect(screen.getByTestId('herstellen-werte').textContent).toMatch(/gegen 18, 1 Fortschrittspunkt\b/);
   });
   it('Kräuter suchen: Ergebnis ins Inventar', () => {
     localStorage.clear();

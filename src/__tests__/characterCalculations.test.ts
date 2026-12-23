@@ -72,5 +72,8 @@ describe('calculateCharacter (Centralized Calculation Engine)', () => {
     };
     const incompleteCalc = calculateCharacter(incompleteState);
     expect(incompleteCalc.isCreationComplete).toBe(false);
+    // der Hinweis nennt, was fehlt
+    expect(incompleteCalc.creationMissing).toContain('Attributspunkte 16 von 18');
+    expect(incompleteCalc.creationMissing.join(' ')).toMatch(/Sprachen 0 von 2/);
   });
 });

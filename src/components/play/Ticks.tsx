@@ -94,9 +94,9 @@ export const HandlungenKarte: React.FC<{ kontext?: TickKontext }> = ({ kontext }
   const gruppen = [...new Set(l.map((h) => h.gruppenName))];
   return (
     <details className="bg-flaeche rounded-karte border border-rahmen p-4 group" data-testid="handlungen-karte">
-      <summary className="cursor-pointer select-none flex items-center gap-2 font-bold text-[15px] fantasy-font text-gold-hell">
+      <summary className="cursor-pointer select-none flex flex-wrap items-center gap-x-2 font-bold text-[15px] fantasy-font text-gold-hell">
         <Clock size={16} className="text-gold" aria-hidden="true" /> Handlungen im Kampf: Ticks
-        <span className="ml-auto text-xs font-sans font-medium text-leise">der Spielleitung ansagen</span>
+        <span className="ml-auto text-xs font-text font-normal tracking-normal text-leise">der Spielleitung ansagen</span>
       </summary>
       <div className="mt-3 space-y-3 text-xs">
         {(kx.zuschlag > 0 || kx.benommen > 0) && (

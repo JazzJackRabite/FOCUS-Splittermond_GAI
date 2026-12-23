@@ -12,6 +12,7 @@ import { DEFAULT_STATE } from '../hooks/useCharacterState';
 import { calculateCharacter } from '../utils/characterCalculations';
 import { aktiverKatalog } from '../regelwerk/bruecke';
 import { alleAusruestung } from '../regelwerk/ausruestung';
+import { grwZauber } from '../regelwerk/grwListen';
 import type { CharacterState, InventoryItem } from '../types';
 
 const k = aktiverKatalog()!;
@@ -62,6 +63,26 @@ describe('Charakterbogen als PDF', () => {
     const z = zeilen.find((r) => r[0] === 'Empathie' || r[3] === 'Empathie')!;
     const i = z[0] === 'Empathie' ? 2 : 5;
     expect(z[i]).toBe(String(calc.getSkillTotal('Empathie')));
+  });
+
+  it('Lebenspunkte und Fokus mit Robust und Erhöhter Fokuspool, Kürzel STÄ', () => {
+    const s = { ...held(), strengthsList: [{ name: 'Robust', level: 1, source: 'GRW' }, { name: 'Erhöhter Fokuspool', level: 1, source: 'GRW' }] } as CharacterState;
+    const { calc, zeilen } = bauen(s);
+    expect(calc.maxLP).toBeGreaterThan(calc.derived.LP);
+    expect(calc.maxFO).toBeGreaterThan(calc.derived.FO);
+    expect(zeilen.find((r) => r[0] === 'Lebenspunkte (LP)')![1]).toBe(String(calc.maxLP));
+    expect(zeilen.find((r) => r[0] === 'Fokus (FO)')![1]).toBe(String(calc.maxFO));
+    expect(zeilen.find((r) => r[0] === 'Stärke')![1]).toBe('STÄ');
+  });
+
+  it('Zauber mit den Angaben für den Tisch, Schwierigkeit fest oder als Widerstand', () => {
+    const wahl = [grwZauber().find((z) => z.difficultyType === 'fest')!, grwZauber().find((z) => z.difficultyType === 'KW')!];
+    const { tabellen } = bauen({ ...held(), spellsList: wahl.map((z) => ({ name: z.name, school: z.school, grade: z.grade, cost: z.cost, source: 'GRW' })) } as unknown as CharacterState);
+    const t = tabellen.find((x) => x.head?.[0] === 'Zauber')!;
+    const z = (n: string) => t.body.find((r) => r[0] === n)!.map(String);
+    expect(z(wahl[0].name)[2]).toBe(String(wahl[0].difficultyValue));
+    expect(z(wahl[1].name)[2]).toBe('KW');
+    expect(z(wahl[0].name)[3]).toBe(wahl[0].cost);
   });
 
   it('Kampffertigkeiten ohne festen Wert, dafür Angriffswert je Waffe', () => {

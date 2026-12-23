@@ -1,4 +1,5 @@
-import { pruefeErschaffungImEditor } from '../../regelwerk/erschaffungEditor';
+import { attributKuerzel } from '../../utils/worte';
+import { erschaffungAbschliessen } from './abschluss';
 import { Knopf, Wahlknopf } from '../../fundament';
 import { regelverstoss, useHausregeln } from '../../fundament/hausregeln';
 import React, { useState, useCallback } from 'react';
@@ -14,6 +15,7 @@ import { useSpellHandlers } from '../../hooks/useSpellHandlers';
 import { StatusWidget } from '../../components/character/StatusWidget';
 import { AttributeRow } from '../../components/attributes/AttributeRow';
 import { SkillRow } from '../../components/skills/SkillRow';
+import { calculateItemCost } from '../../utils/costCalculations';
 import { ItemList } from '../../components/items/ItemList';
 import { PointDisplay } from '../../components/ui/PointDisplay';
 import { StatDisplay } from '../../components/ui/StatDisplay';
@@ -130,6 +132,8 @@ export function CreationView() {
     };
     if (hasPurchasedStrengths && newRace !== race) {
       setConfirmDialog({
+        title: 'Rasse wechseln?',
+        jaText: `Zu ${newRace} wechseln`,
         message: `Möchtest du wirklich zu ${newRace} wechseln? Alle gekauften Stärken werden gelöscht!`,
         onConfirm: () => { doChange(); setConfirmDialog(null); },
       });
@@ -193,27 +197,12 @@ export function CreationView() {
 
   const handleToggleCreationMode = () => {
     if (mode === 'creation') {
-      if (!calc.isCreationComplete) {
-        toast.error('Die Charaktererschaffung ist noch nicht vollständig!');
-        return;
-      }
-      // Regelprüfung der Erschaffung (GRW S. 22–30): offene Fehler sperren den Abschluss (mit Hausregeln nur Warnung)
-      const offen = (pruefeErschaffungImEditor(state)?.befunde ?? []).filter((b) => b[0] === 'fehler');
-      if (offen.length && regelverstoss(`Die Regelprüfung der Erschaffung meldet noch ${offen.length} ${offen.length === 1 ? 'Punkt' : 'Punkte'}, z. B.: ${offen[0][1]}`)) return;
-      setConfirmDialog({
-        title: 'Charaktererschaffung abschließen?',
-        message: 'Ist die Charaktererschaffung abgeschlossen? Sobald du dies bestätigst, darfst du deinen Charakter steigern und spielen.',
-        onConfirm: () => {
-          dispatch({ type: 'SET_CREATION_FINALIZED', payload: true });
-          dispatch({ type: 'SET_MODE', payload: 'xp' });
-          setConfirmDialog(null);
-          toast.success('Charaktererschaffung abgeschlossen! Steigerung und Spielen freigeschaltet.');
-        },
-      });
+      erschaffungAbschliessen({ state, calc, ziel: 'xp', dispatch, frage: setConfirmDialog });
     } else {
       setConfirmDialog({
-        title: 'Erschaffung modifizieren?',
-        message: 'Bist du sicher, dass du die Charaktererschaffung modifizieren möchtest?',
+        title: 'Zurück zur Erschaffung?',
+        jaText: 'Erschaffung bearbeiten',
+        message: 'Du kannst die Erschaffung wieder bearbeiten. Steigern und Spielen sind gesperrt, bis du sie erneut abschließt; Steigerungen und Spielstand bleiben erhalten.',
         onConfirm: () => {
           dispatch({ type: 'SET_CREATION_FINALIZED', payload: false });
           dispatch({ type: 'SET_MODE', payload: 'creation' });
@@ -233,6 +222,7 @@ export function CreationView() {
           title={confirmDialog.title}
           message={confirmDialog.message}
           onConfirm={confirmDialog.onConfirm}
+          jaText={confirmDialog.jaText}
           onCancel={() => setConfirmDialog(null)}
         />
       )}
@@ -323,7 +313,7 @@ export function CreationView() {
             <div className="space-y-4">
               <div>
                 <label className="block text-xs uppercase text-leise font-bold mb-1">Name</label>
-                <input
+                <input aria-label="Name"
                   type="text" value={name} onChange={(e) => dispatch({ type: 'SET_NAME', payload: e.target.value })}
                   disabled={mode !== 'creation'}
                   className={`w-full border border-rahmen rounded-knopf px-2 focus:outline-none focus:border-rahmen font-bold text-2xl py-1 text-schrift ${
@@ -334,7 +324,7 @@ export function CreationView() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs uppercase text-leise mb-1 font-bold">Heimatregion</label>
-                  <select
+                  <select aria-label="Heimatregion"
                     value={homeRegion}
                     onChange={(e) => {
                       const newRegion = e.target.value;
@@ -361,7 +351,7 @@ export function CreationView() {
                       Entfällt ({anpassungsWirkungen(aktiverKatalog()).quellen.ohne_mondzeichen}, GRW S. 262).
                     </p>
                   ) : (
-                  <select
+                  <select aria-label="Mondzeichen"
                     value={moonSign}
                     onChange={(e) => dispatch({ type: 'SET_MOON_SIGN', payload: e.target.value })}
                     className={`w-full border border-rahmen rounded-knopf px-2 focus:outline-none focus:border-rahmen text-sm text-schrift py-1 ${
@@ -391,7 +381,7 @@ export function CreationView() {
                 <span><strong>GK:</strong> {raceData.gk}</span>
                 <span>
                   <strong>Mods:</strong>{' '}
-                  {Object.entries(raceData.mods).map(([k, v]) => `${k} ${(v as number) > 0 ? '+' + v : v}`).join(', ') || '-'}
+                  {Object.entries(raceData.mods).map(([k, v]) => `${attributKuerzel(k)} ${(v as number) > 0 ? '+' + v : v}`).join(', ') || '-'}
                 </span>
               </div>
               <div className={`mb-2 ${mode !== 'creation' ? 'opacity-50 pointer-events-none' : ''}`}>
@@ -401,7 +391,7 @@ export function CreationView() {
                     const isSelected = raceBonusAttrs.includes(attr);
                     if (race === 'Varg' && attr === 'STA') return null;
                     return (
-                      <Wahlknopf gewaehlt={isSelected} mittig key={attr} onClick={() => toggleRaceBonus(attr)} disabled={mode !== 'creation'} className="text-[11px] uppercase font-bold">{attr}</Wahlknopf>
+                      <Wahlknopf gewaehlt={isSelected} mittig key={attr} onClick={() => toggleRaceBonus(attr)} disabled={mode !== 'creation'} className="text-[11px] uppercase font-bold">{attributKuerzel(attr)}</Wahlknopf>
                     );
                   })}
                 </div>
@@ -480,12 +470,12 @@ export function CreationView() {
         {/* RIGHT COLUMN */}
         <div className="lg:col-span-7 space-y-8">
           {/* Skills */}
-          <div className="bg-flaeche p-5 rounded-karte border border-rahmen relative">
+          <div className="bg-flaeche p-3 sm:p-5 rounded-karte border border-rahmen relative">
             <div className="flex justify-between items-center border-b border-gold pb-2 mb-4 flex-wrap gap-2">
               <h3 className="font-bold text-[17px] fantasy-font text-gold-hell">Fertigkeiten</h3>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <PointDisplay current={creationUsage.skill} max={creationUsage.skillLimit} label="Punkte" mode={mode} />
-                <div className="flex gap-1 no-print items-center">
+                <div className="flex flex-wrap gap-1 no-print items-center">
                   {[
                     { k: 'ALL', l: 'Alle' },
                     { k: 'GENERAL', l: 'Allgemein' },
@@ -507,7 +497,7 @@ export function CreationView() {
                 </div>
               </div>
             </div>
-            <div className="space-y-1 h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+            <div className="space-y-1 lg:h-[640px] lg:overflow-y-auto lg:pr-2 custom-scrollbar">
               {filteredSkills.map((skill) => {
                 const val = getSkillValue(skill);
                 const totalValue = getSkillTotal(skill);
@@ -548,21 +538,21 @@ export function CreationView() {
           </div>
 
           {/* Strengths & Weaknesses */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 xl:gap-8">
             <div className="bg-flaeche p-5 rounded-karte border border-rahmen relative flex flex-col">
-              <div className="flex justify-between items-center border-b border-gold pb-2 mb-2">
-                <h3 className="font-bold text-[17px] fantasy-font text-gold-hell truncate min-w-0">Stärken</h3>
-                <Knopf art="sekundaer" onClick={() => setShowStrengthModal(true)} className="text-xs font-bold shrink-0 ml-2">+ Hinzufügen</Knopf>
+              <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-1 border-b border-gold pb-2 mb-2">
+                <h3 className="font-bold text-[17px] fantasy-font text-gold-hell">Stärken</h3>
+                <Knopf art="sekundaer" onClick={() => setShowStrengthModal(true)} className="text-xs font-bold shrink-0">+ Hinzufügen</Knopf>
               </div>
-              <PointDisplay current={creationUsage.strength} max={creationUsage.strengthLimit} label="Erstellung" mode={mode} />
+              <PointDisplay current={creationUsage.strength} max={creationUsage.strengthLimit} label="Erschaffung" mode={mode} />
               <div className="flex-grow">
-                <ItemList items={strengthsList} onDelete={(idx) => removeListEntry('strength', idx)} typeLabel="Stärken" showCosts xpMultiplier={7} mode={mode} />
+                <ItemList items={strengthsList} onDelete={(idx) => removeListEntry('strength', idx)} typeLabel="Stärken" showCosts mode={mode} />
               </div>
             </div>
             <div className="bg-flaeche p-5 rounded-karte border border-rahmen relative flex flex-col">
-              <div className="flex justify-between items-center border-b border-gold pb-2 mb-2">
-                <h3 className="font-bold text-[17px] fantasy-font text-gold-hell truncate min-w-0">Schwächen</h3>
-                {!schwaechenEntfallen && <Knopf art="sekundaer" onClick={() => setShowWeaknessModal(true)} className="text-xs font-bold shrink-0 ml-2">+ Hinzufügen</Knopf>}
+              <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-1 border-b border-gold pb-2 mb-2">
+                <h3 className="font-bold text-[17px] fantasy-font text-gold-hell">Schwächen</h3>
+                {!schwaechenEntfallen && <Knopf art="sekundaer" onClick={() => setShowWeaknessModal(true)} className="text-xs font-bold shrink-0">+ Hinzufügen</Knopf>}
               </div>
               {schwaechenEntfallen && (
                 <p className="text-xs text-leise" data-testid="schwaechen-entfallen">
@@ -576,21 +566,21 @@ export function CreationView() {
           </div>
 
           {/* Resources & Languages */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 xl:gap-8">
             <div className="bg-flaeche p-5 rounded-karte border border-rahmen relative flex flex-col">
-              <div className="flex justify-between items-center border-b border-gold pb-2 mb-2">
-                <h3 className="font-bold text-[17px] fantasy-font text-gold-hell truncate min-w-0">Ressourcen</h3>
-                <Knopf art="sekundaer" onClick={() => setShowResourceModal(true)} className="text-xs font-bold shrink-0 ml-2">+ Hinzufügen</Knopf>
+              <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-1 border-b border-gold pb-2 mb-2">
+                <h3 className="font-bold text-[17px] fantasy-font text-gold-hell">Ressourcen</h3>
+                <Knopf art="sekundaer" onClick={() => setShowResourceModal(true)} className="text-xs font-bold shrink-0">+ Hinzufügen</Knopf>
               </div>
-              <PointDisplay current={creationUsage.resource} max={creationUsage.resourceLimit} label="Erstellung" mode={mode} />
+              <PointDisplay current={creationUsage.resource} max={creationUsage.resourceLimit} label="Erschaffung" mode={mode} />
               <div className="flex-grow">
-                <ItemList items={resourcesList} onDelete={(idx) => removeListEntry('resource', idx)} typeLabel="Ressourcen" showCosts xpMultiplier={7} mode={mode} />
+                <ItemList items={resourcesList} onDelete={(idx) => removeListEntry('resource', idx)} typeLabel="Ressourcen" showCosts mode={mode} />
               </div>
             </div>
             <div className="bg-flaeche p-5 rounded-karte border border-rahmen relative flex flex-col">
-              <div className="flex justify-between items-center border-b border-gold pb-2 mb-2">
-                <h3 className="font-bold text-[17px] fantasy-font text-gold-hell truncate min-w-0">Sprachen</h3>
-                <Knopf art="sekundaer" onClick={() => setShowLanguageModal(true)} className="text-xs font-bold shrink-0 ml-2">+ Hinzufügen</Knopf>
+              <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-1 border-b border-gold pb-2 mb-2">
+                <h3 className="font-bold text-[17px] fantasy-font text-gold-hell">Sprachen</h3>
+                <Knopf art="sekundaer" onClick={() => setShowLanguageModal(true)} className="text-xs font-bold shrink-0">+ Hinzufügen</Knopf>
               </div>
               <div className="flex-grow">
                 <ItemList items={languagesList} onDelete={(idx) => removeListEntry('language', idx)} typeLabel="Sprachen" showCosts mode={mode} />
@@ -638,7 +628,7 @@ export function CreationView() {
                                   </div>
                                 </div>
                                 <div className="text-leise no-print flex items-center gap-2">
-                                  <span>{m.cost} EP</span>
+                                  <span className="whitespace-nowrap">{m.cost} EP</span>
                                   {canDeleteMastery && (
                                     <Knopf art="gefahr" nurSymbol onClick={() => removeMasteryById(m.skill ?? '', m.id)} title="Entfernen" aria-label="Entfernen">×</Knopf>
                                   )}
@@ -659,7 +649,7 @@ export function CreationView() {
                   <div className="space-y-4">
                     {groupedSpells.map((group, i) => (
                       <div key={`sgroup-${i}`} className="bg-seite rounded-knopf border border-rahmen overflow-hidden">
-                        <div className="bg-flaeche px-3 py-1 font-bold text-kanalisiert border-b border-rahmen text-sm">{group.skill}</div>
+                        <div className="bg-flaeche px-3 py-1 font-bold text-schrift border-b border-rahmen text-sm">{group.skill}</div>
                         <div className="p-2 space-y-1">
                           {group.items.map((s, idx) => {
                             const canDeleteSpell = mode === 'creation' || s.sourceMode === 'xp';
@@ -667,15 +657,15 @@ export function CreationView() {
                               ? 0
                               : (s.xpCost !== undefined
                                   ? s.xpCost
-                                  : (typeof s.cost === 'number' ? s.cost : (s.grade === 0 ? 1 : s.grade * 3)));
+                                  : (typeof s.cost === 'number' ? s.cost : calculateItemCost('spell', s.grade)));
                             return (
                               <div key={idx} className="flex justify-between items-start text-xs border-b border-rahmen last:border-0 pb-1 last:pb-0">
                                 <div>
-                                  <span className="font-bold text-kanalisiert">{s.name} (Grad {s.grade})</span>
+                                  <span className="font-bold text-schrift">{s.name} (Grad {s.grade})</span>
                                   <SourceBadge source={s.source} page={s.page} tooltipData={{ title: s.name, description: s.description }} />
                                 </div>
                                 <div className="text-leise no-print flex items-center gap-2">
-                                  <span title={s.isFree ? 'Gratis-Zauber (0 EP)' : `${spellEpCost} EP`}>{spellEpCost} EP</span>
+                                  <span className="whitespace-nowrap" title={s.isFree ? 'Gratis-Zauber (0 EP)' : `${spellEpCost} EP`}>{spellEpCost} EP</span>
                                   {canDeleteSpell && (
                                     <Knopf art="gefahr" nurSymbol onClick={() => removeSpellByObj(s)} title="Entfernen" aria-label="Entfernen">×</Knopf>
                                   )}

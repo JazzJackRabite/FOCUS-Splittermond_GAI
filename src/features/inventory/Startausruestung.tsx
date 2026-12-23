@@ -71,7 +71,7 @@ export const Startausruestung: React.FC = () => {
       )}
       <div className="flex flex-wrap items-center gap-2">
         <span data-testid="handwerkszeug-summe">Handwerkszeug: {telareText(hwSumme)}{s.handwerkszeugTelare !== null ? ` von höchstens ${telareText(s.handwerkszeugTelare)}` : ''}{hw.length ? ` (${hw.map((x) => x.name).join(', ')})` : ''}</span>
-        <span data-testid="startwaffe">· Freie Waffe: {waffe ? `${waffe.name} (${telareText(wert(waffe))})` : '–'}{s.waffeTelare !== null ? `, höchstens ${telareText(s.waffeTelare)}` : ''}</span>
+        <span data-testid="startwaffe"><span className="max-sm:hidden">· </span>Freie Waffe: {waffe ? `${waffe.name} (${telareText(wert(waffe))})` : '–'}{s.waffeTelare !== null ? `, höchstens ${telareText(s.waffeTelare)}` : ''}</span>
       </div>
       {kandidaten.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">

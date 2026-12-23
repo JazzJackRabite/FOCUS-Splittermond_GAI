@@ -43,6 +43,8 @@ describe('Paketverwaltung', () => {
     await waitFor(() => expect(screen.getByText('Testbuch der Prüfung')).toBeTruthy());
     expect(Number(screen.getByTestId('anzahl').textContent)).toBe(vorher + 1);
     await act(async () => { fireEvent.click(screen.getByLabelText('Testbuch der Prüfung entfernen')); });
+    expect(screen.getByText('Testbuch der Prüfung')).toBeTruthy(); // erst nach der Rückfrage
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Entfernen' })); });
     await waitFor(() => expect(screen.queryByText('Testbuch der Prüfung')).toBeNull());
     expect(Number(screen.getByTestId('anzahl').textContent)).toBe(vorher);
     vi.unstubAllGlobals();

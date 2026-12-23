@@ -35,7 +35,7 @@ export const StatusWidget: React.FC<StatusWidgetProps> = ({
 
   return (
     <div className="bg-erhoeht p-4 rounded-knopf border border-gold text-schrift mb-6 print:hidden">
-      <div className="flex justify-between items-start mb-4 gap-4">
+      <div className="flex flex-wrap justify-between items-start mb-4 gap-x-4 gap-y-2">
         {/* Left: Status & Heldengrad */}
         <div className="flex flex-col">
           <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
@@ -75,7 +75,7 @@ export const StatusWidget: React.FC<StatusWidgetProps> = ({
         </div>
 
         {/* Right: Verfügbare EP & Gesamt-EP */}
-        <div className="text-right flex flex-col items-end">
+        <div className="grow text-right flex flex-col items-end">
           <div>
             <div className="text-[11px] uppercase tracking-wider text-gold">Verfügbare EP</div>
             <div className="text-2xl font-bold leading-none text-schrift">{xpAvailable}</div>
@@ -107,44 +107,44 @@ export const StatusWidget: React.FC<StatusWidgetProps> = ({
       </div>
 
     {mode === 'creation' && (
-      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(84px,1fr))] gap-2 mb-4">
         {[
-          { label: 'Attr', current: creationUsage.attr, max: creationUsage.attrLimit, extra: null },
+          { label: 'Attribute', current: creationUsage.attr, max: creationUsage.attrLimit, extra: null },
           {
-            label: 'Skill',
+            label: 'Fertigkeiten',
             current: creationUsage.skill,
             max: creationUsage.skillLimit,
             extra:
               creationUsage.nonMagicPoints < creationUsage.nonMagicMin ? `Min. ${creationUsage.nonMagicMin} nicht-magisch!` : null,
           },
           {
-            label: 'Stärk',
+            label: 'Stärken',
             current: creationUsage.strength,
             max: creationUsage.strengthLimit,
             extra: null,
           },
           {
-            label: 'Ress',
+            label: 'Ressourcen',
             current: creationUsage.resource,
             max: creationUsage.resourceLimit,
             extra: null,
           },
-          { label: 'Sprach', current: creationUsage.languages, max: creationUsage.languageLimit, extra: null },
+          { label: 'Sprachen', current: creationUsage.languages, max: creationUsage.languageLimit, extra: null },
         ].map(({ label, current, max, extra }) => {
           const done = current === max;
           return (
             <div
               key={label}
-              className={`p-2 rounded-knopf text-center border border-opacity-30 ${
+              className={`py-2 px-1 rounded-knopf text-center border border-opacity-30 ${
                 done ? 'bg-unverletzt-grund border-unverletzt' : 'bg-erschoepft-grund border-schaden'
               }`}
             >
-              <div className="text-[11px] uppercase text-schrift">{label}</div>
+              <div className="text-[11px] text-schrift">{label}</div>
               <div className={`font-bold text-lg ${done ? 'text-unverletzt' : 'text-schaden'}`}>
                 {current}/{max}
               </div>
               {extra && (
-                <div className="text-[11px] text-schaden leading-tight">{extra}</div>
+                <div className="text-[11px] text-schrift leading-tight">{extra}</div>
               )}
             </div>
           );
@@ -158,7 +158,7 @@ export const StatusWidget: React.FC<StatusWidgetProps> = ({
           <span className="text-schrift">Start-Meisterschaften:</span>
           <span
             className={`font-bold ${
-              creationUsage.creationMasteries === creationUsage.masteryLimit ? 'text-unverletzt' : 'text-schaden'
+              creationUsage.creationMasteries === creationUsage.masteryLimit ? 'text-schrift' : 'text-schrift'
             }`}
           >
             {creationUsage.creationMasteries}/{creationUsage.masteryLimit}

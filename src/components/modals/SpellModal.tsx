@@ -231,6 +231,12 @@ export const SpellModal: React.FC<SpellModalProps> = ({
                   <span className="text-leise">Fokus-Kosten:</span>
                   <span className="font-medium text-schrift">{String(selectedSpell.cost)}</span>
                 </div>
+                {([['Schwierigkeit', selectedSpell.difficultyType && selectedSpell.difficultyType !== 'fest' ? `${selectedSpell.difficultyType} des Ziels` : selectedSpell.difficulty], ['Zauberdauer', selectedSpell.castTime], ['Reichweite', selectedSpell.range], ['Wirkungsdauer', selectedSpell.duration]] as const).map(([k, v]) => v ? (
+                  <div key={k} className="flex justify-between gap-3">
+                    <span className="text-leise">{k}:</span>
+                    <span className="font-medium text-schrift text-right">{String(v)}</span>
+                  </div>
+                ) : null)}
                 {selectedSpell.page && (
                   <div className="flex justify-between">
                     <span className="text-leise">Seite:</span>
@@ -285,7 +291,7 @@ export const SpellModal: React.FC<SpellModalProps> = ({
               <span className="font-bold text-schrift">Gratis-Slot nutzen</span>
             </label>
             {!canBeFree && selectedSpell && (
-              <div className="text-xs text-schaden font-medium mt-1 ml-6">
+              <div className="text-xs text-schrift font-medium mt-1 ml-6">
                 Kein passender Gratis-Slot für {selectedSpell.school || schoolName} (Grad{' '}
                 {selectedSpell.grade}) verfügbar.
               </div>
@@ -301,7 +307,7 @@ export const SpellModal: React.FC<SpellModalProps> = ({
             </span>
           </div>
           {!isAffordable && selectedSpell && (
-            <div className="text-xs text-schaden font-bold text-center border border-magie bg-erhoeht p-1.5 rounded-knopf">
+            <div className="text-xs text-schrift font-bold text-center border border-magie bg-erhoeht p-1.5 rounded-knopf">
               Nicht genügend EP verfügbar!
             </div>
           )}

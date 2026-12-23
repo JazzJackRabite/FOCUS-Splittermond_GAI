@@ -394,7 +394,7 @@ export const RollModal: React.FC<RollModalProps> = ({
       if (onRecordRoll) {
         onRecordRoll({
           id: generateId(),
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+          timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
           label: rollLabel,
           d10s: r.dice,
           baseVal: baseValue,
@@ -441,7 +441,7 @@ export const RollModal: React.FC<RollModalProps> = ({
 
       onRecordRoll({
         id: generateId(),
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         label: `${skillName} (${rollType === 'standard' ? 'Standard' : rollType === 'safe' ? 'Sicherheit' : 'Risiko'}) [${activeConditionLabels.join(', ')}]`,
         d10s: result.dice,
         baseVal: baseValue,
@@ -456,6 +456,10 @@ export const RollModal: React.FC<RollModalProps> = ({
   };
 
   const total = result ? baseValue + result.result + effectiveModifier : null;
+  // Ergebnis nach dem Wurf in den sichtbaren Bereich rücken (auf dem Handy steht es sonst unter dem Rand)
+  useEffect(() => {
+    if (!isRolling && result) (document.querySelector('[data-testid="wurf-ergebnis"]') as HTMLElement | null)?.scrollIntoView?.({ block: 'nearest' });
+  }, [isRolling, result]);
   const egResult =
     total !== null && result && effS !== null && probenArt !== 'vergleichend'
       ? calcEG(total, effS, result.isFumble, result.isCrit, ohnePunkte, knappMisslungen, gruppiertMax)
@@ -482,7 +486,7 @@ export const RollModal: React.FC<RollModalProps> = ({
           {effectiveModifier !== 0 && (
             <div className="flex justify-between items-center pt-1 border-t border-rahmen">
               <span className="text-schrift font-medium">Gesamt-Modifikator:</span>
-              <span className={`font-bold ${effectiveModifier < 0 ? 'text-schaden' : 'text-unverletzt'}`}>
+              <span className={`font-bold ${effectiveModifier < 0 ? 'text-schrift' : 'text-schrift'}`}>
                 {effectiveModifier >= 0 ? `+${effectiveModifier}` : effectiveModifier}
               </span>
             </div>
@@ -510,7 +514,7 @@ export const RollModal: React.FC<RollModalProps> = ({
         {spellBonuses.length > 0 && (
           <div className="bg-erhoeht rounded-karte p-3 mb-3 border border-rahmen">
             <div className="flex justify-between items-center mb-1.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-magie fantasy-font flex items-center gap-1.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-schrift fantasy-font flex items-center gap-1.5">
                 <Sparkles size={14} className="text-magie" /> Aktive Zauber-Wirkungen
               </span>
               <span className="text-xs font-bold tabular-nums px-2 py-0.5 rounded-knopf border bg-magie-grund text-schrift border-magie">
@@ -518,7 +522,7 @@ export const RollModal: React.FC<RollModalProps> = ({
                 {spellBonusRoh > spellBonusTotal && ` (von +${spellBonusRoh})`}
               </span>
             </div>
-            <p className="text-xs text-magie mb-2 leading-relaxed">
+            <p className="text-xs text-schrift mb-2 leading-relaxed">
               Aus aktiven Zaubern. Anklicken zum Ab- oder Zuwählen; durchgestrichene gelten nur in bestimmten Lagen.
               {spellBonusRoh > spellBonusTotal && ` Zauberboni sind auf den Höchstbonus +${hoechstbonusZauber} begrenzt (GRW S. 18).`}
             </p>
@@ -688,7 +692,7 @@ export const RollModal: React.FC<RollModalProps> = ({
             {rollType === 'risk' && '4W10, niedrigste 2 prüfen (Patzer?), sonst höchste 2 addieren.'}
             {grossmeister && ' Großmeister: +1 W10 (zählt nicht für Patzer, sonst gelten die besten Würfel).'}
           </p>
-          {wurfZwang && <p className="text-xs text-schaden mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : wurfZwang.art === 'risk' ? 'Risikowurf' : 'Standardwurf'} erlaubt.</p>}
+          {wurfZwang && <p className="text-xs text-schrift mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : wurfZwang.art === 'risk' ? 'Risikowurf' : 'Standardwurf'} erlaubt.</p>}
         </div>
 
         {/* Vor dem Wurf: Gunst des reichen Mannes (beiseitegelegte Würfel), Freundschaft der Trabanten (geliehene Punkte) */}
@@ -733,7 +737,7 @@ export const RollModal: React.FC<RollModalProps> = ({
         )}
 
         {/* Roll button */}
-        <Knopf art="primaer" onClick={handleRoll} disabled={isRolling} className="w-full text-base">
+        <Knopf art="primaer" onClick={handleRoll} disabled={isRolling} className={`w-full text-base shrink-0 ${result ? '' : 'sticky bottom-0 z-10 shadow-2xl'}`}>
           <DiceIcon size={20} stroke="currentColor" /> Würfeln!
         </Knopf>
 
@@ -750,7 +754,7 @@ export const RollModal: React.FC<RollModalProps> = ({
 
         {/* Result */}
         {!isRolling && result && total !== null && (
-          <div className="bg-flaeche rounded-karte border border-gold p-4 text-center space-y-2">
+          <div data-testid="wurf-ergebnis" className="bg-flaeche rounded-karte border border-gold p-4 text-center space-y-2">
             {result.isFumble && (
               <div className="roll-patzer-banner font-bold py-2.5 px-4 rounded-knopf text-lg fantasy-font tracking-wide flex items-center justify-center gap-2">
                 
@@ -776,7 +780,7 @@ export const RollModal: React.FC<RollModalProps> = ({
               <span className="font-semibold text-schrift dark:text-schrift">{baseValue}</span> (Basis) +{' '}
               <span className="font-semibold text-schrift dark:text-schrift">{result.result}</span> (Wurf){' '}
               {effectiveModifier !== 0 ? (
-                <span className={effectiveModifier < 0 ? 'text-schaden dark:text-schaden font-bold tabular-nums' : 'text-unverletzt dark:text-unverletzt font-bold tabular-nums'}>
+                <span className={effectiveModifier < 0 ? 'text-schrift dark:text-schaden font-bold tabular-nums' : 'text-schrift dark:text-unverletzt font-bold tabular-nums'}>
                   {effectiveModifier >= 0 ? `+ ${effectiveModifier}` : `− ${Math.abs(effectiveModifier)}`} (Mod.)
                 </span>
               ) : ''}
@@ -863,7 +867,7 @@ export const RollModal: React.FC<RollModalProps> = ({
                   {egResult.qualitaetEmoji} {egResult.qualitaet}
                 </div>
                 {egResult.hasFumbleModifier && (
-                  <div className="text-xs text-schaden font-medium">
+                  <div className="text-xs text-schrift font-medium">
                     Patzer: −3 EG, max. −1 EG
                   </div>
                 )}
@@ -937,7 +941,7 @@ export const RollModal: React.FC<RollModalProps> = ({
             {probeOutcomeLabels && schwierigkeit !== null ? (
               total >= schwierigkeit ? (
                 <div className="mt-2 space-y-2">
-                  <div className="bg-erhoeht border border-unverletzt rounded-knopf px-4 py-2 text-unverletzt font-bold text-sm ">
+                  <div className="bg-erhoeht border border-unverletzt rounded-knopf px-4 py-2 text-schrift font-bold text-sm ">
                     {probeOutcomeLabels.success}
                   </div>
                   {onSuccess && successLabel && (
@@ -951,7 +955,7 @@ export const RollModal: React.FC<RollModalProps> = ({
                 </div>
               ) : (
                 <div className="mt-2 space-y-2">
-                  <div className="bg-erhoeht border border-schaden rounded-knopf px-4 py-2 text-schaden font-bold text-sm ">
+                  <div className="bg-erhoeht border border-schaden rounded-knopf px-4 py-2 text-schrift font-bold text-sm ">
                     {probeOutcomeLabels.failure}
                   </div>
                   {onFailure && (

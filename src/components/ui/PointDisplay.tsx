@@ -14,7 +14,7 @@ export const PointDisplay: React.FC<PointDisplayProps> = ({ current, max, label,
   return (
     <div className="text-[11px] uppercase tracking-wider font-bold text-right mt-1">
       {label}:{' '}
-      <span className={isComplete ? 'text-unverletzt' : 'text-schaden'}>
+      <span className={isComplete ? 'text-schrift' : 'text-schrift'}>
         {current} / {max}
       </span>
     </div>

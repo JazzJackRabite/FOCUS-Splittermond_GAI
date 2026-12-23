@@ -3,7 +3,7 @@
  * Schwächen, Ressourcen, Sprachen, Mondzeichen, Fertigkeiten mit ihren Attributen und die Meisterschaftsschwellen.
  * Der Editor startet erst mit geladenem Paket (app/RegelwerkTor.tsx); ohne Paket liefern die Funktionen leere Listen.
  */
-import { aktiverKatalog, norm } from './bruecke';
+import { aktiverKatalog, norm, schwierigkeitVon } from './bruecke';
 import type { Katalog } from './katalog';
 import type { Eintrag } from './typen';
 import type { Spell } from '../types/regeldaten';
@@ -72,13 +72,11 @@ function ausPaket(k: Katalog): Listen | null {
     const d = e.daten;
     if (e.typ === 'zauber') {
       const beschreibung = [d.wirkung, d.erfolgsgrade ? `Erfolgsgrade:\n${d.erfolgsgrade}` : ''].filter(Boolean).join('\n\n');
-      const sw = d.schwierigkeit_strukturiert as { art?: string; wert?: number } | undefined;
       for (const s of d.schulen ?? []) {
         if (s.grad === null || s.grad === undefined) continue;
         L.zauber.push({ name: e.name, school: name.get(s.id) ?? s.schule, grade: zahl(s.grad), cost: String(d.kosten ?? ''), castTime: d.zauberdauer,
           range: d.reichweite, duration: d.wirkungsdauer ?? '', target: (d.typus ?? []).join(', '), description: beschreibung, damage: '', source: kurz, page: seite(e),
-          difficulty: d.schwierigkeit ?? undefined,
-          ...(sw?.art ? { difficultyType: sw.art as Spell['difficultyType'], ...(sw.wert !== undefined ? { difficultyValue: sw.wert } : {}) } : {}) });
+          ...schwierigkeitVon(d) });
       }
     } else if (e.typ === 'meisterschaft') {
       const schwelle = zahl(d.schwelle, 1);

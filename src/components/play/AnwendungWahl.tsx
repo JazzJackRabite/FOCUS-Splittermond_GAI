@@ -133,7 +133,7 @@ export const AnwendungWahl: React.FC<{
       {a && p && (
         <div className="rounded-knopf border border-rahmen p-2 space-y-2 text-xs" data-testid="anwendung-ablauf">
           <div className="text-leise">{a.probeText ?? p.beleg} <span>({a.wie ? `wie ${a.wie}; ` : ''}{a.quelle})</span></div>
-          {gesperrt && <div className="text-schaden font-bold" data-testid="anwendung-gesperrt">Nur mit der Meisterschaft {a.meisterschaftName ?? a.meisterschaft}.</div>}
+          {gesperrt && <div className="text-schrift font-bold" data-testid="anwendung-gesperrt">Nur mit der Meisterschaft {a.meisterschaftName ?? a.meisterschaft}.</div>}
           {p.schwierigkeiten && p.schwierigkeiten.length > 1 && (
             <div className="flex flex-wrap gap-1">
               {p.schwierigkeiten.map((s) => (
@@ -206,7 +206,7 @@ export const AnwendungWahl: React.FC<{
             <label className="flex items-center gap-2 text-leise">
               Anlauf in m
               <input type="number" min={0} value={anlauf} data-testid="anwendung-anlauf" className={feld} onChange={(e) => setAnlauf(e.target.value)} />
-              {anlaufWert ? <span className="text-unverletzt font-bold">{vz(anlaufWert)}</span> : <span>höchstens {vz(p.anlauf.max)}</span>}
+              {anlaufWert ? <span className="text-schrift font-bold">{vz(anlaufWert)}</span> : <span>höchstens {vz(p.anlauf.max)}</span>}
             </label>
           )}
           {p.fp_je && (

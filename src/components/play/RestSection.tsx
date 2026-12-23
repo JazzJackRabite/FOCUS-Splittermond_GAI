@@ -1,3 +1,4 @@
+import { anzahl } from '../../utils/worte';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf } from '../../fundament';
 import React, { useState, useEffect, useContext } from 'react';
 import { Sun, Moon, RotateCcw, Heart, Sparkles, X, Check, Clock } from 'lucide-react';
@@ -208,7 +209,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
         >
           <div className="space-y-2">
             {/* Top row: Title + Duration */}
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-knopf bg-erhoeht text-schrift border border-rahmen">
                   <Sun size={18} className="text-gold" />
@@ -217,7 +218,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
                   <h4 className="font-bold text-base text-gold-hell fantasy-font">
                     Verschnaufpause
                   </h4>
-                  <div className="flex items-center gap-1.5 text-xs mt-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs mt-0.5">
                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-knopf bg-erhoeht text-schrift tabular-nums font-bold text-xs border border-rahmen">
                       <Clock size={12} className="text-gold shrink-0" />
                       <span>{vpDuration}</span>
@@ -259,7 +260,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
         >
           <div className="space-y-2">
             {/* Top row: Title + Duration */}
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-knopf bg-erhoeht text-schrift border border-rahmen">
                   <Moon size={18} className="text-schrift" />
@@ -268,7 +269,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
                   <h4 className="font-bold text-base text-gold-hell fantasy-font">
                     Ruhephase
                   </h4>
-                  <div className="flex items-center gap-1.5 text-xs mt-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs mt-0.5">
                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-knopf bg-erhoeht text-schrift tabular-nums font-bold text-xs border border-rahmen">
                       <Clock size={12} className="text-gold shrink-0" />
                       <span>{ruhephaseDuration}</span>
@@ -301,7 +302,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
               </p>
             ) : null}
             {krankheitenOffen.length > 0 && (
-              <p className="text-xs text-schaden leading-relaxed" data-testid="rast-krankheit">
+              <p className="text-xs text-schrift leading-relaxed" data-testid="rast-krankheit">
                 Krankheit: {krankheitenOffen.map((x) => `${x.name} (${x.phase === null ? 'Ausbruch nach der ersten Ruhephase' : 'Ruhephasen bis zur Auskurieren-Probe zählen'})`).join(', ')} – unter „Umwelt, Gift, Krankheit“ eintragen (GRW S. 176).
               </p>
             )}
@@ -444,7 +445,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
                       <p className="text-[11px] text-leise">
                         {vpHealAllStun
                           ? 'Entfernt sämtlichen Betäubungsschaden (Gelb ✕ / Blau /) aus der Schadensleiste.'
-                          : `Heilt maximal ${vpStunAmount} Punkte Betäubungsschaden.`}
+                          : `Heilt maximal ${anzahl(vpStunAmount, 'Punkt', 'Punkte')} Betäubungsschaden.`}
                       </p>
                     </div>
 
@@ -497,7 +498,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
                       <p className="text-[11px] text-leise">
                         {vpHealAllFocus
                           ? 'Stellt sämtlichen erschöpften Fokus wieder her. Kanalisierte Zauber bleiben bestehen (GRW S. 196).'
-                          : `Stellt maximal ${vpFocusAmount} Punkte erschöpften Fokus wieder her.`}
+                          : `Stellt maximal ${anzahl(vpFocusAmount, 'Punkt', 'Punkte')} erschöpften Fokus wieder her.`}
                       </p>
                     </div>
 
@@ -555,7 +556,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
                       <div className="p-2 rounded-knopf bg-flaeche border border-rahmen">
-                        <div className="font-bold text-schaden">Lebenspunkte (LP):</div>
+                        <div className="font-bold text-schrift">Lebenspunkte (LP):</div>
                         <div className="tabular-nums text-[11px] mt-0.5 text-schrift">
                           {`KON (${kon}) × ${lpMultiplier}${fest.map((w) => (w.lp_zusatz ? ` + ${w.lp_zusatz}` : '')).join('')} = ${calculatedLPDefault} LP`}
                         </div>

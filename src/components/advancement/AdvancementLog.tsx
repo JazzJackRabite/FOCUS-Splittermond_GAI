@@ -1,3 +1,4 @@
+import { anzahl } from '../../utils/worte';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, EscapeSchliesst, Knopf, Wahlknopf } from '../../fundament';
 import React, { useState, useMemo } from 'react';
 import {
@@ -123,7 +124,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
 
     onAddCustomLog({
       id: 'adv-note-' + Date.now(),
-      timestamp: new Date().toLocaleTimeString([], {
+      timestamp: new Date().toLocaleTimeString('de-DE', {
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
@@ -164,7 +165,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
       case 'xp':
         return 'bg-unverletzt-grund text-unverletzt border-unverletzt';
       case 'attr':
-        return 'bg-erschoepft-grund text-erschoepft border-erschoepft';
+        return 'bg-erschoepft-grund text-schrift border-erschoepft';
       case 'skill':
         return 'bg-kanalisiert-grund text-schrift border-kanalisiert';
       case 'mastery':
@@ -221,7 +222,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
             <h3 className="font-bold text-[17px] fantasy-font leading-tight text-gold-hell flex flex-wrap items-center gap-2">
               Protokoll: Steigerungen &amp; Erfahrungspunkte
               <span className="text-xs font-medium text-schrift bg-erhoeht px-2 py-0.5 rounded-full border border-rahmen">
-                {entries.length} Einträge
+                {anzahl(entries.length, 'Eintrag', 'Einträge')}
               </span>
             </h3>
             <p className="text-xs text-leise">
@@ -290,7 +291,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
               <span className="text-leise font-medium">Verfügbar:</span>
               <span
                 className={`font-bold text-sm ${
-                  xpAvailable < 0 ? 'text-schaden' : 'text-unverletzt'
+                  xpAvailable < 0 ? 'text-schrift' : 'text-schrift'
                 }`}
               >
                 {xpAvailable} EP
@@ -298,7 +299,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
             </div>
             <div className="flex flex-col">
               <span className="text-leise font-medium">Aktivitäten:</span>
-              <span className="font-bold text-sm text-schrift">{entries.length} Einträge</span>
+              <span className="font-bold text-sm text-schrift">{anzahl(entries.length, 'Eintrag', 'Einträge')}</span>
             </div>
           </div>
 
@@ -328,7 +329,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
             <div className="relative min-w-[200px]">
               <Search
                 size={14}
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-leise"
+                className="absolute left-2.5 inset-y-0 my-auto text-leise"
               />
               <input
                 type="text"
@@ -375,39 +376,39 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
                     className="flex items-start justify-between gap-2 p-2.5 rounded-knopf bg-erhoeht border border-rahmen hover:bg-rahmen transition-colors"
                   >
                     <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                      <div className="mt-0.5 shrink-0">{getCategoryIcon(entry.category)}</div>
+                      <div className="mt-0.5 shrink-0 max-sm:hidden">{getCategoryIcon(entry.category)}</div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span
-                            className={`text-[11px] uppercase font-bold px-1.5 py-0.5 rounded-knopf border leading-none ${getCategoryBadgeClass(
+                            className={`text-[11px] uppercase font-bold px-1.5 py-0.5 rounded-knopf border leading-none whitespace-nowrap ${getCategoryBadgeClass(
                               entry.category,
                             )}`}
                           >
                             {getCategoryLabel(entry.category)}
                           </span>
-                          <span className="text-xs font-bold text-schrift truncate">
+                          <span className="text-xs font-bold text-schrift sm:truncate break-words min-w-0">
                             {entry.title}
                           </span>
-                          <span className="text-[11px] text-leise ml-auto shrink-0">
+                          <span className="text-[11px] text-leise sm:ml-auto shrink-0">
                             {entry.timestamp}
                           </span>
                         </div>
                         {entry.detail && (
-                          <p className="text-xs text-leise mt-0.5 line-clamp-2">
+                          <p className="text-xs text-leise mt-0.5 sm:line-clamp-2">
                             {entry.detail}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0 max-sm:flex-col max-sm:items-end">
                       {entry.xpDelta !== undefined && entry.xpDelta !== 0 && (
                         <div
                           className={`text-xs font-bold px-2 py-0.5 rounded-knopf border ${
                             isPositiveXp
-                              ? 'bg-unverletzt-grund text-unverletzt border-unverletzt'
+                              ? 'bg-unverletzt-grund text-schrift border-unverletzt'
                               : isNegativeXp
-                              ? 'bg-erschoepft-grund text-erschoepft border-erschoepft'
+                              ? 'bg-erschoepft-grund text-schrift border-erschoepft'
                               : 'bg-erhoeht text-schrift border-rahmen'
                           }`}
                         >
@@ -420,7 +421,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
                           toast.success('Eintrag gelöscht');
                         }}
                         className="text-lg no-print shrink-0"
-                        title="Löschen"
+                        title="Eintrag löschen" aria-label={`${entry.title}: Eintrag löschen`}
                       >
                         ×
                       </Knopf>
@@ -446,7 +447,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
                 Verfügbar:{' '}
                 <strong
                   className={`font-bold ${
-                    xpAvailable < 0 ? 'text-schaden' : 'text-unverletzt'
+                    xpAvailable < 0 ? 'text-schrift' : 'text-schrift'
                   }`}
                 >
                   {xpAvailable} EP

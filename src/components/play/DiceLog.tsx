@@ -96,7 +96,7 @@ export const DiceLog: React.FC<DiceLogProps> = ({
   const allEntries: LogEntry[] = entries ?? (rolls ?? []);
 
   return (
-    <div id="protocol-section" className="bg-flaeche rounded-karte border border-rahmen p-5 text-schrift">
+    <div id="protocol-section" className="mx-4 md:mx-6 bg-flaeche rounded-karte border border-rahmen p-5 text-schrift">
       <div className="flex flex-wrap justify-between items-center gap-2 border-b border-gold pb-2 mb-3">
         <div className="flex items-center gap-2">
           <History className="text-gold" size={20} />
@@ -345,7 +345,7 @@ export const DiceLog: React.FC<DiceLogProps> = ({
                   <div className="text-right shrink-0 ml-2">
                     <div className="protocol-title text-base font-extrabold">{r.total}</div>
                     {r.isTriumph && <span className="font-bold text-gold uppercase text-[11px] block">Triumph!</span>}
-                    {r.isPatzer && <span className="font-bold text-schaden uppercase text-[11px] block">Patzer!</span>}
+                    {r.isPatzer && <span className="font-bold text-schrift uppercase text-[11px] block">Patzer!</span>}
                     {!r.isTriumph && !r.isPatzer && r.eg !== undefined && (
                       <span className={`font-bold text-[11px] block ${r.eg >= 0 ? 'text-unverletzt' : 'text-schaden'}`}>
                         {r.eg >= 0 ? `+${r.eg} EG` : `${r.eg} EG`}

@@ -146,13 +146,13 @@ export function grimoireModule(): RulebookModulePackage[] {
           if (s.grad === null || s.grad === undefined) continue;
           spells.push({ id: e.id, name: e.name, school: ix.fertigkeitName.get(s.id) ?? s.schule, grade: zahl(s.grad), cost: String(d.kosten ?? ''),
             castTime: d.zauberdauer, range: d.reichweite, duration: d.wirkungsdauer, target: (d.typus ?? []).join(', '),
-            description: beschreibung, source: kurz, page: seite(e) });
+            description: beschreibung, source: kurz, page: seite(e), ...schwierigkeitVon(d) });
         }
       } else if (e.typ === 'meisterschaft') {
         const schwelle = zahl(d.schwelle, 1);
         const fName = ix.fertigkeitName.get(d.fertigkeit) ?? d.fertigkeit_name ?? 'Allgemein';
         masteries.push({ id: e.id, name: `${e.name} (S${schwelle})`, skill: fName, level: schwelle, desc: d.beschreibung ?? '', page: seite(e), source: kurz,
-          baseName: e.name, tier: schwelle, manoever: d.manoever === true, prerequisiteText: d.voraussetzungen?.text ?? null, regelId: e.id, ...(d.mehrfach_waehlbar ? { mehrfach: true } : {}), ...(d.je_schwerpunkt ? { jeSchwerpunkt: true } : {}) });
+          baseName: e.name, tier: schwelle, manoever: d.manoever === true, prerequisiteText: d.voraussetzungen?.text ?? null, regelId: e.id, ...(d.mehrfach_waehlbar ? { mehrfach: true, ...(typeof d.mehrfach_waehlbar.anzahl === 'number' ? { mehrfachAnzahl: d.mehrfach_waehlbar.anzahl } : {}) } : {}), ...(d.je_schwerpunkt ? { jeSchwerpunkt: true } : {}) });
       } else if (e.typ === 'staerke') {
         strengths.push({ id: e.id, name: e.name, cost: zahl(d.stufe, 1), max: 1, multi: false, onlyCreation: d.nur_bei_generierung === true,
           desc: d.beschreibung ?? '', page: seite(e), source: kurz });
@@ -304,6 +304,16 @@ export function mitRegelIds<T extends Partial<CharacterState>>(state: T): T {
   }
 }
 
+/** Schwierigkeit eines Zaubers aus dem Paket: fester Wert oder Widerstand des Ziels (`schwierigkeit_strukturiert`) */
+export function schwierigkeitVon(d: Eintrag['daten']): Pick<import('../types').Spell, 'difficulty' | 'difficultyType' | 'difficultyValue'> {
+  const sw = d.schwierigkeit_strukturiert as { art?: string; wert?: number } | undefined;
+  return {
+    ...(d.schwierigkeit !== undefined && d.schwierigkeit !== null && d.schwierigkeit !== '' ? { difficulty: String(d.schwierigkeit) } : {}),
+    ...(sw?.art === 'fest' && typeof sw.wert === 'number' ? { difficultyType: 'fest' as const, difficultyValue: sw.wert }
+      : sw?.art && ['VTD', 'GW', 'KW'].includes(sw.art) ? { difficultyType: sw.art as 'VTD' | 'GW' | 'KW' } : {}),
+  };
+}
+
 /** Katalog-Zauber als Zauber des Editors (für das Zauber-Modal), in der Magieschule schuleId oder der ersten */
 export function zauberAlsSpell(k: Katalog, id: string, schuleId?: string): import('../types').Spell | null {
   const e = k.get(id); if (!e || e.typ !== 'zauber') return null;
@@ -311,7 +321,7 @@ export function zauberAlsSpell(k: Katalog, id: string, schuleId?: string): impor
   const s = (d.schulen ?? []).find((x: { id: string }) => x.id === schuleId) ?? d.schulen?.[0];
   return {
     name: e.name, school: ix.fertigkeitName.get(s?.id) ?? s?.schule ?? '', grade: zahl(s?.grad), cost: String(d.kosten ?? ''),
-    castTime: d.zauberdauer, range: d.reichweite, duration: d.wirkungsdauer,
+    castTime: d.zauberdauer, range: d.reichweite, duration: d.wirkungsdauer, ...schwierigkeitVon(d),
     description: [d.wirkung, d.erfolgsgrade ? `Erfolgsgrade:\n${d.erfolgsgrade}` : ''].filter(Boolean).join('\n\n'),
     source: k.pakete[e.quelle.paket]?.kuerzel ?? e.quelle.paket, page: seite(e),
   } as import('../types').Spell;

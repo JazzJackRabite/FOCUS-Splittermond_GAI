@@ -1,3 +1,4 @@
+import { anzahl } from '../../utils/worte';
 import { wundstufenVerschiebung } from '../../regelwerk/zustaende';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf, useEscape } from '../../fundament';
 import React, { useId, useMemo, useState } from 'react';
@@ -243,7 +244,7 @@ export const HealModal: React.FC<HealModalProps> = ({
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 custom-scrollbar">
           {/* Current Health Overview */}
           <div className="bg-seite border border-unverletzt rounded-knopf p-2.5 sm:p-3 text-xs flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold text-unverletzt">Aktueller Schaden:</span>
+            <span className="font-semibold text-schrift">Aktueller Schaden:</span>
             <div className="flex items-center gap-2 tabular-nums text-xs">
               <span className="px-2 py-0.5 rounded-knopf bg-schaden-grund border border-schaden text-schrift" title="Echter Schaden">
                 Echt: <strong>{consumedCount}</strong>
@@ -264,7 +265,7 @@ export const HealModal: React.FC<HealModalProps> = ({
 
           {/* 1. Heilmethode (GRW S. 119–120, 173–174) */}
           <div className="bg-seite border border-rahmen rounded-knopf p-3 sm:p-3.5 space-y-2">
-            <label className="block text-xs font-bold text-unverletzt uppercase tracking-wider">
+            <label className="block text-xs font-bold text-schrift uppercase tracking-wider">
               1. Heilmethode / Kontext
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
@@ -308,7 +309,7 @@ export const HealModal: React.FC<HealModalProps> = ({
               </div>
             )}
             {method === 'heiltrank' && alchemika && (
-              <p className={`text-[11px] m-0 ${alchemikaVoll ? 'text-schaden' : 'text-leise'}`} data-testid="alchemika-grenze">
+              <p className={`text-[11px] m-0 ${alchemikaVoll ? 'text-schrift' : 'text-leise'}`} data-testid="alchemika-grenze">
                 Hilfreiche Alchemika seit der letzten Ruhephase: {alchemika.genutzt} von {alchemika.grenze}{alchemikaVoll ? ' – weitere bleiben wirkungslos' : ''} ({alchemika.quelle})
               </p>
             )}
@@ -347,7 +348,7 @@ export const HealModal: React.FC<HealModalProps> = ({
           {/* 2. Heilmenge (Punkte) */}
           <div className="bg-seite border border-rahmen rounded-knopf p-3 sm:p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-unverletzt uppercase tracking-wider">
+              <label className="text-xs font-bold text-schrift uppercase tracking-wider">
                 2. Zu heilende Schadenspunkte
               </label>
               <div className="flex items-center gap-1">
@@ -387,20 +388,22 @@ export const HealModal: React.FC<HealModalProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            {/* Handy: Zahl mit −/+ in der ersten Zeile, Sprünge darunter */}
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <span className="order-3 basis-full h-0 sm:hidden" aria-hidden="true" />
               <Knopf
                 onClick={() => setHealAmount((d) => Math.max(0, d - 5))}
-                className="text-xs"
+                className="text-xs max-sm:order-4 max-sm:flex-1"
               >
                 -5
               </Knopf>
-              <Knopf nurSymbol aria-label="Heilung verringern"
+              <Knopf nurSymbol aria-label="Heilung verringern" className="max-sm:order-1"
                 onClick={() => setHealAmount((d) => Math.max(0, d - 1))}
               >
                 <Minus size={14} />
               </Knopf>
 
-              <div className="flex-1 text-center">
+              <div className="flex-1 min-w-[72px] text-center max-sm:order-1">
                 <input
                   type="number"
                   min={0}
@@ -412,20 +415,20 @@ export const HealModal: React.FC<HealModalProps> = ({
                 />
               </div>
 
-              <Knopf nurSymbol aria-label="Heilung erhöhen"
+              <Knopf nurSymbol aria-label="Heilung erhöhen" className="max-sm:order-2"
                 onClick={() => setHealAmount((d) => d + 1)}
               >
                 <Plus size={14} />
               </Knopf>
               <Knopf
                 onClick={() => setHealAmount((d) => d + 5)}
-                className="text-xs"
+                className="text-xs max-sm:order-4 max-sm:flex-1"
               >
                 +5
               </Knopf>
               <Knopf
                 onClick={() => setHealAmount((d) => d + 10)}
-                className="text-xs"
+                className="text-xs max-sm:order-4 max-sm:flex-1"
               >
                 +10
               </Knopf>
@@ -434,7 +437,7 @@ export const HealModal: React.FC<HealModalProps> = ({
 
           {/* 3. Ziel-Schadensart / Priorität: nur mit Hausregeln (das GRW regelt nicht, ob diese Heilungen Betäubung heilen) */}
           <div className="bg-seite border border-rahmen rounded-knopf p-3 sm:p-3.5 space-y-2">
-            <label className="block text-xs font-bold text-unverletzt uppercase tracking-wider">
+            <label className="block text-xs font-bold text-schrift uppercase tracking-wider">
               3. Zu heilende Schadensart
             </label>
             {!hausregeln && (
@@ -452,7 +455,7 @@ export const HealModal: React.FC<HealModalProps> = ({
               </Wahlknopf>
 
               <Wahlknopf gewaehlt={priority === 'only_consumed'} ton="erholung" onClick={() => setPriority('only_consumed')}>
-                <div className="font-bold text-xs text-schaden">Nur Echter Schaden</div>
+                <div className="font-bold text-xs text-schrift">Nur Echter Schaden</div>
                 <div className="text-[11px] text-leise">Kästen leeren</div>
               </Wahlknopf>
 
@@ -467,10 +470,10 @@ export const HealModal: React.FC<HealModalProps> = ({
             <div className="text-[11px] bg-seite p-2 rounded-knopf border border-rahmen flex items-center justify-between text-schrift">
               <span>Effektiv geheilt:</span>
               <div className="flex items-center gap-2 tabular-nums font-bold">
-                {actualConsumed > 0 && <span className="text-schaden">{actualConsumed} Echt</span>}
+                {actualConsumed > 0 && <span className="text-schrift">{actualConsumed} Echt</span>}
                 {actualExhausted > 0 && <span className="text-gold-hell">{actualExhausted} Betäubung</span>}
-                {actualChanneled > 0 && <span className="text-kanalisiert">{actualChanneled} Kanalisiert</span>}
-                <span className="text-unverletzt">= {totalActualHealed} LP</span>
+                {actualChanneled > 0 && <span className="text-schrift">{actualChanneled} Kanalisiert</span>}
+                <span className="text-schrift">= {totalActualHealed} LP</span>
               </div>
             </div>
           </div>
@@ -496,7 +499,7 @@ export const HealModal: React.FC<HealModalProps> = ({
           {/* 4. Zustände lindern / entfernen (GRW S. 168–169) */}
           <div className="bg-seite border border-rahmen rounded-knopf p-3 sm:p-3.5 space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-unverletzt uppercase tracking-wider">
+              <label className="text-xs font-bold text-schrift uppercase tracking-wider">
                 4. Zustände beenden (GRW S. 168–169)
               </label>
               <span className="text-[11px] text-leise">
@@ -552,7 +555,7 @@ export const HealModal: React.FC<HealModalProps> = ({
               <div className="flex items-center gap-1.5 font-bold">
                 <span className="text-schrift">{woundPreview.curName}</span>
                 <span className="text-leise">→</span>
-                <span className={woundPreview.isWoundImproved ? 'text-unverletzt' : 'text-schrift'}>
+                <span className={woundPreview.isWoundImproved ? 'text-schrift' : 'text-schrift'}>
                   {woundPreview.nextName}
                 </span>
               </div>
@@ -561,11 +564,11 @@ export const HealModal: React.FC<HealModalProps> = ({
             <div className="flex items-center justify-between text-[11px] pt-1 border-t border-rahmen">
               <span className="text-leise">Wundabzug auf Proben:</span>
               <div className="flex items-center gap-1.5 tabular-nums font-bold">
-                <span className={woundPreview.curPenalty < 0 ? 'text-schaden' : 'text-leise'}>
+                <span className={woundPreview.curPenalty < 0 ? 'text-schrift' : 'text-leise'}>
                   {woundPreview.curPenalty}
                 </span>
                 <span className="text-leise">→</span>
-                <span className={woundPreview.nextPenalty < 0 ? 'text-gold-hell' : 'text-unverletzt'}>
+                <span className={woundPreview.nextPenalty < 0 ? 'text-gold-hell' : 'text-schrift'}>
                   {woundPreview.nextPenalty}
                 </span>
               </div>
@@ -607,7 +610,7 @@ export const HealModal: React.FC<HealModalProps> = ({
               {totalActualHealed > 0
                 ? `${totalActualHealed} LP heilen`
                 : conditionsToRemove.size > 0
-                ? `${conditionsToRemove.size} Zustand/Zustände beenden`
+                ? `${anzahl(conditionsToRemove.size, 'Zustand', 'Zustände')} beenden`
                 : 'Heilung anwenden'}
             </span>
           </Knopf>}

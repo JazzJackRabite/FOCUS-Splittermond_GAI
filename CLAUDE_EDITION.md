@@ -2375,3 +2375,50 @@ Anlass: Prüfung der Ideensammlung (Ideen #17 und #18).
   Bausteine von Relikten dürfen umbrechen (`Marke` mit `umbrechen`). Symbolknöpfe der Protokolle sind schmal und benannt.
   Geprüft mit drei Archetypen in Charakter, Spielen, Kampf & Magie und Inventar; Dialoge noch nicht durchgehend.
 - Tests: `pdfBogen.test.ts` (7).
+
+## Stand 115 (23.12.2026): Voller Kundentest – Regeln, Daten, Bedienung, Handy
+
+Anlass: „Stell dir vor, du bist ein Kunde und willst das Produkt auf Herz und Nieren testen.“ Vier Helden von Grund auf gebaut
+(Zwerg-Kämpferin, Alb-Magierin, Varg-Priester bis Heldengrad 2, Gnom-Handwerker frei verteilt, dazu ein Gefolgsmann und ein
+Tiergefährte), gespielt, exportiert, wieder eingelesen; alle Ansichten bei 320 bis 2560 Pixeln.
+
+**Regelfehler behoben**
+- **Schwierigkeit der Grimoire-Zauber** ging auf dem Weg in den Zauberdialog verloren; dort stand dann ein geschätzter „fester
+  Wert“. Jetzt kommt sie aus dem Paket (`schwierigkeitVon` in `regelwerk/bruecke.ts`, `schwierigkeitFelder`); ohne Angabe trägt der
+  Spieler sie ein, geschätzt wird nichts. Schwierigkeit, Kosten, Zauberdauer, Reichweite und Wirkungsdauer der Grimoire-Zauber
+  gegen den Buchtext verglichen: keine Abweichung.
+- Mehrfach wählbare Meisterschaften aus Grimoires ließen sich nur einmal wählen (`mehrfach`, Höchstzahl, `jeSchwerpunkt`).
+- Allgemeine Magie- und Kampfmeisterschaften aus Grimoires wurden bei der Fertigkeit nicht gefunden („Quelle: unbekannt“).
+- Regelprüfung der Erschaffung zählte Stärken für 0 Punkte als 1 und sperrte so den Abschluss.
+- Startvermögen kommt beim Abschluss der Erschaffung in den Geldbeutel (GRW S. 77); vorher hatten alle Helden 5 Lunare, und nach
+  der ersten Ausgabe ließ es sich nicht mehr übernehmen (`features/creation/abschluss.ts`).
+- Traglast (Optionalregel, GRW S. 181): Grundausstattung, Handwerkszeug, freie Waffe und getragene Rüstung zählen nicht mit.
+- PDF: Lebenspunkte und Fokus ohne die Stärken Robust und Erhöhter Fokuspool; jetzt wie in der App. Zauber mit Grad,
+  Schwierigkeit, Fokus, Zauberdauer, Reichweite, Wirkungsdauer; Tabellen über die ganze Breite; Dateiname mit dem Namen des Helden.
+
+**Daten**
+- Held geladen, während eines seiner Grimoires fehlt: Quelle und Seite wurden mit „unbekannt“ überschrieben. Sie bleiben jetzt.
+- Rückgängig gibt verbrauchte Tränke, Strukturgeber und Waffenschaden zurück; ein Ereignis ist ein Schritt.
+- Entfernter Gegenstand lässt sich einige Sekunden lang zurückholen. Grimoire entfernen fragt nach.
+- Import: verständliche Meldung bei falschen Dateien (vorher englischer Text). Profilliste zeigt, wann ein Held zuletzt benutzt wurde.
+
+**Datenschutz:** Schriften liegen in der App (`public/fonts`), kein Abruf bei Google mehr; der Zwischenspeicher (`sw.js`) hält nur
+eigene Dateien.
+
+**Bedienung und Handy**
+- Mit den echten Schriften ragten viele Stellen über den Rand: Reiter, Fertigkeiten, Inventar, Dialoge, Begleiter, Protokoll
+  neu umbrochen; Eingabefelder am Handy mindestens 44 Pixel hoch und ohne automatisches Hineinzoomen.
+- Angriff und Zauber: „Jetzt würfeln“ in der Fußzeile am Handy, nach dem Wurf rollt der Dialog zum Ergebnis.
+- Breite um 1024 Pixel (Tablet quer): abgeschnittene Überschriften, Fertigkeitsnamen und Marken behoben.
+- Tastatur: Dialoge nehmen den Fokus, Tab bleibt darin, nach dem Schließen steht er wieder am Knopf; Escape schließt nur den obersten.
+- Meldungen liegen unter der Kopfzeile und verschwinden beim Antippen.
+- Bedeutungsfarben nicht mehr als kleine Schrift (Fundament, Gestaltung, Regel 2 und 6): Rot, Grün und Blau waren unter 4,5 : 1.
+- Erschaffung: Der Hinweis nennt, was noch fehlt; Rückfragen heißen nach der Handlung („Löschen“, „Abschließen“) statt „Ja“.
+- Relikt-Werkstatt: Dolch und andere Gegenstände, die es als Nah- und Wurfwaffe gibt, folgen der gewählten Art.
+- Werkstatt: begonnenes Projekt wird gemeldet und ins Bild gerollt. „SR“ statt „RS“. Einzahl und Mehrzahl richtig (`utils/worte.ts`).
+
+**Offen (Entscheidung nötig):** jsPDF 2.5 hat bekannte Sicherheitsmeldungen, behoben erst in 4.x (große Umstellung); FOCUS nutzt die
+betroffene HTML-Funktion nicht. Die Optionalregel Traglast ist weiter ab Werk an.
+
+Tests: `stand115.test.tsx`, `stand115Bedienung.test.tsx`, `zauberSchwierigkeit.test.tsx`, Ergänzungen in `pdfBogen.test.ts`,
+`erschaffungEditor.test.ts`, `characterCalculations.test.ts`.

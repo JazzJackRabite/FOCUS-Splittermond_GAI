@@ -39,7 +39,7 @@ export function useBegleiterRast(k: Katalog) {
       // ohne eigenen Rückgängig-Schritt: die Rast des Abenteurers hat den Stand schon gesichert
       play?.setProtocolHistory((prev) => [{
         type: 'action', id: generateId(), category: 'heal', title: titel, description: zeilen.join(' · '),
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       }, ...prev]);
       toast.success(`${titel}: ${zeilen.join(' · ')}`, { duration: 4500 });
     },

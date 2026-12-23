@@ -1,3 +1,4 @@
+import { freieLast } from '../regelwerk/startausruestung';
 import { artefaktWiderstand } from '../regelwerk/handwerk';
 import { aktiverKatalog } from '../regelwerk/bruecke';
 import { freieZauberGrade } from '../regelwerk/abgeleitet';
@@ -38,6 +39,8 @@ export interface CharacterCalculationResult {
   splinterPoints: number;
   creationUsage: CreationUsage;
   isCreationComplete: boolean;
+  /** was für den Abschluss der Erschaffung noch fehlt, z. B. „Sprachen 1 von 2“ */
+  creationMissing: string[];
   getFreeSlotsForSkill: (skill: string) => number;
   getUsedFreeTiers: (skill: string) => number[];
   totalFreeSlotsAvailable: number;
@@ -58,7 +61,10 @@ export interface CharacterCalculationResult {
   overweightHandicap: number;
   totalHandicap: number;
   loadCapacity: number;
+  /** Last, die gegen die Tragkraft zählt */
   totalLoad: number;
+  /** Last der Grundausstattung und der getragenen Rüstung: zählt nicht (GRW S. 181) */
+  freeLoad: number;
   /** Werte nach den Regelpaketen (null: Regelpakete nicht geladen, bisherige Rechnung) */
   regelwerk: KatalogWerte | null;
   /** Wirkungen aus Stärken und Meisterschaften (null: Regelpakete nicht geladen); Fertigkeitsboni stecken in getSkillTotal */
@@ -183,10 +189,11 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
   // Lastesel u. ä.: das Attribut zählt für die Last als um so viele Punkte höher (Feld der Stärke, GRW S. 73)
   const lastPlus = staerkenFeld(state, 'traglast_attribut_plus').summe;
   const loadCapacity = tl && tlAttr ? ((Number(currentAttributes[tlAttr as keyof typeof currentAttributes]) || 0) + lastPlus) * tl.lastJePunkt : Infinity;
+  const freeLoad = freieLast(state.inventory ?? []);
   const totalLoad = (state.inventory ?? []).reduce(
     (sum, it) => sum + (Number(it.weight) || 0) * (Number(it.quantity) || 1),
     0
-  );
+  ) - freeLoad;
 
   // Meisterschaften, die Behinderung und Tick-Zuschlag von Rüstung bzw. Schild senken (Wirkungen mit gilt_fuer aus dem Paket, GRW S. 137)
   const minderung = ausruestungsMinderung(state);
@@ -357,15 +364,17 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
     languageLimit: grenzen.sprachen,
   };
 
-  const isCreationComplete =
-    creationUsage.attr === creationUsage.attrLimit &&
-    creationUsage.skill === creationUsage.skillLimit &&
-    creationUsage.nonMagicPoints >= creationUsage.nonMagicMin &&
-    creationUsage.strength === creationUsage.strengthLimit &&
-    creationUsage.resource === creationUsage.resourceLimit &&
-    (creationUsage.creationMasteries === creationUsage.masteryLimit || totalMasteriesCount >= creationUsage.masteryLimit || !!state.creationFinalized) &&
-    creationUsage.languages === creationUsage.languageLimit &&
-    homeRegion !== '';
+  // Was für den Abschluss der Erschaffung noch nicht stimmt, in Worten
+  const u = creationUsage;
+  const creationMissing = [
+    ...([['Attributspunkte', u.attr, u.attrLimit], ['Fertigkeitspunkte', u.skill, u.skillLimit], ['Stärkenpunkte', u.strength, u.strengthLimit],
+      ['Ressourcenpunkte', u.resource, u.resourceLimit], ['Sprachen', u.languages, u.languageLimit]] as Array<[string, number, number]>)
+      .filter(([, ist, soll]) => ist !== soll).map(([was, ist, soll]) => `${was} ${ist} von ${soll}`),
+    ...(u.nonMagicPoints < u.nonMagicMin ? [`mindestens ${u.nonMagicMin} Punkte in nicht-magischen Fertigkeiten`] : []),
+    ...(u.creationMasteries === u.masteryLimit || totalMasteriesCount >= u.masteryLimit || state.creationFinalized ? [] : [`Start-Meisterschaften ${u.creationMasteries} von ${u.masteryLimit}`]),
+    ...(homeRegion === '' ? ['Heimatregion'] : []),
+  ];
+  const isCreationComplete = creationMissing.length === 0;
 
   // 9. Free mastery slots
   const getFreeSlotsForSkill = (skill: string): number => {
@@ -474,6 +483,7 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
     splinterPoints,
     creationUsage,
     isCreationComplete,
+    creationMissing,
     getFreeSlotsForSkill,
     getUsedFreeTiers,
     totalFreeSlotsAvailable,
@@ -494,6 +504,7 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
     totalHandicap,
     loadCapacity,
     totalLoad,
+    freeLoad,
     regelwerk,
     wirkungen,
     getSkillBonus,

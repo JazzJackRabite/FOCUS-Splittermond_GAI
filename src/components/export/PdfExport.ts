@@ -1,3 +1,5 @@
+import { attributKuerzel } from '../../utils/worte';
+import { getFullSpellInfo } from '../../utils/magicRules';
 import type { jsPDF } from 'jspdf';
 
 import { calculateCharacter } from '../../utils/characterCalculations';
@@ -60,7 +62,7 @@ export async function generatePDF(opts: GeneratePdfOptions): Promise<void> {
   ]);
   const autoTable = (autoTableModule.default || autoTableModule) as unknown as (d: jsPDF, options: unknown) => void;
   const doc = charakterbogen(opts, jsPDFClass, autoTable);
-  doc.save(`${opts.state.name}_charakter.pdf`);
+  doc.save(`${(opts.state.name || 'Held').replace(/[^\p{L}\p{N}_-]+/gu, '_')}_Charakterbogen.pdf`);
 }
 
 type AutoTable = (d: jsPDF, options: unknown) => void;
@@ -181,7 +183,7 @@ export function charakterbogen(opts: GeneratePdfOptions, jsPDFClass: new () => j
     const raceMod = (raceData?.mods?.[k] ?? 0) as number;
     const bonus = raceBonusAttrs.includes(k) ? 1 : 0;
     const startVal = base + raceMod + bonus;
-    return [grwAttribute()[k as keyof ReturnType<typeof grwAttribute>], k, startVal, getAttrValue(k)];
+    return [grwAttribute()[k as keyof ReturnType<typeof grwAttribute>], attributKuerzel(k), startVal, getAttrValue(k)];
   });
 
   autoTable(doc, {
@@ -198,8 +200,9 @@ export function charakterbogen(opts: GeneratePdfOptions, jsPDFClass: new () => j
 
   doc.text('ABGELEITETE WERTE', 110, y);
   const derivedBody = [
-    ['Lebenspunkte (LP)', derived.LP],
-    ['Fokus (FO)', derived.FO],
+    // mit Stärken wie Robust und Erhöhter Fokuspool, wie in der App
+    ['Lebenspunkte (LP)', calc.maxLP],
+    ['Fokus (FO)', calc.maxFO],
     ['Geschwindigkeit (GSW)', derived.GSW],
     ['Initiative (INI)', derived.INI],
     ['Verteidigung (VTD)', derived.VTD],
@@ -290,16 +293,16 @@ export function charakterbogen(opts: GeneratePdfOptions, jsPDFClass: new () => j
           cellPadding: 1.5,
         },
         columnStyles: {
-          0: { halign: 'left', fontStyle: 'bold', cellWidth: 45 },
-          1: { cellWidth: 12 },
+          0: { halign: 'left', fontStyle: 'bold', cellWidth: 63 },
+          1: { cellWidth: 14 },
           2: { cellWidth: 14, fontStyle: 'bold' },
-          3: { halign: 'left', fontStyle: 'bold', cellWidth: 45 },
-          4: { cellWidth: 12 },
+          3: { halign: 'left', fontStyle: 'bold', cellWidth: 63 },
+          4: { cellWidth: 14 },
           5: { cellWidth: 14, fontStyle: 'bold' },
         },
         margin: { left: 14, right: 14 },
         styles: { overflow: 'linebreak' },
-        tableWidth: 142,
+        tableWidth: 182,
       });
 
       y =
@@ -457,39 +460,20 @@ export function charakterbogen(opts: GeneratePdfOptions, jsPDFClass: new () => j
     doc.setFontSize(12);
     doc.setTextColor(colBlue[0], colBlue[1], colBlue[2]);
     doc.text('ZAUBER', 14, y);
-    y += 5;
-
-    groupedSpells.forEach((group) => {
-      if (y > 260) {
-        doc.addPage();
-        y = 20;
+    y += 2;
+    // je Zauber die Angaben, die man am Tisch braucht; Schulen als Zwischenzeilen
+    const zeilen: Array<Array<unknown>> = [];
+    for (const g of groupedSpells) {
+      zeilen.push([{ content: pdfText(g.skill), colSpan: 8, styles: { fillColor: colLight, textColor: colBlue, fontStyle: 'bold' } }]);
+      for (const roh of g.items) {
+        const z = getFullSpellInfo(roh);
+        const schwierigkeit = z.difficultyType === 'fest' ? String(z.difficultyValue ?? z.difficulty ?? '–') : z.difficultyType ?? z.difficulty ?? '–';
+        zeilen.push([z.name, z.grade, schwierigkeit, String(z.cost ?? '–'), z.castTime ?? '–', z.range ?? '–', z.duration ?? '–', `${z.source ?? ''}${z.page ? ` S. ${z.page}` : ''}`]
+          .map((x) => (typeof x === 'string' ? pdfText(x === '—' ? '–' : x) : x)));
       }
-      doc.setFillColor(colLight[0], colLight[1], colLight[2]);
-      doc.setDrawColor(colGold[0], colGold[1], colGold[2]);
-      doc.rect(14, y, 182, 6, 'F');
-      doc.setFont('times', 'bold');
-      doc.setFontSize(10);
-      doc.setTextColor(colBlue[0], colBlue[1], colBlue[2]);
-      doc.text(group.skill, 16, y + 4.5);
-      y += 6;
-
-      const rows = group.items.map((s) => {
-        const ref = (s.source ?? '') + (s.page ? ` S. ${s.page}` : '');
-        return [`${s.name} (Grad ${s.grade})`, ref];
-      });
-
-      autoTable(doc, {
-        startY: y,
-        body: rows,
-        theme: 'plain',
-        styles: { font: 'times', fontSize: 10, cellPadding: 1.5, textColor: colText },
-        columnStyles: { 0: { cellWidth: 110, fontStyle: 'bold' }, 1: { cellWidth: 40 } },
-        margin: { left: 14, right: 14 },
-        tableWidth: 150,
-      });
-      y =
-        (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY +
-        2;
+    }
+    tabelle(['Zauber', 'Grad', 'Schw.', 'Fokus', 'Zauberdauer', 'Reichweite', 'Wirkungsdauer', 'Quelle'], zeilen as Array<Array<string | number>>, {
+      columnStyles: { 0: { cellWidth: 47, fontStyle: 'bold' }, 1: { cellWidth: 11, halign: 'center' }, 2: { cellWidth: 13, halign: 'center' }, 3: { cellWidth: 16, halign: 'center' }, 4: { cellWidth: 22 }, 5: { cellWidth: 22 }, 6: { cellWidth: 27 }, 7: { cellWidth: 24 } },
     });
   }
 
@@ -521,7 +505,7 @@ export function charakterbogen(opts: GeneratePdfOptions, jsPDFClass: new () => j
     tabelle(['Gegenstand', 'Art', 'Anzahl', 'Last'],
       sonstiges.map((i) => [i.name, i.category || ART[i.type] || '', i.quantity ?? 1, i.weight ?? '–']),
       { columnStyles: { 0: { cellWidth: 90, fontStyle: 'bold' }, 2: { halign: 'center' }, 3: { halign: 'center' } } });
-  } else y += 4;
+  } else y += 7;
   doc.setFont('times', 'normal'); doc.setFontSize(10); doc.setTextColor(colText[0], colText[1], colText[2]);
   const last = Number.isFinite(calc.loadCapacity) ? `Traglast: ${calc.totalLoad} von ${calc.loadCapacity}` : `Last gesamt: ${calc.totalLoad}`;
   doc.text(pdfText(`Geld: ${geld.solare ?? 0} Solare, ${geld.lunare ?? 0} Lunare, ${geld.telare ?? 0} Telare    ${last}`), 14, y - 3);

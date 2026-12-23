@@ -1,3 +1,4 @@
+import { anzahl } from '../../utils/worte';
 import { erzwungeneWurfart } from '../../regelwerk/zustaende';
 import { KreaturContext } from '../../context/KreaturContext';
 import { gelegenheitsangriff, schildSchadenFolge, schildManoever } from '../../regelwerk/spieltisch';
@@ -568,6 +569,21 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   useEffect(() => {
     if (egNachfrage) (document.querySelector('[data-testid="eg-nachfrage"]') as HTMLElement | null)?.scrollIntoView?.({ block: 'nearest' });
   }, [egNachfrage]);
+  // Ergebnis des Wurfs bzw. des Schadens in den sichtbaren Bereich rücken
+  useEffect(() => {
+    if (hasRolled) (document.querySelector('[data-testid="angriff-ergebnis"]') as HTMLElement | null)?.scrollIntoView?.({ block: 'center' });
+  }, [hasRolled, rollDice]);
+  useEffect(() => {
+    if (damageRollResult) (document.querySelector('[data-testid="schaden-ergebnis"]') as HTMLElement | null)?.scrollIntoView?.({ block: 'nearest' });
+  }, [damageRollResult]);
+  /** was zum Waffenschaden hinzukommt, in Worten der Formel: Manöver, Zauber, Wuchtangriff */
+  const manoeverFest = streiftreffer ? 0 : kombi.fixedExtraDamage + manoeverZusatz.wert;
+  const schadensZusatz = [
+    ...(streiftreffer ? [] : kombi.extraDamageFormulas),
+    ...(manoeverFest ? [`${manoeverFest} Manöver`] : []),
+    ...(extraSpellDmg > 0 ? [`${extraSpellDmg} Zauber`] : []),
+    ...(!streiftreffer && egDamageSpent > 0 ? [`${egDamageSpent * wuchtJeEg} Wucht`] : []),
+  ].map((t) => ` + ${t}`).join('') + (kombi.damageMultiplier === 0.5 ? ', halbiert' : '');
   const schadenAnfragen = () => {
     if (!streiftreffer && remainingEG > 0 && !damageRollResult) setEgNachfrage(true);
     else handleRollDamage();
@@ -595,7 +611,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
 
     setDamageRollResult(res);
     const spellDmgText = extraSpellDmg > 0 ? ` (inkl. ${spellWeaponDamage.bonusText})` : '';
-    toast.success(`${res.netDamage} Schaden erzielt! (${res.grossDamage} Brutto - ${res.effectiveArmor} RS)${spellDmgText}`);
+    toast.success(`${res.netDamage} Schaden erzielt! (${res.grossDamage} Brutto - ${res.effectiveArmor} SR)${spellDmgText}`);
   };
 
   // Complete and Log Attack
@@ -613,7 +629,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
         onRecordRoll({
           id: `atk_${Date.now()}`,
           type: 'roll',
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
           label: `Angriff mit ${weapon.name} (${selectedManeuver.name})${allBuffLabels.length ? ` [${allBuffLabels.join(', ')}]` : ''}`,
           d10s: gezaehlt.map((i) => rollDice[i]),
           baseVal: totalAttackModifier,
@@ -656,7 +672,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
         onRecordRoll({
           id: `atk_miss_${Date.now()}`,
           type: 'roll',
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
           label: `Angriff mit ${weapon.name} (${selectedManeuver.name})${situativ.labels.length ? ` [${situativ.labels.join(', ')}]` : ''}`,
           d10s: gezaehlt.map((i) => rollDice[i]),
           baseVal: totalAttackModifier,
@@ -690,11 +706,9 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   useEscape(onClose);
   return (
     <Dialoghintergrund
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={modalHeadingId} className="animate-fadeIn"
+      className="animate-fadeIn"
     >
-      <Dialogfenster breite="2xl">
+      <Dialogfenster aria-labelledby={modalHeadingId} breite="2xl">
         {/* ── HEADER ── */}
         <Dialogkopf
           titelId={modalHeadingId}
@@ -702,12 +716,12 @@ export const AttackModal: React.FC<AttackModalProps> = ({
           ton="schaden"
           titel={<>Angriff: {weapon.name} <Marke klein>{skillName}</Marke></>}
           untertitel={
-            <span className="tabular-nums flex items-center gap-2 flex-wrap">
+            <span className="tabular-nums flex items-center gap-x-2 gap-y-0.5 flex-wrap">
               <span>Basis-AT: <strong className="text-schrift">{skillTotal}</strong></span>
-              <span>·</span>
+              <span className="max-sm:hidden">·</span>
               <span>Schaden: <strong className="text-schrift">{weapon.damage || '1W6'}</strong></span>
-              {tickKosten ? (<><span>·</span><TickZeile kosten={tickKosten} testid="angriff-ticks" /></>) : weapon.wgs && (<><span>·</span><span>WGS: {weapon.wgs} Ticks</span></>)}
-              {weapon.attributes && (<><span>·</span><span className="italic truncate max-w-[180px]" title={weapon.attributes}>{weapon.attributes}</span></>)}
+              {tickKosten ? (<><span className="max-sm:hidden">·</span><TickZeile kosten={tickKosten} testid="angriff-ticks" /></>) : weapon.wgs && (<><span className="max-sm:hidden">·</span><span>WGS: {weapon.wgs} Ticks</span></>)}
+              {weapon.attributes && (<><span className="max-sm:hidden">·</span><span className="italic truncate max-w-[180px]" title={weapon.attributes}>{weapon.attributes}</span></>)}
             </span>
           }
           aktionen={splitterpunkte > 0 && (
@@ -716,19 +730,9 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 onClick={() => { onSpendSplitterpunkt(); setSpBonusGenutzt(true); setExtraSPBonus((prev) => prev + probenbonus.punkte); }}
                 title={spBonusGenutzt ? 'Der Probenbonus ist je Probe nur einmal möglich (GRW: jede Splittergabe einmal)' : `Splitterpunkt einsetzen: +${probenbonus.punkte} auf den Wurf`}>
                 <Sparkles size={13} aria-hidden="true" />
-                <span>+{probenbonus.punkte} (SP: {splitterpunkte})</span>
+                <span>+{probenbonus.punkte}<span className="max-sm:hidden"> (SP: {splitterpunkte})</span><span className="sm:hidden"> SP</span></span>
               </Knopf>
               {!spBonusGenutzt && probenbonus.schalter}
-              {hasRolled && angreifer !== 'begleiter' && (
-                <Mondgabe art={gewuerfelteArt} wundabzug={woundPenalty} splitterpunkte={splitterpunkte} genutzt={mondGenutzt}
-                  ergebnis={{ dice: rollDice, result: diceSum, isFumble, isCrit, grossmeisterWuerfel: target.grossmeister ? rollDice[rollDice.length - 1] : undefined }}
-                  onEinsatz={(_grund, a) => {
-                    onSpendSplitterpunkt(a.kosten);
-                    setMondGenutzt(true);
-                    if (a.ergebnis) { setRollDice(a.ergebnis.dice); setDiceSum(a.ergebnis.result); setIsFumble(a.ergebnis.isFumble); setIsCrit(a.ergebnis.isCrit); }
-                    if (a.bonus) setExtraSPBonus((prev) => prev + a.bonus!);
-                  }} />
-              )}
             </>
           )}
           onSchliessen={onClose}
@@ -751,8 +755,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-xs text-leise block mb-1">{WIDERSTAND_TEXT[zielWiderstand]} des Ziels:</label>
-                <div className="flex items-center gap-1.5">
-                  <div className="flex-1 flex items-center bg-seite border border-rahmen rounded-knopf overflow-hidden">
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+                  <div className="flex-1 min-w-[150px] flex items-center bg-seite border border-rahmen rounded-knopf overflow-hidden">
                     <Knopf
                       onClick={() => setTargetVTD((prev) => Math.max(5, prev - 1))}
                     >
@@ -782,11 +786,11 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 </div>
               </div>
 
-              {/* Target Armor (RS) */}
+              {/* Schadensreduktion des Ziels */}
               <div>
-                <label className="text-xs text-leise block mb-1">Gegnerische Rüstung (RS):</label>
-                <div className="flex items-center gap-1.5">
-                  <div className="flex-1 flex items-center bg-seite border border-rahmen rounded-knopf overflow-hidden">
+                <label className="text-xs text-leise block mb-1">Schadensreduktion des Ziels (SR):</label>
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+                  <div className="flex-1 min-w-[150px] flex items-center bg-seite border border-rahmen rounded-knopf overflow-hidden">
                     <Knopf
                       onClick={() => setTargetArmor((prev) => Math.max(0, prev - 1))}
                     >
@@ -822,7 +826,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
             {(spellAttackBonuses.length > 0 || spellWeaponDamage.totalDamage > 0) && (
               <div className="bg-magie-grund border border-magie rounded-karte p-3 text-xs space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="font-bold text-magie flex items-center gap-1.5 uppercase tracking-wide text-[11px]">
+                  <span className="font-bold text-schrift flex items-center gap-1.5 uppercase tracking-wide text-[11px]">
                     <Sparkles size={13} className="text-magie" /> Aktive Zauber-Wirkungen
                   </span>
                   {spellAttackBonusTotal > 0 && (
@@ -839,7 +843,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                       <Wahlknopf gewaehlt={isActive} mittig key={b.id} onClick={() => toggleSpellBonus(b.id)} title={`${b.description} (Klicken zum ${isActive ? 'Abwählen' : 'Aktivieren'})`} className="text-xs font-semibold">
                         {isActive ? <Check size={12} className="text-magie" /> : <X size={12} className="text-leise" />}
                         <span>{b.source}</span>
-                        <span className="tabular-nums font-bold text-magie">+{b.bonus} AT</span>
+                        <span className="tabular-nums font-bold text-schrift">+{b.bonus} AT</span>
                       </Wahlknopf>
                     );
                   })}
@@ -1106,7 +1110,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                   </div>
                 )}
                 {kombi.voraussetzungen.includes('zielen') && (
-                  <div data-testid="manoever-voraussetzung" className={!nahkampf && vorbereitungTicks === 0 ? 'text-schaden font-semibold' : ''}>
+                  <div data-testid="manoever-voraussetzung" className={!nahkampf && vorbereitungTicks === 0 ? 'text-schrift font-semibold' : ''}>
                     Voraussetzung: mindestens eine Zielen-Aktion vor dem Angriff{!nahkampf && vorbereitungTicks === 0 ? ' – bei „Zielen“ oben sind noch keine Ticks eingetragen.' : '.'}
                   </div>
                 )}
@@ -1117,7 +1121,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
 
           {/* ── ROW 3: WURF AUSFÜHREN ── */}
           <div className="bg-seite border border-rahmen rounded-karte p-3.5 space-y-3">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-wrap justify-between items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-gold fantasy-font flex items-center gap-1.5">
                 <Dice1 size={14} /> 3. Angriffswurf (2W10 + AT vs. VTD)
               </span>
@@ -1132,7 +1136,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 ))}
               </div>
             </div>
-            {wurfZwang && <p className="text-xs text-schaden mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : wurfZwang.art === 'risk' ? 'Risikowurf' : 'Standardwurf'} erlaubt.</p>}
+            {wurfZwang && <p className="text-xs text-schrift mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : wurfZwang.art === 'risk' ? 'Risikowurf' : 'Standardwurf'} erlaubt.</p>}
 
             {/* Total calculation formula bar */}
             <div className="bg-seite p-2.5 rounded-knopf border border-rahmen flex items-center justify-between text-xs tabular-nums flex-wrap gap-2">
@@ -1142,22 +1146,22 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 <span>+</span>
                 {hilfeFertigkeit && hilfeFertigkeitswert !== null ? <span title={hilfeFertigkeit.quelle}>{hilfeFertigkeitswert} {hilfeFertigkeit.name}{hilfeZauber ? ` + ${hilfeZauber} Zauber` : ''}</span> : <span title="Basis-AT">{skillTotal} AT</span>}
                 {woundPenalty !== 0 && (
-                  <span className="text-schaden">({woundPenalty} Wunde)</span>
+                  <span className="text-schrift">({woundPenalty} Wunde)</span>
                 )}
                 {totalConditionPenalty !== 0 && (
-                  <span className="text-schaden">({totalConditionPenalty} Zustand)</span>
+                  <span className="text-schrift">({totalConditionPenalty} Zustand)</span>
                 )}
                 {situativ.summe !== 0 && !hilfeFertigkeit && (
-                  <span className="text-unverletzt">({situativ.summe > 0 ? '+' : ''}{situativ.summe} Stärken/Meisterschaften)</span>
+                  <span className="text-schrift">({situativ.summe > 0 ? '+' : ''}{situativ.summe} Stärken/Meisterschaften)</span>
                 )}
                 {situationalMod + situationPresetBonus !== 0 && (
-                  <span className="text-unverletzt">
+                  <span className="text-schrift">
                     ({situationalMod + situationPresetBonus > 0 ? `+${situationalMod + situationPresetBonus}` : situationalMod + situationPresetBonus} Sit.)
                   </span>
                 )}
                 {extraSPBonus > 0 && <span className="text-gold">(+{extraSPBonus} SP)</span>}
                 <span>=</span>
-                <strong className="text-unverletzt text-sm">
+                <strong className="text-schrift text-sm">
                   2W10 {totalAttackModifier + extraSPBonus >= 0 ? `+ ${totalAttackModifier + extraSPBonus}` : `- ${Math.abs(totalAttackModifier + extraSPBonus)}`}
                 </strong>
               </div>
@@ -1174,7 +1178,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 disabled={isRolling}
                 className="flex-1 text-sm gap-2 active:scale-98"
               >
-                <Dice1 size={18} className="text-gold" />
+                <Dice1 size={18} />
                 <span>{hasRolled ? 'Erneut würfeln' : 'Angriff würfeln'}</span>
               </Knopf>
 
@@ -1212,7 +1216,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
 
             {/* ── ROLL RESULT DISPLAY ── */}
             {hasRolled && egCalculation && (
-              <div
+              <div data-testid="angriff-ergebnis"
                 className={`p-3.5 rounded-karte border transition-all ${
                   egCalculation.isSuccess
                     ? isCrit
@@ -1250,28 +1254,40 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                         trifft
                           ? isCrit
                             ? 'bg-erschoepft-grund text-gold-hell border-erschoepft'
-                            : 'bg-unverletzt-grund text-unverletzt border-unverletzt'
+                            : 'bg-unverletzt-grund text-schrift border-unverletzt'
                           : 'bg-schaden-grund text-schrift border-schaden'
                       }`}
                     >
                       {egCalculation.outcomeLabel}
                     </span>
-                    {trifftDeckung && <div className="text-xs text-schaden font-semibold mt-0.5" data-testid="trifft-deckung">Trifft die Deckung ({egGesamt} von {egReichweite + egDeckung} EG)</div>}
+                    {trifftDeckung && <div className="text-xs text-schrift font-semibold mt-0.5" data-testid="trifft-deckung">Trifft die Deckung ({egGesamt} von {egReichweite + egDeckung} EG)</div>}
                     {verheerend && patzertabelle && (
                       <PatzerWurf tabelle={patzertabelle} titel="Patzertabelle im Kampf" ergebnis={patzerErgebnis} onErgebnis={setPatzerErgebnis} />
                     )}
-                    {zuWenigReichweite && <div className="text-xs text-schaden font-semibold mt-0.5" data-testid="zu-weit">{reichweite.zuWeit ? 'Außer Reichweite der Waffe' : `Zu weit: ${egGesamt} von ${egReichweite} EG für die Entfernung`}</div>}
+                    {zuWenigReichweite && <div className="text-xs text-schrift font-semibold mt-0.5" data-testid="zu-weit">{reichweite.zuWeit ? 'Außer Reichweite der Waffe' : `Zu weit: ${egGesamt} von ${egReichweite} EG für die Entfernung`}</div>}
                     <div className="text-xs text-leise tabular-nums mt-0.5">
                       Diff: {egCalculation.differenz >= 0 ? `+${egCalculation.differenz}` : egCalculation.differenz} vs. VTD {effectiveTargetVTD}
                     </div>
                     {herausragend && (
-                      <div className="text-xs text-unverletzt font-semibold mt-0.5" data-testid="angriff-herausragend-ticks" title={herausragend.quelle}>
+                      <div className="text-xs text-schrift font-semibold mt-0.5" data-testid="angriff-herausragend-ticks" title={herausragend.quelle}>
                         Herausragend: {herausragend.weniger} Tick weniger, Angriff dauert {herausragend.ticks} Ticks
                       </div>
                     )}
                   </div>
                 </div>
 
+                {angreifer !== 'begleiter' && splitterpunkte > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2.5 empty:hidden">
+                    <Mondgabe art={gewuerfelteArt} wundabzug={woundPenalty} splitterpunkte={splitterpunkte} genutzt={mondGenutzt}
+                      ergebnis={{ dice: rollDice, result: diceSum, isFumble, isCrit, grossmeisterWuerfel: target.grossmeister ? rollDice[rollDice.length - 1] : undefined }}
+                      onEinsatz={(_grund, a) => {
+                        onSpendSplitterpunkt(a.kosten);
+                        setMondGenutzt(true);
+                        if (a.ergebnis) { setRollDice(a.ergebnis.dice); setDiceSum(a.ergebnis.result); setIsFumble(a.ergebnis.isFumble); setIsCrit(a.ergebnis.isCrit); }
+                        if (a.bonus) setExtraSPBonus((prev) => prev + a.bonus!);
+                      }} />
+                  </div>
+                )}
                 {hilfeBeitrag !== null && (
                   <div className="mt-2.5 pt-2.5 border-t border-rahmen text-sm font-bold text-schrift" data-testid="hilfe-beitrag">
                     {hilfeText}
@@ -1281,12 +1297,12 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                   <div className="mt-2.5 pt-2.5 border-t border-rahmen flex items-center justify-between text-xs">
                     <span className="font-semibold text-schrift">
                       Erfolgsgrade (EG):{' '}
-                      <strong className="text-unverletzt text-sm font-bold tabular-nums">
+                      <strong className="text-schrift text-sm font-bold tabular-nums">
                         {egCalculation.eg} EG
                       </strong>
                     </span>
                     <span className="text-leise">
-                      Verbleibend zum Zuweisen:{' '}
+                      Noch frei:{' '}
                       <strong
                         className={`tabular-nums font-bold ${
                           remainingEG === 0 ? 'text-schrift' : 'text-gold'
@@ -1325,7 +1341,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     alle Erfolgsgrade verfallen – {regeln.quelle}.
                     {streifOhneSchaden ? (
                       <div className="mt-1.5" data-testid="streif-nur-betaeubung">
-                        Der Angriff verursacht ohnehin keinen Schaden: Du erleidest {kombi.angesagt * regeln.streiftrefferBetaeubung} Punkte Betäubungsschaden.
+                        Der Angriff verursacht ohnehin keinen Schaden: Du erleidest {anzahl(kombi.angesagt * regeln.streiftrefferBetaeubung, 'Punkt', 'Punkte')} Betäubungsschaden.
                       </div>
                     ) : (
                       <div className="mt-1.5 flex flex-col gap-1" role="radiogroup" aria-label="Nachteil des Streiftreffers">
@@ -1337,7 +1353,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                         <label className="flex items-center gap-1.5 cursor-pointer">
                           <input type="radio" name="streif-nachteil" checked={streifBetaeubungGewaehlt} disabled={!!damageRollResult}
                             onChange={() => setStreifBetaeubungGewaehlt(true)} data-testid="streif-betaeubung" />
-                          stattdessen selbst {kombi.angesagt * regeln.streiftrefferBetaeubung} Punkte Betäubungsschaden erleiden
+                          stattdessen selbst {anzahl(kombi.angesagt * regeln.streiftrefferBetaeubung, 'Punkt', 'Punkte')} Betäubungsschaden erleiden
                         </label>
                       </div>
                     )}
@@ -1431,10 +1447,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                   <Flame size={14} className="text-schaden" /> 5. Schaden auswürfeln
                 </span>
                 <span className="text-xs tabular-nums text-schrift">
-                  Formel: <strong className="text-schaden">{weapon.damage || '1W6'}</strong>
-                  {selectedManeuver.extraDamageFormula && ` + ${selectedManeuver.extraDamageFormula}`}
-                  {extraSpellDmg > 0 && ` + ${extraSpellDmg} Zauber`}
-                  {!streiftreffer && egDamageSpent > 0 && ` + ${egDamageSpent * wuchtJeEg} Wucht`}
+                  Formel: <strong className="text-schrift">{weapon.damage || '1W6'}</strong>{schadensZusatz}
                 </span>
               </div>
 
@@ -1460,17 +1473,13 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 <span>
                   {damageRollResult
                     ? 'Schaden erneut würfeln'
-                    : `Schaden würfeln (${weapon.damage || '1W6'}${
-                        selectedManeuver.extraDamageFormula ? ` + ${selectedManeuver.extraDamageFormula}` : ''
-                      }${extraSpellDmg > 0 ? ` + ${extraSpellDmg} Zauber` : ''}${
-                        !streiftreffer && egDamageSpent > 0 ? ` + ${egDamageSpent * wuchtJeEg} Wucht` : ''
-                      })`}
+                    : `Schaden würfeln (${weapon.damage || '1W6'}${schadensZusatz})`}
                 </span>
               </Knopf>
 
               {/* Damage Roll Result Details */}
               {damageRollResult && (
-                <div className="bg-seite p-3 rounded-karte border border-schaden space-y-2">
+                <div data-testid="schaden-ergebnis" className="bg-seite p-3 rounded-karte border border-schaden space-y-2">
                   <div className="flex justify-between items-center flex-wrap gap-2">
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-leise tabular-nums">Waffenschaden:</span>
@@ -1489,7 +1498,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                         </span>
                       )}
                       {egDamageSpent > 0 && (
-                        <span className="text-xs text-unverletzt tabular-nums">
+                        <span className="text-xs text-schrift tabular-nums">
                           + {egDamageSpent * wuchtJeEg} Wucht
                         </span>
                       )}
@@ -1512,9 +1521,9 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                       Brutto: <strong className="text-schrift">{damageRollResult.grossDamage}</strong>
                       {targetArmor > 0 && (
                         <span>
-                          {' '}· Rüstung: -{damageRollResult.effectiveArmor} RS
+                          {' '}· Rüstung: -{damageRollResult.effectiveArmor} SR
                           {damageRollResult.effectiveArmor < targetArmor && (
-                            <span className="text-unverletzt"> ({targetArmor - damageRollResult.effectiveArmor} ignoriert)</span>
+                            <span className="text-schrift"> ({targetArmor - damageRollResult.effectiveArmor} ignoriert)</span>
                           )}
                         </span>
                       )}
@@ -1553,12 +1562,16 @@ export const AttackModal: React.FC<AttackModalProps> = ({
           </Knopf>
 
           <div className="flex items-center gap-2">
+            {!hasRolled && (
+              // am Handy liegt der Würfelknopf weit unten im Formular
+              <Knopf art="primaer" className="sm:hidden" disabled={isRolling} onClick={() => handleExecuteRoll()}><Dice1 size={16} />Jetzt würfeln</Knopf>
+            )}
             {hasRolled && (
               trifft && attackCausesDamage && !damageRollResult ? (
-                <div className="flex items-center gap-2">
-                  <Knopf art="primaer"
+                <div className="flex flex-wrap justify-end items-center gap-2">
+                  <Knopf
                     onClick={handleCompleteAttack}
-                    className="text-xs underline decoration-dotted"
+                    className="text-xs"
                     title="Angriff abschließen ohne Schaden auszuwürfeln"
                   >
                     Ohne Schaden vollenden
@@ -1567,11 +1580,9 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     onClick={schadenAnfragen}
                     className="text-xs sm:text-sm gap-1.5 active:scale-95"
                   >
-                    <Flame size={16} className="text-schaden" />
+                    <Flame size={16} />
                     <span>
-                      Schaden würfeln ({weapon.damage || '1W6'}
-                      {selectedManeuver.extraDamageFormula ? ` + ${selectedManeuver.extraDamageFormula}` : ''}
-                      {!streiftreffer && egDamageSpent > 0 ? ` + ${egDamageSpent * wuchtJeEg} Wucht` : ''})
+                      Schaden würfeln ({weapon.damage || '1W6'}{schadensZusatz})
                     </span>
                   </Knopf>
                 </div>
@@ -1583,7 +1594,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                   <Check size={16} />
                   <span>
                     Angriff vollenden
-                    {damageRollResult ? ` (· ${damageRollResult.netDamage} Schaden)` : ''}
+                    {damageRollResult ? ` (${damageRollResult.netDamage} Schaden)` : ''}
                   </span>
                 </Knopf>
               )

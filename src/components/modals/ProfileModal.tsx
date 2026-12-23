@@ -71,7 +71,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.name.toLowerCase().endsWith('.json')) {
-      toast.error('Nur JSON-Dateien erlaubt!');
+      toast.error(/\.grim$/i.test(file.name) ? 'Das ist ein Grimoire. Lade es im Menü unter „Regelpakete“.' : 'Ein Charakter steckt in einer Datei mit der Endung .json. Diese Datei hat eine andere Endung.');
+      e.target.value = '';
       return;
     }
     const reader = new FileReader();
@@ -103,10 +104,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
         if (uebersprungen.length) {
           toast.error(`Charakter „${completeState.name || 'Neuer Held'}“ importiert, aber nicht vollständig. Nicht übernommen: ${uebersprungen.join('; ')}. Bewahre die Datei auf.`, { duration: 15000 });
         } else {
-          toast.success(`Charakter "${completeState.name || 'Neuer Held'}" importiert!`);
+          toast.success(`Charakter „${completeState.name || 'Neuer Held'}“ importiert!`);
         }
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Fehler beim Lesen der Datei.');
+        console.warn('Import:', err);
+        toast.error(`„${file.name}“ ist keine Charakterdatei. Es wurde nichts geändert.`);
       }
     };
     reader.readAsText(file);
@@ -119,8 +121,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
     if (!sourceData) return;
     // der Rückgängig-Verlauf gehört nicht in die Datei
     const { advancementHistory: _verlauf, ...daten } = sourceData as Partial<CharacterState>;
-    herunterladen(`${(name || 'Held').replace(/[^a-z0-9_-]/gi, '_')}.json`, JSON.stringify(mitRegelIds(daten), null, 2));
-    toast.success(`Charakter "${name}" exportiert!`);
+    herunterladen(`${(name || 'Held').replace(/[^\p{L}\p{N}_-]+/gu, '_')}.json`, JSON.stringify(mitRegelIds(daten), null, 2));
+    toast.success(`Charakter „${name}“ exportiert!`);
   };
 
   const handleGenerateProfilePDF = async (id: string) => {
@@ -129,7 +131,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
     try {
       const { generatePdfForState } = await import('../export/PdfExport');
       await generatePdfForState(sourceData as unknown as CharacterState);
-      toast.success(`PDF für "${(sourceData.name as string) || 'Held'}" generiert!`);
+      toast.success(`PDF für „${(sourceData.name as string) || 'Held'}“ generiert!`);
     } catch (err) {
       console.error(err);
       toast.error('Fehler beim Generieren des PDFs.');
@@ -149,7 +151,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
     });
     if (!neuesProfilSpeichern(newState as unknown as Record<string, unknown>, newId)) return;
     setActiveProfileId(newId);
-    toast.success(`Archetyp "${preset.name}" geladen! Charaktererschaffung ist abgeschlossen.`);
+    toast.success(`Archetyp „${preset.name}“ geladen! Charaktererschaffung ist abgeschlossen.`);
     onSelectProfile(newId);
     onClose();
   };
@@ -194,8 +196,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
   };
 
   const titelId = useId();
-  // Escape schließt nur die Rückfrage, solange sie offen ist
-  useEscape(zuLoeschen ? () => {} : onClose);
+  useEscape(onClose);
   return (
     <>
     <Dialoghintergrund>
@@ -223,14 +224,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
                 </p>
                 <div className="flex items-center gap-2">
                   <label
-                    className="bg-gold hover:bg-gold-hell text-seite text-xs font-bold px-3 py-1.5 rounded-knopf border border-erschoepft flex items-center gap-1.5 cursor-pointer transition-all "
+                    className="bg-transparent hover:bg-erhoeht text-gold-hell text-[13px] font-bold px-[18px] min-h-11 rounded-knopf border border-gold flex items-center justify-center gap-2 cursor-pointer transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold-hell"
                     title="Charakter aus JSON-Datei importieren"
                   >
                     <input
                       type="file"
                       accept=".json"
                       onChange={handleImportProfile}
-                      className="hidden"
+                      className="sr-only"
                     />
                     <Upload size={14} /> Charakter importieren
                   </label>
@@ -256,36 +257,36 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
                   return (
                     <div
                       key={p.id}
-                      className={`p-3 rounded-knopf border flex items-center justify-between transition-all ${
+                      className={`p-3 rounded-knopf border flex flex-wrap items-center justify-between gap-2 transition-all ${
                         isActive
                           ? 'bg-erhoeht text-schrift border-gold '
                           : 'bg-flaeche hover:bg-rahmen border-rahmen text-schrift'
                       }`}
                     >
-                      <div className="flex items-center gap-3 cursor-pointer flex-1" onClick={() => handleSwitchProfile(p.id)}>
+                      <div className="flex items-center gap-3 cursor-pointer flex-1 min-w-[180px]" onClick={() => handleSwitchProfile(p.id)}>
                         <div
-                          className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm border ${
+                          className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center font-bold text-sm border ${
                             isActive ? 'bg-gold text-seite border-rahmen' : 'bg-erhoeht text-schrift border-gold'
                           }`}
                         >
                           {p.name.charAt(0).toUpperCase()}
                         </div>
-                        <div>
-                          <div className="font-bold text-base flex items-center gap-2">
+                        <div className="min-w-0">
+                          <div className="font-bold text-base flex flex-wrap items-center gap-x-2 break-words">
                             {p.name}
                             {isActive && <span className="bg-gold text-seite text-[11px] font-extrabold px-2 py-0.5 rounded-full">Aktiv</span>}
                           </div>
                           <div className={`text-xs ${isActive ? 'text-schrift' : 'text-leise'}`}>
-                            Rasse: {p.race || 'Mensch'}
+                            {p.race || 'Mensch'}{p.updatedAt > 0 && ` · zuletzt benutzt ${new Date(p.updatedAt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })}`}
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-wrap items-center justify-end gap-1 ml-auto">
                         {!isActive && (
                           <Knopf art="primaer"
                             onClick={() => handleSwitchProfile(p.id)}
-                            className="bg-gold hover:bg-gold-hell text-seite p-2 rounded-knopf text-xs font-bold flex items-center gap-1 border border-erschoepft cursor-pointer"
+                            className="text-xs"
                             title="Zu diesem Profil wechseln" aria-label={`${p.name} laden`}
                           >
                             <Check size={14} /> Laden
@@ -319,7 +320,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
                 Die sieben Archetypen des Grundregelwerks (Anhang 3) als spielbereite Helden, mit allen Werten ihrer Charakterbögen:
               </p>
               {archetypen().length === 0 && (
-                <p className="text-xs text-schaden" data-testid="archetypen-leer">Das Grundregelwerk ist noch nicht geladen.</p>
+                <p className="text-xs text-schrift" data-testid="archetypen-leer">Das Grundregelwerk ist noch nicht geladen.</p>
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {archetypen().map((preset) => (
@@ -380,6 +381,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
     {zuLoeschen && (
       <ConfirmDialog
         title="Charakter löschen?"
+        jaText="Löschen"
         message={`„${zuLoeschen.name}“ wird endgültig aus diesem Browser gelöscht. Exportiere den Charakter vorher, wenn du ihn behalten möchtest.`}
         onConfirm={() => { handleDeleteProfile(zuLoeschen.id); setZuLoeschen(null); }}
         onCancel={() => setZuLoeschen(null)}

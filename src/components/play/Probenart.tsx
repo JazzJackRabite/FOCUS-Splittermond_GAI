@@ -3,6 +3,7 @@
  * Helfende bei der Zusammenarbeit und erweiterte Probe mit Fortschrittspunkten (auch vergleichend).
  * Alle Zahlen kommen aus dem Paket (regelwerk/proben.ts); ohne Paketwerte fehlt die jeweilige Probenart.
  */
+import { anzahl } from '../../utils/worte';
 import React, { useContext, useEffect, useState } from 'react';
 import { Knopf, Wahlknopf } from '../../fundament';
 import { CharacterContext } from '../../context/CharacterContext';
@@ -216,7 +217,7 @@ export const ProbenartErgebnis: React.FC<ErgebnisProps> = ({ art, total, schwier
           Eintragen ({sch.scheitert ? 'gescheitert' : `${p.fp} → ${f.allesVerloren ? 0 : Math.max(0, p.fp + f.delta)} FP`})
         </Knopf>
       )}
-      {schonEingetragen && <div className="text-xs text-leise">Eingetragen: {p.fp}/{p.zielFp} FP nach {p.proben} Proben{p.gegnerFp !== undefined ? `, Kontrahent ${p.gegnerFp} FP` : ''}.</div>}
+      {schonEingetragen && <div className="text-xs text-leise">Eingetragen: {p.fp}/{p.zielFp} FP nach {anzahl(p.proben, 'Probe', 'Proben')}{p.gegnerFp !== undefined ? `, Kontrahent ${p.gegnerFp} FP` : ''}.</div>}
     </div>
   );
 };

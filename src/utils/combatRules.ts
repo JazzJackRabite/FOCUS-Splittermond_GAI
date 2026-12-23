@@ -509,8 +509,8 @@ export interface DamageRollInput {
   streiftrefferAbzug?: number;
   egBonusDamage: number;         // extra damage from allocated EG (e.g. +4)
   damageMultiplier?: number;     // e.g. 0.5 for Abdrängen
-  targetArmorReduction?: number; // opponent's RS (e.g. 3)
-  armorPenetrationEG?: number;   // RS ignored from Gezielter Schlag (e.g. 2)
+  targetArmorReduction?: number; // opponent's SR (e.g. 3)
+  armorPenetrationEG?: number;   // SR ignored from Gezielter Schlag (e.g. 2)
   damageType?: string;
   maneuverCondition?: string;    // e.g. "Verwundet 1"
   tripCondition?: boolean;       // if Umreißen was used
@@ -617,7 +617,7 @@ export function executeAttackDamageRoll(input: DamageRollInput): DamageRollResul
   const manPart = (maneuverDice.length > 0 ? ` + Manöver [${maneuverDice.join(', ')}]${maneuverBonus ? ` + ${maneuverBonus}` : ''}` : '') + (fest ? ` + ${fest} Manöver` : '');
   const multPart = (multiplier === 0.5 ? ' halbiert' : multiplier === 0 ? ' kein Schaden' : multiplier !== 1 ? ` × ${multiplier}` : '') + (abzug ? ` − ${abzug} Streiftreffer` : '') + (nachHalb && multiplier !== 0 ? ` + ${nachHalb} Meisterschaft` : '');
   const armorPart = rawArmor > 0
-    ? ` - ${effectiveArmor} RS${armorPen > 0 ? ` (${rawArmor} - ${armorPen} durchdrungen)` : ''}`
+    ? ` - ${effectiveArmor} SR${armorPen > 0 ? ` (${rawArmor} - ${armorPen} durchdrungen)` : ''}`
     : '';
 
   const primitivPart = nachSR > 0 && mk?.schadenNachSR ? ` ${mk.schadenNachSR > 0 ? '+' : '−'} ${Math.abs(mk.schadenNachSR)} Primitiv` : '';

@@ -61,11 +61,12 @@ describe('Kampf & Magie and Inventar Integration', () => {
     const calc = calculateCharacter(state);
 
     // Attributes: KON = 3, STA = 3
-    // Tragkraft = KON + STA = 3 + 3 = 6
+    // Tragkraft = Stärke × 2 = 6
     expect(calc.loadCapacity).toBe(6);
 
-    // Total load = 2 (weapon) + 4 (armor) + 2 (shield) + 3 (gear) = 11
-    expect(calc.totalLoad).toBe(11);
+    // Last gegen die Tragkraft = 2 (Waffe) + 2 (Schild) + 3 (Ausrüstung) = 7; die getragene Rüstung (4) zählt nicht (GRW S. 181)
+    expect(calc.totalLoad).toBe(7);
+    expect(calc.freeLoad).toBe(4);
 
     // Equipped Armor SR = 2
     expect(calc.armorSR).toBe(2);

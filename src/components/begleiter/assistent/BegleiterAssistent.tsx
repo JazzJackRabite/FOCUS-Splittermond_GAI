@@ -85,7 +85,8 @@ const Schrittleiste: React.FC<{ titel: string[]; aktuell: number; erreichbar: nu
     {titel.map((t, i) => {
       const fertig = i < aktuell;
       return (
-        <li key={i} className="shrink-0">
+        // relative: hält die unsichtbaren Namen in der Leiste, sonst rollt der ganze Dialog waagerecht
+        <li key={i} className="shrink-0 relative">
           <Wahlknopf gewaehlt={i === aktuell} mittig disabled={i > erreichbar} onClick={() => gehe(i)} aria-current={i === aktuell ? 'step' : undefined}
             className={`px-2.5 text-xs ${i === aktuell ? 'font-bold' : fertig ? '' : 'text-leise'}`}>
             <span className={`w-5 h-5 rounded-full border flex items-center justify-center text-[11px] shrink-0 ${i === aktuell || fertig ? 'border-gold text-gold' : 'border-rahmen'}`} aria-hidden>

@@ -2,7 +2,7 @@
  * FUNDAMENT – Bausteine. Aus diesen Teilen setzen sich die Ansichten zusammen (siehe FUNDAMENT.md, Abschnitt „Gestaltung“).
  * Hier stehen keine Farbwerte, nur die benannten Werte aus fundament.css.
  */
-import React, { useEffect, useId } from 'react';
+import React, { useEffect, useId, useImperativeHandle, useRef } from 'react';
 import { X } from 'lucide-react';
 
 const zusammen = (...teile: (string | false | null | undefined)[]) => teile.filter(Boolean).join(' ');
@@ -115,6 +115,9 @@ export interface WahlknopfProps extends React.ButtonHTMLAttributes<HTMLButtonEle
   mittig?: boolean;
 }
 
+/** nur Text ohne eigene Bausteine: steht in der Mitte der Höhe statt am oberen Rand */
+const nurText = (children: React.ReactNode) => React.Children.toArray(children).every((c) => typeof c === 'string' || typeof c === 'number');
+
 /** Auswählbare Karte mit Titel und Erläuterung (z. B. Heilmethode, Schadensart). Mindestens 44 px hoch. */
 export const Wahlknopf = React.forwardRef<HTMLButtonElement, WahlknopfProps>(({ gewaehlt, ton = 'gold', mittig, className, type = 'button', ...rest }, ref) => (
   <button
@@ -123,7 +126,7 @@ export const Wahlknopf = React.forwardRef<HTMLButtonElement, WahlknopfProps>(({ 
     aria-pressed={gewaehlt}
     className={zusammen(
       'flex min-h-11 p-2 rounded-knopf border font-text cursor-pointer transition-colors',
-      mittig ? 'flex-row flex-wrap items-center justify-center text-center gap-2' : 'flex-col text-left',
+      mittig ? 'flex-row flex-wrap items-center justify-center text-center gap-2' : zusammen('flex-col text-left', nurText(rest.children) && 'justify-center'),
       'disabled:cursor-not-allowed disabled:opacity-50',
       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-hell',
       gewaehlt ? WAHL_TON[ton] : 'bg-seite border-rahmen text-schrift hover:border-leise',
@@ -266,19 +269,61 @@ Dialoghintergrund.displayName = 'Dialoghintergrund';
 const FENSTERBREITE = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg', xl: 'max-w-xl', '2xl': 'max-w-2xl', '3xl': 'max-w-3xl', '4xl': 'max-w-4xl', '5xl': 'max-w-5xl' };
 export type Fensterbreite = keyof typeof FENSTERBREITE;
 
+const FOKUSSIERBAR = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+/** Tastatur im Dialog: der Fokus geht hinein, Tab bleibt darin (nur im obersten), nach dem Schließen steht er wieder auf dem auslösenden Knopf. */
+function useDialogfokus(fenster: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const el = fenster.current;
+    if (!el) return;
+    const vorher = document.activeElement as HTMLElement | null;
+    if (!el.contains(vorher)) el.focus({ preventScroll: true });
+    const taste = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const offen = document.querySelectorAll('[role="dialog"]');
+      if (offen[offen.length - 1] !== el) return;
+      const ziele = [...el.querySelectorAll<HTMLElement>(FOKUSSIERBAR)].filter((z) => z.getClientRects().length > 0);
+      const jetzt = document.activeElement as HTMLElement | null;
+      const drin = !!jetzt && jetzt !== el && el.contains(jetzt);
+      const rand = e.shiftKey ? ziele[0] : ziele[ziele.length - 1];
+      if (drin && jetzt !== rand) return;
+      e.preventDefault();
+      (e.shiftKey ? ziele[ziele.length - 1] : ziele[0])?.focus();
+    };
+    document.addEventListener('keydown', taste);
+    return () => {
+      document.removeEventListener('keydown', taste);
+      // Eingabefelder nicht: am Handy ginge sonst die Bildschirmtastatur auf
+      if (vorher?.isConnected && vorher !== document.body && !vorher.matches('input, textarea') && !el.contains(vorher)) vorher.focus({ preventScroll: true });
+    };
+  }, [fenster]);
+}
+
 /** Das Fenster eines Dialogs: Fläche, Rahmen, Rundung, Höhe und Schatten sind hier festgelegt, nicht im einzelnen Dialog. */
-export const Dialogfenster = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { breite?: Fensterbreite }>(({ breite = 'lg', className, ...rest }, ref) => (
-  <div ref={ref} role="dialog" aria-modal="true" className={zusammen('w-full max-h-[92vh] my-auto flex flex-col overflow-hidden bg-flaeche text-schrift border border-rahmen rounded-karte shadow-2xl', FENSTERBREITE[breite], className)} {...rest} />
-));
+export const Dialogfenster = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { breite?: Fensterbreite }>(({ breite = 'lg', className, ...rest }, ref) => {
+  const eigen = useRef<HTMLDivElement | null>(null);
+  useDialogfokus(eigen);
+  useImperativeHandle(ref, () => eigen.current!, []);
+  return (
+    <div ref={eigen} role="dialog" aria-modal="true" tabIndex={-1} className={zusammen('w-full max-h-[92vh] my-auto flex flex-col overflow-hidden bg-flaeche text-schrift border border-rahmen rounded-karte shadow-2xl outline-none', FENSTERBREITE[breite], className)} {...rest} />
+  );
+});
 Dialogfenster.displayName = 'Dialogfenster';
+
+/** offene Dialoge in der Reihenfolge des Öffnens: Escape gilt nur dem obersten */
+const escapeStapel: symbol[] = [];
 
 /** Escape schließt den Dialog */
 export function useEscape(onSchliessen: () => void) {
+  const aktuell = useRef(onSchliessen);
+  aktuell.current = onSchliessen;
   useEffect(() => {
-    const taste = (e: KeyboardEvent) => { if (e.key === 'Escape') onSchliessen(); };
+    const marke = Symbol('dialog');
+    escapeStapel.push(marke);
+    const taste = (e: KeyboardEvent) => { if (e.key === 'Escape' && escapeStapel[escapeStapel.length - 1] === marke) aktuell.current(); };
     document.addEventListener('keydown', taste);
-    return () => document.removeEventListener('keydown', taste);
-  }, [onSchliessen]);
+    return () => { document.removeEventListener('keydown', taste); escapeStapel.splice(escapeStapel.indexOf(marke), 1); };
+  }, []);
 }
 
 /** Für Dialoge aus Dialoghintergrund/Dialogfenster ohne eigenen Escape-Griff: Escape schließt (FUNDAMENT Teil 3) */
@@ -333,7 +378,7 @@ export const Dialog: React.FC<DialogProps> = ({ titel, untertitel, onSchliessen,
       <Dialogfenster role="dialog" aria-modal="true" aria-labelledby={titelId} breite={({ schmal: 'md', mittel: 'xl', breit: '3xl' } as const)[breite]} className="font-text text-sm">
         <Dialogkopf titel={titel} titelId={titelId} untertitel={untertitel} onSchliessen={onSchliessen} />
         <div className="p-5 overflow-y-auto flex flex-col gap-3.5">{children}</div>
-        {fuss && <div className="flex flex-wrap justify-end gap-2.5 px-5 py-4 border-t border-rahmen">{fuss}</div>}
+        {fuss && <div className="flex flex-wrap justify-end gap-2 sm:gap-2.5 px-3 sm:px-5 py-3 sm:py-4 border-t border-rahmen">{fuss}</div>}
       </Dialogfenster>
     </Dialoghintergrund>
   );

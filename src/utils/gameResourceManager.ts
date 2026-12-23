@@ -4,6 +4,7 @@ import type { StrengthData } from '../types/regeldaten';
 import type { ResourceData } from '../types/regeldaten';
 import type { CharacterState, Mastery, AdvancementLogEntry } from '../types';
 import { generateId } from './id';
+import { calculateItemCost } from './costCalculations';
 import type { RulebookModulePackage, RulebookMastery } from '../types/rulebookSchema';
 import { grimoireModule } from '../regelwerk/bruecke';
 import { grwAllgemeineKampfmeisterschaften, grwAllgemeineMagiemeisterschaften, grwMeisterschaften, grwRessourcen, grwRessourcenTexte, grwSchwaechenNamen, grwSchwaechenSeiten, grwSchwaechenTexte, grwSprachen, grwStaerken, grwZauber, schwerpunktRegel } from '../regelwerk/grwListen';
@@ -76,6 +77,7 @@ export function getResolvedSpells(schoolFilter?: string): Spell[] {
           damage: s.damage,
           page: s.page,
           source: s.source || pkg.shortName,
+          ...schwierigkeitFelder(s),
         });
       }
     }
@@ -122,7 +124,17 @@ export interface SpellDetailsResult {
   damage?: string;
   source: string;
   page?: number;
+  difficulty?: string;
+  difficultyType?: Spell['difficultyType'];
+  difficultyValue?: number;
 }
+
+/** Schwierigkeit eines Zaubers mitnehmen (nur gesetzte Felder) */
+const schwierigkeitFelder = (s: Pick<Spell, 'difficulty' | 'difficultyType' | 'difficultyValue'>) => ({
+  ...(s.difficulty !== undefined ? { difficulty: s.difficulty } : {}),
+  ...(s.difficultyType !== undefined ? { difficultyType: s.difficultyType } : {}),
+  ...(s.difficultyValue !== undefined ? { difficultyValue: s.difficultyValue } : {}),
+});
 
 /**
  * Returns full details (description, source, page, stats) for a spell.
@@ -158,6 +170,7 @@ export function getSpellDetails(
         target: found.target,
         description: found.description || fallbackDesc || 'Details zum Zauber im Regelwerk.',
         damage: found.damage,
+        ...schwierigkeitFelder(found),
         source: found.source || pkg.shortName || 'Modul',
         page: found.page,
       };
@@ -182,6 +195,7 @@ export function getSpellDetails(
         target: found.target,
         description: found.description || fallbackDesc || 'Details zum Zauber im Regelwerk.',
         damage: found.damage,
+        ...schwierigkeitFelder(found),
         source: found.source || 'GRW',
         page: found.page,
       };
@@ -203,6 +217,7 @@ export function getSpellDetails(
       target: fallback.target,
       description: fallback.description || fallbackDesc || 'Details zum Zauber im Regelwerk.',
       damage: fallback.damage,
+      ...schwierigkeitFelder(fallback),
       source: fallback.source || 'GRW',
       page: fallback.page,
     };
@@ -230,6 +245,16 @@ export function matchSkillName(s1?: string, s2?: string): boolean {
   );
 }
 
+/** Gruppen, die für viele Fertigkeiten gelten: „Allgemeine Magiemeisterschaften“ gehören zu jeder Magieschule, die Kampfgruppen zu den Kampffertigkeiten */
+const ALLGEMEINE_GRUPPE = /^Allgemeine .*meisterschaften$/;
+
+/** Meisterschaft eines Grimoires: erst die der Fertigkeit, dann die allgemeinen Gruppen */
+function meisterschaftImPaket(liste: RulebookMastery[] | undefined, skillName: string, passt: (name: string) => boolean): RulebookMastery | undefined {
+  const mitNamen = (liste ?? []).filter((m) => passt(m.name));
+  return mitNamen.find((m) => !skillName || m.skill === skillName || matchSkillName(m.skill, skillName) || m.skill === 'Allgemein')
+    ?? mitNamen.find((m) => ALLGEMEINE_GRUPPE.test(m.skill));
+}
+
 export function getMasteryDescription(
   skillName: string,
   masteryName: string,
@@ -239,11 +264,7 @@ export function getMasteryDescription(
   // 1. Search in active module packages
   const activePackages = getActivePackages();
   for (const pkg of activePackages) {
-    const found = pkg.resources.masteries?.find(
-      (m) =>
-        m.name === masteryName &&
-        (!skillName || m.skill === skillName || matchSkillName(m.skill, skillName) || m.skill === 'Allgemein'),
-    );
+    const found = meisterschaftImPaket(pkg.resources.masteries, skillName, (n) => n === masteryName);
     if (found?.desc) return found.desc;
   }
 
@@ -288,11 +309,8 @@ export function getMasteryDetails(
   // 1. Search in active module packages
   const activePackages = getActivePackages();
   for (const pkg of activePackages) {
-    const found = pkg.resources.masteries?.find(
-      (m) =>
-        (m.name === masteryName || m.name.replace(/\s*\([ST]?\d+\)$/i, '').trim().toLowerCase() === norm) &&
-        (!skillName || m.skill === skillName || matchSkillName(m.skill, skillName) || m.skill === 'Allgemein'),
-    );
+    const found = meisterschaftImPaket(pkg.resources.masteries, skillName,
+      (n) => n === masteryName || n.replace(/\s*\([ST]?\d+\)$/i, '').trim().toLowerCase() === norm);
     if (found) {
       return {
         found: true,
@@ -443,6 +461,9 @@ export function getResolvedMasteries(skillName?: string): MasteryEntry[] {
             source: m.source || pkg.shortName,
             ...(extra.tier !== undefined ? { tier: extra.tier, baseName: extra.baseName, skill: extra.skill, manoever: extra.manoever, prerequisiteText: extra.prerequisiteText ?? null } : {}),
             ...(extra.regelId ? { id: extra.regelId } : {}),
+            ...(extra.mehrfach ? { mehrfach: true } : {}),
+            ...(extra.mehrfachAnzahl !== undefined ? { mehrfachAnzahl: extra.mehrfachAnzahl } : {}),
+            ...(extra.jeSchwerpunkt ? { jeSchwerpunkt: true } : {}),
           });
         }
       }
@@ -741,9 +762,12 @@ export function getResolvedResources(): {
  * - Masteries: resolved by canonical name, authentic description, authentic source, page, tier, and skill.
  * - Spells: resolved by canonical name and school, authentic description, focus cost, cast time, page, and source.
  * - Strengths, Weaknesses, Resources, Languages: resolved against active modules & GRW datasets.
- * - Missing resources in DB: assigned source 'unbekannt'.
+ * - Fehlt ein Eintrag (Grimoire gerade nicht geladen): Quelle mit Seite aus einem früheren Abgleich bleibt, sonst 'unbekannt'.
  * - Advancement log: seeds initial entries so they display in the advancement (Steigerung) protocol tabs.
  */
+const herkunft = (d: { found: boolean; source: string; page?: number }, alt?: string, altSeite?: number): { quelle: string; seite?: number } =>
+  d.found || !alt || !altSeite || alt === 'unbekannt' ? { quelle: d.source, seite: d.found ? d.page : altSeite } : { quelle: alt, seite: altSeite };
+
 export function referenceCharacterResources(rawState: Partial<CharacterState>): CharacterState {
   const state = { ...rawState };
 
@@ -754,17 +778,18 @@ export function referenceCharacterResources(rawState: Partial<CharacterState>): 
       if (!Array.isArray(list)) continue;
       resolvedMasteries[skill] = list.map((m) => {
         const details = getMasteryDetails(skill, m.name, m.desc);
+        const woher = herkunft(details, m.source, m.page);
         return {
           // Eigene Angaben (Schwerpunkt, Notiz, Regel-ID) bleiben; das Paket überschreibt nur, was es kennt
           ...m,
           id: m.id || generateId(),
           name: details.name,
           tier: details.found ? details.tier : (m.tier ?? details.tier),
-          cost: m.cost ?? (m.isFree || m.isCreationBonus ? 0 : details.tier * 5),
+          cost: m.cost ?? (m.isFree || m.isCreationBonus ? 0 : calculateItemCost('mastery', details.tier)),
           isFree: m.isFree ?? false,
           isCreationBonus: m.isCreationBonus ?? false,
-          source: details.source,
-          page: details.found ? details.page : m.page,
+          source: woher.quelle,
+          page: woher.seite,
           desc: details.desc,
           skill: skill,
         };
@@ -778,7 +803,7 @@ export function referenceCharacterResources(rawState: Partial<CharacterState>): 
     state.spellsList = state.spellsList.map((s) => {
       const details = getSpellDetails(s.name, s.school, s.description);
       if (!details.found) {
-        // Eigener Zauber oder Grimoire gerade nicht geladen: gespeicherte Werte behalten, nur die Quelle kennzeichnen.
+        // Eigener Zauber oder Grimoire gerade nicht geladen: gespeicherte Werte und Quelle behalten.
         // Eine Zahl in cost ist eine alte EP-Angabe, keine Fokuskosten.
         return {
           ...s,
@@ -786,7 +811,7 @@ export function referenceCharacterResources(rawState: Partial<CharacterState>): 
           grade: s.grade ?? details.grade,
           cost: typeof s.cost === 'string' && s.cost ? s.cost : details.cost,
           description: details.description,
-          source: details.source,
+          source: herkunft(details, s.source, s.page).quelle,
           isFree: s.isFree ?? false,
           sourceMode: s.sourceMode || 'creation',
         };
@@ -802,6 +827,7 @@ export function referenceCharacterResources(rawState: Partial<CharacterState>): 
         target: details.target,
         description: details.description,
         damage: details.damage,
+        ...schwierigkeitFelder(details),
         source: details.source,
         page: details.page,
         isFree: s.isFree ?? false,
@@ -820,8 +846,8 @@ export function referenceCharacterResources(rawState: Partial<CharacterState>): 
       return {
         ...st,
         desc: details.desc,
-        sourceRef: details.source,
-        page: details.page,
+        sourceRef: herkunft(details, st.sourceRef, st.page).quelle,
+        page: herkunft(details, st.sourceRef, st.page).seite,
         pointCost: st.pointCost ?? details.cost ?? 1,
       };
     });
@@ -836,8 +862,8 @@ export function referenceCharacterResources(rawState: Partial<CharacterState>): 
       return {
         ...w,
         desc: details.desc,
-        sourceRef: details.source,
-        page: details.page,
+        sourceRef: herkunft(details, w.sourceRef, w.page).quelle,
+        page: herkunft(details, w.sourceRef, w.page).seite,
       };
     });
   } else {
@@ -851,8 +877,8 @@ export function referenceCharacterResources(rawState: Partial<CharacterState>): 
       return {
         ...r,
         desc: details.desc,
-        sourceRef: details.source,
-        page: details.page,
+        sourceRef: herkunft(details, r.sourceRef, r.page).quelle,
+        page: herkunft(details, r.sourceRef, r.page).seite,
       };
     });
   } else {
@@ -866,8 +892,8 @@ export function referenceCharacterResources(rawState: Partial<CharacterState>): 
       return {
         ...l,
         desc: details.desc,
-        sourceRef: details.source,
-        page: details.page,
+        sourceRef: herkunft(details, l.sourceRef, l.page).quelle,
+        page: herkunft(details, l.sourceRef, l.page).seite,
       };
     });
   } else {

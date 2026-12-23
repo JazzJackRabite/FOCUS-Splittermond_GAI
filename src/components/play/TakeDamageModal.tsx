@@ -255,20 +255,22 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
             <label className="block text-xs font-bold text-gold uppercase tracking-wider">
               1. Eingehender Schaden (Brutto)
             </label>
-            <div className="flex items-center gap-2">
+            {/* Handy: Zahl mit −/+ in der ersten Zeile, Sprünge darunter */}
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <span className="order-3 basis-full h-0 sm:hidden" aria-hidden="true" />
               <Knopf
                 onClick={() => setRawDamage((d) => Math.max(0, d - 5))}
-                className="text-xs"
+                className="text-xs max-sm:order-4 max-sm:flex-1"
               >
                 -5
               </Knopf>
-              <Knopf nurSymbol aria-label="Schaden verringern"
+              <Knopf nurSymbol aria-label="Schaden verringern" className="max-sm:order-1"
                 onClick={() => setRawDamage((d) => Math.max(0, d - 1))}
               >
                 <Minus size={14} />
               </Knopf>
 
-              <div className="flex-1 text-center">
+              <div className="flex-1 min-w-[72px] text-center max-sm:order-1">
                 <input
                   type="number"
                   min={0}
@@ -280,20 +282,20 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
                 />
               </div>
 
-              <Knopf nurSymbol aria-label="Schaden erhöhen"
+              <Knopf nurSymbol aria-label="Schaden erhöhen" className="max-sm:order-2"
                 onClick={() => setRawDamage((d) => d + 1)}
               >
                 <Plus size={14} />
               </Knopf>
               <Knopf
                 onClick={() => setRawDamage((d) => d + 5)}
-                className="text-xs"
+                className="text-xs max-sm:order-4 max-sm:flex-1"
               >
                 +5
               </Knopf>
               <Knopf
                 onClick={() => setRawDamage((d) => d + 10)}
-                className="text-xs"
+                className="text-xs max-sm:order-4 max-sm:flex-1"
               >
                 +10
               </Knopf>
@@ -310,7 +312,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
               <Wahlknopf gewaehlt={damageKind === 'consumed'} ton="gefahr" onClick={() => setDamageKind('consumed')}>
                 <div className="flex items-center justify-between mb-0.5">
                   <span className="font-bold text-xs">Echter Schaden</span>
-                  <span className="text-schaden font-bold tabular-nums text-xs">■</span>
+                  <span className="max-sm:hidden text-schrift font-bold tabular-nums text-xs">■</span>
                 </div>
                 <div className="text-[11px] text-leise leading-tight">Wunden, Stürze, Waffen</div>
               </Wahlknopf>
@@ -319,7 +321,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
               <Wahlknopf gewaehlt={damageKind === 'exhausted'} onClick={() => setDamageKind('exhausted')}>
                 <div className="flex items-center justify-between mb-0.5">
                   <span className="font-bold text-xs">Betäubung</span>
-                  <span className="text-gold font-bold tabular-nums text-xs">/</span>
+                  <span className="max-sm:hidden text-gold font-bold tabular-nums text-xs">/</span>
                 </div>
                 <div className="text-[11px] text-leise leading-tight">Stumpfe Hiebe, Schock</div>
               </Wahlknopf>
@@ -328,7 +330,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
               <Wahlknopf gewaehlt={damageKind === 'channeled'} onClick={() => setDamageKind('channeled')}>
                 <div className="flex items-center justify-between mb-0.5">
                   <span className="font-bold text-xs">Kanalisiert</span>
-                  <span className="text-kanalisiert font-bold tabular-nums text-xs">X</span>
+                  <span className="max-sm:hidden text-schrift font-bold tabular-nums text-xs">X</span>
                 </div>
                 <div className="text-[11px] text-leise leading-tight">Magische Bindung</div>
               </Wahlknopf>
@@ -472,14 +474,14 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
 
           {/* 5. Temporäre Lebenspunkte */}
           {activeTempHP > 0 && (
-            <div className="bg-temporaer-grund border border-temporaer rounded-knopf p-2.5 text-xs text-temporaer flex items-center justify-between">
+            <div className="bg-temporaer-grund border border-temporaer rounded-knopf p-2.5 text-xs text-schrift flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Heart size={14} className="text-temporaer" />
                 <span>
                   Temporäre LP aktiv: <strong>{activeTempHP} Temp LP</strong>
                 </span>
               </div>
-              <span className="text-[11px] text-temporaer">
+              <span className="text-[11px] text-schrift">
                 {absorbedByTemp > 0 ? `${absorbedByTemp} absorbieren den Schaden` : 'Kein Schaden erreicht Temp LP'}
               </span>
             </div>
@@ -560,7 +562,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
               <div className="flex items-center gap-1.5 font-bold">
                 <span className="text-schrift">{woundPreview.curName}</span>
                 <span className="text-leise">→</span>
-                <span className={woundPreview.isWoundIncreased ? 'text-schaden' : 'text-schrift'}>
+                <span className={woundPreview.isWoundIncreased ? 'text-schrift' : 'text-schrift'}>
                   {woundPreview.nextName}
                 </span>
               </div>
@@ -570,7 +572,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
               <span className="text-leise">Wundabzug auf alle Proben:</span>
               <span
                 className={`tabular-nums font-bold ${
-                  woundPreview.nextPenalty < 0 ? 'text-schaden' : 'text-schrift'
+                  woundPreview.nextPenalty < 0 ? 'text-schrift' : 'text-schrift'
                 }`}
               >
                 {woundPreview.nextPenalty}

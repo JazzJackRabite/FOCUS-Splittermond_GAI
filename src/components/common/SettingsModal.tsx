@@ -1,6 +1,6 @@
-import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Reiter } from '../../fundament';
+import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Reiter, useEscape } from '../../fundament';
 import { setzeHausregeln, useHausregeln } from '../../fundament/hausregeln';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   X,
   Settings,
@@ -24,13 +24,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [activeTab, setActiveTab] = useState<SettingsTab>('general');
   const hausregeln = useHausregeln();
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  useEscape(onClose);
 
   return (
     <Dialoghintergrund
@@ -48,19 +42,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {/* Tab Navigation */}
         <div role="tablist" className="flex border-b border-rahmen mb-4 gap-1 shrink-0 overflow-x-auto custom-scrollbar">
           <Reiter gewaehlt={activeTab === 'general'} className="shrink-0 whitespace-nowrap px-3 sm:px-4 text-xs sm:text-sm" onClick={() => setActiveTab('general')}>
-            <Sliders size={16} />
+            <Sliders size={16} className="max-sm:hidden" />
             <span>Allgemein</span>
           </Reiter>
 
           <Reiter gewaehlt={activeTab === 'regelpakete'} className="shrink-0 whitespace-nowrap px-3 sm:px-4 text-xs sm:text-sm" onClick={() => setActiveTab('regelpakete')}>
-            <BookOpen size={16} />
+            <BookOpen size={16} className="max-sm:hidden" />
             <span>Regelpakete</span>
           </Reiter>
 
           
 
           <Reiter gewaehlt={activeTab === 'info'} className="shrink-0 whitespace-nowrap px-3 sm:px-4 text-xs sm:text-sm" onClick={() => setActiveTab('info')}>
-            <Info size={16} />
+            <Info size={16} className="max-sm:hidden" />
             <span>Info</span>
           </Reiter>
         </div>

@@ -1,4 +1,5 @@
 /** Assistent: Golem nach dem Baukasten aus „Die Magie“ (S. 197–207), Schritt für Schritt wie im Buch */
+import { anzahl } from '../../../utils/worte';
 import React, { useMemo, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import {
@@ -141,7 +142,7 @@ const Applikationen: React.FC<SchrittProps> = (p) => {
     <div className="space-y-5">
       <Stand {...p} />
       <BausteinGruppe k={p.k} art="Applikation" b={p.b} aendern={p.aendern}
-        info={<>Gewählt {g.gewaehlt.Applikation.length}, frei {g.applikationenFrei}{g.applikationenExtra ? `; zusätzlich ${g.applikationenExtra}, dafür ${g.schwachpunkteNoetig} Schwachpunkt(e) und eine schwerere Konstruktion` : ''}.</>} />
+        info={<>Gewählt {g.gewaehlt.Applikation.length}, frei {g.applikationenFrei}{g.applikationenExtra ? `; zusätzlich ${g.applikationenExtra}, dafür ${anzahl(g.schwachpunkteNoetig, 'Schwachpunkt', 'Schwachpunkte')} und eine schwerere Konstruktion` : ''}.</>} />
       <BausteinGruppe k={p.k} art="Schwachpunkt" b={p.b} aendern={p.aendern} info={<>Nötig: {g.schwachpunkteNoetig} zusätzlich zum Material.</>} />
     </div>
   );

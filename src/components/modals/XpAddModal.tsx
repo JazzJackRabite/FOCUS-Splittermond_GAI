@@ -93,7 +93,7 @@ export const XpAddModal: React.FC<XpAddModalProps> = ({ onClose, onAdd }) => {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-rahmen">
+          <div className="flex flex-wrap justify-end gap-2 sm:gap-2.5 px-4 sm:px-5 py-3 border-t border-rahmen">
             <Knopf
               onClick={onClose}
               className="text-sm"

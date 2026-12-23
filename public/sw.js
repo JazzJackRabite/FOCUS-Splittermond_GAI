@@ -5,8 +5,7 @@
  * Regelpakete und Grimoires laufen NICHT hierüber: Das Grundregelwerk speichert der Editor selbst in IndexedDB
  * (regelwerk/paketSpeicher.ts) und meldet dann „Grundregelwerk ohne Netz“; Grimoires liegen ohnehin nur im Browser.
  */
-const SPEICHER = 'fokus-app-v1';
-const SCHRIFTEN = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
+const SPEICHER = 'fokus-app-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
@@ -16,11 +15,10 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
-/** gehört die Adresse in den Zwischenspeicher? (eigene Dateien außer Regelpaketen, dazu die Schriften) */
+/** gehört die Adresse in den Zwischenspeicher? (nur eigene Dateien außer Regelpaketen) */
 function speichern(adresse) {
   const url = new URL(adresse);
-  if (url.origin === self.location.origin) return !url.pathname.includes('/regelpakete/');
-  return SCHRIFTEN.includes(url.origin);
+  return url.origin === self.location.origin && !url.pathname.includes('/regelpakete/');
 }
 
 // Beim ersten Besuch lädt die Seite ihre Dateien, bevor der Service Worker sie übernimmt; sie schickt die Liste nach.

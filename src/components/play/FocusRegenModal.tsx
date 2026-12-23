@@ -118,7 +118,7 @@ export const FocusRegenModal: React.FC<FocusRegenModalProps> = ({
           {/* Aktueller Fokus */}
           <div className="bg-seite border border-rahmen rounded-knopf p-2.5 sm:p-3 text-xs flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold text-schrift">
-              Verfügbar: <strong className="tabular-nums text-unverletzt">{focusAvailable}</strong> / <span className="tabular-nums">{maxFO}</span>
+              Verfügbar: <strong className="tabular-nums text-schrift">{focusAvailable}</strong> / <span className="tabular-nums">{maxFO}</span>
             </span>
             <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
               <span className="px-2 py-0.5 rounded-knopf bg-erschoepft-grund border border-erschoepft text-schrift">Erschöpft: <strong>{focus.exhausted}</strong></span>
@@ -129,19 +129,19 @@ export const FocusRegenModal: React.FC<FocusRegenModalProps> = ({
 
           {/* 1. Art der Erholung */}
           <div className="bg-seite border border-rahmen rounded-knopf p-3 sm:p-3.5 space-y-2">
-            <label className="block text-xs font-bold text-unverletzt uppercase tracking-wider">1. Art der Erholung</label>
+            <label className="block text-xs font-bold text-schrift uppercase tracking-wider">1. Art der Erholung</label>
             <div className="grid grid-cols-2 gap-1.5">
               <Wahlknopf gewaehlt={methode === 'verschnaufpause'} ton="erholung" onClick={() => setMethode('verschnaufpause')}>
                 <div className="font-bold text-xs flex items-center justify-between">
                   <span>Verschnaufpause</span>
-                  <Coffee size={12} className="text-unverletzt" />
+                  <Coffee size={12} className="max-sm:hidden shrink-0 text-unverletzt" />
                 </div>
                 <div className="text-[11px] text-leise leading-tight">{regeln.verschnaufMinuten || 30} Min.: alles Erschöpfte</div>
               </Wahlknopf>
               <Wahlknopf gewaehlt={methode === 'ruhephase'} ton="erholung" onClick={() => setMethode('ruhephase')}>
                 <div className="font-bold text-xs flex items-center justify-between">
                   <span>Ruhephase</span>
-                  <Moon size={12} className="text-unverletzt" />
+                  <Moon size={12} className="max-sm:hidden shrink-0 text-unverletzt" />
                 </div>
                 <div className="text-[11px] text-leise leading-tight">{regeln.ruheStunden || 6} Std.: Erschöpftes + {ruheFO} Verzehrtes</div>
               </Wahlknopf>
@@ -206,7 +206,7 @@ export const FocusRegenModal: React.FC<FocusRegenModalProps> = ({
           {/* 3. Freie Menge (Hausregel) */}
           {methode === 'frei' && (
             <div className="bg-seite border border-rahmen rounded-knopf p-3 sm:p-3.5 space-y-2">
-              <label className="block text-xs font-bold text-unverletzt uppercase tracking-wider">3. Punkte</label>
+              <label className="block text-xs font-bold text-schrift uppercase tracking-wider">3. Punkte</label>
               {([
                 ['Erschöpft', freiErschoepft, setFreiErschoepft, erschoepftVorher],
                 ['Verzehrt', freiVerzehrt, setFreiVerzehrt, focus.consumed],
@@ -229,7 +229,7 @@ export const FocusRegenModal: React.FC<FocusRegenModalProps> = ({
               <div className="flex items-center gap-1.5 font-bold tabular-nums" data-testid="fokus-regen-vorschau">
                 <span className="text-schrift">{focusAvailable}</span>
                 <span className="text-leise">→</span>
-                <span className="text-unverletzt">{verfuegbarNachher}</span>
+                <span className="text-schrift">{verfuegbarNachher}</span>
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1 border-t border-rahmen tabular-nums">

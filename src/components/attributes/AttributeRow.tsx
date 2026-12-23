@@ -1,3 +1,4 @@
+import { attributKuerzel } from '../../utils/worte';
 import React from 'react';
 import { Knopf } from '../../fundament';
 
@@ -22,7 +23,7 @@ export const AttributeRow: React.FC<AttributeRowProps> = ({
         {grwAttribute()[attrKey as keyof ReturnType<typeof grwAttribute>]}
       </span>
       <div className="flex items-center gap-1.5 text-xs text-leise">
-        <span className="uppercase font-semibold tracking-wider text-gold">{attrKey}</span>
+        <span className="uppercase font-semibold tracking-wider text-gold">{attributKuerzel(attrKey)}</span>
         {mode === 'xp' && total > startValue && (
           <span className="text-[11px] text-schrift bg-seite border border-rahmen px-1.5 rounded-knopf tabular-nums font-medium">
             Start {startValue}
@@ -34,7 +35,7 @@ export const AttributeRow: React.FC<AttributeRowProps> = ({
       <Knopf nurSymbol
         onClick={onDecrease}
         disabled={!canDecrease}
-        className="sm:w-7 sm:h-7 active:scale-95 disabled:pointer-events-none shrink-0 text-sm touch-manipulation"
+        className="sm:w-9 active:scale-95 disabled:pointer-events-none shrink-0 text-sm touch-manipulation"
         aria-label={`${grwAttribute()[attrKey as keyof ReturnType<typeof grwAttribute>]} verringern`}
         title="Verringern"
       >
@@ -51,7 +52,7 @@ export const AttributeRow: React.FC<AttributeRowProps> = ({
       <Knopf nurSymbol
         onClick={onIncrease}
         disabled={!canIncrease}
-        className="sm:w-7 sm:h-7 active:scale-95 disabled:pointer-events-none shrink-0 text-sm touch-manipulation"
+        className="sm:w-9 active:scale-95 disabled:pointer-events-none shrink-0 text-sm touch-manipulation"
         aria-label={`${grwAttribute()[attrKey as keyof ReturnType<typeof grwAttribute>]} erhöhen`}
         title={!canIncrease && sperrgrund ? sperrgrund : 'Erhöhen'}
       >

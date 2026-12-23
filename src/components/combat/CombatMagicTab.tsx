@@ -1,3 +1,4 @@
+import { gegenstandEntfernen } from '../../features/inventory/entfernen';
 import { mitZustaenden, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
 import { regelverstoss } from '../../fundament/hausregeln';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, EscapeSchliesst, Knopf, Wahlknopf } from '../../fundament';
@@ -83,21 +84,23 @@ const QuickSpellCard: React.FC<QuickSpellCardProps> = ({ spell, session }) => {
   return (
     <Knopf
       onClick={() => session.handleOpenCastSpell(spell)}
-      className="w-full justify-between text-sm group"
+      className="w-full flex-wrap justify-between gap-y-1 py-1.5 text-sm group"
       title={`${spell.name} (Grad ${spell.grade}) zaubern`}
     >
-      <span className="flex items-center gap-1.5 min-w-0">
+      <span className="flex items-center gap-1.5 min-w-0 flex-1 basis-[180px]">
         <Wand2 size={14} className="text-gold shrink-0" />
-        <span className="truncate group-hover:text-gold-hell">{spell.name}</span>
+        <span className="break-words min-w-0 group-hover:text-gold-hell">{spell.name}</span>
         <span className="text-[11px] text-leise shrink-0">(Grad {spell.grade})</span>
       </span>
-      <span className="shrink-0 flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+      <span className="shrink-0 ml-auto flex items-center gap-1.5">
         <ZauberTickMarke spell={spell} />
+        <span className="contents" onClick={(e) => e.stopPropagation()}>
         <SourceBadge
           source={info.source || 'GRW'}
           page={info.page}
           tooltipData={{ title: info.name, description: info.description, stats }}
         />
+        </span>
       </span>
     </Knopf>
   );
@@ -254,7 +257,7 @@ export const CombatMagicTab: React.FC = () => {
       hardness: w.hardness,
     };
     dispatch({ type: 'ADD_INVENTORY_ITEM', payload: newItem });
-    toast.success(`Waffe '${w.name}' hinzugefügt!`);
+    toast.success(`Waffe „${w.name}“ hinzugefügt!`);
     setShowAddWeaponModal(false);
   };
 
@@ -282,7 +285,7 @@ export const CombatMagicTab: React.FC = () => {
       attributes: customWeapon.attributes.trim() || undefined,
     };
     dispatch({ type: 'ADD_INVENTORY_ITEM', payload: newItem });
-    toast.success(`Eigene Waffe '${newItem.name}' hinzugefügt!`);
+    toast.success(`Eigene Waffe „${newItem.name}“ hinzugefügt!`);
     setShowAddWeaponModal(false);
   };
 
@@ -311,7 +314,7 @@ export const CombatMagicTab: React.FC = () => {
       attributes: a.attributes,
     };
     dispatch({ type: 'ADD_INVENTORY_ITEM', payload: newItem });
-    toast.success(`${a.type === 'shield' ? 'Schild' : 'Rüstung'} '${a.name}' angelegt!`);
+    toast.success(`${a.type === 'shield' ? 'Schild' : 'Rüstung'} „${a.name}“ angelegt!`);
     setShowAddArmorModal(false);
   };
 
@@ -339,7 +342,7 @@ export const CombatMagicTab: React.FC = () => {
       attributes: customArmor.attributes.trim() || undefined,
     };
     dispatch({ type: 'ADD_INVENTORY_ITEM', payload: newItem });
-    toast.success(`Eigene ${newItem.type === 'shield' ? 'Schild' : 'Rüstung'} '${newItem.name}' angelegt!`);
+    toast.success(`Eigene ${newItem.type === 'shield' ? 'Schild' : 'Rüstung'} „${newItem.name}“ angelegt!`);
     setShowAddArmorModal(false);
   };
 
@@ -400,14 +403,14 @@ export const CombatMagicTab: React.FC = () => {
                     <span className="text-base font-bold tabular-nums text-schrift mt-0.5 block">
                       {waffenlosAT}
                       {currentWoundPenalty !== 0 && (
-                        <span className="text-schaden text-xs font-normal"> ({currentWoundPenalty})</span>
+                        <span className="text-schrift text-xs font-normal" title="Wundabzug: kommt beim Wurf hinzu"> ({currentWoundPenalty})</span>
                       )}
                     </span>
                   </div>
                   <div className="bg-flaeche rounded-knopf border border-rahmen p-2 text-center">
                     <span className="text-[11px] uppercase font-bold text-leise block leading-tight">Schaden</span>
-                    <span className="text-base font-bold tabular-nums text-schaden mt-0.5 block">
-                      {waffenlosSchaden} <span className="text-xs text-leise font-normal">({waffenlos?.attributes ?? ''})</span>
+                    <span className="text-base font-bold tabular-nums text-schrift mt-0.5 block">
+                      {waffenlosSchaden}
                     </span>
                   </div>
                   <div className="bg-flaeche rounded-knopf border border-rahmen p-2 text-center">
@@ -417,6 +420,12 @@ export const CombatMagicTab: React.FC = () => {
                     </span>
                   </div>
                 </div>
+
+                {waffenlos?.attributes && (
+                  <div className="text-xs text-schrift bg-seite px-2.5 py-1 rounded-knopf border border-rahmen flex items-baseline gap-1.5">
+                    <span className="font-semibold">Merkmale:</span> <span className="italic">{waffenlos.attributes}</span>
+                  </div>
+                )}
 
                 <div className="text-xs text-leise"><TickZeile titel="Angriff" testid="ticks-waffenlos" kosten={angriffsTicks(Number(waffenlos?.wgs), true, tickKx, katalog, { skill: 'Handgemenge', merkmale: waffenlos?.attributes })} /></div>
 
@@ -470,10 +479,10 @@ export const CombatMagicTab: React.FC = () => {
                     }`}
                   >
                     {/* Header Row: Title, Badges & Secondary Controls */}
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex max-sm:flex-col items-stretch sm:items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                          <span className="font-bold text-base text-schrift truncate">{w.name}</span>
+                          <span className="font-bold text-base text-schrift break-words min-w-0">{w.name}</span>
                           {w.beschaedigung && (
                             <span className="text-[11px] bg-schaden-grund text-schrift font-bold px-1.5 py-0.5 rounded-knopf border border-schaden" data-testid="waffe-beschaedigt"
                               title="Beschädigt durch die Patzertabelle (GRW S. 172, 180)">
@@ -490,7 +499,7 @@ export const CombatMagicTab: React.FC = () => {
                             {skillName} (FW {getSkillValue(skillName)})
                           </span>
                           {w.equipped ? (
-                            <span className="text-[11px] bg-unverletzt-grund text-unverletzt font-bold px-1.5 py-0.5 rounded-knopf border border-unverletzt">
+                            <span className="text-[11px] bg-unverletzt-grund text-schrift font-bold px-1.5 py-0.5 rounded-knopf border border-unverletzt">
                               Ausgerüstet
                             </span>
                           ) : (
@@ -504,7 +513,7 @@ export const CombatMagicTab: React.FC = () => {
                             </span>
                           )}
                           {enchantments.hasEnchantment && (
-                            <span className="text-[11px] bg-erschoepft-grund text-erschoepft border border-erschoepft font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                            <span className="text-[11px] bg-erschoepft-grund text-schrift border border-erschoepft font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
                               <Sparkles size={11} className="text-erschoepft" />
                               <span>{enchantments.spells.map((s) => s.name).join(', ')}</span>
                             </span>
@@ -539,7 +548,7 @@ export const CombatMagicTab: React.FC = () => {
                       </div>
 
                       {/* Secondary Management Controls (Ziehen/Ablegen & Löschen) */}
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center justify-end gap-1.5 shrink-0">
                         <Wahlknopf gewaehlt={!!w.equipped} mittig onClick={() => {
                           // Zweihändige Waffe und Schild schließen sich aus (GRW S. 171)
                           if (!w.equipped && zweihaendig && inventory.some((i) => i.type === 'shield' && i.equipped)
@@ -552,11 +561,8 @@ export const CombatMagicTab: React.FC = () => {
                           {w.equipped ? 'Wegstecken' : 'Ziehen'}
                         </Wahlknopf>
                         <Knopf nurSymbol
-                          onClick={() => {
-                            dispatch({ type: 'REMOVE_INVENTORY_ITEM', payload: { id: w.id } });
-                            toast.success(`'${w.name}' entfernt`);
-                          }}
-                          title="Waffe löschen"
+                          onClick={() => gegenstandEntfernen(dispatch, w)}
+                          title="Waffe löschen" aria-label={`${w.name} löschen`}
                         >
                           <Trash2 size={15} />
                         </Knopf>
@@ -571,20 +577,20 @@ export const CombatMagicTab: React.FC = () => {
                           {effectiveAT}
                           {enchantments.atBonus > 0 && (
                             <span
-                              className="text-unverletzt text-xs font-bold tabular-nums ml-1"
+                              className="text-schrift text-xs font-bold tabular-nums ml-1"
                               title="Bonus durch Zauber"
                             >
                               (+{enchantments.atBonus})
                             </span>
                           )}
                           {currentWoundPenalty !== 0 && (
-                            <span className="text-schaden text-xs font-normal"> ({currentWoundPenalty})</span>
+                            <span className="text-schrift text-xs font-normal" title="Wundabzug: kommt beim Wurf hinzu"> ({currentWoundPenalty})</span>
                           )}
                         </span>
                       </div>
                       <div className="bg-flaeche rounded-knopf border border-rahmen p-2 text-center">
                         <span className="text-[11px] uppercase font-bold text-leise block leading-tight">Schaden</span>
-                        <span className="text-base font-bold tabular-nums text-schaden mt-0.5 block">
+                        <span className="text-base font-bold tabular-nums text-schrift mt-0.5 block">
                           {w.damage || '1W6'}
                           {enchantments.extraDamageText && (
                             <span className="text-erschoepft text-xs font-bold tabular-nums ml-1 block sm:inline">
@@ -599,7 +605,7 @@ export const CombatMagicTab: React.FC = () => {
                           {(Number(w.wgs) || 7) + mindestFehl + fhWgs} <span className="text-xs text-leise font-normal">Ticks</span>
                           {fhWgs > 0 && <span className="block text-[11px] text-leise font-normal" data-testid="falsche-hand-wgs">falsche Hand +{fhWgs}</span>}
                           {mindestFehl > 0 && (
-                            <span className="block text-[11px] text-schaden font-normal" data-testid="mindestattribute-fehl"
+                            <span className="block text-[11px] text-schrift font-normal" data-testid="mindestattribute-fehl"
                               title="Mindestattribute nicht erreicht: Fehlbetrag vom Angriff abgezogen und auf die WGS aufgeschlagen (GRW S. 186)">
                               Mindestattribute: −{mindestFehl} AT, +{mindestFehl} WGS
                             </span>
@@ -696,7 +702,7 @@ export const CombatMagicTab: React.FC = () => {
             {/* Defense Summary Strip - Responsive Grid that scales gracefully on all viewport sizes */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
               <div className="bg-erhoeht rounded-knopf border border-rahmen p-2.5 text-center flex flex-col justify-center min-w-0">
-                <span className="text-[11px] sm:text-[11px] uppercase font-bold text-leise block leading-tight text-center break-words" title="Rüstungsschutz (SR)">
+                <span className="text-[11px] font-bold text-leise block leading-tight text-center hyphens-auto" title="Rüstungsschutz (SR)">
                   Rüstung (SR)
                 </span>
                 <span className="text-lg sm:text-xl font-bold text-schrift tabular-nums mt-0.5">
@@ -704,7 +710,7 @@ export const CombatMagicTab: React.FC = () => {
                   {armorSR > 0 && <span className="text-xs text-erschoepft ml-1 font-semibold">({armorSR})</span>}
                   {activeSpellMods.srBonus > 0 && (
                     <span
-                      className="text-xs text-unverletzt ml-1 font-semibold"
+                      className="text-xs text-schrift ml-1 font-semibold"
                       title={`+${activeSpellMods.srBonus} SR durch Zauber (${activeSpellMods.breakdown.filter((b) => b.sr).map((b) => b.spellName).join(', ')})`}
                     >
                       +{activeSpellMods.srBonus} Zauber
@@ -714,16 +720,16 @@ export const CombatMagicTab: React.FC = () => {
               </div>
 
               <div className="bg-erhoeht rounded-knopf border border-rahmen p-2.5 text-center flex flex-col justify-center min-w-0">
-                <span className="text-[11px] sm:text-[11px] uppercase font-bold text-leise block leading-tight text-center break-words" title="Verteidigung (VTD)">
+                <span className="text-[11px] font-bold text-leise block leading-tight text-center hyphens-auto" title="Verteidigung (VTD)">
                   Verteidigung
                 </span>
                 <span className="text-lg sm:text-xl font-bold text-schrift tabular-nums mt-0.5">
                   {mitZustaenden('VTD', derived.VTD + activeSpellMods.vtdBonus, zw)}
-                  {zw.plus.VTD !== 0 && <span className="text-xs text-schaden ml-1 font-semibold" title={zustandsErklaerung('VTD', zw)}>{zw.plus.VTD} Zustand</span>}
-                  {gearVtdBonus > 0 && <span className="text-xs text-unverletzt ml-1 font-semibold">+{gearVtdBonus}</span>}
+                  {zw.plus.VTD !== 0 && <span className="text-xs text-schrift ml-1 font-semibold" title={zustandsErklaerung('VTD', zw)}>{zw.plus.VTD} Zustand</span>}
+                  {gearVtdBonus > 0 && <span className="text-xs text-schrift ml-1 font-semibold">+{gearVtdBonus}</span>}
                   {activeSpellMods.vtdBonus > 0 && (
                     <span
-                      className="text-xs text-unverletzt ml-1 font-semibold"
+                      className="text-xs text-schrift ml-1 font-semibold"
                       title={`+${activeSpellMods.vtdBonus} VTD durch Zauber (${activeSpellMods.breakdown.filter((b) => b.vtd).map((b) => b.spellName).join(', ')})`}
                     >
                       +{activeSpellMods.vtdBonus} Zauber
@@ -736,19 +742,19 @@ export const CombatMagicTab: React.FC = () => {
                 className="bg-erhoeht rounded-knopf border border-rahmen p-2.5 text-center flex flex-col justify-center min-w-0 cursor-help"
                 title={`Gesamt-Behinderung: ${calc.totalHandicap ?? calc.gearHandicap} (Rüstung: ${calc.armorHandicap ?? 0}, Schild: ${calc.shieldHandicap ?? 0}${calc.overweightHandicap ? `, Überlast: +${calc.overweightHandicap}` : ''})`}
               >
-                <span className="text-[11px] sm:text-[11px] uppercase font-bold text-leise block leading-tight text-center break-words">
+                <span className="text-[11px] font-bold text-leise block leading-tight text-center hyphens-auto">
                   Behinderung
                 </span>
                 <span className={`text-lg sm:text-xl font-bold tabular-nums mt-0.5 ${(calc.totalHandicap ?? calc.gearHandicap) > 0 ? 'text-schaden' : 'text-schrift'}`}>
                   {calc.totalHandicap ?? calc.gearHandicap}
                   {calc.overweightHandicap > 0 && (
-                    <span className="text-[11px] text-schaden ml-1 font-bold">(davon {calc.overweightHandicap} Überlast)</span>
+                    <span className="text-[11px] text-schrift ml-1 font-bold">(davon {calc.overweightHandicap} Überlast)</span>
                   )}
                 </span>
               </div>
 
               <div className="bg-erhoeht rounded-knopf border border-rahmen p-2.5 text-center flex flex-col justify-center min-w-0">
-                <span className="text-[11px] sm:text-[11px] uppercase font-bold text-leise block leading-tight text-center break-words" title="Tick-Zuschlag">
+                <span className="text-[11px] font-bold text-leise block leading-tight text-center hyphens-auto" title="Tick-Zuschlag">
                   Tick-Zuschlag
                 </span>
                 <span className="text-lg sm:text-xl font-bold text-schrift tabular-nums mt-0.5">
@@ -761,7 +767,7 @@ export const CombatMagicTab: React.FC = () => {
             <div className="space-y-3">
               {armorsAndShields.length === 0 ? (
                 <p className="text-xs text-leise italic p-3 text-center bg-erhoeht rounded-knopf border border-rahmen">
-                  Keine Rüstung oder Schild ausgerüstet. Klicke auf &quot;Rüstung / Schild&quot; um aus dem Katalog zu wählen.
+                  Keine Rüstung oder Schild ausgerüstet. Wähle über „Rüstung / Schild“ etwas aus dem Katalog.
                 </p>
               ) : (
                 armorsAndShields.map((a) => {
@@ -783,7 +789,7 @@ export const CombatMagicTab: React.FC = () => {
                               {a.type === 'shield' ? 'Schild' : 'Rüstung'}
                             </span>
                             {a.equipped ? (
-                              <span className="text-[11px] bg-unverletzt-grund text-unverletzt font-bold px-1.5 py-0.5 rounded-knopf border border-unverletzt">
+                              <span className="text-[11px] bg-unverletzt-grund text-schrift font-bold px-1.5 py-0.5 rounded-knopf border border-unverletzt">
                                 Angelegt
                               </span>
                             ) : (
@@ -818,7 +824,7 @@ export const CombatMagicTab: React.FC = () => {
                           )}
                           <span>
                             <strong className="text-schrift ">VTD:</strong>{' '}
-                            <span className="font-bold text-unverletzt">+{a.vtdBonus ?? 0}</span>
+                            <span className="font-bold text-schrift">+{a.vtdBonus ?? 0}</span>
                           </span>
                           <span>
                             <strong className="text-schrift ">Behinderung:</strong> {a.handicap ?? 0}
@@ -828,7 +834,7 @@ export const CombatMagicTab: React.FC = () => {
                           </span>
                           {a.minStrength !== undefined && a.minStrength > 0 && (
                             <span>
-                              <strong className="text-schrift ">Min-STA:</strong> {a.minStrength}
+                              <strong className="text-schrift ">Mindest-STÄ:</strong> {a.minStrength}
                             </span>
                           )}
                         </div>
@@ -861,11 +867,8 @@ export const CombatMagicTab: React.FC = () => {
                           {a.equipped ? 'Ablegen' : 'Anlegen'}
                         </Wahlknopf>
                         <Knopf nurSymbol
-                          onClick={() => {
-                            dispatch({ type: 'REMOVE_INVENTORY_ITEM', payload: { id: a.id } });
-                            toast.success(`'${a.name}' entfernt`);
-                          }}
-                          title="Löschen"
+                          onClick={() => gegenstandEntfernen(dispatch, a)}
+                          title="Löschen" aria-label={`${a.name} löschen`}
                         >
                           <Trash2 size={15} />
                         </Knopf>
@@ -912,7 +915,7 @@ export const CombatMagicTab: React.FC = () => {
                               key={m.id}
                               className="text-xs text-schrift flex items-center justify-between gap-1 py-0.5 border-b border-gold last:border-0"
                             >
-                              <span className="truncate" title={m.name}>
+                              <span className="break-words min-w-0" title={m.name}>
                                 · {m.name}
                                 {m.tier > 1 && !/\(S\d\)/.test(m.name) ? ` (T${m.tier})` : ''}
                               </span>
@@ -1030,7 +1033,7 @@ export const CombatMagicTab: React.FC = () => {
                               key={m.id}
                               className="text-xs text-schrift flex items-center justify-between gap-1 py-0.5 border-b border-gold last:border-0"
                             >
-                              <span className="truncate" title={m.name}>
+                              <span className="break-words min-w-0" title={m.name}>
                                 · {m.name}
                                 {m.tier > 1 && !/\(S\d\)/.test(m.name) ? ` (T${m.tier})` : ''}
                               </span>
@@ -1060,22 +1063,24 @@ export const CombatMagicTab: React.FC = () => {
                             <li key={`${s.name}-${s.grade}`}>
                               <Knopf
                                 onClick={() => session.handleOpenCastSpell(s)}
-                                className="w-full flex items-center justify-between text-xs bg-erhoeht hover:bg-rahmen active:bg-erhoeht border border-rahmen hover:border-gold rounded-knopf px-2.5 py-1.5 transition-all cursor-pointer group gap-2 text-left"
+                                className="w-full flex flex-wrap items-center justify-between text-xs bg-erhoeht hover:bg-rahmen active:bg-erhoeht border border-rahmen hover:border-gold rounded-knopf px-2.5 py-1.5 transition-all cursor-pointer group gap-x-2 gap-y-1 text-left"
                                 title="Zauber wirken"
                               >
-                                <div className="text-schrift group-hover:text-gold-hell font-bold truncate flex items-center gap-1.5 min-w-0 flex-1">
+                                <div className="text-schrift group-hover:text-gold-hell font-bold flex items-center gap-1.5 min-w-0 flex-1 basis-[150px]">
                                   <Sparkles size={11} className="text-magie shrink-0" />
-                                  <span className="truncate">
+                                  <span className="break-words min-w-0">
                                     {s.name} <span className="text-leise font-medium text-[11px]">(G{s.grade})</span>
                                   </span>
                                 </div>
-                                <div className="shrink-0 ml-auto flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                                <div className="shrink-0 ml-auto flex items-center gap-1.5">
                                   <ZauberTickMarke spell={s} />
+                                  <span className="contents" onClick={(e) => e.stopPropagation()}>
                                   <SourceBadge
                                     source={info.source || 'GRW'}
                                     page={info.page}
                                     tooltipData={{ title: info.name, description: info.description, stats }}
                                   />
+                                  </span>
                                 </div>
                               </Knopf>
                             </li>
@@ -1099,9 +1104,9 @@ export const CombatMagicTab: React.FC = () => {
             <Dialogkopf symbol={<Swords size={20} />} titel="Waffe auswählen oder erstellen" onSchliessen={() => setShowAddWeaponModal(false)} />
 
             {/* Search & Filter */}
-            <div className="flex gap-2">
+            <div className="flex max-sm:flex-col gap-2">
               <div className="relative flex-1">
-                <Search size={16} className="absolute left-2.5 top-2.5 text-leise" />
+                <Search size={16} className="absolute left-2.5 inset-y-0 my-auto text-leise" />
                 <input
                   type="text"
                   placeholder="Splittermond-Waffen suchen..."
@@ -1148,7 +1153,7 @@ export const CombatMagicTab: React.FC = () => {
                       />
                     </div>
                     <div className="text-[11px] text-leise mt-1 flex gap-3 tabular-nums">
-                      <span>Schaden: <strong className="text-schaden">{w.damage}</strong></span>
+                      <span>Schaden: <strong className="text-schrift">{w.damage}</strong></span>
                       <span>WGS: {w.wgs}</span>
                       {w.range && <span>Reichweite: {w.range}</span>}
                       <span>Preis: {w.price}</span>
@@ -1254,9 +1259,9 @@ export const CombatMagicTab: React.FC = () => {
             <Dialogkopf symbol={<Shield size={20} />} titel="Rüstung oder Schild auswählen" onSchliessen={() => setShowAddArmorModal(false)} />
 
             {/* Filter buttons */}
-            <div className="flex gap-2">
+            <div className="flex max-sm:flex-col gap-2">
               <div className="relative flex-1">
-                <Search size={16} className="absolute left-2.5 top-2.5 text-leise" />
+                <Search size={16} className="absolute left-2.5 inset-y-0 my-auto text-leise" />
                 <input
                   type="text"
                   placeholder="Rüstung oder Schild suchen..."
@@ -1306,7 +1311,7 @@ export const CombatMagicTab: React.FC = () => {
                       </div>
                       <div className="text-[11px] text-leise mt-1 flex gap-3 tabular-nums flex-wrap">
                         {isArmor && <span>SR: <strong className="text-erschoepft">{armorItem.sr}</strong></span>}
-                        <span>VTD: <strong className="text-unverletzt">+{a.vtdBonus}</strong></span>
+                        <span>VTD: <strong className="text-schrift">+{a.vtdBonus}</strong></span>
                         <span>Behinderung: {a.handicap}</span>
                         <span>Tick: +{a.tickModifier}</span>
                         <span>Preis: {a.price}</span>

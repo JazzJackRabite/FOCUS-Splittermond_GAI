@@ -4,6 +4,7 @@
  * Regelelementen (freie Applikationen, Instruktionen, Konstruktion, Preis, Ressource Golem), `baustein_werte` an
  * Schwachpunkten, deren Zahlen nur im Fließtext stehen; die Stufe kommt aus Korpus und Zuschlägen der Bausteine.
  */
+import { anzahl as inWorten } from '../utils/worte';
 import type { Verstoss } from '../fundament/hausregeln';
 import type { Katalog } from './katalog';
 import { ABGELEITET_ID } from './abgeleitet';
@@ -227,7 +228,7 @@ export function golemWerte(k: Katalog, b: Begleiter): GolemWerte {
   const applikationenExtra = Math.max(0, gewaehlt.Applikation.length - applikationenFrei);
   const schwachpunkteNoetig = applikationenExtra * (GR?.konstruktion.schwachpunkte_je_applikation ?? 0);
   if (gewaehlt.Schwachpunkt.length < schwachpunkteNoetig)
-    verstoss(`Für ${applikationenExtra} zusätzliche Applikation${applikationenExtra > 1 ? 'en' : ''} fehlen ${schwachpunkteNoetig - gewaehlt.Schwachpunkt.length} Schwachpunkt(e)`, 'schwachpunkte', schwachpunkteNoetig - gewaehlt.Schwachpunkt.length);
+    verstoss(`Für ${applikationenExtra} zusätzliche Applikation${applikationenExtra > 1 ? 'en' : ''} fehlen ${inWorten(schwachpunkteNoetig - gewaehlt.Schwachpunkt.length, 'Schwachpunkt', 'Schwachpunkte')}`, 'schwachpunkte', schwachpunkteNoetig - gewaehlt.Schwachpunkt.length);
   const instruktionenErlaubt = (GR?.instruktionen_weitere ?? 0) + gewaehlt.Applikation.filter(e => e.id === GR?.instruktion_applikation).length;
   const instr = gewaehlt.Instruktion.filter(e => !(GR?.instruktionen_immer ?? []).includes(e.id));
   if (instr.length > instruktionenErlaubt) verstoss(`Mehr Instruktionen (${instr.length}) als implementierbar (${instruktionenErlaubt}); weitere über die Applikation ${GR?.instruktion_applikation ? (k.get(GR.instruktion_applikation)?.name ?? '') : ''}`, 'instruktionen', instr.length - instruktionenErlaubt);
@@ -235,7 +236,7 @@ export function golemWerte(k: Katalog, b: Begleiter): GolemWerte {
   if (verfuegungenAktiv !== null && gewaehlt['Verfügung'].length > verfuegungenAktiv) verstoss(`Höchstens ${verfuegungenAktiv} aktive Verfügungen (Ressource Golem)`, 'verfuegungen', gewaehlt['Verfügung'].length - verfuegungenAktiv);
   const sonderausstattungPlaetze = GR?.sonderausstattung_je_stufen ? Math.floor(stufe / GR.sonderausstattung_je_stufen) : 0;
   const sa = (b.sonderausstattung ?? []).slice(0, sonderausstattungPlaetze).filter(Boolean);
-  if ((b.sonderausstattung ?? []).filter(Boolean).length > sonderausstattungPlaetze) verstoss(`Höchstens ${sonderausstattungPlaetze} Sonderausstattung(en)`, 'sonderausstattung', (b.sonderausstattung ?? []).filter(Boolean).length - sonderausstattungPlaetze);
+  if ((b.sonderausstattung ?? []).filter(Boolean).length > sonderausstattungPlaetze) verstoss(`Höchstens ${inWorten(sonderausstattungPlaetze, 'Sonderausstattung', 'Sonderausstattungen')}`, 'sonderausstattung', (b.sonderausstattung ?? []).filter(Boolean).length - sonderausstattungPlaetze);
 
   // Werte
   let werte: Werteblock | null = null;

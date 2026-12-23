@@ -123,7 +123,7 @@ describe('Tab „Begleiter“ (nur GRW)', () => {
     abschliessen();
     expect(within(screen.getByTestId('begleiter-blatt')).getByText('ohne Ressource')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Wolf entfernen'));
-    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Entfernen' }));
     expect(screen.queryByRole('tab', { name: /^Wolf/ })).toBeNull();
     expect(within(blattWaehlen(/^Blitz \(Pferd\)/)).getByText('Kreatur 3')).toBeTruthy();
     expect(screen.getByRole('tab', { name: /^Blitz \(Pferd\)\s*LP \d+\/\d+/ })).toBeTruthy(); // Kurzstand in der Leiste

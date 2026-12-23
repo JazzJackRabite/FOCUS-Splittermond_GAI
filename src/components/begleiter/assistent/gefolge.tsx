@@ -48,7 +48,10 @@ const Grundlage: React.FC<SchrittProps> = (p) => {
         </Auswahl>
         <Auswahl beschriftung="Kultur" value={b.id} onChange={e => { const c = k.get(e.target.value); aendern({ id: c?.id ?? '', name: c?.name ?? '', kulturWahl: undefined }); }}>
           <option value="">Kultur wählen …</option>
-          {ku.map(c => <option key={c.id} value={c.id}>{c.name}{c.quelle.paket !== 'grw' ? ` (${k.pakete[c.quelle.paket]?.kuerzel ?? c.quelle.paket})` : ''}</option>)}
+          {ku.map(c => {
+            const buch = c.quelle.paket !== 'grw' ? k.pakete[c.quelle.paket]?.kuerzel ?? c.quelle.paket : '';
+            return <option key={c.id} value={c.id}>{c.name}{buch && buch !== c.name ? ` (${buch})` : ''}</option>;
+          })}
         </Auswahl>
       </div>
       {b.rasse && <Erklaerung>{rasseText(k, b.rasse)}; sonst alle Attribute 2 (GRW S. 77).</Erklaerung>}

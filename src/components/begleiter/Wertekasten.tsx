@@ -46,7 +46,7 @@ export const ZWert: React.FC<{ name: string; text: string | number | undefined; 
   if (!r.geaendert) return <>{text ?? '–'}</>;
   return (
     <span title={[`Grundwert ${r.basis}`, zustandsErklaerung(name as Wertname, zw)].join('\n')} data-testid={testid}>
-      {r.text}<span className="text-[11px] text-schaden font-bold ml-1 tabular-nums" aria-label={`Grundwert ${r.basis}`}>({r.basis})</span>
+      {r.text}<span className="text-[11px] text-schrift font-bold ml-1 tabular-nums" aria-label={`Grundwert ${r.basis}`}>({r.basis})</span>
     </span>
   );
 };

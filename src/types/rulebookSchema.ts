@@ -18,6 +18,10 @@ export interface RulebookSpell {
   source?: string; // e.g. "GRW", "MSK", "Eigen"
   page?: number;
   tags?: string[];
+  /** Schwierigkeit: Text, Art (fester Wert oder Widerstand des Ziels) und Wert */
+  difficulty?: string;
+  difficultyType?: 'fest' | 'VTD' | 'GW' | 'KW';
+  difficultyValue?: number;
 }
 
 export interface RulebookMastery {

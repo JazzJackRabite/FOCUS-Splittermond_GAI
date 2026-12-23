@@ -117,7 +117,7 @@ export const ChanneledSpellsTracker: React.FC<ChanneledSpellsTrackerProps> = ({
                         </span>
                       )}
                       {spell.targetItemName && (
-                        <span className="text-[11px] font-bold text-erschoepft bg-erschoepft-grund border border-erschoepft px-1.5 py-0.5 rounded-knopf flex items-center gap-1">
+                        <span className="text-[11px] font-bold text-schrift bg-erschoepft-grund border border-erschoepft px-1.5 py-0.5 rounded-knopf flex items-center gap-1">
                           <Tag size={10} className="text-erschoepft" />
                           <span>Ziel: {spell.targetItemName}</span>
                         </span>

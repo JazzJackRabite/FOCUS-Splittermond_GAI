@@ -81,7 +81,7 @@ export const HeilkundeProbe: React.FC<{
 
   return (
     <div className="bg-seite border border-rahmen rounded-knopf p-3 space-y-2 text-sm" data-testid="heilkunde-probe">
-      <div className="text-xs font-bold text-unverletzt uppercase tracking-wider">2. Heilkunde-Probe ({r.quelle})</div>
+      <div className="text-xs font-bold text-schrift uppercase tracking-wider">2. Heilkunde-Probe ({r.quelle})</div>
       <div className="flex flex-wrap gap-1">
         <Wahlknopf gewaehlt={ziel === 'schaden'} ton="erholung" className="text-xs" data-testid="heilkunde-ziel-schaden" onClick={() => { setZiel('schaden'); setProbe(null); }}>
           Schaden versorgen

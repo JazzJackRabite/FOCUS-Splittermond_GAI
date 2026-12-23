@@ -1,3 +1,4 @@
+import { anzahl } from '../../utils/worte';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, useEscape } from '../../fundament';
 import { useHausregeln } from '../../fundament/hausregeln';
 import React, { useContext, useEffect, useId, useMemo, useState } from 'react';
@@ -8,6 +9,7 @@ import {
   getResourceDescription,
 } from '../../utils/gameResourceManager';
 import type { ItemEntry, AppMode } from '../../types';
+import { calculateItemCost } from '../../utils/costCalculations';
 import { getInitialSelection } from '../../utils/modalHelpers';
 import { grwRessourcenTexte, grwSchwaechenSeiten, grwSchwaechenTexte } from '../../regelwerk/grwListen';
 import { listenSperre, type ListenDaten } from '../../regelwerk/listenAuswahl';
@@ -203,14 +205,15 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
     }
   }, [isLanguage, mode, existingItems, hasFreeMotherTongue]);
 
-  const xpMultiplier = isStrength || isResource ? 7 : 5;
+  // Kosten je Punkt aus dem Paket (Kernregel „Erfahrungspunkte einsetzen“, GRW S. 87)
+  const epJePunkt = calculateItemCost(isLanguage ? 'language' : isResource ? 'resource' : 'strength', 1);
 
   let currentCost = 0;
   if (mode === 'creation') {
     currentCost = isMotherTongue ? 0 : level * pointCost;
   } else {
-    if (isLanguage) currentCost = 5;
-    else currentCost = isResource && belohnung ? 0 : level * pointCost * xpMultiplier;
+    if (isLanguage) currentCost = epJePunkt;
+    else currentCost = isResource && belohnung ? 0 : level * pointCost * epJePunkt;
   }
 
   const isAffordable =
@@ -323,7 +326,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
 
                 return (
                   <option key={name} value={name} disabled={disabled}>
-                    {isStrength ? `${name} (${(i as StrengthData).cost ?? 1} Pkt)${extraText}` : `${name}${extraText}`}
+                    {isStrength ? `${name} (${anzahl((i as StrengthData).cost ?? 1, 'Punkt', 'Punkte')})${extraText}` : `${name}${extraText}`}
                   </option>
                 );
               })}
@@ -407,7 +410,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
               ) : (
                 <span>Erhöht die vorhandene Ressource {selectedName} (jetzt Stufe {existingItems[vorhandeneIdx[0].i]?.level}).</span>
               )}
-              {zielVoll && <span className="block text-schaden font-bold mt-1">Höchststufe {resMax} erreicht.</span>}
+              {zielVoll && <span className="block text-schrift font-bold mt-1">Höchststufe {resMax} erreicht.</span>}
             </div>
           )}
 
@@ -431,7 +434,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
               (currentItemData as StrengthData | ResourceData)?.desc ||
                 (type === 'weakness' && grwSchwaechenTexte()[selectedName])
             ) && (
-              <div className="text-[11px] text-leise mt-1">
+              <div className="text-xs text-leise mt-1 whitespace-pre-line">
                 {(isStrength ? 'Regel: ' : '') +
                   ((currentItemData as StrengthData | ResourceData)?.desc ||
                     grwSchwaechenTexte()[selectedName] ||
@@ -445,7 +448,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
               <div>
                 <label className="block text-xs uppercase text-leise mb-1">Stufe / Wert</label>
                 <div className="flex items-center space-x-3">
-                  <Knopf nurSymbol
+                  <Knopf nurSymbol aria-label="Stufe verringern" disabled={runter(level) === level}
                     onClick={() => setLevel(runter(level))}
                     className="shrink-0"
                   >
@@ -457,7 +460,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                     readOnly
                     className="w-12 text-center font-bold p-1 border-none bg-transparent text-schrift"
                   />
-                  <Knopf nurSymbol
+                  <Knopf nurSymbol aria-label="Stufe erhöhen" disabled={hoch(level) === level}
                     onClick={() => setLevel(hoch(level))}
                     className="shrink-0"
                   >
@@ -467,9 +470,9 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
               </div>
               <div className="text-right">
                 <div className="text-xs uppercase text-leise">Kosten</div>
-                <div className={`font-bold ${isAffordable ? 'text-gold' : 'text-schaden'}`}>
+                <div className={`font-bold ${isAffordable ? 'text-gold' : 'text-schrift'}`}>
                   {mode === 'creation'
-                    ? `${level * pointCost} Pkt`
+                    ? anzahl(level * pointCost, 'Punkt', 'Punkte')
                     : `${currentCost} EP`}
                 </div>
               </div>
@@ -483,15 +486,15 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
             </label>
           )}
           {isResource && mode === 'creation' && level < 0 && (
-            <div className="text-xs text-leise" data-testid="ressource-negativ">Negative Kernressource: gibt {-level} Punkt(e) für andere Ressourcen frei, nur mit Zustimmung der Spielleitung (GRW S. 24).</div>
+            <div className="text-xs text-leise" data-testid="ressource-negativ">Negative Kernressource: gibt {anzahl(-level, 'Punkt', 'Punkte')} für andere Ressourcen frei, nur mit Zustimmung der Spielleitung (GRW S. 24).</div>
           )}
           {isLanguage && !isMotherTongue && mode !== 'creation' && (
             <div className="text-right">
               <div className="text-xs uppercase text-leise font-semibold">Kosten</div>
               <div
-                className={`font-bold tabular-nums ${isAffordable ? 'text-gold' : 'text-schaden'}`}
+                className={`font-bold tabular-nums ${isAffordable ? 'text-gold' : 'text-schrift'}`}
               >
-                5 EP
+                {epJePunkt} EP
               </div>
             </div>
           )}
@@ -505,20 +508,20 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
           )}
 
           {!isAffordable && type !== 'weakness' && (
-            <div className="text-xs text-schaden font-bold text-center border border-magie bg-erhoeht p-1.5 rounded-knopf">
+            <div className="text-xs text-schrift font-bold text-center border border-magie bg-erhoeht p-1.5 rounded-knopf">
               Nicht genügend {mode === 'creation' ? 'Punkte' : 'EP'} verfügbar! (Rest:{' '}
               {budget})
             </div>
           )}
 
           {sperre?.grund && (
-            <div data-testid="auswahl-sperre" className="text-xs text-schaden font-bold text-center border border-magie bg-erhoeht p-2 rounded-knopf">
+            <div data-testid="auswahl-sperre" className="text-xs text-schrift font-bold text-center border border-magie bg-erhoeht p-2 rounded-knopf">
               {selectedName}: {sperre.grund}{hausregeln ? ' (Hausregeln erlauben es)' : ''}
             </div>
           )}
 
           {isLanguageLimitReached && (
-            <div className="text-xs text-schaden font-bold text-center border border-magie bg-erhoeht p-2 rounded-knopf">
+            <div className="text-xs text-schrift font-bold text-center border border-magie bg-erhoeht p-2 rounded-knopf">
               Bei der Erschaffung sind nur Basargnomisch und eine Muttersprache erlaubt.
             </div>
           )}

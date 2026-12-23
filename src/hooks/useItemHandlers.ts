@@ -1,3 +1,4 @@
+import { anzahl } from '../utils/worte';
 import { useCallback } from 'react';
 import { toast } from 'react-hot-toast';
 import { regelverstoss } from '../fundament/hausregeln';
@@ -46,7 +47,7 @@ export function useItemHandlers({ state, calc, dispatch }: ItemHandlersParams) {
         .find((d) => d.name === name) as ListenDaten | undefined;
       const sp = listenSperre(type as ListenArt, daten ?? null, name, mode, liste, mode === 'creation' ? 1 : (heldengradNr ?? 1));
       if (sp.grund && regelverstoss(`${name}: ${sp.grund}`)) return;
-      if (zielIndex === undefined && !sp.grund && type !== 'language' && level > sp.restStufen && regelverstoss(`${name}: höchstens ${sp.restStufen} Stufe(n) mehr möglich`)) return;
+      if (zielIndex === undefined && !sp.grund && type !== 'language' && level > sp.restStufen && regelverstoss(`${name}: höchstens ${anzahl(sp.restStufen, 'Stufe', 'Stufen')} mehr möglich`)) return;
       if (zielIndex !== undefined) {
         const hoechst = (daten as { maxStufe?: number } | undefined)?.maxStufe ?? 6;
         const jetzt = Number(resourcesList[zielIndex]?.level) || 0;

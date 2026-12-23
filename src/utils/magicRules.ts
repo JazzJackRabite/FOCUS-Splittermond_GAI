@@ -1,5 +1,5 @@
 import type { Spell as DbSpell } from '../types/regeldaten';
-import { getSpellDescription } from './gameResourceManager';
+import { getResolvedSpells, getSpellDescription } from './gameResourceManager';
 import type { Spell } from '../types';
 
 import type { Katalog } from '../regelwerk/katalog';
@@ -80,7 +80,7 @@ export function parseFocusCost(costInput?: string | number | null): ParsedFocusC
 }
 
 /**
- * Looks up full spell data in the grwZauber() by spell name and optional school.
+ * Sucht die Werte eines Zaubers nach Name und Schule: Grundregelwerk, dann geladene Grimoires.
  */
 export function lookupSpellInDb(spellName: string, school?: string): DbSpell | undefined {
   const trimmed = spellName.trim().toLowerCase();
@@ -90,8 +90,11 @@ export function lookupSpellInDb(spellName: string, school?: string): DbSpell | u
       (s) => s.name.toLowerCase() === trimmed && s.school.toLowerCase() === school.toLowerCase()
     );
   }
+  // Zauber aus hochgeladenen Grimoires: gleiche Schule vor dem bloßen Namen
+  const alle = found ? [] : getResolvedSpells();
+  if (!found && school) found = alle.find((s) => s.name.toLowerCase() === trimmed && s.school.toLowerCase() === school.toLowerCase());
   if (!found) {
-    found = grwZauber().find((s) => s.name.toLowerCase() === trimmed);
+    found = alle.find((s) => s.name.toLowerCase() === trimmed);
   }
   if (found) {
     const desc = getSpellDescription(found.name, found.school, found.description);

@@ -115,12 +115,14 @@ export const Tiergestalt: React.FC = () => {
   const bonusWahl = verstaerktBonus(zauber || undefined);
   const verstaerkt = verstaerktWahl ?? (!!aktiv && istVerstaerkt(aktiv));
   const g = wesen ? gestaltNach(wesen) : null;
+  // ohne gelernten Verwandlungszauber (etwa für die Gestalt durch einen Strukturgeber) eingeklappt
+  const kannSelbst = r.formen.some((f) => bekannt.has(f.name));
   return (
-    <div className="bg-flaeche rounded-karte border border-rahmen p-5 space-y-3" data-testid="tiergestalt">
-      <div className="flex justify-between items-center border-b border-gold pb-2">
+    <details className="bg-flaeche rounded-karte border border-rahmen p-5 space-y-3" data-testid="tiergestalt" open={kannSelbst || undefined}>
+      <summary className="flex justify-between items-center gap-3 cursor-pointer [&::-webkit-details-marker]:hidden">
         <h3 className="font-bold text-[17px] fantasy-font text-gold-hell">In Tiergestalt verwandeln</h3>
-        <span className="text-xs text-leise">GRW S. 218</span>
-      </div>
+        <span className="text-xs text-leise">{kannSelbst ? 'GRW S. 218' : 'nicht gelernt'} ▾</span>
+      </summary>
       <div className="flex flex-wrap gap-1">
         {r.formen.map((f) => (
           <Wahlknopf key={f.zauber} gewaehlt={zauber === f.zauber} className="text-xs" data-testid={`form-${f.zauber.split(':').pop()}`}
@@ -157,6 +159,6 @@ export const Tiergestalt: React.FC = () => {
         onClick={() => { if (!g) return; const l = gestaltLeben(g); dispatch({ type: 'PLAY_TIERGESTALT_BEGINN', payload: { gestalt: g.id, zauber, gesamtHeld, gesamtTier: l.lp * l.stufen.length, optional, verstaerkt } }); }}>
         Verwandeln
       </Knopf>
-    </div>
+    </details>
   );
 };

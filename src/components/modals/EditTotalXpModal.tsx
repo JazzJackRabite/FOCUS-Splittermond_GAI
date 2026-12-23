@@ -125,7 +125,7 @@ export const EditTotalXpModal: React.FC<EditTotalXpModalProps> = ({
               <span className="text-leise">Verfügbare EP nach Korrektur:</span>
               <span
                 className={`font-bold tabular-nums ${
-                  availableAfter < 0 ? 'text-schrift' : 'text-unverletzt'
+                  availableAfter < 0 ? 'text-schrift' : 'text-schrift'
                 }`}
               >
                 {availableAfter} EP

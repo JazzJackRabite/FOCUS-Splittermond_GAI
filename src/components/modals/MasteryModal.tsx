@@ -558,7 +558,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
                 <span
                   className={`font-bold tabular-nums px-2 py-0.5 rounded-knopf text-[11px] flex items-center gap-1 ${
                     currentValidation?.thresholdMet
-                      ? 'bg-unverletzt-grund text-unverletzt border border-unverletzt'
+                      ? 'bg-unverletzt-grund text-schrift border border-unverletzt'
                       : 'bg-erschoepft-grund text-gold-hell border border-erschoepft'
                   }`}
                 >
@@ -583,7 +583,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
                   <span className="text-leise shrink-0 font-medium">Voraussetzungen:</span>
                   <span
                     className={`font-semibold text-right flex items-center gap-1 ${
-                      currentValidation?.prerequisitesMet && !currentValidation.prerequisiteReason ? 'text-unverletzt' : 'text-gold'
+                      currentValidation?.prerequisitesMet && !currentValidation.prerequisiteReason ? 'text-schrift' : 'text-gold'
                     }`}
                     data-testid="voraussetzung-status"
                   >
@@ -696,7 +696,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
                 <span className="font-bold text-schrift">Als Start-Meisterschaft wählen (Schwelle 1)</span>
               </label>
               {canBeCreationBonus ? (
-                <div className="text-xs text-kanalisiert font-medium mt-1 ml-6">
+                <div className="text-xs text-schrift font-medium mt-1 ml-6">
                   Verfügbar ({creationBudget} übrig).
                 </div>
               ) : (

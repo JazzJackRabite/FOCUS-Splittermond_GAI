@@ -1,8 +1,10 @@
+import { anzahl } from '../../utils/worte';
 import React from 'react';
 import { Knopf } from '../../fundament';
 import { SourceBadge } from '../ui/SourceBadge';
 import { gratisStaerkeDerKultur } from '../../regelwerk/grwListen';
 import type { ItemEntry, AppMode } from '../../types';
+import { calculateItemCost } from '../../utils/costCalculations';
 import {
   getStrengthDetails,
   getWeaknessDetails,
@@ -16,7 +18,6 @@ interface ItemListProps {
   onDelete: (idx: number) => void;
   typeLabel: string;
   showCosts: boolean;
-  xpMultiplier?: number;
   mode?: AppMode;
 }
 
@@ -25,9 +26,10 @@ export const ItemList: React.FC<ItemListProps> = ({
   onDelete,
   typeLabel,
   showCosts,
-  xpMultiplier = 5,
   mode = 'creation',
 }) => {
+  // Kosten je Punkt aus dem Paket (Kernregel „Erfahrungspunkte einsetzen“, GRW S. 87)
+  const xpMultiplier = calculateItemCost(typeLabel.includes('Sprach') ? 'language' : typeLabel.includes('Ressourc') ? 'resource' : 'strength', 1);
   if (items.length === 0) {
     return (
       <div className="text-leise text-sm italic p-2">Keine {typeLabel} gewählt</div>
@@ -98,20 +100,20 @@ export const ItemList: React.FC<ItemListProps> = ({
               {showCosts && !istSchwaeche && (
                 <div className="text-[11px] text-leise mt-1">
                   {item.isRacial ? (
-                    <span className="text-unverletzt font-bold">Gratis: Rasse</span>
+                    <span className="text-schrift font-bold">Gratis: Rasse</span>
                   ) : kulturkunde && item.name.startsWith(`${kulturkunde} (`) ? (
-                    <span className="text-unverletzt font-bold">Gratis: Heimat</span>
+                    <span className="text-schrift font-bold">Gratis: Heimat</span>
                   ) : item.isFree || (typeLabel.includes('Sprach') && item.source === 'creation') ? (
-                    <span className="text-unverletzt font-bold">
+                    <span className="text-schrift font-bold">
                       Gratis{item.desc === 'Muttersprache' ? ': Muttersprache' : typeLabel.includes('Sprach') ? ' (Erschaffung)' : ''}
                     </span>
                   ) : item.source === 'creation' ? (
                     <span className="text-gold font-bold">
-                      {creationCost} Pkt (Erstellung)
+                      {anzahl(creationCost, 'Punkt', 'Punkte')} (Erschaffung)
                       {epStufen > 0 && <span className="text-leise font-normal"> · +{epStufen} Stufe{epStufen > 1 ? 'n' : ''} für {epStufen * itemPointCost * xpMultiplier} EP</span>}
                     </span>
                   ) : item.isFree ? (
-                    <span className="text-unverletzt font-bold">Gratis</span>
+                    <span className="text-schrift font-bold">Gratis</span>
                   ) : (
                     <span>
                       Kosten: {xpCost} EP

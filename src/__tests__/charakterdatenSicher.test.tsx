@@ -134,7 +134,7 @@ describe('Charakter löschen', () => {
   it('fragt nach und löscht erst nach der Bestätigung', () => {
     zeigen();
     expect(getProfilesList()).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Löschen' }));
     expect(getProfilesList().map((p) => p.name)).toEqual(['Alrik']);
   });
 

@@ -43,7 +43,7 @@ export interface Aktionen {
 }
 
 const zahl = (s: unknown) => { const n = Number.parseInt(String(s ?? '').replace(/[−–]/g, '-'), 10); return Number.isFinite(n) ? n : 0; };
-const zeit = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const zeit = () => new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 /** Charakter-Kontext ohne Wirkungen: so zeigen die Modale keine Boni des Abenteurers */
 const OhneCharakterBoni: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -336,17 +336,17 @@ export const BegleiterVitals: React.FC<{ spiel: ReturnType<typeof useBegleiterSp
             {(f.kanalisiert ?? 0) > 0 && <Marke ton="kanalisiert" klein>kanalisiert {f.kanalisiert}</Marke>}
             {(f.verzehrt ?? 0) > 0 && <Marke ton="schaden" klein>verzehrt {f.verzehrt}</Marke>}
           </div>
-          {/* Menge und die drei Arten in einer Zeile, auch auf dem Handy */}
-          <div className="grid grid-cols-[4.5rem_repeat(3,minmax(0,1fr))] gap-2 items-end">
-            <div className="min-w-0"><Eingabe beschriftung="Menge Fokus" beschriftungVerborgen type="number" min={1} value={foMenge} onChange={e => setFoMenge(Number(e.target.value) || 1)} /></div>
+          {/* Menge und die drei Arten in einer Zeile; auf dem Handy die Menge darüber */}
+          <div className="grid grid-cols-3 sm:grid-cols-[4.5rem_repeat(3,minmax(0,1fr))] gap-2 items-end">
+            <div className="min-w-0 col-span-3 sm:col-span-1"><Eingabe beschriftung="Menge Fokus" beschriftungVerborgen type="number" min={1} value={foMenge} onChange={e => setFoMenge(Number(e.target.value) || 1)} /></div>
             {([['erschoepft', 'erschöpfen', 'erschöpft'], ['kanalisiert', 'kanalisieren', 'kanalisiert'], ['verzehrt', 'verzehren', 'verzehrt']] as const).map(([feld, text, partizip]) => (
-              <Knopf key={feld} eng disabled={frei <= 0} className="min-w-0"
+              <Knopf key={feld} eng disabled={frei <= 0} className="min-w-0 max-sm:text-xs"
                 onClick={() => { const m = Math.min(frei, Math.max(1, foMenge)); aendern({ ...z, fokus: { ...f, [feld]: (f[feld] ?? 0) + m } }, `${m} Fokus ${partizip}`, 'focus', `−${m} FO`); }}>
                 {text}
               </Knopf>
             ))}
             {(f.kanalisiert ?? 0) > 0 && (
-              <Knopf className="col-span-4" onClick={() => aendern({ ...z, fokus: { ...f, kanalisiert: 0, erschoepft: (f.erschoepft ?? 0) + (f.kanalisiert ?? 0) } }, 'Kanalisierung beendet', 'focus', 'K → erschöpft')}>
+              <Knopf className="col-span-full" onClick={() => aendern({ ...z, fokus: { ...f, kanalisiert: 0, erschoepft: (f.erschoepft ?? 0) + (f.kanalisiert ?? 0) } }, 'Kanalisierung beendet', 'focus', 'K → erschöpft')}>
                 Kanalisierung beenden
               </Knopf>
             )}

@@ -3,6 +3,7 @@
  * Alle Regeln kommen aus den Paketen (regelwerk/relikte.ts); Verstöße sperren das Speichern, mit Hausregeln nur Warnung
  * (FUNDAMENT.md, Grundsatz 7). Aufgebaut aus den Bausteinen des Fundaments.
  */
+import { anzahl } from '../../utils/worte';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Gem, Plus, Minus, Trash2, Pencil, Info, AlertTriangle, TrendingUp } from 'lucide-react';
 import { useCharacter } from '../../context/CharacterContext';
@@ -131,7 +132,7 @@ const Werkstatt: React.FC<{ k: Katalog; start: Relikt; frei: number; schliessen:
   const basis: AusruestungsItem | null = useMemo(() => findeAusruestung(ausruestung, r.basisId), [ausruestung, r.basisId]);
   const heldengrad = useHeldengrad();
   const pruefung = pruefeRelikt(r, bausteine, bk, basis, { k, heldengrad });
-  const warnungen = [...pruefung.warnungen, ...(r.punkte > frei ? [`Das Relikt hat ${r.punkte} Punkte, aus der Ressource Relikt sind noch ${frei} frei.`] : [])];
+  const warnungen = [...pruefung.warnungen, ...(r.punkte > frei ? [`Das Relikt hat ${anzahl(r.punkte, 'Punkt', 'Punkte')}, aus der Ressource Relikt sind noch ${frei} frei.`] : [])];
   const werte = reliktWerte(r, bausteine, basis);
   const widerstand = reliktWiderstand([r], [{ id: r.inventarId }], bausteine);
   const nachId = useMemo(() => new Map(bausteine.map(b => [b.id, b])), [bausteine]);
@@ -140,7 +141,9 @@ const Werkstatt: React.FC<{ k: Katalog; start: Relikt; frei: number; schliessen:
   const basisEingabe = (v: string) => {
     setBasisSuche(v);
     const exakt = ausruestung.filter(i => i.name.toLowerCase() === v.trim().toLowerCase());
-    if (exakt.length && exakt[0].id !== r.basisId) setR({ ...r, basisId: exakt[0].id, art: artVon(exakt[0]), name: r.name || exakt[0].name });
+    // Dolch, Speer & Co. gibt es als Nah- und als Wurfwaffe: die gewählte Art entscheidet
+    const wahl = exakt.find(i => i.id === r.basisId) ?? exakt.find(i => artVon(i) === r.art) ?? exakt[0];
+    if (wahl && wahl.id !== r.basisId) setR({ ...r, basisId: wahl.id, art: artVon(wahl), name: r.name || wahl.name });
   };
   const basisTreffer = useMemo(() => {
     const q = basisSuche.trim().toLowerCase();
@@ -195,7 +198,12 @@ const Werkstatt: React.FC<{ k: Katalog; start: Relikt; frei: number; schliessen:
             {basis && <p className="text-xs text-leise mt-1 mb-0">{basis.category} · {basis.source}{basis.page ? ` S. ${basis.page}` : ''}{(basis as { attributes?: string }).attributes ? ` · ${(basis as { attributes?: string }).attributes}` : ''}</p>}
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Auswahl beschriftung="Art des Gegenstands" value={r.art} onChange={e => setR({ ...r, art: e.target.value })}>
+            <Auswahl beschriftung="Art des Gegenstands" value={r.art} onChange={e => {
+              const art = e.target.value;
+              // gibt es denselben Gegenstand auch in dieser Art (Dolch als Wurfwaffe), wird er übernommen
+              const zwilling = basis && artVon(basis) !== art ? ausruestung.find(i => i.name === basis.name && artVon(i) === art) : null;
+              setR({ ...r, art, ...(zwilling ? { basisId: zwilling.id } : {}) });
+            }}>
               {Object.entries(GEGENSTANDSARTEN).map(([a, n]) => <option key={a} value={a}>{n}</option>)}
             </Auswahl>
             <Eingabe beschriftung="Punkte des Relikts" type="number" min={1} value={r.punkte} onChange={e => setR({ ...r, punkte: Math.max(0, parseInt(e.target.value, 10) || 0) })} />
@@ -204,7 +212,7 @@ const Werkstatt: React.FC<{ k: Katalog; start: Relikt; frei: number; schliessen:
 
           <div>
             <div className="text-xs text-leise mb-1.5">Bausteine</div>
-            {r.bausteine.length === 0 && <p className="italic text-leise text-sm m-0">Noch keine Bausteine – rechts auswählen.</p>}
+            {r.bausteine.length === 0 && <p className="italic text-leise text-sm m-0">Noch keine Bausteine. Such dir welche unter „Bausteine suchen“ aus.</p>}
             <ul className="flex flex-col gap-2 m-0 p-0 list-none">
               {r.bausteine.map((w, i) => {
                 const b = nachId.get(w.id);
@@ -318,7 +326,7 @@ const WachsenDialog: React.FC<{ k: Katalog; r: Relikt; frei: number; schliessen:
   const anlass = R.anlaesse.find(a => a.art === art);
   const warnungen = [
     ...pruefeChronik(k, chronik, heldengrad),
-    ...(r.punkte + punkte > frei ? [`Die Ressource Relikt hat nur ${frei} Punkte für dieses Relikt frei – erst die Ressource steigern.`] : []),
+    ...(r.punkte + punkte > frei ? [`Die Ressource Relikt hat nur ${anzahl(frei, 'Punkt', 'Punkte')} für dieses Relikt frei – erst die Ressource steigern.`] : []),
   ];
   const speichern = () => {
     if (warnungen.length && regelverstoss(`Das Wachsen verstößt gegen die Regeln: ${warnungen[0]}`)) return;
@@ -378,7 +386,7 @@ export const ReliktKarte: React.FC = () => {
         <Knopf art="sekundaer" onClick={() => setBearbeiten(neu())}><Plus size={14} aria-hidden="true" />Relikt bauen</Knopf>
       </div>
       <p className="text-sm text-leise m-0 mb-2">
-        Ressource Relikt: {mehrfach && stufen.length > 1 ? `${stufen.join(' + ')} (je Relikt eine Ressource)` : `${ressource} Punkte`}, davon in Relikten {vergeben}.
+        Ressource Relikt: {mehrfach && stufen.length > 1 ? `${stufen.join(' + ')} (je Relikt eine Ressource)` : anzahl(ressource, 'Punkt', 'Punkte')}, davon in Relikten {vergeben}.
         {vergeben > ressource && <span className="block text-schrift">Mehr Punkte in Relikten als in der Ressource Relikt.</span>}
         {ressource === 0 && <span className="block">Ohne die Ressource Relikt kann ein Relikt nur mit Zustimmung der Spielleitung entstehen.</span>}
       </p>
@@ -392,7 +400,7 @@ export const ReliktKarte: React.FC = () => {
               <li key={r.id} className="border border-rahmen rounded-knopf p-3 bg-erhoeht">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-bold text-schrift">{r.name}</span>
-                  <span className="text-sm text-leise">{r.basisName ? `${r.basisName}, ` : ''}{p.verwendet}/{r.punkte} Punkte</span>
+                  <span className="text-sm text-leise">{r.basisName ? `${r.basisName}, ` : ''}{p.verwendet} von {anzahl(r.punkte, 'Punkt', 'Punkten')}</span>
                   {p.warnungen.length > 0 && <Marke ton="schaden" klein title={p.warnungen.join('\n')}><AlertTriangle size={12} aria-hidden="true" />{p.warnungen.length} Regelverstöße</Marke>}
                   {!imInventar && <Marke ton="erschoepft" klein>nicht im Inventar – „Bearbeiten“ und speichern legt ihn neu an</Marke>}
                   <span className="ml-auto flex gap-1.5">
@@ -430,7 +438,7 @@ export const ReliktKarte: React.FC = () => {
       )}
       {bearbeiten && <Werkstatt k={k} start={bearbeiten} frei={freiFuer(bearbeiten.id)} schliessen={() => setBearbeiten(null)} />}
       {wachsen && <WachsenDialog k={k} r={wachsen} frei={freiFuer(wachsen.id)} schliessen={() => setWachsen(null)} weiter={neu => { setWachsen(null); setBearbeiten(neu); }} />}
-      {loeschen && <ConfirmDialog title="Relikt löschen" message={`Relikt „${loeschen.name}“ und seinen Inventareintrag löschen?`}
+      {loeschen && <ConfirmDialog title="Relikt löschen?" jaText="Löschen" message={`Relikt „${loeschen.name}“ und seinen Inventareintrag löschen?`}
         onCancel={() => setLoeschen(null)} onConfirm={() => { dispatch({ type: 'RELIKT_LOESCHEN', payload: { id: loeschen.id } }); setLoeschen(null); }} />}
     </Karte>
   );

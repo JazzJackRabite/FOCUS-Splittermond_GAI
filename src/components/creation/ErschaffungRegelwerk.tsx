@@ -50,7 +50,10 @@ const ModulAuswahl: React.FC<{ art: Art; k: Katalog }> = ({ art, k }) => {
         onChange={e => setze(e.target.value ? { modul: e.target.value } : null)}
         className="w-full border border-rahmen rounded-knopf px-2 py-1 text-sm bg-flaeche text-schrift disabled:bg-erhoeht">
         <option value="">Frei verteilen</option>
-        {module.map(m => <option key={m.id} value={m.id}>{m.name}{m.quelle.paket !== 'grw' ? ` (${k.pakete[m.quelle.paket]?.kuerzel ?? m.quelle.paket})` : ''}</option>)}
+        {module.map(m => {
+          const buch = m.quelle.paket !== 'grw' ? k.pakete[m.quelle.paket]?.kuerzel ?? m.quelle.paket : '';
+          return <option key={m.id} value={m.id}>{m.name}{buch && buch !== m.name ? ` (${buch})` : ''}</option>;
+        })}
       </select>
       {!zustand?.modul && <p className="text-xs text-leise">{freieErschaffungText(k, art)}</p>}
       {g && (
@@ -125,10 +128,10 @@ export const ErschaffungRegelwerk: React.FC = () => {
       <div className="mt-4 border-t border-rahmen pt-3" aria-live="polite">
         <h4 className="font-bold text-sm text-gold-hell mb-2">Regelprüfung der Erschaffung (GRW S. 22–30)</h4>
         {pruefung && fehler.length === 0 && sl.length === 0 && (
-          <p className="text-sm text-unverletzt flex items-center gap-2"><CheckCircle2 size={16} /> Alle Schritte stimmen.</p>
+          <p className="text-sm text-schrift flex items-center gap-2"><CheckCircle2 size={16} /> Alle Schritte stimmen.</p>
         )}
         <ul className="space-y-1 text-xs">
-          {fehler.map(([, t]) => <li key={t} className="flex gap-1.5 text-schaden"><XCircle size={14} className="shrink-0 mt-0.5" />{t}</li>)}
+          {fehler.map(([, t]) => <li key={t} className="flex gap-1.5 text-schrift"><XCircle size={14} className="shrink-0 mt-0.5" />{t}</li>)}
           {sl.map(([, t]) => <li key={t} className="flex gap-1.5 text-erschoepft"><AlertTriangle size={14} className="shrink-0 mt-0.5" />{t}</li>)}
           {(pruefung?.hinweise ?? []).map(t => <li key={t} className="flex gap-1.5 text-leise"><Info size={14} className="shrink-0 mt-0.5" />{t}</li>)}
         </ul>

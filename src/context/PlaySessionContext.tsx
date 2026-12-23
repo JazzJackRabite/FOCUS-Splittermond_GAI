@@ -1,3 +1,4 @@
+import { attributKuerzel } from '../utils/worte';
 import type { ProbenErgebnis } from '../regelwerk/proben';
 import { tiergestaltLage } from '../regelwerk/tiergestalt';
 import { mindestFehlbetrag, waffeImPaket, waffenlosImPaket } from '../regelwerk/ausruestung';
@@ -14,6 +15,7 @@ import React, { createContext, useContext, useState, useMemo, useEffect, useRef,
 import { getActiveProfileId } from '../hooks/useLocalStorage';
 import { toast } from 'react-hot-toast';
 import type {
+  InventoryItem,
   Begleiter,
   CharacterAction,
   PlayState,
@@ -96,13 +98,26 @@ export type { AbwehrAnzeige };
 
 export type RestResultModalState = RestResultModalData;
 
+/** Gegenstand vor dem Ereignis und wie viele davon verbraucht werden (0 = nur beschädigt) */
+interface GepaeckRueckgabe { item: InventoryItem; menge: number }
+
+/** Stand vor einem Spiel-Ereignis für „Rückgängig“ */
+interface SpielSchnappschuss {
+  playState: PlayState;
+  protocolHistory: LogEntry[];
+  begleiter?: Begleiter['zustand'][];
+  gepaeck?: GepaeckRueckgabe[];
+}
+
 export interface PlaySessionContextType {
   // Protocol & history
   protocolHistory: LogEntry[];
   setProtocolHistory: React.Dispatch<React.SetStateAction<LogEntry[]>>;
-  playHistory: { playState: PlayState; protocolHistory: LogEntry[]; begleiter?: Begleiter['zustand'][] }[];
+  playHistory: SpielSchnappschuss[];
   pushPlayHistory: (currentPlayState?: PlayState, currentProtocol?: LogEntry[]) => void;
   handleUndoPlay: () => void;
+  /** vor einem Ereignis, das einen Gegenstand verbraucht (`menge`) oder beschädigt: Rückgängig stellt ihn wieder her */
+  gepaeckSichern: (item: InventoryItem, menge?: number) => void;
   dispatchWithHistory: (action: CharacterAction) => void;
   logAndDispatch: (
     action: CharacterAction,
@@ -224,7 +239,9 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
 
   // State
   const [protocolHistory, setProtocolHistory] = useState<LogEntry[]>([]);
-  const [playHistory, setPlayHistory] = useState<{ playState: PlayState; protocolHistory: LogEntry[]; begleiter?: Begleiter['zustand'][] }[]>([]);
+  const [playHistory, setPlayHistory] = useState<SpielSchnappschuss[]>([]);
+  // Gegenstände, die das laufende Spiel-Ereignis verbraucht oder beschädigt (siehe gepaeckSichern)
+  const gepaeckVormerkung = useRef<GepaeckRueckgabe[]>([]);
   // Protokoll und Rückgängig gehören zum geladenen Charakter: beim Wechsel leeren,
   // sonst schriebe „Rückgängig“ den Spielstand des vorigen Charakters in den neuen.
   const profilId = getActiveProfileId();
@@ -261,7 +278,27 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
   const pushPlayHistory = (currentPlayState: PlayState = playState, currentProtocol: LogEntry[] = protocolHistory) => {
     // Spielzustand der Begleiter mitsichern, damit Rückgängig auch Schaden, Heilung und Rast der Begleiter zurücknimmt
     const begleiter = (state.begleiter ?? []).map((b) => b.zustand);
-    setPlayHistory((prev) => [{ playState: currentPlayState, protocolHistory: currentProtocol, begleiter }, ...prev].slice(0, 50));
+    const gepaeck = gepaeckVormerkung.current;
+    setPlayHistory((prev) => {
+      // Ein Ereignis aus mehreren Teilen (Schaden mit Zustand, Fehlschlag mit Patzerfolge) ist ein Schritt: derselbe Stand
+      // davor wird nur einmal gesichert, sonst bliebe das zweite „Rückgängig“ ohne Wirkung
+      const oben = prev[0];
+      if (oben && oben.playState === currentPlayState && oben.protocolHistory === currentProtocol
+        && (oben.begleiter ?? []).length === begleiter.length && begleiter.every((z, i) => z === oben.begleiter?.[i])) {
+        const neu = gepaeck.filter((g) => !oben.gepaeck?.includes(g));
+        return neu.length ? [{ ...oben, gepaeck: [...(oben.gepaeck ?? []), ...neu] }, ...prev.slice(1)] : prev;
+      }
+      return [{ playState: currentPlayState, protocolHistory: currentProtocol, begleiter, ...(gepaeck.length ? { gepaeck } : {}) }, ...prev].slice(0, 50);
+    });
+  };
+
+  /**
+   * Vor einem Spiel-Ereignis aufrufen, das einen Gegenstand verbraucht (`menge`) oder beschädigt: „Rückgängig“ legt ihn
+   * dann zurück ins Gepäck. Gilt nur für Schritte, die im selben Augenblick gesichert werden.
+   */
+  const gepaeckSichern = (item: InventoryItem, menge = 0) => {
+    gepaeckVormerkung.current = [...gepaeckVormerkung.current, { item, menge }];
+    queueMicrotask(() => { gepaeckVormerkung.current = []; });
   };
 
   const handleUndoPlay = () => {
@@ -271,6 +308,11 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     dispatch({ type: 'PLAY_SET_STATE', payload: lastSnapshot.playState });
     if (lastSnapshot.begleiter && lastSnapshot.begleiter.length === (state.begleiter ?? []).length) {
       dispatch({ type: 'BEGLEITER_ZUSTAENDE_SETZEN', payload: lastSnapshot.begleiter.map((zustand, index) => ({ index, zustand })) });
+    }
+    for (const { item, menge } of lastSnapshot.gepaeck ?? []) {
+      const da = (state.inventory ?? []).find((i) => i.id === item.id);
+      if (da) dispatch({ type: 'UPDATE_INVENTORY_ITEM', payload: { id: item.id, updates: { quantity: (da.quantity ?? 1) + menge, beschaedigung: item.beschaedigung } } });
+      else if (menge > 0) dispatch({ type: 'ADD_INVENTORY_ITEM', payload: { ...item, quantity: menge } });
     }
     setProtocolHistory(lastSnapshot.protocolHistory);
     toast.success('Letztes Spiel-Ereignis rückgängig gemacht');
@@ -296,7 +338,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       const newEntry: ActionLogEntry = {
         type: 'action',
         id: generateId(),
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         ...logEntryData,
       };
       setProtocolHistory((prev) => [newEntry, ...prev]);
@@ -308,7 +350,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     const newEntry: ActionLogEntry = {
       type: 'action',
       id: generateId(),
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       ...logEntryData,
     };
     setProtocolHistory((prev) => [newEntry, ...prev]);
@@ -331,7 +373,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     const entry: RollEntry = {
       id: generateId(),
       type: 'roll',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       label: fullLabel,
       d10s: dice,
       baseVal: 0,
@@ -380,7 +422,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     const entry: RollEntry = {
       id: generateId(),
       type: 'roll',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       label: `${label} (${normalizedFormula})`,
       d10s: dice,
       baseVal: 0,
@@ -398,7 +440,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
   const openRollForAttr = (attrKey: string) => {
     const val = currentAttributes[attrKey] ?? 0;
     setRollConfig({ schluessel: generateId(),
-      skillName: `${attrKey} (Attribut)`,
+      skillName: `${attributKuerzel(attrKey)} (Attribut)`,
       baseValue: val,
     });
   };
@@ -645,6 +687,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     const item = waffeId ? (state.inventory || []).find((i) => i.id === waffeId) : undefined;
     if (f.waffe_beschaedigt && item) {
       const neu = item.beschaedigung ? 'demoliert' : 'angeschlagen';
+      gepaeckSichern(item);
       acts.push({ type: 'UPDATE_INVENTORY_ITEM', payload: { id: item.id, updates: { beschaedigung: neu } } });
       waffeText = ` · ${item.name} ist jetzt ${neu}${neu === 'angeschlagen' ? ` (−${f.waffe_beschaedigt.malus} bis zur Reparatur)` : ' und unbrauchbar'}`;
     }
@@ -698,6 +741,9 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       ? ` · ${castResult.damageRoll.total} ${castResult.damageRoll.damageType} (${castResult.damageRoll.formula} [${castResult.damageRoll.dice.join(', ')}])`
       : '';
 
+    const rolle = castSpellTarget.verbrauchtNachWirken ? state.inventory?.find((i) => i.id === castSpellTarget.verbrauchtNachWirken) : undefined;
+    if (rolle) gepaeckSichern(rolle, 1);
+
     logAndDispatch(
       {
         type: 'PLAY_CAST_SPELL',
@@ -730,7 +776,6 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     const spellName = castResult.spell.name;
 
     // einmaliger Strukturgeber: nach dem Wirken verbraucht (GRW S. 254)
-    const rolle = castSpellTarget.verbrauchtNachWirken ? state.inventory?.find((i) => i.id === castSpellTarget.verbrauchtNachWirken) : undefined;
     if (rolle) {
       if ((rolle.quantity ?? 1) > 1) dispatch({ type: 'UPDATE_INVENTORY_ITEM', payload: { id: rolle.id, updates: { quantity: rolle.quantity - 1 } } });
       else dispatch({ type: 'REMOVE_INVENTORY_ITEM', payload: { id: rolle.id } });
@@ -786,13 +831,13 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
           if (existing.level && existing.level > 1) {
             const updated = conditions.map((c) => (c.id === existing.id ? { ...c, level: (c.level ?? 2) - 1 } : c));
             dispatch({ type: 'PLAY_SET_STATE', payload: { ...playState, conditions: updated } });
-            toast.success(`Zustand '${condKey}' um 1 Stufe verringert (jetzt Stufe ${existing.level - 1})`);
+            toast.success(`Zustand „${condKey}“ um 1 Stufe verringert (jetzt Stufe ${existing.level - 1})`);
           } else {
             dispatch({ type: 'PLAY_REMOVE_CONDITION', payload: { id: existing.id } });
-            toast.success(`Zustand '${condKey}' vollständig aufgehoben!`);
+            toast.success(`Zustand „${condKey}“ vollständig aufgehoben!`);
           }
         } else {
-          toast(`Info: Kein aktiver Zustand '${condKey}' auf dem Helden.`);
+          toast(`Info: Kein aktiver Zustand „${condKey}“ auf dem Helden.`);
         }
       }
     }
@@ -801,7 +846,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     const damageToast = castResult.damageRoll
       ? ` · ${castResult.damageRoll.total} ${castResult.damageRoll.damageType} angerichtet!`
       : '';
-    toast.success(`'${spellName}' mit ${castResult.eg} EG erfolgreich gewirkt! (-${totalFO} FO)${damageToast}`);
+    toast.success(`„${spellName}“ mit ${castResult.eg} EG erfolgreich gewirkt! (-${totalFO} FO)${damageToast}`);
   };
 
   const handleCastSpellFailure = (failureResult: CastSpellFailureResult) => {
@@ -829,7 +874,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     if (failureResult.patzer) patzerAnwenden(failureResult.patzer);
     const spellName = failureResult.spell.name;
     setCastSpellTarget(null);
-    toast.error(`'${spellName}' ist verpufft! (${failureResult.exhaustedFocusLost} Fokus erschöpft)`);
+    toast.error(`„${spellName}“ ist verpufft! (${failureResult.exhaustedFocusLost} Fokus erschöpft)`);
   };
 
   const handleCancelChanneledSpell = (spell: ChanneledSpell) => {
@@ -846,10 +891,10 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     // Wenn Lebenskraft stärken oder Aura der Lebenskraft abgebrochen wird, verfallen verbleibende Temp-LP
     if (lpWirkung(aktiverKatalog(), spell.name || '', 'zusatz_lp', false)) {
       dispatch({ type: 'PLAY_REMOVE_TEMP_HP', payload: { amount: 999 } });
-      toast(`Temporäre Lebenspunkte aus '${spell.name}' sind verfallen.`);
+      toast(`Temporäre Lebenspunkte aus „${spell.name}“ sind verfallen.`);
     }
 
-    toast.success(`Kanalisierung von '${spell.name}' gelöst: ${spell.channeledFocus} FO ist nun erschöpft.`);
+    toast.success(`Kanalisierung von „${spell.name}“ gelöst: ${spell.channeledFocus} FO ist nun erschöpft.`);
   };
 
   const handleQuickSpellDamageRoll = (spell: Spell, damageInfo: ParsedSpellDamage) => {
@@ -863,7 +908,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     handleRecordRoll({
       id: generateId(),
       type: 'roll',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       label: `Schaden: ${spell.name} (${res.formula})`,
       d10s: res.dice,
       baseVal: 0,
@@ -939,7 +984,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     if (removedConds.length > 0) summaryParts.push(`Zustände entfernt (${removedConds.join(', ')})`);
 
     const summary = summaryParts.length > 0 ? summaryParts.join(' · ') : 'Keine Erholung nötig (alles voll).';
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const timestamp = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
     const logEntry: RestLogEntry = {
       id: generateId(),
@@ -1020,7 +1065,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     if (removedConds.length > 0) summaryParts.push(`Zustände entfernt (${removedConds.join(', ')})`);
 
     const summary = summaryParts.length > 0 ? summaryParts.join(' · ') : 'Volle Erholung. Keine Wunden oder verzehrter Fokus vorhanden.';
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const timestamp = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
     const logEntry: RestLogEntry = {
       id: generateId(),
@@ -1068,6 +1113,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
         playHistory,
         pushPlayHistory,
         handleUndoPlay,
+        gepaeckSichern,
         dispatchWithHistory,
         logAndDispatch,
         handleRecordRoll,

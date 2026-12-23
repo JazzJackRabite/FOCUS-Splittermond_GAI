@@ -1,3 +1,4 @@
+import { anzahl } from '../../utils/worte';
 import { erzwungeneWurfart } from '../../regelwerk/zustaende';
 import { KreaturContext } from '../../context/KreaturContext';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf, useEscape } from '../../fundament';
@@ -163,6 +164,10 @@ function kostenText(c: { isChanneled: boolean; exhausted: number; channeled: num
   return `${c.isChanneled ? 'K' : ''}${gesamt}${c.consumed ? `V${c.consumed}` : ''}`;
 }
 
+/** Lässt sich mit den übrigen Erfolgsgraden im offenen Zauberdialog noch etwas wählen (Plus-Knopf oder Verstärkung)? */
+const egNochWaehlbar = (wurzel: ParentNode) =>
+  !!wurzel.querySelector('[role="dialog"] button[aria-label$="mehr EG"]:not(:disabled), [role="dialog"] [role="button"][aria-pressed="false"][aria-disabled="false"]');
+
 export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   spell: rawSpell,
   schoolSkillTotal,
@@ -229,23 +234,20 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
     if (spell.difficultyType === 'fest') return true;
     if (spell.difficultyValue !== undefined && spell.difficultyType !== 'VTD' && spell.difficultyType !== 'GW' && spell.difficultyType !== 'KW') return true;
     if (spell.difficulty && !isNaN(Number(spell.difficulty))) return true;
-    if (!spell.difficultyType && !spell.difficulty) return true;
+    // ohne Angabe (eigener Zauber, Grimoire nicht geladen) trägt der Spieler die Schwierigkeit ein; nichts wird geschätzt
     return false;
   }, [spell.difficultyType, spell.difficultyValue, spell.difficulty]);
 
   const fixedDiffValue = useMemo(() => {
     if (spell.difficultyValue !== undefined) return spell.difficultyValue;
     if (spell.difficulty && !isNaN(Number(spell.difficulty))) return Number(spell.difficulty);
-    return 12 + 3 * (spell.grade ?? 0);
-  }, [spell.difficultyValue, spell.difficulty, spell.grade]);
+    return 0;
+  }, [spell.difficultyValue, spell.difficulty]);
 
   const initialDifficulty = useMemo(() => {
     if (isFixedDifficulty) return fixedDiffValue;
-    if (spell.difficultyType === 'VTD') return 16;
-    if (spell.difficultyType === 'GW') return 15;
-    if (spell.difficultyType === 'KW') return 17;
-    return 15;
-  }, [isFixedDifficulty, fixedDiffValue, spell.difficultyType]);
+    return 15;  // Vorgabe wie im Angriffsdialog; den Widerstand des Ziels nennt die Spielleitung
+  }, [isFixedDifficulty, fixedDiffValue]);
 
   const [difficulty, setDifficulty] = useState<number>(initialDifficulty);
   const effectiveDifficulty = isFixedDifficulty ? fixedDiffValue : difficulty;
@@ -344,6 +346,10 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   // Nachfrage bei unverteilten Erfolgsgraden: erster Klick auf „vollenden“ weist darauf hin, der zweite vollendet
   const [egNachfrage, setEgNachfrage] = useState(false);
   useEffect(() => { setEgNachfrage(false); }, [remainingEG]);
+  // Ergebnis nach dem Wurf in den sichtbaren Bereich rücken
+  useEffect(() => {
+    if (hasRolled && !isRolling) (document.querySelector('[data-testid="zauber-ergebnis"]') as HTMLElement | null)?.scrollIntoView?.({ block: 'start' });
+  }, [hasRolled, isRolling]);
 
   // Calculate final focus costs after applying EG savings and enhancements
   const rohKosten = useMemo(() => {
@@ -467,7 +473,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
       onRecordRoll({
         id: generateId(),
         type: 'roll',
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         label: `Schaden: ${spell.name} (${res.formula})`,
         d10s: res.dice,
         baseVal: 0,
@@ -535,7 +541,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
         const entry: RollEntry = {
           id: generateId(),
           type: 'roll',
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+          timestamp: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
           label: `Zauberprobe: ${spell.name} (${schoolSkillName}) [${type === 'standard' ? 'Standard' : type === 'safe' ? 'Sicherheit' : 'Risiko'}]${situativ.labels.length ? ` [${situativ.labels.join(', ')}]` : ''}${positionsMod ? ` [Ziel ${zielPosition} ${positionsMod > 0 ? '+' : ''}${positionsMod}]` : ''}`,
           d10s,
           baseVal: schoolSkillTotal,
@@ -615,7 +621,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
     label: string;
   }) => {
     if (!egCalculation?.isSuccess) return;
-    if (remainingEG > 0 && !egNachfrage) { setEgNachfrage(true); return; }
+    // nur nachfragen, wenn für die übrigen EG noch etwas wählbar ist
+    if (remainingEG > 0 && !egNachfrage && egNochWaehlbar(document)) { setEgNachfrage(true); return; }
 
     let channeledSpell: ChanneledSpell | undefined = undefined;
     if (finalCosts.effectiveChanneled > 0) {
@@ -637,7 +644,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
         target: spell.target,
         targetItemId: selectedEquipmentItem ? selectedEquipmentItem.id : undefined,
         targetItemName,
-        startedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        startedAt: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
         activeRounds: 1,
         activeTicks: 0,
         selectedEnhancementIds: [...allocations.selectedEnhancementIds],
@@ -710,15 +717,12 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   useEscape(onClose);
   return (
     <Dialoghintergrund
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={modalHeadingId}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <Dialogfenster
-        id="cast-spell-modal-dialog" breite="2xl" className="lg:max-w-3xl text-erschoepft sm:max-h-[90vh]"
+        id="cast-spell-modal-dialog" aria-labelledby={modalHeadingId} breite="2xl" className="lg:max-w-3xl sm:max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -735,22 +739,22 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
         <div className="border-b border-gold px-3 sm:px-4 py-2 flex items-center justify-between text-xs font-semibold text-leise overflow-x-auto gap-1.5 sm:gap-2 shrink-0">
           <div className="flex items-center gap-1.5 shrink-0 text-schrift">
             <span className="w-5 h-5 rounded-full bg-gold text-seite font-bold flex items-center justify-center text-[11px]">1</span>
-            <span>Vorbereitung &amp; Ziel</span>
+            <span className={hasRolled ? 'max-sm:hidden' : undefined}>Vorbereitung &amp; Ziel</span>
           </div>
           <span className="text-leise">→</span>
           <div className={`flex items-center gap-1.5 shrink-0 ${hasRolled ? 'text-schrift' : 'text-leise'}`}>
             <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${hasRolled ? 'bg-gold text-seite' : 'bg-seite text-schrift'}`}>2</span>
-            <span>Zauberprobe (2W10)</span>
+            <span className={hasRolled && !egCalculation?.isSuccess ? undefined : 'max-sm:hidden'}>Zauberprobe (2W10)</span>
           </div>
           <span className="text-leise">→</span>
           <div className={`flex items-center gap-1.5 shrink-0 ${hasRolled && egCalculation?.isSuccess ? 'text-schrift' : 'text-leise'}`}>
             <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${hasRolled && egCalculation?.isSuccess ? 'bg-gold text-seite' : 'bg-seite text-schrift'}`}>3</span>
-            <span>EG-Modifikationen</span>
+            <span className={hasRolled && egCalculation?.isSuccess ? undefined : 'max-sm:hidden'}>EG-Modifikationen</span>
           </div>
           <span className="text-leise">→</span>
           <div className={`flex items-center gap-1.5 shrink-0 ${hasRolled ? 'text-schrift' : 'text-leise'}`}>
             <span className="w-5 h-5 rounded-full bg-seite text-leise font-bold flex items-center justify-center text-[11px]">4</span>
-            <span>Fokus abstreichen</span>
+            <span className="max-sm:hidden">Fokus abstreichen</span>
           </div>
         </div>
 
@@ -785,7 +789,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
               <span className="text-[11px] text-leise font-medium flex items-center justify-center sm:justify-start gap-1">
                 <Flame className="w-3.5 h-3.5 text-schaden" /> Grundkosten
               </span>
-              <p className="font-bold text-schaden mt-0.5 text-sm sm:text-base">
+              <p className="font-bold text-schrift mt-0.5 text-sm sm:text-base">
                 {kostenGeaendert ? kostenText(baseCost) : spell.cost || '0'}
                 {kostenGeaendert && <span className="line-through text-xs text-leise font-normal ml-1">{spell.cost}</span>}
               </p>
@@ -874,7 +878,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                                 className={`text-[11px] px-1.5 py-0.5 rounded-knopf font-bold ${
                                   isSelected
                                     ? 'bg-unverletzt-grund text-schrift'
-                                    : 'bg-unverletzt-grund text-unverletzt border border-unverletzt'
+                                    : 'bg-unverletzt-grund text-schrift border border-unverletzt'
                                 }`}
                               >
                                 Ausgerüstet
@@ -941,7 +945,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="p-3 bg-erschoepft-grund rounded-karte border border-gold-hell text-xs text-erschoepft space-y-1">
+                <div className="p-3 bg-erschoepft-grund rounded-karte border border-gold-hell text-xs text-schrift space-y-1">
                   <p className="font-bold flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 text-erschoepft" />
                     Keine passende Ausrüstung im Inventar
@@ -964,7 +968,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                     <Target className="w-4 h-4 text-schaden" /> Schwierigkeit des Zaubers
                   </span>
                   <span className="text-xs text-leise">
-                    Fester Wert laut Datenbank ({spell.difficulty ?? fixedDiffValue})
+                    Fester Wert laut Regelwerk ({spell.difficulty ?? fixedDiffValue})
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -993,8 +997,10 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                   <label htmlFor="spell-diff-input" className="font-bold text-sm text-schrift flex items-center gap-1.5">
                     <Target className="w-4 h-4 text-schaden" /> Schwierigkeit des Zaubers
                   </label>
-                  <span className="text-xs text-schaden font-medium">
-                    Variabel laut Datenbank: {spell.difficulty || `Gegen ${spell.difficultyType ?? 'Widerstand'} des Ziels`}
+                  <span className="text-xs text-schrift font-medium">
+                    {spell.difficultyType ? `Laut Regelwerk: gegen ${spell.difficultyType} des Ziels`
+                      : spell.difficulty ? `Laut Regelwerk: ${spell.difficulty}`
+                      : 'Keine Schwierigkeit hinterlegt (eigener Zauber oder Grimoire nicht geladen): hier eintragen'}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -1017,16 +1023,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
 
               {/* Presets Chips */}
               <div className="flex flex-wrap gap-1.5 text-xs">
-                {[
-                  { label: 'VTD Ziel (16)', val: 16 },
-                  { label: 'GW Ziel (15)', val: 15 },
-                  { label: 'KW Ziel (17)', val: 17 },
-                  { label: '12 (Leicht)', val: 12 },
-                  { label: '15 (Standard)', val: 15 },
-                  { label: '18 (Herausfordernd)', val: 18 },
-                  { label: '21 (Schwer)', val: 21 },
-                  { label: '24 (Sehr schwer)', val: 24 },
-                ].map((p) => {
+                {[15, 18, 21, 24, 27, 30].map((val) => ({ label: String(val), val })).map((p) => {
                   const isActive = difficulty === p.val && selectedPreset === p.label;
                   return (
                     <Wahlknopf gewaehlt={isActive} mittig key={p.label} onClick={() => {
@@ -1167,17 +1164,17 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       </Wahlknopf>
                     ))}
                   </div>
-                  {wurfZwang && <p className="text-xs text-schaden mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : wurfZwang.art === 'risk' ? 'Risikowurf' : 'Standardwurf'} erlaubt.</p>}
+                  {wurfZwang && <p className="text-xs text-schrift mt-1" data-testid="wurfart-zwang">{wurfZwang.zustand}: nur {wurfZwang.art === 'safe' ? 'Sicherheitswurf' : wurfZwang.art === 'risk' ? 'Risikowurf' : 'Standardwurf'} erlaubt.</p>}
                 </div>
 
-                {sperre && <p className="text-xs text-schaden" data-testid="zauber-sperre">{sperre}</p>}
+                {sperre && <p className="text-xs text-schrift" data-testid="zauber-sperre">{sperre}</p>}
                 {/* Roll button */}
                 <Knopf
                   onClick={() => performRoll(rollType)}
                   disabled={isRolling}
                   className="w-full min-h-11 bg-gold hover:bg-gold-hell disabled:opacity-60 text-seite font-bold py-3 rounded-knopf text-base transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <DiceIcon size={20} />
+                  <DiceIcon size={20} stroke="currentColor" />
                   <span>Würfeln!</span>
                 </Knopf>
 
@@ -1236,7 +1233,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
             ) : (
               /* Already Rolled Display */
               <div className="space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-erhoeht rounded-karte p-3.5 border border-rahmen gap-3">
+                <div className="flex flex-wrap items-center justify-between bg-erhoeht rounded-karte p-3.5 border border-rahmen gap-3" data-testid="zauber-ergebnis">
                   <div className="flex items-center gap-3">
                     <div className="flex gap-1">
                       {rollDice.map((d, i) => (
@@ -1262,18 +1259,18 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                         <span>Ergebnis: {totalRollResult}</span>
                         <span className="text-xs font-normal text-leise">(gegen {difficulty})</span>
                         {isCrit && <span className="text-gold text-xs font-bold uppercase tracking-wider">Triumph</span>}
-                        {isFumble && <span className="text-schaden text-xs font-bold uppercase tracking-wider">Patzer</span>}
+                        {isFumble && <span className="text-schrift text-xs font-bold uppercase tracking-wider">Patzer</span>}
                       </div>
                     </div>
                   </div>
 
                   {/* Splitterpunkte Action Buttons */}
-                  <div className="flex flex-wrap items-center gap-1.5 self-end sm:self-center">
-                    <Knopf art="primaer"
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Knopf art="sekundaer" eng
                       onClick={handleSpendSPBonus}
                       disabled={splitterpunkte <= 0 || isRolling || spBonusGenutzt}
                       title={spBonusGenutzt ? 'Der Probenbonus ist je Probe nur einmal möglich (GRW: jede Splittergabe einmal)' : `Kostet 1 Splitterpunkt: +${probenbonus.punkte} Bonus auf das Ergebnis`}
-                      className="px-2.5 py-1.5 bg-gold hover:bg-gold-hell text-seite border border-erschoepft rounded-knopf text-xs font-bold transition-colors disabled:opacity-40 flex items-center gap-1 cursor-pointer"
+                      className="text-xs"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>+{probenbonus.punkte} (1 SP)</span>
@@ -1293,15 +1290,15 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                     <Knopf nurSymbol
                       onClick={() => performRoll(rollType)}
                       disabled={isRolling}
-                      title="Erneut würfeln"
+                      title="Erneut würfeln" aria-label="Erneut würfeln"
                     >
                       <RotateCcw className="w-4 h-4" />
                     </Knopf>
-                    <Knopf
+                    <Knopf eng
                       onClick={() => setHasRolled(false)}
                       disabled={isRolling}
                       title="Wurfart ändern / Neu vorbereiten"
-                      className="text-xs underline ml-1"
+                      className="text-xs"
                     >
                       Wurfart ändern
                     </Knopf>
@@ -1321,8 +1318,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                           <div>
                             <p className="font-bold text-schrift">Zauber gelungen!</p>
                             <p className="text-xs text-leise">
-                              {egCalculation.differenz} Punkte über Schwierigkeit {difficulty} →{' '}
-                              <span className="font-bold text-schrift">{egCalculation.eg} Erfolgsgrad(e) (EG)</span> erzielt.
+                              {anzahl(egCalculation.differenz, 'Punkt', 'Punkte')} über Schwierigkeit {difficulty} →{' '}
+                              <span className="font-bold text-schrift">{anzahl(egCalculation.eg, 'Erfolgsgrad', 'Erfolgsgrade')} (EG)</span> erzielt.
                               {egCalculation.isCrit ? ' (+3 EG durch Triumph)' : ''}
                             </p>
                           </div>
@@ -1341,11 +1338,11 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                             <AlertTriangle className="w-5 h-5" />
                           </div>
                           <div>
-                            <p className="font-bold text-schaden">Zauber verpufft!</p>
+                            <p className="font-bold text-schrift">Zauber verpufft!</p>
                             <p className="text-xs text-leise">
                               {egCalculation.isFumble && egCalculation.differenz >= 0
                                 ? `Patzer: misslungen trotz ${totalRollResult} gegen Schwierigkeit ${difficulty}`
-                                : `${egCalculation.isFumble ? 'Patzer, ' : ''}${Math.abs(egCalculation.differenz)} Punkte unter Schwierigkeit ${difficulty}`} (
+                                : `${egCalculation.isFumble ? 'Patzer, ' : ''}${anzahl(Math.abs(egCalculation.differenz), 'Punkt', 'Punkte')} unter Schwierigkeit ${difficulty}`} (
                               {egCalculation.negativeEG} negative EG). Bei Misslingen verpufft der Zauber und du erschöpfst Fokuspunkte in Höhe der negativen Erfolgsgrade.
                             </p>
                           </div>
@@ -1363,7 +1360,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
 
                         <div className="flex items-center justify-between pt-2 border-t border-rahmen text-xs">
                           <div className="flex items-center gap-2">
-                            <span className="font-semibold text-schaden">Zu erschöpfender Fokus:</span>
+                            <span className="font-semibold text-schrift">Zu erschöpfender Fokus:</span>
                             <div className="flex items-center gap-1 bg-flaeche border border-rahmen rounded-knopf px-1 py-0.5">
                               <Knopf
                                 onClick={() =>
@@ -1429,7 +1426,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                   {spentEG > 0 && (
                     <Knopf
                       onClick={() => setAllocations(INITIAL_EG_ALLOCATIONS)}
-                      className="text-xs underline"
+                      className="text-xs"
                     >
                       Zurücksetzen
                     </Knopf>
@@ -1794,7 +1791,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                                   </span>
                                 ))}
                                 {isSelected && (
-                                  <span className="text-[11px] bg-unverletzt-grund text-unverletzt font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                                  <span className="text-[11px] bg-unverletzt-grund text-schrift font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
                                     ✓ Aktiviert
                                   </span>
                                 )}
@@ -1900,13 +1897,13 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
             <>
               {(enableDamageRoll || detectedDamage || allocations.increaseDamage > 0) ? (
                 <div className="bg-flaeche rounded-karte border border-rahmen p-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="p-1.5 bg-erhoeht text-schrift rounded-knopf border border-magie">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="p-1.5 bg-erhoeht text-schrift rounded-knopf border border-magie max-sm:hidden">
                         <Flame className="w-4 h-4" />
                       </span>
                       <div>
-                        <h4 className="font-bold text-sm text-gold-hell flex items-center gap-1.5">
+                        <h4 className="font-bold text-sm text-gold-hell flex flex-wrap items-center gap-1.5">
                           <span>Zauberschaden würfeln</span>
                           <span className="text-[11px] bg-erhoeht text-schrift font-semibold px-2 py-0.5 rounded-knopf border border-magie">
                             {customDamageType}
@@ -1931,7 +1928,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
 
                     <Knopf
                       onClick={() => setShowDamageConfig((prev) => !prev)}
-                      className="text-xs underline decoration-dotted"
+                      className="text-xs"
                     >
                       {showDamageConfig ? 'Formel einklappen' : 'Formel anpassen'}
                     </Knopf>
@@ -1995,7 +1992,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                   <div className="flex flex-wrap items-center gap-2">
                     <Knopf
                       onClick={() => handleRollDamage()}
-                      className="flex-1 text-xs sm:text-sm gap-2 active:scale-98"
+                      className="flex-1 min-w-[200px] text-xs sm:text-sm gap-2 active:scale-98"
                     >
                       <DiceIcon size={16} />
                       <span>
@@ -2076,7 +2073,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                         <span className="text-2xl font-black tabular-nums text-schrift px-2.5 py-0.5 bg-flaeche rounded-knopf border border-rahmen">
                           {currentDamageResult.total}
                         </span>
-                        <span className="text-xs font-semibold text-schaden">
+                        <span className="text-xs font-semibold text-schrift">
                           {currentDamageResult.damageType}
                         </span>
                       </div>
@@ -2119,7 +2116,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                   <span className="text-xs text-leise block">Freier Fokus</span>
                   <span
                     className={`tabular-nums font-bold text-sm ${
-                      canAffordFocus ? 'text-schrift' : 'text-schaden'
+                      canAffordFocus ? 'text-schrift' : 'text-schrift'
                     }`}
                   >
                     {availableFocus} / {maxFO} FO
@@ -2139,7 +2136,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                     </span>
                   </div>
                   <div className="flex items-center gap-1 tabular-nums">
-                    <span className="font-bold text-schaden text-sm">
+                    <span className="font-bold text-schrift text-sm">
                       {currentDamageResult.total}
                     </span>
                     <span className="text-[11px] text-leise font-medium ">
@@ -2183,7 +2180,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                 </div>
               )}
               {!canAffordFocus && (
-                <div className="bg-erhoeht text-schaden border border-schaden rounded-knopf p-2 text-xs flex items-center gap-2">
+                <div className="bg-erhoeht text-schrift border border-schaden rounded-knopf p-2 text-xs flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>Nicht genügend freier Fokus vorhanden! Benötigt: {finalCosts.totalFocus} FO, frei: {availableFocus} FO.</span>
                 </div>
@@ -2228,6 +2225,10 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
             Abbrechen
           </Knopf>
 
+          {!hasRolled && (
+            // am Handy liegt der Würfelknopf weit unten im Formular
+            <Knopf art="primaer" className="sm:hidden w-full" disabled={isRolling} onClick={() => performRoll(rollType)}><DiceIcon size={16} stroke="currentColor" />Jetzt würfeln</Knopf>
+          )}
           {hasRolled && egCalculation?.isSuccess && (
             currentHealingInfo?.isHealingSpell ? (
               <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
@@ -2259,7 +2260,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       : `Selbst heilen (+${currentHealingInfo.totalLP} LP)`}
                   </span>
                   {currentHealingInfo.hasEnhancementSelected && !currentHealingInfo.isRestoreAll && (
-                    <span className="text-[11px] bg-unverletzt-grund text-unverletzt px-1.5 py-0.5 rounded-knopf tabular-nums font-semibold">
+                    <span className="text-[11px] bg-unverletzt-grund text-schrift px-1.5 py-0.5 rounded-knopf tabular-nums font-semibold">
                       (EG-verstärkt)
                     </span>
                   )}
@@ -2270,7 +2271,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                 <Knopf art="primaer"
                   onClick={() => handleCompleteCast()}
                   disabled={!canAffordFocus}
-                  className="text-xs underline decoration-dotted"
+                  className="text-xs"
                   title="Zauber auf Ziel oder Verbündeten anwenden"
                 >
                   Auf Verbündeten wirken (-{finalCosts.totalFocus} FO)
@@ -2290,11 +2291,11 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                 </Knopf>
               </div>
             ) : spellCausesDamage && !currentDamageResult ? (
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-                <Knopf art="primaer"
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                <Knopf
                   onClick={() => handleCompleteCast()}
                   disabled={!canAffordFocus}
-                  className="text-xs underline decoration-dotted"
+                  className="text-xs"
                   title="Zauber abschließen ohne Schaden auszuwürfeln"
                 >
                   Ohne Schaden vollenden
@@ -2303,7 +2304,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                   onClick={() => handleRollDamage()}
                   className="text-sm active:scale-95 gap-2 w-full sm:w-auto"
                 >
-                  <Flame className="w-4 h-4 text-schaden" />
+                  <Flame className="w-4 h-4" />
                   <span>
                     Schaden würfeln (
                     {customDiceCount}W{customDiceSides}
@@ -2322,7 +2323,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                 <span>
                   Zauber vollenden (-{finalCosts.totalFocus} FO
                   {currentDamageResult ? ` · ${currentDamageResult.total} Schaden` : ''}
-                  {activeEnhancementEffects.length > 0 ? ` · ${activeEnhancementEffects.length} Verstärkung(en)` : ''})
+                  {activeEnhancementEffects.length > 0 ? ` · ${anzahl(activeEnhancementEffects.length, 'Verstärkung', 'Verstärkungen')}` : ''})
                 </span>
               </Knopf>
             )

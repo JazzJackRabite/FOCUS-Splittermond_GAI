@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import { toast } from 'react-hot-toast';
 import { useCharacter } from '../../context/CharacterContext';
+import { usePlaySessionOptional } from '../../context/PlaySessionContext';
 import { eigeneHeiltraenke, heiltraenke, type Heiltrank } from '../../regelwerk/schadenUndHeilung';
 import type { InventoryItem } from '../../types';
 
@@ -9,6 +10,7 @@ const passt = (i: InventoryItem, t: Heiltrank) => (`gepaeck:${i.id}` === t.id ||
 
 export function useGepaeckTraenke(): { eigeneTraenke: Heiltrank[]; vorrat: Record<string, number>; benutze: (trankId: string | undefined) => Heiltrank | undefined } {
   const { state, dispatch } = useCharacter();
+  const spiel = usePlaySessionOptional();
   const inventar = state.inventory;
   const eigeneTraenke = useMemo(() => eigeneHeiltraenke(inventar ?? []), [inventar]);
   const vorrat = useMemo(() => Object.fromEntries([...eigeneTraenke, ...heiltraenke()]
@@ -19,6 +21,7 @@ export function useGepaeckTraenke(): { eigeneTraenke: Heiltrank[]; vorrat: Recor
     const item = trank ? (inventar ?? []).find((i) => passt(i, trank)) : undefined;
     if (trank && item) {
       const rest = (item.quantity ?? 1) - 1;
+      spiel?.gepaeckSichern?.(item, 1);
       dispatch(rest > 0
         ? { type: 'UPDATE_INVENTORY_ITEM', payload: { id: item.id, updates: { quantity: rest } } }
         : { type: 'REMOVE_INVENTORY_ITEM', payload: { id: item.id } });

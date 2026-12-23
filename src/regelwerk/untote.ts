@@ -146,7 +146,7 @@ export function untotWerte(k: Katalog, b: Begleiter, opt: { nekromant: boolean; 
     return { id, name: m?.name ?? id, fertigkeit: k.get(f)?.name ?? f, schwelle: sw, ok: !!i };
   });
   const ohnePlatz = meisterschaften.filter(m => !m.ok).length;
-  if (ohnePlatz) verstoss(`${ohnePlatz} Meisterschaft(en) ohne freien Platz (Fertigkeit nicht genug gesteigert)`, 'meisterschaften', ohnePlatz);
+  if (ohnePlatz) verstoss(`${ohnePlatz === 1 ? '1 Meisterschaft' : `${ohnePlatz} Meisterschaften`} ohne freien Platz (Fertigkeit nicht genug gesteigert)`, 'meisterschaften', ohnePlatz);
 
   const abnormitaet = b.abnormitaet ? k.get(b.abnormitaet) ?? null : null;
   if (abnormitaet) {

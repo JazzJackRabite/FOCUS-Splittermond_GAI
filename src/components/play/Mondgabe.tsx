@@ -72,22 +72,23 @@ export const Mondgabe: React.FC<MondgabeProps> = ({ art, ergebnis, wundabzug = 0
 
   if (g && WUERFELGABEN.has(g.art)) {
     const w = mondgabeWirkung(g.art, art, ergebnis, wundabzug, g.hoechsterHoechstens);
-    knoepfe.push(
+    // nur zeigen, wenn die Gabe bei diesem Wurf etwas bewirkt; sonst nähme der Knopf dem Ergebnis den Platz
+    if (genutzt || w) knoepfe.push(
       <Knopf key="gabe" data-testid="mondgabe" className="flex-1 text-xs font-bold" title={g.text}
         disabled={genutzt || !w || splitterpunkte < g.kosten}
         onClick={() => w && onEinsatz(`Mondzeichen ${g.name}: ${w.text}`, { ergebnis: w.ergebnis, bonus: w.bonus, kosten: g.kosten })}>
         <Moon size={14} />
-        <span>{genutzt ? `✓ Mondzeichen` : `${g.name}: ${w ? w.text : 'hier nicht anwendbar'} (${g.kosten} SP)`}</span>
+        <span>{genutzt ? `✓ Mondzeichen` : `${g.name}: ${w?.text} (${g.kosten} SP)`}</span>
       </Knopf>,
     );
     const vw = v?.art ? mondgabeWirkung(v.art, art, ergebnis, wundabzug, v.hoechsterHoechstens, v.zusatzBonus ?? 0) : null;
-    if (v && !genutzt) {
+    if (v && vw && !genutzt) {
       knoepfe.push(
         <Knopf key="verstaerkt" data-testid="mondgabe-verstaerkt" className="flex-1 text-xs font-bold" title={v.text}
-          disabled={!vw || splitterpunkte < v.kosten}
-          onClick={() => vw && onEinsatz(`Mondzeichen ${g.name} verstärkt: ${vw.text}`, { ergebnis: vw.ergebnis, bonus: vw.bonus, kosten: v.kosten })}>
+          disabled={splitterpunkte < v.kosten}
+          onClick={() => onEinsatz(`Mondzeichen ${g.name} verstärkt: ${vw.text}`, { ergebnis: vw.ergebnis, bonus: vw.bonus, kosten: v.kosten })}>
           <Moon size={14} />
-          <span>Verstärkt: {vw ? vw.text : 'hier nicht anwendbar'} ({v.kosten} SP)</span>
+          <span>Verstärkt: {vw.text} ({v.kosten} SP)</span>
         </Knopf>,
       );
     }

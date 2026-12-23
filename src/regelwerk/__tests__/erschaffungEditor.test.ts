@@ -131,3 +131,15 @@ describe('Freie Erschaffung: Text aus den Kernregeln (GRW S. 23)', () => {
     expect(freieErschaffungText(K, 'abstammung')).toBe('Frei: 5 Fertigkeitspunkte (je höchstens +1, keine Magieschule), 4 Ressourcenpunkte (GRW S. 23)');
   });
 });
+
+describe('Stärken für 0 Punkte (Priester)', () => {
+  it('zählen beim Aufteilen auf Ausbildung und Schritt 7 nicht als Punkt, gleich in welcher Reihenfolge gewählt', () => {
+    const g = gueltigerGnom();
+    const nullPunkte = K.nachTyp('staerke').find((e) => Number(e.daten.stufe) === 0)!;
+    const priester = { name: nullPunkte.name, level: 1, source: 'creation', pointCost: 0 } as CharacterState['strengthsList'][number];
+    for (const liste of [[...g.strengthsList, priester], [priester, ...g.strengthsList], [priester, ...[...g.strengthsList].reverse()]]) {
+      const p = pruefeErschaffungImEditor({ ...g, strengthsList: liste }, K)!;
+      expect(p.befunde.filter(([, t]) => /Stärken für/.test(t))).toEqual([]);
+    }
+  });
+});

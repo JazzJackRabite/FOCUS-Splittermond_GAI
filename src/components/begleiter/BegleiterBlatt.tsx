@@ -50,10 +50,10 @@ const WaffenKarte: React.FC<{ x: Waffe; zw: ReturnType<typeof zustandswerte> | n
   <div className="bg-erhoeht rounded-karte border border-rahmen p-4 space-y-3" data-testid="begleiter-waffe">
     <div className="flex items-center gap-2 flex-wrap">
       <span className="font-bold text-base text-schrift">{x.name}</span>
-      {x.merkmale && <span className="text-[11px] text-leise bg-seite px-1.5 py-0.5 rounded-knopf border border-rahmen">{x.merkmale}</span>}
+      {x.merkmale && x.merkmale !== '–' && <span className="text-[11px] text-leise bg-seite px-1.5 py-0.5 rounded-knopf border border-rahmen">{x.merkmale}</span>}
     </div>
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-      <Kachel kurz="Angriff">{x.wert}{wundabzug !== 0 && <span className="text-schaden text-xs font-normal"> ({wundabzug})</span>}</Kachel>
+      <Kachel kurz="Angriff">{x.wert}{wundabzug !== 0 && <span className="text-schrift text-xs font-normal"> ({wundabzug})</span>}</Kachel>
       <Kachel kurz="Schaden">{x.schaden}</Kachel>
       <Kachel kurz="WGS">{x.wgs}</Kachel>
       {x.reichweite && x.reichweite !== '–' && <Kachel kurz="RW">{x.reichweite}</Kachel>}
@@ -226,7 +226,7 @@ export const BegleiterBlatt: React.FC<{ k: Katalog; b: Begleiter; index: number;
       </div>
 
       {loeschen && (
-        <ConfirmDialog title="Begleiter entfernen" message={`${a.titel} wirklich entfernen? Werte, Lebenspunkte und Notiz gehen verloren.`}
+        <ConfirmDialog title="Begleiter entfernen?" jaText="Entfernen" message={`${a.titel} wirklich entfernen? Werte, Lebenspunkte und Notiz gehen verloren.`}
           onCancel={() => setLoeschen(false)}
           onConfirm={() => { setLoeschen(false); dispatch({ type: 'BEGLEITER_ENTFERNEN', payload: { index } }); }} />
       )}

@@ -71,7 +71,7 @@ export function modulWerte(k: Katalog, modulId: string, wahl: ModulWahl = {}): {
   if (g.staerken.length) {
     const ids = g.staerken.filter(o => o.id).map(o => o.id!);
     const s = wahl.staerke && ids.includes(wahl.staerke) ? wahl.staerke : ids.length === 1 ? ids[0] : undefined;
-    if (s) werte.staerke = { name: k.get(s)!.name, stufe: Number(k.get(s)!.daten.stufe) || 1 };
+    if (s) werte.staerke = { name: k.get(s)!.name, stufe: Number(k.get(s)!.daten.stufe ?? 1) };
     else fehlend.push('Stärke');
   }
   if (g.meisterschaften.length) {
@@ -117,10 +117,12 @@ export function bauAusEditor(k: Katalog, state: CharacterState): { bau: Bau; hin
   for (const [n, v] of Object.entries(state.skillsBase)) { if (!v) continue; const i = fid(n); if (i) rest[i] = (rest[i] ?? 0) + v; }
   const modulTeil = (m: ErschaffungsModul | null | undefined) => {
     if (!m?.modul || !k.get(m.modul)) return;
+    const fehlt: string[] = [];
     for (const [n, p] of Object.entries(modulWerte(k, m.modul, m.wahl).werte.fertigkeiten)) {
       const i = fertigkeitId(k, n)!; rest[i] = (rest[i] ?? 0) - p;
-      if (rest[i] < 0) { hinweise.push(`${n}: weniger Punkte als das Modul ${k.get(m.modul)!.name} vorgibt`); rest[i] = 0; }
+      if (rest[i] < 0) { fehlt.push(n); rest[i] = 0; }
     }
+    if (fehlt.length) hinweise.push(`${k.get(m.modul)!.name}: Werte des Moduls noch eintragen. Punkte fehlen bei ${fehlt.join(', ')}.`);
   };
   modulTeil(wahl.kultur); modulTeil(wahl.abstammung);
   // Systemanpassung „Magie ist überall!“ (GRW S. 262): eine kostenlose Magieschule mit 6 Punkten – von der Schule mit den meisten Punkten abziehen
@@ -201,7 +203,8 @@ export function bauAusEditor(k: Katalog, state: CharacterState): { bau: Bau; hin
     if (!i) { hinweise.push(`Stärke „${s.name}“ steht nicht im Regelwerk`); continue; }
     for (let j = 0; j < Math.max(1, Number(s.level) || 1); j++) staerken.push(i);
   }
-  const stufe = (i: string) => Number(k.get(i)?.daten.stufe) || 1;
+  // Stärken für 0 Punkte (Priester) kosten nichts und dürfen beim Aufteilen nicht als 1 Punkt zählen
+  const stufe = (i: string) => { const n = Number(k.get(i)?.daten.stufe ?? 1); return Number.isFinite(n) ? n : 1; };
   const nehme = (i: string) => { const x = staerken.indexOf(i); if (x >= 0) staerken.splice(x, 1); return x >= 0; };
   let kulturStaerke: string | undefined;
   if (kulturFrei) { kulturStaerke = staerken.find(i => stufe(i) === K3.staerke_punkte); if (kulturStaerke) nehme(kulturStaerke); }
@@ -289,12 +292,25 @@ export function bauAusEditor(k: Katalog, state: CharacterState): { bau: Bau; hin
   return { bau, hinweise, verteilung };
 }
 
+/** Satz des Prüfkerns ohne Feldnamen und Listenklammern, zum Anzeigen */
+export function pruefTextLesbar(t: string, gewaehlteMeisterschaften = 0): string {
+  const s = t
+    .replace(/: \w+\[\d+\] \(„(.+?)“\).*gültige Wahl$/, ': „$1“ noch wählen')
+    .replace(/: (Stärke|Ressource|Meisterschaft) aus \[(.+?)\] wählen$/, (_, was, liste: string) => `: ${was} noch wählen (${liste.replace(/["']/g, '').split(', ').join(' oder ')})`)
+    .replace(/Meisterschaft aus (\d+) Optionen wählen$/, 'eine von $1 Meisterschaften noch wählen')
+    .replace(/ \(\{"id".*\}\)$/, '')
+    .replace(/(\d+) Meisterschaften wählen$/, (_, n) => `${gewaehlteMeisterschaften} statt ${n} Meisterschaften gewählt`);
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 /** Regelprüfung der Erschaffung für den Editor; null ohne Katalog oder bei unbekannter Rasse. */
 export function pruefeErschaffungImEditor(state: CharacterState, k: Katalog | null = aktiverKatalog()): EditorPruefung | null {
   if (!k || !RASSE_ID[state.race] || !k.get(RASSE_ID[state.race])) return null;
   const { bau, hinweise, verteilung } = bauAusEditor(k, state);
   const { befunde } = pruefeErschaffung(k, bau);
-  const lesbar = (t: string) => t.replace(/\b([a-z0-9]+:[a-z_]+:[a-z0-9:-]+)/g, (i) => k.get(i)?.name ?? i);
+  // Texte des Prüfkerns (gleich mit der Referenz) für die Anzeige: Namen statt IDs, großer Anfang, gewählte Meisterschaften
+  const gewaehlt = (bau.ausbildung?.frei?.meisterschaften ?? []).length;
+  const lesbar = (t: string) => pruefTextLesbar(t.replace(/\b([a-z0-9]+:[a-z_]+:[a-z0-9:-]+)/g, (i) => k.get(i)?.name ?? i), gewaehlt);
   return { befunde: befunde.map(([s, t]) => [s, lesbar(t)] as ErschaffungsBefund), hinweise: [...new Set(hinweise)], verteilung };
 }
 

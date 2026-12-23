@@ -89,7 +89,7 @@ const Begleiter: React.FC<{ k: Katalog }> = ({ k }) => {
         <BegleiterBlatt key={aktiv} k={k} b={alle[aktiv]} index={aktiv} besitzer={besitzer} bearbeiten={() => setAssistent({ index: aktiv })} />
       ) : (
         <Karte className="text-center space-y-3 py-10">
-          <p className="text-sm text-leise m-0">Noch keine Begleiter. Tiere, Gefolgsleute, beschworene Wesen, erhobene Untote und Golems legst du Schritt für Schritt an.</p>
+          <p className="text-sm text-leise m-0 mb-4">Noch keine Begleiter. Tiere, Gefolgsleute, beschworene Wesen, erhobene Untote und Golems legst du Schritt für Schritt an.</p>
           <Knopf art="sekundaer" onClick={() => setAssistent({})}><Plus size={14} aria-hidden />Ersten Begleiter erstellen</Knopf>
         </Karte>
       )}

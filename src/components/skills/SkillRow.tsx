@@ -114,10 +114,14 @@ export const SkillRow: React.FC<SkillRowProps> = ({
 
   return (
     <div className={containerClasses}>
-      <div className="flex flex-wrap md:flex-nowrap items-center justify-between py-1.5 px-2.5">
+      <div className="flex items-center justify-between gap-1.5 md:gap-0 py-1 md:py-1.5 px-2 md:px-2.5">
         <div
-          className="w-full md:w-1/2 flex items-center cursor-pointer mb-2 md:mb-0 select-none group"
+          className="flex-1 min-w-0 md:flex-none md:w-1/2 min-h-11 flex items-center cursor-pointer select-none group"
+          role="button"
+          tabIndex={0}
+          aria-expanded={isOpen}
           onClick={onToggle}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}
         >
           <span
             className={`text-xs mr-2 transition-transform duration-150 ${
@@ -127,7 +131,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
             ▶
           </span>
           <span
-            className={`text-sm md:text-base truncate transition-colors ${
+            className={`text-sm md:text-base min-w-0 break-words hyphens-auto md:truncate transition-colors ${
               isOpen
                 ? 'text-schrift font-bold'
                 : val > 0
@@ -136,6 +140,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
             }`}
           >
             {name}
+            {totalValue !== null && <span className="block md:hidden text-xs font-normal text-leise" title={tooltipText}>Wert <strong className="text-schrift">{totalValue}</strong></span>}
           </span>
           {freeSlots > 0 && (
             <span
@@ -154,7 +159,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
             </span>
           )}
         </div>
-        <div className="w-1/4 md:w-1/6 text-center text-sm text-leise print:text-black shrink-0 md:mb-0">
+        <div className="hidden md:block print:block md:w-1/6 text-center text-sm text-leise print:text-black shrink-0">
           {totalValue !== null ? (
             <span title={tooltipText} className="cursor-help inline-flex items-center gap-1">
               <span className="text-xs text-gold tabular-nums">∑</span>
@@ -164,19 +169,19 @@ export const SkillRow: React.FC<SkillRowProps> = ({
             <span className="text-[11px] italic text-leise">Waffe</span>
           )}
         </div>
-        <div className="w-full md:w-1/3 flex justify-end items-center space-x-1 md:space-x-2 no-print mt-1 md:mt-0">
-          <div className="flex items-center space-x-1">
+        <div className="shrink-0 md:w-1/3 flex justify-end items-center md:space-x-2 no-print">
+          <div className="flex items-center md:space-x-1">
             <Knopf nurSymbol
               onClick={onDecrease}
               disabled={!canDecrease}
-              className="sm:w-7 sm:h-7 active:scale-95 disabled:pointer-events-none shrink-0 text-sm touch-manipulation"
+              className="max-sm:w-9 sm:w-9 active:scale-95 disabled:pointer-events-none shrink-0 text-sm touch-manipulation"
               title="Verringern"
               aria-label={`${name} verringern`}
             >
               -
             </Knopf>
             <span
-              className={`w-8 md:w-6 text-center font-bold tabular-nums text-sm ${
+              className={`w-6 text-center font-bold tabular-nums text-sm ${
                 val > 0 ? 'text-gold' : 'text-leise'
               }`}
             >
@@ -185,14 +190,14 @@ export const SkillRow: React.FC<SkillRowProps> = ({
             <Knopf nurSymbol
               onClick={onIncrease}
               disabled={!canIncrease}
-              className="sm:w-7 sm:h-7 active:scale-95 disabled:pointer-events-none shrink-0 text-sm touch-manipulation"
+              className="max-sm:w-9 sm:w-9 active:scale-95 disabled:pointer-events-none shrink-0 text-sm touch-manipulation"
               title={!canIncrease && sperrgrund ? sperrgrund : 'Erhöhen'}
               aria-label={`${name} erhöhen`}
             >
               +
             </Knopf>
           </div>
-          <span className="w-12 md:w-10 text-[11px] text-right text-gold font-bold shrink-0">
+          <span className="w-8 md:w-10 max-md:empty:hidden text-[11px] text-right text-gold font-bold shrink-0 whitespace-nowrap">
             {cost > 0 ? `${cost} EP` : ''}
           </span>
         </div>
@@ -285,7 +290,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
 
           {sortedSpells.length > 0 && (
             <div className="mt-3 space-y-1.5">
-              <div className="text-[11px] uppercase text-kanalisiert font-bold tracking-wider">
+              <div className="text-[11px] uppercase text-schrift font-bold tracking-wider">
                 Zauber
               </div>
               {sortedSpells.map((s, idx) => {
@@ -308,7 +313,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
                     className="flex justify-between items-center bg-seite p-2 rounded-knopf border border-rahmen hover:border-rahmen text-xs transition-colors"
                   >
                     <div className="flex flex-col">
-                      <span className="font-bold text-kanalisiert">
+                      <span className="font-bold text-schrift">
                         {s.name}{' '}
                         <span className="font-normal text-leise">(Grad {s.grade})</span>
                       </span>

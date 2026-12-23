@@ -1,14 +1,12 @@
 import { mitTiergestalt } from './regelwerk/tiergestalt';
 import { wundabzugMinderung } from './regelwerk/spielwirkungen';
-import { regelverstoss } from './fundament/hausregeln';
-import { pruefeErschaffungImEditor } from './regelwerk/erschaffungEditor';
 import { lpKaestchen, standardGesundheitsstufen } from './regelwerk/schadenUndHeilung';
 import { erreichteProbenstufen } from './regelwerk/kanalisiert';
 import { aktiverKatalog, setzeSystemanpassungen } from './regelwerk/bruecke';
 import { anpassungsWirkungen } from './regelwerk/systemanpassungen';
 import { Knopf, Reiter } from './fundament';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Toaster, toast } from 'react-hot-toast';
+import { Toaster, ToastBar, toast } from 'react-hot-toast';
 import { Users, Settings, RotateCcw } from 'lucide-react';
 
 import { useCharacterState } from './hooks/useCharacterState';
@@ -20,6 +18,7 @@ import { SettingsModal } from './components/common/SettingsModal';
 import { loadFromLocalStorage } from './hooks/useLocalStorage';
 import { ConfirmDialog } from './components/ui/ConfirmDialog';
 import { CreationView } from './features/creation/CreationView';
+import { erschaffungAbschliessen } from './features/creation/abschluss';
 import { PlayView } from './features/play/PlayView';
 import { CombatMagicTab } from './components/combat/CombatMagicTab';
 import { InventoryView } from './features/inventory/InventoryView';
@@ -30,6 +29,9 @@ import type { ConfirmDialogState } from './hooks/useModals';
 import type { AppMode } from './types';
 
 // ---------------------------------------------------------------
+/** Reiter der Hauptleiste: am Handy schmal genug, dass alle fünf ohne Schieben nebeneinander passen */
+const REITER_KLASSE = 'flex-auto sm:flex-1 min-w-0 leading-tight py-2 sm:py-2.5 md:py-3 font-titel px-0.5 min-[380px]:px-1 sm:px-3 uppercase tracking-tight min-[430px]:tracking-normal sm:tracking-wider md:tracking-widest text-[10px] min-[380px]:text-[11px] sm:text-xs md:text-sm';
+
 // Header Undo Button
 // ---------------------------------------------------------------
 
@@ -151,8 +153,9 @@ const App: React.FC = () => {
     if (targetMode === 'creation') {
       if (state.creationFinalized) {
         setConfirmDialog({
-          title: 'Erschaffung modifizieren?',
-          message: 'Bist du sicher, dass du die Charaktererschaffung modifizieren möchtest?',
+          title: 'Zurück zur Erschaffung?',
+          jaText: 'Erschaffung bearbeiten',
+          message: 'Du kannst die Erschaffung wieder bearbeiten. Steigern und Spielen sind gesperrt, bis du sie erneut abschließt; Steigerungen und Spielstand bleiben erhalten.',
           onConfirm: () => {
             dispatch({ type: 'SET_CREATION_FINALIZED', payload: false });
             dispatch({ type: 'SET_MODE', payload: 'creation' });
@@ -167,23 +170,7 @@ const App: React.FC = () => {
 
     // targetMode is 'xp', 'play', 'combat', 'inventory' or 'begleiter'
     if (!state.creationFinalized) {
-      if (!isCreationComplete) {
-        toast.error('Die Charaktererschaffung ist noch nicht vollständig!');
-        return;
-      }
-      // Regelprüfung der Erschaffung (GRW S. 22–30): offene Fehler sperren den Abschluss (mit Hausregeln nur Warnung)
-      const offen = (pruefeErschaffungImEditor(state)?.befunde ?? []).filter((b) => b[0] === 'fehler');
-      if (offen.length && regelverstoss(`Die Regelprüfung der Erschaffung meldet noch ${offen.length} ${offen.length === 1 ? 'Punkt' : 'Punkte'}, z. B.: ${offen[0][1]}`)) return;
-      setConfirmDialog({
-        title: 'Charaktererschaffung abschließen?',
-        message: 'Ist die Charaktererschaffung abgeschlossen? Sobald du dies bestätigst, darfst du deinen Charakter steigern und spielen.',
-        onConfirm: () => {
-          dispatch({ type: 'SET_CREATION_FINALIZED', payload: true });
-          dispatch({ type: 'SET_MODE', payload: targetMode });
-          setConfirmDialog(null);
-          toast.success('Charaktererschaffung abgeschlossen! Steigerung und Spielen freigeschaltet.');
-        },
-      });
+      erschaffungAbschliessen({ state, calc, ziel: targetMode, dispatch, frage: setConfirmDialog });
       return;
     }
 
@@ -198,8 +185,10 @@ const App: React.FC = () => {
       {/* Global Toast Notifications - always on top of modals & backdrops */}
       <Toaster
         position="top-right"
+        // unter Kopfzeile und Reitern, damit beide sofort wieder erreichbar sind
         containerStyle={{
           zIndex: 99999,
+          top: 156,
         }}
         toastOptions={{
           duration: 3500,
@@ -209,6 +198,7 @@ const App: React.FC = () => {
             color: 'var(--color-schrift)',
             border: '1px solid var(--color-gold)',
             fontWeight: '500',
+            overflowWrap: 'anywhere',
           },
           success: {
             iconTheme: {
@@ -223,7 +213,14 @@ const App: React.FC = () => {
             },
           },
         }}
-      />
+      >
+        {/* Antippen schließt die Meldung */}
+        {(t) => (
+          <div onClick={() => toast.dismiss(t.id)} className="cursor-pointer">
+            <ToastBar toast={t} />
+          </div>
+        )}
+      </Toaster>
 
       <ReliktAbgleich />
       <PlaySessionProvider>
@@ -234,17 +231,18 @@ const App: React.FC = () => {
               title={confirmDialog.title}
               message={confirmDialog.message}
               onConfirm={confirmDialog.onConfirm}
+              jaText={confirmDialog.jaText}
               onCancel={() => setConfirmDialog(null)}
             />
           )}
 
-          {/* Floating XP Counter */}
-          <div className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 bg-erhoeht text-schrift px-3.5 py-1.5 sm:px-6 sm:py-3 rounded-full shadow-2xl z-50 flex flex-col items-center no-print border border-rahmen select-none">
-            <div className="text-[11px] sm:text-[11px] uppercase tracking-wider text-gold font-bold leading-tight">Verfügbar</div>
-            <div className={`text-sm sm:text-xl font-bold leading-tight ${xpAvailable < 0 ? 'text-schaden' : 'text-schrift'}`}>
-              {xpAvailable} EP
+          {/* Freie EP beim Steigern stets im Blick; lässt Klicks durch und liegt unter den Dialogen */}
+          {mode === 'xp' && (
+            <div data-testid="ep-plakette" className="fixed bottom-3 left-1/2 -translate-x-1/2 pointer-events-none bg-erhoeht px-4 py-1.5 rounded-full shadow-2xl z-30 flex items-baseline gap-2 no-print border border-gold select-none whitespace-nowrap">
+              <span className="text-xs text-gold font-bold">Verfügbar</span>
+              <span className={`text-sm sm:text-base font-bold tabular-nums ${xpAvailable < 0 ? 'text-schrift' : 'text-schrift'}`}>{xpAvailable} EP</span>
             </div>
-          </div>
+          )}
 
           {/* HEADER */}
           <div className="bg-flaeche text-schrift px-4 sm:px-6 pt-4 pb-3 relative z-10 no-print w-full">
@@ -299,7 +297,7 @@ const App: React.FC = () => {
           )}
 
           {/* TABS */}
-          <div role="tablist" aria-label="Bereiche" className="sticky top-0 z-30 flex bg-flaeche border-b border-rahmen no-print w-full overflow-x-auto px-2 sm:px-4">
+          <div role="tablist" aria-label="Bereiche" className="sticky top-0 z-30 flex bg-flaeche border-b border-rahmen no-print w-full overflow-x-auto px-1 sm:px-4">
             <Reiter gewaehlt={mode === 'creation' || mode === 'xp'} onClick={() => {
                 if (mode === 'creation' || mode === 'xp') return;
                 if (state.creationFinalized) {
@@ -307,23 +305,23 @@ const App: React.FC = () => {
                 } else {
                   dispatch({ type: 'SET_MODE', payload: 'creation' });
                 }
-              }} className="flex-1 min-w-[85px] py-2 sm:py-2.5 md:py-3 font-titel px-1.5 sm:px-3 uppercase tracking-normal sm:tracking-wider md:tracking-widest text-[11px] sm:text-xs md:text-sm">
+              }} className={REITER_KLASSE}>
               <span>Charakter</span>
             </Reiter>
 
-            <Reiter gewaehlt={mode === 'play'} onClick={() => handleTabClick('play')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className="flex-1 min-w-[85px] py-2 sm:py-2.5 md:py-3 font-titel px-1.5 sm:px-3 uppercase tracking-normal sm:tracking-wider md:tracking-widest text-[11px] sm:text-xs md:text-sm">
+            <Reiter gewaehlt={mode === 'play'} onClick={() => handleTabClick('play')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
               <span>Spielen</span>
             </Reiter>
 
-            <Reiter gewaehlt={mode === 'combat'} onClick={() => handleTabClick('combat')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className="flex-1 min-w-[105px] py-2 sm:py-2.5 md:py-3 font-titel px-1.5 sm:px-3 uppercase tracking-normal sm:tracking-wider md:tracking-widest text-[11px] sm:text-xs md:text-sm">
+            <Reiter gewaehlt={mode === 'combat'} onClick={() => handleTabClick('combat')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
               <span>Kampf &amp; Magie</span>
             </Reiter>
 
-            <Reiter gewaehlt={mode === 'inventory'} onClick={() => handleTabClick('inventory')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className="flex-1 min-w-[85px] py-2 sm:py-2.5 md:py-3 font-titel px-1.5 sm:px-3 uppercase tracking-normal sm:tracking-wider md:tracking-widest text-[11px] sm:text-xs md:text-sm">
+            <Reiter gewaehlt={mode === 'inventory'} onClick={() => handleTabClick('inventory')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
               <span>Inventar</span>
             </Reiter>
 
-            <Reiter gewaehlt={mode === 'begleiter'} onClick={() => handleTabClick('begleiter')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className="flex-1 min-w-[85px] py-2 sm:py-2.5 md:py-3 font-titel px-1.5 sm:px-3 uppercase tracking-normal sm:tracking-wider md:tracking-widest text-[11px] sm:text-xs md:text-sm">
+            <Reiter gewaehlt={mode === 'begleiter'} onClick={() => handleTabClick('begleiter')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
               <span>Begleiter</span>
             </Reiter>
           </div>

@@ -122,7 +122,7 @@ export const FocusCostModal: React.FC<FocusCostModalProps> = ({ onClose, maxFO, 
           {/* Aktueller Fokus */}
           <div className="bg-seite border border-rahmen rounded-knopf p-2.5 sm:p-3 text-xs flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold text-schrift">
-              Verfügbar: <strong className="tabular-nums text-unverletzt">{focusAvailable}</strong> / <span className="tabular-nums">{maxFO}</span>
+              Verfügbar: <strong className="tabular-nums text-schrift">{focusAvailable}</strong> / <span className="tabular-nums">{maxFO}</span>
             </span>
             <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
               <span className="px-2 py-0.5 rounded-knopf bg-erschoepft-grund border border-erschoepft text-schrift">Erschöpft: <strong>{focus.exhausted}</strong></span>
@@ -199,22 +199,22 @@ export const FocusCostModal: React.FC<FocusCostModalProps> = ({ onClose, maxFO, 
                 {notationGueltig ? (
                   <div className="flex items-center gap-2 tabular-nums font-bold" data-testid="fokuskosten-aufschluesselung">
                     {kosten.exhausted > 0 && <span className="text-gold-hell">{kosten.exhausted} Erschöpft</span>}
-                    {kosten.channeled > 0 && <span className="text-kanalisiert">{kosten.channeled} Kanalisiert</span>}
-                    {kosten.consumed > 0 && <span className="text-schaden">{kosten.consumed} Verzehrt</span>}
+                    {kosten.channeled > 0 && <span className="text-schrift">{kosten.channeled} Kanalisiert</span>}
+                    {kosten.consumed > 0 && <span className="text-schrift">{kosten.consumed} Verzehrt</span>}
                     <span className="text-schrift">= {kosten.total} FO</span>
                   </div>
                 ) : (
-                  <span className="text-schaden font-bold">Notation nicht lesbar (z. B. 4, 8V2, K2, K4V1)</span>
+                  <span className="text-schrift font-bold">Notation nicht lesbar (z. B. 4, 8V2, K2, K4V1)</span>
                 )}
               </div>
 
               {unterMindestkosten && (
-                <p className="text-[11px] text-schaden m-0">
+                <p className="text-[11px] text-schrift m-0">
                   Mindestens 1 Punkt muss erschöpft oder kanalisiert werden (GRW S. 195).
                 </p>
               )}
               {zuWenigFokus && (
-                <p className="text-[11px] text-schaden m-0 flex items-center gap-1" data-testid="fokuskosten-zu-wenig">
+                <p className="text-[11px] text-schrift m-0 flex items-center gap-1" data-testid="fokuskosten-zu-wenig">
                   <AlertTriangle size={12} aria-hidden />
                   Nur {focusAvailable} Fokus verfügbar.
                   {hausregeln ? ' Mit Hausregeln trotzdem buchbar.' : ' Ein misslungener Zauber kann trotzdem Fokus kosten (Anlass „Zauber misslungen“).'}
@@ -224,7 +224,7 @@ export const FocusCostModal: React.FC<FocusCostModalProps> = ({ onClose, maxFO, 
           ) : (
             /* 2. Negative Erfolgsgrade */
             <div className="bg-seite border border-rahmen rounded-knopf p-3 sm:p-3.5 space-y-2.5">
-              <label className="block text-xs font-bold text-schaden uppercase tracking-wider">2. Negative Erfolgsgrade</label>
+              <label className="block text-xs font-bold text-schrift uppercase tracking-wider">2. Negative Erfolgsgrade</label>
               <div className="flex items-center gap-2">
                 <Knopf nurSymbol aria-label="ein negativer EG weniger" onClick={() => setNegEG((n) => Math.max(0, n - 1))}><Minus size={14} aria-hidden /></Knopf>
                 <input
@@ -248,12 +248,12 @@ export const FocusCostModal: React.FC<FocusCostModalProps> = ({ onClose, maxFO, 
                 <span>Ergebnis:</span>
                 <div className="flex items-center gap-2 tabular-nums font-bold" data-testid="fokuskosten-fehlschlag">
                   <span className="text-gold-hell">{fehlschlag.erschoepfen} Erschöpft</span>
-                  {fehlschlag.umgewandelt > 0 && <span className="text-schaden">{fehlschlag.umgewandelt} Erschöpft → Verzehrt</span>}
+                  {fehlschlag.umgewandelt > 0 && <span className="text-schrift">{fehlschlag.umgewandelt} Erschöpft → Verzehrt</span>}
                 </div>
               </div>
               {fehlschlag.verfallen > 0 && (
                 <p className="text-[11px] text-leise m-0">
-                  {fehlschlag.verfallen} Punkt(e) lassen sich nicht mehr abbilden: aller Fokus ist bereits kanalisiert oder verzehrt.
+                  {fehlschlag.verfallen === 1 ? '1 Punkt lässt' : `${fehlschlag.verfallen} Punkte lassen`} sich nicht mehr abbilden: aller Fokus ist bereits kanalisiert oder verzehrt.
                 </p>
               )}
             </div>
