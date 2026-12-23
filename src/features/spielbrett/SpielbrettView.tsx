@@ -1,15 +1,16 @@
 /**
- * Reiter „Spielbrett“ (Experiment, src/fundament/experimente.ts): Rad der Zeit für die ganze Runde.
+ * Reiter „Spielbrett“ (Experiment, src/fundament/experimente.ts): Rad der Zeit und Spielfeld für die ganze Runde.
+ * Gebaut für den Rechner: Das Brett füllt das Fenster, daneben steht eine Spalte mit eigener Rolle.
  * Vollständig getrennt vom Helden: liest und ändert nichts am Charakter.
  */
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Copy, LogOut, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Copy, LogOut, Maximize2, Minimize2, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Abschnittstitel, Auswahl, Eingabe, Karte, Knopf, Marke, Rollbereich, Wahlknopf } from '../../fundament';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { FELDER, FIGUREN_HOECHSTENS, NAME_HOECHSTENS, figurenAuf, namenFuer, ortName, type Figur, type Ort } from './brett';
 import { FigurDialog, type Figurwahl } from './FigurDialog';
-import { Rad } from './Rad';
+import { Brettflaeche } from './Brettflaeche';
 import { ablageLesen, runde, useRunde, type RundeStand } from './runde';
 import { FARBEN, Figurbild, type FarbId } from './symbole';
 import { codeAnzeige, codeVollstaendig, neueKennung } from './vermittlung';
@@ -28,7 +29,7 @@ const Start: React.FC<{ stand: RundeStand }> = ({ stand }) => {
     <div className="p-3 sm:p-6 max-w-4xl mx-auto w-full flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <Abschnittstitel>Spielbrett</Abschnittstitel><ExperimentMarke />
-        <p className="m-0 w-full text-sm text-schrift leading-relaxed">Das Rad der Zeit für eure Runde: Jeder sieht am eigenen Gerät dieselben Figuren und bewegt seine eigenen, der Host bewegt alle.</p>
+        <p className="m-0 w-full text-sm text-schrift leading-relaxed">Rad der Zeit und Spielfeld für eure Runde: Jeder sieht am eigenen Rechner dieselben Figuren und bewegt seine eigenen, der Host bewegt alle.</p>
       </div>
       {stand.hinweis && <p role="alert" className="m-0 p-3 rounded-knopf border border-erschoepft bg-erschoepft-grund text-schrift text-sm">{stand.hinweis}</p>}
       <Karte>
@@ -79,7 +80,7 @@ const Steuerung: React.FC<{ figur: Figur; besitzer: string; darf: boolean; onAen
   const gueltig = ticks !== '' && Number.isFinite(n) && n > 0 && n < 1000;
   const vor = (t: number) => runde.fuehreAus({ art: 'vor', id: figur.id, ticks: t });
   return (
-    <Karte className="p-3.5 sm:p-4 flex flex-col gap-3" aria-label="Gewählte Figur">
+    <Karte className="p-3.5 flex flex-col gap-3 shrink-0" aria-label="Gewählte Figur">
       <div className="flex items-center gap-3">
         <Figurbild symbol={figur.symbol} farbe={figur.farbe} groesse={44} />
         <div className="min-w-0 flex-1">
@@ -98,7 +99,7 @@ const Steuerung: React.FC<{ figur: Figur; besitzer: string; darf: boolean; onAen
             <Knopf nurSymbol aria-label="1 Tick weiter" title="1 Tick weiter" onClick={() => vor(1)}><ArrowRight size={16} aria-hidden /></Knopf>
             <form className="flex items-end gap-2 flex-1 min-w-0" onSubmit={(e) => { e.preventDefault(); if (gueltig && vor(n)) setTicks(''); }}>
               <div className="w-16 shrink-0"><Eingabe beschriftung="Ticks" type="number" inputMode="numeric" min={1} max={999} value={ticks} onChange={(e) => setTicks(e.target.value)} /></div>
-              <Knopf type="submit" art="sekundaer" eng className="flex-1 min-w-0" disabled={!gueltig}>Weiterrücken</Knopf>
+              <Knopf type="submit" art="sekundaer" eng className="flex-1 min-w-0" disabled={!gueltig} title="Um so viele Ticks weiterrücken">Weiter</Knopf>
             </form>
           </div>
         )}
@@ -125,6 +126,21 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const darf = (f: Figur) => bereit && (istHost || f.besitzer === ich.id);
   const nameVon = (id: string) => (id === ich.id ? 'du' : spieler.find((s) => s.id === id)?.name ?? 'niemand in der Runde');
 
+  // Großansicht: das Brett über dem ganzen Fenster, ohne Kopfzeile und Reiter
+  const [gross, setGross] = useState(() => { try { return sessionStorage.getItem('fokus_spielbrett_gross') === '1'; } catch { return false; } });
+  const groesseWechseln = () => { setGross(!gross); try { sessionStorage.setItem('fokus_spielbrett_gross', gross ? '0' : '1'); } catch { /* gilt dann bis zum Neuladen */ } };
+  useEffect(() => {
+    document.body.style.overflow = gross ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [gross]);
+  // FOCUS ist sonst auf Lesebreite begrenzt; das Brett nutzt auf großen Bildschirmen die ganze
+  useEffect(() => {
+    const seite = document.getElementById('root');
+    if (!seite) return;
+    seite.style.maxWidth = '98%';
+    return () => { seite.style.maxWidth = ''; };
+  }, []);
+
   useEffect(() => { if (stand.hinweis) { toast.error(stand.hinweis); runde.hinweisWeg(); } }, [stand.hinweis]);
 
   const kopieren = () => {
@@ -150,49 +166,56 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const reihen = ([...(Array.from({ length: FELDER }, (_, n) => n) as Ort[]), 'abwarten', 'bereithalten', 'vorrat'] as Ort[]).flatMap((o) => figurenAuf(brett, o));
 
   return (
-    <div className="p-2 sm:p-4 w-full flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-leise max-sm:sr-only">Code</span>
-          <strong className="font-titel text-xl sm:text-2xl tracking-[0.08em] text-schrift whitespace-nowrap" data-testid="rundencode">{stand.code}</strong>
-          <Knopf nurSymbol aria-label="Code kopieren" title="Code kopieren" onClick={kopieren}><Copy size={16} aria-hidden /></Knopf>
-        </div>
-        <span role="status">
-          <Marke ton={phase === 'laeuft' ? 'unverletzt' : 'erschoepft'} umbrechen>
-            {phase === 'laeuft' ? (istHost ? 'Du hostest' : 'Verbunden') : istHost ? 'Verbindung unterbrochen – wird wiederhergestellt' : 'Host nicht erreichbar – wird weiter gesucht'}
-          </Marke>
-        </span>
-        <span className="hidden sm:inline-flex"><ExperimentMarke /></span>
-        <Knopf className="ml-auto max-sm:w-11" eng title={istHost ? 'Runde beenden' : 'Runde verlassen'} onClick={verlassen}><LogOut size={16} aria-hidden /><span className="max-sm:sr-only">{istHost ? 'Beenden' : 'Verlassen'}</span></Knopf>
-      </div>
-
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-3 sm:gap-4 items-start">
-        {/* am Rechner so groß, dass das ganze Brett unter Kopfzeile und Code passt */}
-        <div className="w-full mx-auto max-w-[620px] lg:max-w-[max(560px,calc((100vh-246px)*1.124))]">
-          <Rad
+    <div className={gross ? 'fixed inset-0 z-40 bg-seite p-2.5 overflow-y-auto' : 'p-2 lg:p-3 w-full'}>
+      <div className={`flex flex-col lg:flex-row gap-3 ${gross ? 'lg:h-full' : 'lg:h-[calc(100vh-186px)] lg:min-h-[460px]'}`}>
+        <div className="lg:flex-1 min-w-0 h-[78vh] lg:h-auto">
+          <Brettflaeche
             brett={brett} gezogen={stand.gezogen} nameVon={nameVon} gewaehlt={gewaehlt} onWaehlen={setGewaehlt} darfZiehen={darf} istMeine={(f) => f.besitzer === ich.id} eigeneZeigen={!istHost}
             onZug={(id, nach) => { if (!runde.fuehreAus({ art: 'zug', id, nach })) runde.zeigeZiehen(id); }}
+            onOrdnen={(id, stelle) => { if (!runde.fuehreAus({ art: 'ordnen', id, stelle })) runde.zeigeZiehen(id); }}
             onTicks={(id, ticks) => runde.fuehreAus({ art: 'vor', id, ticks })}
-            onZiehen={(id, ort) => runde.zeigeZiehen(id, ort)}
+            onGehen={(id, p) => { if (!runde.fuehreAus({ art: 'gehen', id, ...p })) runde.zeigeZiehen(id); }}
+            onZiehen={(id, ziel) => runde.zeigeZiehen(id, ziel)}
           />
         </div>
 
-        <div className="flex flex-col gap-3 min-w-0">
-          <Knopf art="primaer" disabled={!bereit || brett.figuren.length >= FIGUREN_HOECHSTENS} onClick={() => setDialog({})}><Plus size={16} aria-hidden /> Figur aufstellen</Knopf>
+        <div className="lg:w-[300px] shrink-0 flex flex-col gap-3 min-w-0 lg:overflow-y-auto lg:pr-1.5">
+          <Karte className="p-3.5 flex flex-col gap-2.5 shrink-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-xs text-leise">Code der Runde</div>
+                <strong className="font-titel text-[22px] tracking-[0.06em] text-schrift whitespace-nowrap" data-testid="rundencode">{stand.code}</strong>
+              </div>
+              <Knopf nurSymbol aria-label="Code kopieren" title="Code kopieren" onClick={kopieren}><Copy size={16} aria-hidden /></Knopf>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span role="status">
+                <Marke klein ton={phase === 'laeuft' ? 'unverletzt' : 'erschoepft'} umbrechen>
+                  {phase === 'laeuft' ? (istHost ? 'Du hostest' : 'Verbunden') : istHost ? 'Verbindung unterbrochen – wird wiederhergestellt' : 'Host nicht erreichbar – wird weiter gesucht'}
+                </Marke>
+              </span>
+              <ExperimentMarke />
+            </div>
+            <div className="flex gap-2">
+              <Knopf eng className="flex-1" aria-pressed={gross} onClick={groesseWechseln}>{gross ? <Minimize2 size={15} aria-hidden /> : <Maximize2 size={15} aria-hidden />} {gross ? 'Verkleinern' : 'Großansicht'}</Knopf>
+              <Knopf eng className="flex-1" title={istHost ? 'Runde beenden' : 'Runde verlassen'} onClick={verlassen}><LogOut size={15} aria-hidden /> {istHost ? 'Beenden' : 'Verlassen'}</Knopf>
+            </div>
+          </Karte>
+          <Knopf art="primaer" className="shrink-0" disabled={!bereit || brett.figuren.length >= FIGUREN_HOECHSTENS} onClick={() => setDialog({})}><Plus size={16} aria-hidden /> Figur aufstellen</Knopf>
           {figur && <Steuerung
             key={figur.id} figur={figur} besitzer={nameVon(figur.besitzer)} darf={darf(figur)} onAendern={() => setDialog({ figur })}
             onWeg={() => setFrage({ title: 'Figur entfernen?', message: `${figur.name} verschwindet bei allen vom Brett.`, jaText: 'Entfernen', ja: () => { runde.fuehreAus({ art: 'weg', id: figur.id }); setGewaehlt(null); } })}
           />}
 
-          <Karte className="p-3.5 sm:p-4 flex flex-col gap-2">
+          <Karte className="p-3.5 flex flex-col gap-2 shrink-0">
             <div className="flex items-center justify-between gap-2">
               <Abschnittstitel als="h3">Figuren</Abschnittstitel>
               {istHost && brett.figuren.some((f) => f.ort !== 'vorrat') && (
-                <Knopf eng onClick={() => setFrage({ title: 'Neuer Kampf?', message: 'Alle Figuren kommen zurück in den Vorrat. Der Verlauf wird geleert.', jaText: 'Zurücksetzen', ja: () => runde.fuehreAus({ art: 'neuerKampf' }) })}><Undo2 size={15} aria-hidden /> Neuer Kampf</Knopf>
+                <Knopf eng onClick={() => setFrage({ title: 'Neuer Kampf?', message: 'Alle Figuren kommen vom Rad zurück in den Vorrat, der Verlauf wird geleert. Auf dem Spielfeld bleiben sie stehen.', jaText: 'Zurücksetzen', ja: () => runde.fuehreAus({ art: 'neuerKampf' }) })}><Undo2 size={15} aria-hidden /> Neuer Kampf</Knopf>
               )}
             </div>
             {reihen.length === 0 ? <p className="m-0 text-xs text-leise">Noch steht niemand auf dem Brett.</p> : (
-              <Rollbereich beschriftung="Figuren auf dem Brett" className="max-h-72 flex flex-col gap-1">
+              <Rollbereich beschriftung="Figuren auf dem Brett" className="max-h-72 lg:max-h-none lg:overflow-visible lg:pr-0 flex flex-col gap-1">
                 {reihen.map((f) => (
                   <Wahlknopf key={f.id} gewaehlt={gewaehlt === f.id} onClick={() => setGewaehlt(gewaehlt === f.id ? null : f.id)} className="flex-row! items-center gap-2 py-1 shrink-0">
                     <Figurbild symbol={f.symbol} farbe={f.farbe} groesse={28} />
@@ -204,7 +227,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
             )}
           </Karte>
 
-          <Karte className="p-3.5 sm:p-4 flex flex-col gap-2">
+          <Karte className="p-3.5 flex flex-col gap-2 shrink-0">
             <Abschnittstitel als="h3">Am Tisch</Abschnittstitel>
             <ul className="m-0 p-0 list-none flex flex-wrap gap-1.5">
               {spieler.map((s) => <li key={s.id}><Marke klein ton={s.da ? 'unverletzt' : 'neutral'}>{s.name}{s.host ? ' · Host' : ''}{s.id === ich.id ? ' · du' : ''}{s.da ? '' : ' · weg'}</Marke></li>)}
@@ -213,10 +236,10 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
           </Karte>
 
           {brett.verlauf.length > 0 && (
-            <Karte className="p-3.5 sm:p-4 flex flex-col gap-2">
+            <Karte className="p-3.5 flex flex-col gap-2 shrink-0">
               <Abschnittstitel als="h3">Letzte Züge</Abschnittstitel>
               <ol className="m-0 p-0 list-none flex flex-col gap-1 text-xs text-schrift">
-                {brett.verlauf.slice(-6).reverse().map((z) => <li key={z.nr}>{z.figur}: {ortName(z.von)} → {ortName(z.nach)} <span className="text-leise">({z.wer})</span></li>)}
+                {brett.verlauf.slice(-6).reverse().map((z) => <li key={z.nr}>{z.figur}: {z.stelle ? `${ortName(z.nach)}, jetzt ${z.stelle}. in der Reihe` : `${ortName(z.von)} → ${ortName(z.nach)}`} <span className="text-leise">({z.wer})</span></li>)}
               </ol>
             </Karte>
           )}

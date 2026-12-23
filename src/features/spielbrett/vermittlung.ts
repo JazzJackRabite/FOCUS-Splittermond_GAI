@@ -136,7 +136,8 @@ const LEBENSZEICHEN_S = 150;
 
 /** Verbindet mit einem Vermittlungsdienst; erfüllt, sobald die Kanäle abonniert sind */
 export async function verbinden(adresse: string, o: LeitungOptionen, fristMs = 15_000): Promise<Leitung> {
-  const thema = (k: Kanal) => `focus-spielbrett/1/${o.raum.name}/${k}`;
+  // Zahl erhöhen, wenn ältere Fassungen die Nachrichten nicht mehr verstehen (2: Spielfeld in Metern, Rad mit 50 Feldern)
+  const thema = (k: Kanal) => `focus-spielbrett/2/${o.raum.name}/${k}`;
   const abschied = await verschluesseln(o.raum, o.abschied.kanal, o.abschied.inhalt);
   return new Promise<Leitung>((fertig, fehler) => {
     const ws = new WebSocket(adresse, 'mqtt');

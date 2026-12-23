@@ -2497,3 +2497,24 @@ Schaltfläche samt den Knöpfen in ihren Fenstern (rund 17.000 Klicks): kein Abs
 
 Tests: `stand117.test.tsx`, Ergänzungen in `erschaffungEditor.test.ts`, `zauberWirkungen.test.tsx`, `magicRules.test.ts`,
 `behinderungRules.test.ts`, `regelabdeckung.test.tsx`.
+
+## Stand 118 (23.12.2026): Spielbrett – volle Breite, Spielfeld mit Sechsecken, Reihenfolge
+
+Anlass: Rückmeldung nach dem ersten Ausprobieren („zu klein“, Platz links ungenutzt) mit der großen Tickleiste als Vorlage.
+Das Spielbrett ist für den Rechner gebaut; am Handy bleibt es bedienbar, wird aber nicht eigens gestaltet (Entscheidung des Nutzers).
+
+- **Aufteilung** (`geometrie.ts`): Das Rad läuft als Band aus 50 Feldern (0–49, wie die große Tickleiste; vorher 40) um das Spielfeld, in
+  jeder Ecke liegt ein Fünferfeld. Vorrat, Abwarten und Bereithalten stehen darunter. Das Brett füllt das Fenster, auf großen Bildschirmen
+  über die sonstige Breite von FOCUS hinaus; „Großansicht“ blendet Kopfzeile und Reiter aus. Code und Knöpfe stehen in der Spalte rechts.
+- **Spielfeld:** Sechsecke mit 1 m Abstand gegenüberliegender Seiten, je Figur ein zweiter Marker von 1 m Durchmesser. Frei beweglich, ohne
+  Einrasten und unabhängig vom Rad (`x`, `y` in Metern, Aktion `gehen`). Beim Ziehen zeigen eine gestrichelte Linie vom Ausgangspunkt und
+  ein Schild die Entfernung, auch bei den anderen; Esc bricht ab. Mausrad vergrößert, Ziehen am Hintergrund verschiebt den Ausschnitt,
+  jeder hat seinen eigenen. Neue Figuren stehen auf freien Plätzen, Helden links, Monster rechts.
+- **Reihenfolge auf einem Feld** durch Ziehen auf dem eigenen Feld ändern (Aktion `ordnen`), auch in den Ablagen; der Verlauf vermerkt es.
+  Wer auf ein anderes Feld kommt, steht weiter hinten (GRW S. 157). Tastatur: auf/ab. Ab vier Markern auf einem Feld werden sie kleiner.
+- **Übertragung:** beim Ziehen gehen Feldnummern oder Meter hinaus, keine Bildpunkte; der letzte Zwischenstand wird immer gesendet (vorher
+  blieb die Anzeige bei den anderen kurz vor dem Ziel stehen). Neue Kanalkennung (2): alle in der Runde brauchen diesen Stand. Gespeicherte
+  Runden aus Stand 116 lassen sich fortsetzen.
+
+Geprüft mit zwei Browsern zugleich (1392 bis 1920 Pixel, dazu 900 und 390): Umordnen, Rechte, Entfernung bei beiden, Zoom, Neuladen, alte Runde.
+Tests: `spielbrett.test.ts` erweitert.

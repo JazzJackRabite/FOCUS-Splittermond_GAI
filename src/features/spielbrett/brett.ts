@@ -1,14 +1,19 @@
 /**
  * Spielbrett: Stand des Bretts und was wer damit tun darf. Reine Funktionen ohne Netz und ohne Oberfläche.
  *
- * Das Rad der Zeit ist die Tickleiste des Grundregelwerks als Kreis: Zählung ab 0, über das Ende geht es von vorn weiter
- * (GRW S. 157, Beispiel mit 40 Feldern), Abwarte- und Bereithaltefeld in der Mitte (S. 158, Vorlage S. 343). Wer ein Feld
- * später erreicht, wird dahinter eingereiht, aufgestellt von innen nach außen (S. 157). Mehr Regeln kennt das Brett nicht.
+ * Das Rad der Zeit ist die Tickleiste des Grundregelwerks: Zählung ab 0, über das Ende geht es von vorn weiter (GRW S. 157),
+ * dazu Abwarte- und Bereithaltefeld (S. 158). Wer ein Feld später erreicht, wird dahinter eingereiht, aufgestellt von
+ * innen nach außen (S. 157). Mehr Regeln kennt das Brett nicht.
+ *
+ * Jede Figur steht doppelt auf dem Brett: mit einem Marker auf dem Rad (`ort`) und einem auf dem Spielfeld in der Mitte
+ * (`x`, `y` in Metern, frei beweglich). Beide sind unabhängig: Ticks verschieben niemanden im Raum und umgekehrt.
  */
-import { istFarbe, istSymbol, symbolName, type FarbId, type SymbolId } from './symbole';
+import { SYMBOLE, istFarbe, istSymbol, symbolName, type FarbId, type SymbolId } from './symbole';
 
-/** Felder des Rads: 0 bis 39 (Beispiel GRW S. 157) */
-export const FELDER = 40;
+/** Felder des Rads: 0 bis 49 wie auf der großen Tickleiste von Splittermond (Entscheidung 23.12.2026) */
+export const FELDER = 50;
+/** Das Spielfeld reicht von der Mitte in jede Richtung so viele Meter weit */
+export const KARTE_RAND = 200;
 /** Obergrenze, damit das Brett übersichtlich und die Nachrichten klein bleiben */
 export const FIGUREN_HOECHSTENS = 60;
 export const NAME_HOECHSTENS = 24;
@@ -27,8 +32,12 @@ export interface Figur {
   ort: Ort;
   /** Reihenfolge des Eintreffens: kleiner = früher da = weiter innen */
   folge: number;
+  /** Mittelpunkt des Markers auf dem Spielfeld, in Metern von dessen Mitte (x nach rechts, y nach unten) */
+  x: number;
+  y: number;
 }
-export interface Zug { nr: number; wer: string; figur: string; von: Ort; nach: Ort }
+/** `stelle`: nur die Reihenfolge auf dem Feld geändert, jetzt an dieser Stelle (1 = ganz innen, zuerst dran) */
+export interface Zug { nr: number; wer: string; figur: string; von: Ort; nach: Ort; stelle?: number }
 export interface Brett { figuren: Figur[]; zaehler: number; verlauf: Zug[] }
 export const LEERES_BRETT: Brett = { figuren: [], zaehler: 0, verlauf: [] };
 
@@ -36,8 +45,12 @@ export interface NeueFigur { id: string; symbol: SymbolId; farbe: FarbId; name: 
 export type Aktion =
   | { art: 'aufstellen'; figuren: NeueFigur[] }
   | { art: 'zug'; id: string; nach: Ort }
+  /** Reihenfolge auf dem eigenen Feld ändern: an diese Stelle, 0 = ganz innen */
+  | { art: 'ordnen'; id: string; stelle: number }
   /** um so viele Ticks weiter (negativ: zurück) */
   | { art: 'vor'; id: string; ticks: number }
+  /** Marker auf dem Spielfeld hierher */
+  | { art: 'gehen'; id: string; x: number; y: number }
   | { art: 'aendern'; id: string; symbol: SymbolId; farbe: FarbId; name: string; besitzer?: string }
   | { art: 'weg'; id: string }
   /** alle Figuren zurück in den Vorrat (neuer Kampf) – nur Host */
@@ -56,12 +69,29 @@ export function darf(brett: Brett, aktion: Aktion, wer: Spieler): boolean {
 
 export const feldNach = (feld: number, ticks: number): number => (((feld + ticks) % FELDER) + FELDER) % FELDER;
 
+/**
+ * Stellt eine Figur um. Auf ein anderes Feld kommt sie ganz nach hinten (GRW S. 157); auf ihrem eigenen Feld rückt sie an
+ * die angegebene Stelle, dabei tauschen nur die Figuren dort ihre Plätze.
+ */
+export function einreihen(figuren: Figur[], id: string, ort: Ort, stelle: number | undefined, folge: number): Figur[] {
+  const figur = figuren.find((f) => f.id === id);
+  if (!figur) return figuren;
+  if (figur.ort !== ort) return figuren.map((f) => (f.id === id ? { ...f, ort, folge } : f));
+  if (stelle === undefined) return figuren;
+  const alt = figuren.filter((f) => f.ort === ort).sort((a, b) => a.folge - b.folge);
+  const neu = alt.filter((f) => f.id !== id);
+  neu.splice(Math.min(neu.length, Math.max(0, stelle)), 0, figur);
+  if (neu.every((f, i) => f === alt[i])) return figuren;
+  const folgen = new Map(neu.map((f, i) => [f.id, alt[i].folge]));
+  return figuren.map((f) => { const n = folgen.get(f.id); return n === undefined || n === f.folge ? f : { ...f, folge: n }; });
+}
+
 function ziehen(brett: Brett, figur: Figur, nach: Ort, wer: Spieler): Brett {
   if (figur.ort === nach) return brett;
   const zaehler = brett.zaehler + 1;
   return {
     zaehler,
-    figuren: brett.figuren.map((f) => (f.id === figur.id ? { ...f, ort: nach, folge: zaehler } : f)),
+    figuren: einreihen(brett.figuren, figur.id, nach, undefined, zaehler),
     verlauf: [...brett.verlauf, { nr: zaehler, wer: wer.name, figur: figur.name, von: figur.ort, nach }].slice(-VERLAUF_HOECHSTENS),
   };
 }
@@ -71,11 +101,12 @@ export function anwenden(brett: Brett, aktion: Aktion, wer: Spieler): Brett {
   if (!darf(brett, aktion, wer)) return brett;
   if (aktion.art === 'aufstellen') {
     let zaehler = brett.zaehler;
-    const neu = aktion.figuren
-      .filter((n) => !brett.figuren.some((f) => f.id === n.id))
-      .slice(0, Math.max(0, FIGUREN_HOECHSTENS - brett.figuren.length))
-      .map((n): Figur => ({ ...n, besitzer: wer.id, ort: 'vorrat', folge: ++zaehler }));
-    return neu.length ? { ...brett, zaehler, figuren: [...brett.figuren, ...neu] } : brett;
+    const figuren = [...brett.figuren];
+    for (const n of aktion.figuren) {
+      if (figuren.length >= FIGUREN_HOECHSTENS || figuren.some((f) => f.id === n.id)) continue;
+      figuren.push({ ...n, besitzer: wer.id, ort: 'vorrat', folge: ++zaehler, ...freierPlatz(figuren, n.symbol) });
+    }
+    return figuren.length > brett.figuren.length ? { ...brett, zaehler, figuren } : brett;
   }
   if (aktion.art === 'neuerKampf') {
     return brett.figuren.some((f) => f.ort !== 'vorrat') ? { ...brett, figuren: brett.figuren.map((f) => ({ ...f, ort: 'vorrat' as const })), verlauf: [] } : brett;
@@ -84,14 +115,38 @@ export function anwenden(brett: Brett, aktion: Aktion, wer: Spieler): Brett {
   if (!figur) return brett;
   switch (aktion.art) {
     case 'zug': return ziehen(brett, figur, aktion.nach, wer);
+    case 'ordnen': {
+      const figuren = einreihen(brett.figuren, figur.id, figur.ort, aktion.stelle, 0);
+      if (figuren === brett.figuren) return brett;
+      const zaehler = brett.zaehler + 1, neu = { ...brett, zaehler, figuren };
+      const zug = { nr: zaehler, wer: wer.name, figur: figur.name, von: figur.ort, nach: figur.ort, stelle: figurenAuf(neu, figur.ort).findIndex((f) => f.id === figur.id) + 1 };
+      return { ...neu, verlauf: [...brett.verlauf, zug].slice(-VERLAUF_HOECHSTENS) };
+    }
     // nur wer auf dem Rad steht, kann um Ticks weiterrücken
     case 'vor': return typeof figur.ort === 'number' ? ziehen(brett, figur, feldNach(figur.ort, aktion.ticks), wer) : brett;
+    case 'gehen': {
+      const x = meter(aktion.x), y = meter(aktion.y);
+      return x === figur.x && y === figur.y ? brett : { ...brett, figuren: brett.figuren.map((f) => (f.id === figur.id ? { ...f, x, y } : f)) };
+    }
     case 'weg': return { ...brett, figuren: brett.figuren.filter((f) => f.id !== figur.id) };
     case 'aendern': {
       const { symbol, farbe, name, besitzer } = aktion;
       return { ...brett, figuren: brett.figuren.map((f) => (f.id === figur.id ? { ...f, symbol, farbe, name, besitzer: besitzer ?? f.besitzer } : f)) };
     }
   }
+}
+
+/** auf Zentimeter gerundet und innerhalb des Spielfelds */
+export const meter = (x: number): number => Math.round(Math.min(KARTE_RAND, Math.max(-KARTE_RAND, x)) * 100) / 100 + 0;
+
+/** Aufstellung auf dem Spielfeld: Helden links der Mitte, Monster rechts, jeweils der nächste Platz, an dem niemand steht */
+export function freierPlatz(figuren: { x: number; y: number }[], symbol: SymbolId): { x: number; y: number } {
+  const start = SYMBOLE.find((s) => s.id === symbol)?.gruppe === 'monster' ? 4 : -4;
+  const plaetze: { x: number; y: number; d: number }[] = [];
+  for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) plaetze.push({ x: start + i * 1.25, y: j * 1.25, d: Math.hypot(i, j * 0.99) });
+  plaetze.sort((a, b) => a.d - b.d || a.y - b.y || a.x - b.x);
+  const p = plaetze.find((q) => figuren.every((f) => Math.hypot(f.x - q.x, f.y - q.y) >= 1.2)) ?? plaetze[0];
+  return { x: meter(p.x), y: meter(p.y) };
 }
 
 /** Figuren an einem Ort in der Reihenfolge ihres Eintreffens (innen zuerst) */
@@ -120,6 +175,8 @@ const istId = (x: unknown): x is string => typeof x === 'string' && /^[a-z0-9]{6
 const istZahl = (x: unknown): x is number => typeof x === 'number' && Number.isSafeInteger(x);
 export const istOrt = (x: unknown): x is Ort => (istZahl(x) && x >= 0 && x < FELDER) || x === 'abwarten' || x === 'bereithalten' || x === 'vorrat';
 
+export const istKoordinate = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) <= KARTE_RAND;
+
 type Lose = Record<string, unknown>;
 const istObjekt = (x: unknown): x is Lose => typeof x === 'object' && x !== null && !Array.isArray(x);
 
@@ -139,7 +196,9 @@ export function aktionLesen(x: unknown): Aktion | null {
   }
   if (!istId(x.id)) return null;
   if (x.art === 'zug') return istOrt(x.nach) ? { art: 'zug', id: x.id, nach: x.nach } : null;
+  if (x.art === 'ordnen') return istZahl(x.stelle) && x.stelle >= 0 && x.stelle < FIGUREN_HOECHSTENS ? { art: 'ordnen', id: x.id, stelle: x.stelle } : null;
   if (x.art === 'vor') return istZahl(x.ticks) && Math.abs(x.ticks) < 1000 ? { art: 'vor', id: x.id, ticks: x.ticks } : null;
+  if (x.art === 'gehen') return istKoordinate(x.x) && istKoordinate(x.y) ? { art: 'gehen', id: x.id, x: x.x, y: x.y } : null;
   if (x.art === 'weg') return { art: 'weg', id: x.id };
   if (x.art === 'aendern') {
     const f = neueFigurLesen(x);
@@ -151,13 +210,17 @@ export function aktionLesen(x: unknown): Aktion | null {
 /** Brett aus einer Nachricht oder dem Speicher; Ungültiges fällt heraus */
 export function brettLesen(x: unknown): Brett | null {
   if (!istObjekt(x) || !Array.isArray(x.figuren) || !istZahl(x.zaehler)) return null;
-  const figuren = x.figuren.slice(0, FIGUREN_HOECHSTENS).flatMap((f): Figur[] => {
+  const figuren: Figur[] = [];
+  for (const f of x.figuren.slice(0, FIGUREN_HOECHSTENS) as unknown[]) {
     const n = neueFigurLesen(f);
     const l = f as Lose;
-    return n && istId(l.besitzer) && istOrt(l.ort) && istZahl(l.folge) ? [{ ...n, besitzer: l.besitzer, ort: l.ort, folge: l.folge }] : [];
-  });
+    if (!n || !istId(l.besitzer) || !istOrt(l.ort) || !istZahl(l.folge)) continue;
+    // Runden aus der ersten Fassung kennen noch kein Spielfeld: dann der nächste freie Platz
+    const platz = istKoordinate(l.x) && istKoordinate(l.y) ? { x: l.x, y: l.y } : freierPlatz(figuren, n.symbol);
+    figuren.push({ ...n, besitzer: l.besitzer, ort: l.ort, folge: l.folge, ...platz });
+  }
   const verlauf = (Array.isArray(x.verlauf) ? x.verlauf : []).slice(-VERLAUF_HOECHSTENS).flatMap((z: unknown): Zug[] =>
     (istObjekt(z) && istZahl(z.nr) && typeof z.wer === 'string' && typeof z.figur === 'string' && istOrt(z.von) && istOrt(z.nach)
-      ? [{ nr: z.nr, wer: kurz(z.wer), figur: kurz(z.figur), von: z.von, nach: z.nach }] : []));
+      ? [{ nr: z.nr, wer: kurz(z.wer), figur: kurz(z.figur), von: z.von, nach: z.nach, ...(istZahl(z.stelle) ? { stelle: z.stelle } : {}) }] : []));
   return { figuren, zaehler: x.zaehler, verlauf };
 }

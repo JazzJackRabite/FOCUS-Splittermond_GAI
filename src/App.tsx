@@ -239,7 +239,7 @@ const App: React.FC = () => {
 
       <ReliktAbgleich />
       <PlaySessionProvider>
-        <div className="relative z-0 paper-bg rounded-knopf min-h-[90vh] flex flex-col shadow-2xl pb-20 w-full">
+        <div className={`relative z-0 paper-bg rounded-knopf min-h-[90vh] flex flex-col shadow-2xl ${brettOffen ? 'pb-2' : 'pb-20'} w-full`}>
           {/* Confirm Dialog */}
           {confirmDialog && (
             <ConfirmDialog

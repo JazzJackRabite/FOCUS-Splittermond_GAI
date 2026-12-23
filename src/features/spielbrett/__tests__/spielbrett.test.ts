@@ -1,7 +1,7 @@
 /** Spielbrett: Rechte und Züge, Orte der Zeichnung, Verschlüsselung und eine ganze Runde über einen Dienst im Speicher */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FELDER, LEERES_BRETT, aktionLesen, anwenden, brettLesen, figurenAuf, namenFuer, type Brett, type Spieler } from '../brett';
-import { FLAECHE, ortBei, plaetze, platz } from '../geometrie';
+import { FELDER, KARTE_RAND, LEERES_BRETT, aktionLesen, anwenden, brettLesen, figurenAuf, namenFuer, type Brett, type Spieler } from '../brett';
+import { ABLAGEN, abstand, allesZeigen, amBand, aufteilen, ersteSicht, istIn, kartenStein, meterText, mitte, ortBei, plaetze, platz, stelleBei, vergroessern, zuBild, zuMeter } from '../geometrie';
 import { FARBEN, SYMBOLE } from '../symbole';
 import { codeAnzeige, codeVollstaendig, entschluesseln, neuerCode, paket, paketleser, raumAus, verschluesseln } from '../vermittlung';
 import { Runde, ZEITEN } from '../runde';
@@ -33,11 +33,12 @@ describe('Brett: Züge und Rechte', () => {
     expect(anwenden(b, { art: 'zug', id: 'figur1', nach: 3 }, MIRA)).toBe(b);
   });
 
-  it('über das Ende des Rads geht es von vorn weiter (GRW S. 157: von 38 um 11 Ticks auf 9)', () => {
-    let b = anwenden(brett, { art: 'zug', id: 'figur1', nach: 38 }, MIRA);
+  it('50 Felder; über das Ende des Rads geht es von vorn weiter (GRW S. 157)', () => {
+    expect(FELDER).toBe(50);
+    let b = anwenden(brett, { art: 'zug', id: 'figur1', nach: 48 }, MIRA);
     b = anwenden(b, { art: 'vor', id: 'figur1', ticks: 11 }, MIRA);
     expect(ort(b, 'figur1')).toBe(9);
-    expect(ort(anwenden(b, { art: 'vor', id: 'figur1', ticks: -10 }, MIRA), 'figur1')).toBe(39);
+    expect(ort(anwenden(b, { art: 'vor', id: 'figur1', ticks: -10 }, MIRA), 'figur1')).toBe(49);
     // wer nicht auf dem Rad steht, rückt nicht weiter
     expect(anwenden(b, { art: 'vor', id: 'figur2', ticks: 3 }, TAREK)).toBe(b);
   });
@@ -46,9 +47,42 @@ describe('Brett: Züge und Rechte', () => {
     let b = anwenden(brett, { art: 'zug', id: 'figur3', nach: 12 }, HOST);
     b = anwenden(b, { art: 'zug', id: 'figur1', nach: 12 }, MIRA);
     expect(figurenAuf(b, 12).map((f) => f.id)).toEqual(['figur3', 'figur1']);
-    const p = plaetze(b, 'quer');
-    const abstand = (id: string) => Math.hypot(p.get(id)!.x - 500, p.get(id)!.y - 500);
-    expect(abstand('figur1')).toBeGreaterThan(abstand('figur3'));
+    // Feld 12 liegt oben: innen ist unten
+    const p = plaetze(aufteilen(1100, 700), b);
+    expect(p.get('figur3')!.y).toBeGreaterThan(p.get('figur1')!.y);
+  });
+
+  it('Reihenfolge auf einem Feld ändern: nur dort, nur mit eigenen Figuren, im Verlauf vermerkt', () => {
+    let b = brett;
+    for (const [id, w] of [['figur3', HOST], ['figur1', MIRA], ['figur2', TAREK]] as const) b = anwenden(b, { art: 'zug', id, nach: 12 }, w);
+    b = anwenden(b, neu('figur4'), HOST);
+    const reihe = (x: Brett) => figurenAuf(x, 12).map((f) => f.id);
+    const vorn = anwenden(b, { art: 'ordnen', id: 'figur2', stelle: 0 }, TAREK);
+    expect(reihe(vorn)).toEqual(['figur2', 'figur3', 'figur1']);
+    expect(vorn.verlauf.at(-1)).toMatchObject({ figur: 'figur2', von: 12, nach: 12, stelle: 1, wer: 'Tarek' });
+    expect(vorn.figuren.find((f) => f.id === 'figur4')).toBe(b.figuren.find((f) => f.id === 'figur4'));
+    expect(reihe(anwenden(b, { art: 'ordnen', id: 'figur3', stelle: 1 }, HOST))).toEqual(['figur1', 'figur3', 'figur2']);
+    expect(reihe(anwenden(b, { art: 'ordnen', id: 'figur3', stelle: 40 }, HOST))).toEqual(['figur1', 'figur2', 'figur3']);
+    // gleiche Stelle, fremde Figur: nichts passiert
+    expect(anwenden(b, { art: 'ordnen', id: 'figur3', stelle: 0 }, HOST)).toBe(b);
+    expect(anwenden(b, { art: 'ordnen', id: 'figur3', stelle: 1 }, MIRA)).toBe(b);
+    // wer danach dazukommt, steht wieder hinten
+    expect(reihe(anwenden(vorn, { art: 'zug', id: 'figur4', nach: 12 }, HOST)).at(-1)).toBe('figur4');
+  });
+
+  it('Spielfeld: jede Figur bekommt einen eigenen Platz und bewegt sich frei, unabhängig vom Rad', () => {
+    let b = anwenden(LEERES_BRETT, { art: 'aufstellen', figuren: Array.from({ length: 60 }, (_, i) => ({ id: `figur${100 + i}`, symbol: i % 2 ? 'wolf' as const : 'magier' as const, farbe: 'rubin' as const, name: `F ${i}` })) }, HOST);
+    expect(b.figuren).toHaveLength(60);
+    b.figuren.forEach((f, i) => b.figuren.slice(i + 1).forEach((g) => expect(abstand(f, g)).toBeGreaterThan(1)));
+    expect(b.figuren[0].x).toBeLessThan(0);
+    expect(b.figuren[1].x).toBeGreaterThan(0);
+    b = anwenden(b, { art: 'gehen', id: 'figur100', x: 3.14159, y: -2.5 }, HOST);
+    expect(b.figuren[0]).toMatchObject({ x: 3.14, y: -2.5, ort: 'vorrat' });
+    expect(anwenden(b, { art: 'vor', id: 'figur100', ticks: 5 }, HOST)).toBe(b);
+    b = anwenden(b, { art: 'zug', id: 'figur100', nach: 5 }, HOST);
+    expect(b.figuren[0]).toMatchObject({ x: 3.14, y: -2.5, ort: 5 });
+    expect(anwenden(b, { art: 'gehen', id: 'figur100', x: 0, y: 0 }, MIRA)).toBe(b);
+    expect(anwenden(b, { art: 'gehen', id: 'figur100', x: 9999, y: 0 }, HOST).figuren[0].x).toBe(KARTE_RAND);
   });
 
   it('mehrere gleiche Figuren werden durchnummeriert', () => {
@@ -62,7 +96,13 @@ describe('Brett: Züge und Rechte', () => {
     expect(aktionLesen({ art: 'zug', id: 'figur1', nach: '3' })).toBeNull();
     expect(aktionLesen({ art: 'aufstellen', figuren: [{ id: 'figur1', symbol: 'toString', farbe: 'rubin', name: 'x' }] })).toBeNull();
     expect(aktionLesen({ art: 'zug', id: 'figur1', nach: 'abwarten', mehr: 1 })).toEqual({ art: 'zug', id: 'figur1', nach: 'abwarten' });
+    expect(aktionLesen({ art: 'gehen', id: 'figur1', x: NaN, y: 0 })).toBeNull();
+    expect(aktionLesen({ art: 'ordnen', id: 'figur1', stelle: -1 })).toBeNull();
     expect(brettLesen(JSON.parse(JSON.stringify(brett)))).toEqual(brett);
+    // Runde aus der ersten Fassung ohne Spielfeld: Figuren bekommen freie Plätze
+    const alt = brettLesen({ ...brett, figuren: brett.figuren.map(({ x: _x, y: _y, ...f }) => f) })!;
+    expect(alt.figuren).toHaveLength(3);
+    expect(abstand(alt.figuren[0], alt.figuren[1])).toBeGreaterThan(1);
     expect(brettLesen({ figuren: [{ id: 'x' }, null, 5], zaehler: 3 })).toEqual({ figuren: [], zaehler: 3, verlauf: [] });
     expect(brettLesen('unsinn')).toBeNull();
   });
@@ -76,13 +116,41 @@ describe('Brett: Züge und Rechte', () => {
 });
 
 describe('Zeichnung', () => {
-  it.each(['hoch', 'quer'] as const)('jeder Platz liegt auf der Fläche und wird wieder als derselbe Ort erkannt (%s)', (lage) => {
-    const g = FLAECHE[lage];
-    for (const o of [...Array.from({ length: FELDER }, (_, i) => i), 'abwarten', 'bereithalten', 'vorrat'] as const) for (const anzahl of [1, 3, 14, 60]) for (let n = 0; n < anzahl; n++) {
-      const p = platz(o, n, anzahl, lage);
-      expect(p.x > g.x && p.x < g.x + g.b && p.y > g.y && p.y < g.y + g.h, `${o} ${n}/${anzahl}`).toBe(true);
-      expect(ortBei(p, lage), `${o} ${n}/${anzahl}`).toBe(o);
+  const orte = [...Array.from({ length: FELDER }, (_, i) => i), ...ABLAGEN];
+  it.each([[1100, 620], [1500, 780], [1900, 1000], [2300, 700], [700, 900], [370, 640]])('bei %i × %i liegt jeder Platz auf seinem Feld und wird dort wiedererkannt', (b, h) => {
+    const a = aufteilen(b, h);
+    expect(a.felder).toHaveLength(FELDER);
+    // in jeder Ecke ein Fünferfeld
+    for (const [n, f] of a.felder.entries()) if ((f.x < 1 || f.x + f.b > b - 1) && (f.y < 1 || Math.abs(f.y + f.h - (a.ablagen.vorrat.y - 8)) < 1)) expect(n % 5).toBe(0);
+    for (const o of orte) for (const anzahl of [1, 2, 3, 6, 30]) for (let n = 0; n < anzahl; n++) {
+      const p = platz(a, o, n, anzahl);
+      expect(istIn(p, typeof o === 'number' ? a.felder[o] : a.ablagen[o]), `${o} ${n}/${anzahl}`).toBe(true);
+      expect(ortBei(a, p), `${o} ${n}/${anzahl}`).toBe(o);
+      if (anzahl <= 6) expect(stelleBei(a, o, anzahl, p)).toBe(n);
     }
+    expect(ortBei(a, mitte(a.karte))).toBeNull();
+    // das Spielfeld bekommt den größten Teil der Fläche
+    if (b > 1000) expect((a.karte.b * a.karte.h) / (b * h)).toBeGreaterThan(0.55);
+  });
+
+  it('auf dem Rad geht es am Band entlang, über Feld 0 hinweg auf dem kürzeren Weg', () => {
+    const a = aufteilen(1100, 700), m = (n: number) => mitte(a.felder[n]);
+    expect(amBand(a, 48, 2, m(48), m(2), 0.5)).toEqual(m(0));
+    expect(amBand(a, 2, 48, m(2), m(48), 1)).toEqual(m(48));
+  });
+
+  it('Spielfeld: Meter und Bildpunkte passen zusammen, Vergrößern hält den Ort unter dem Zeiger', () => {
+    const k = aufteilen(1100, 700).karte, s = ersteSicht(k), p = { x: 3.5, y: -2 };
+    const zurueck = zuMeter(k, s, zuBild(k, s, p));
+    expect(zurueck.x).toBeCloseTo(3.5); expect(zurueck.y).toBeCloseTo(-2);
+    const zeiger = { x: k.x + 100, y: k.y + 50 }, neu = vergroessern(k, s, 2, zeiger);
+    expect(neu.s).toBeCloseTo(s.s * 2);
+    expect(abstand(zuMeter(k, s, zeiger), zuMeter(k, neu, zeiger))).toBeLessThan(1e-9);
+    // Marker sind 1 m groß
+    expect(kartenStein(s.s)).toBe(0.5);
+    const weit = allesZeigen(k, [{ x: -30, y: 0 }, { x: 40, y: 20 }]);
+    for (const q of [{ x: -30, y: 0 }, { x: 40, y: 20 }]) expect(istIn(zuBild(k, weit, q), k)).toBe(true);
+    expect(meterText(abstand({ x: 0, y: 0 }, { x: 3, y: 4 }))).toBe('5,0 m');
   });
 });
 
@@ -148,7 +216,7 @@ describe('Runde über den Vermittlungsdienst', () => {
     await bis(() => ort(host.lies().brett, 'selesha1') === 12 && ort(tarek.lies().brett, 'selesha1') === 12);
     expect(tarek.fuehreAus({ art: 'zug', id: 'selesha1', nach: 1 })).toBe(false);
     expect(host.fuehreAus({ art: 'vor', id: 'selesha1', ticks: 30 })).toBe(true);
-    await bis(() => ort(mira.lies().brett, 'selesha1') === 2);
+    await bis(() => ort(mira.lies().brett, 'selesha1') === 42);
     const gesehen = [...dienste.values()].flatMap((d) => d.mitschnitt).map((m) => m.thema + new TextDecoder().decode(m.inhalt)).join('');
     for (const klar of ['Mira', 'Selesha', 'stand', host.lies().code, host.lies().code.replace('-', '')]) expect(gesehen).not.toContain(klar);
   }, 20_000);
@@ -168,9 +236,13 @@ describe('Runde über den Vermittlungsdienst', () => {
     mira.fuehreAus({ art: 'aufstellen', figuren: [{ id: 'selesha1', symbol: 'magier', farbe: 'saphir', name: 'Selesha' }] });
     await bis(() => tarek.lies().brett.figuren.length === 1 && host.lies().brett.figuren.length === 1);
     tarek.zeigeZiehen('selesha1', { x: 1, y: 1 });
-    mira.zeigeZiehen('selesha1', { x: 300.4, y: 200 });
-    await bis(() => tarek.lies().gezogen.selesha1?.x === 300);
-    expect(host.lies().gezogen.selesha1).toMatchObject({ x: 300, y: 200, von: mira.lies().ich!.id });
+    mira.zeigeZiehen('selesha1', { x: 3.004, y: -2 });
+    await bis(() => 'x' in (tarek.lies().gezogen.selesha1 ?? {}));
+    expect(host.lies().gezogen.selesha1).toMatchObject({ x: 3, y: -2, von: mira.lies().ich!.id });
+    mira.fuehreAus({ art: 'gehen', id: 'selesha1', x: 3, y: -2 });
+    await bis(() => !host.lies().gezogen.selesha1 && tarek.lies().brett.figuren[0].x === 3);
+    mira.zeigeZiehen('selesha1', { ort: 4 });
+    await bis(() => 'ort' in (host.lies().gezogen.selesha1 ?? {}));
     mira.fuehreAus({ art: 'zug', id: 'selesha1', nach: 4 });
     await bis(() => !host.lies().gezogen.selesha1 && ort(tarek.lies().brett, 'selesha1') === 4);
   }, 20_000);

@@ -30,7 +30,7 @@ export const FigurDialog: React.FC<{
   return (
     <Dialog
       titel={figur ? 'Figur ändern' : 'Figur aufstellen'}
-      untertitel={figur ? undefined : 'Sie kommt zuerst in den Vorrat. Von dort ziehst du sie auf ihr Feld.'}
+      untertitel={figur ? undefined : 'Sie steht dann im Vorrat unter dem Rad und mit einem zweiten Marker auf dem Spielfeld.'}
       breite="breit" onSchliessen={onSchliessen}
       fuss={<>
         <Knopf onClick={onSchliessen}>Abbrechen</Knopf>
