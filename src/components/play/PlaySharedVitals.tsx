@@ -140,6 +140,7 @@ const CompoundStepper: React.FC<CompoundStepperProps> = ({
           type="number"
           min={1}
           max={20}
+          aria-label={`${plusTitle}: Anzahl`}
           value={amount}
           onFocus={(e) => e.target.select()}
           onChange={(e) => onAmountChange(Math.max(1, Math.min(20, parseInt(e.target.value, 10) || 1)))}
@@ -368,6 +369,12 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
       );
       toast.success('1 verzehrter Fokus regeneriert.');
     } else if (slotType === 'channeled') {
+      // Punkte eigener Zauber werden erst mit dem Zauber frei (GRW S. 195–196); einzeln lösen lässt sich nur, was von außen kommt
+      // (kanalisierter Schaden, auf den Fokus umgeleitet)
+      if (focus.channeled <= totalChanneledFO) {
+        toast('Dieser Fokus gehört zu einem kanalisierten Zauber. Beende den Zauber, dann werden die Punkte erschöpft.', { id: 'kanal-gebunden' });
+        return;
+      }
       session.logAndDispatch(
         { type: 'PLAY_SPEND_FOCUS', payload: { kind: 'channeled', amount: -1 } },
         {
@@ -441,7 +448,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
       title = isMinimal ? 'Verzehrter Fokus' : 'Verzehrter Fokus – Klick zum Regenerieren';
     } else if (type === 'channeled') {
       styleClass = 'bg-kanalisiert border border-kanalisiert';
-      title = isMinimal ? 'Kanalisierter Fokus' : 'Kanalisierter Fokus – Klick zum Freigeben';
+      title = isMinimal || focus.channeled <= totalChanneledFO ? 'Kanalisierter Fokus' : 'Kanalisierter Fokus – Klick zum Freigeben';
     } else if (type === 'exhausted') {
       styleClass = 'bg-erschoepft border border-erschoepft';
       title = isMinimal ? 'Erschöpfter Fokus' : 'Erschöpfter Fokus – Klick zum Regenerieren';
@@ -726,7 +733,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
         {/* ── WINDOW 1: LEBENSPUNKTE ── */}
         <div className={`bg-flaeche border border-rahmen rounded-karte ${isMinimal ? 'p-4 space-y-3' : 'p-5 space-y-3.5'}`}>
           {/* Header: LEBENSPUNKTE on left, Unverletzt / Wundstufe pill on right */}
-          <div className="flex justify-between items-center pb-1.5 border-b border-rahmen gap-2">
+          <div className="flex flex-wrap justify-between items-center pb-1.5 border-b border-rahmen gap-x-2 gap-y-1">
             <h3 className={`text-[17px] font-bold fantasy-font tracking-wide text-gold-hell`}>
               LEBENSPUNKTE{tier && <span className="font-text text-xs text-leise font-normal normal-case tracking-normal" data-testid="lp-tiergestalt"> in Tiergestalt ({tier.name})</span>}
             </h3>
@@ -973,7 +980,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                     LP-Mod:
                   </span>
                   <input
-                    type="number"
+                    type="number" aria-label="Lebenspunkte je Gesundheitsstufe: Änderung"
                     value={lpModifier}
                     onChange={(e) => {
                       const val = parseInt(e.target.value, 10) || 0;

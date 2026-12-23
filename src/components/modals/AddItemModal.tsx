@@ -336,10 +336,10 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
 
           {selectedName === 'custom' && (
             <div className="space-y-2 bg-flaeche p-3 rounded-knopf border border-gold ">
-              <div>
-                <label className="block text-xs uppercase text-leise font-semibold mb-1">
+              <label className="block">
+                <span className="block text-xs uppercase text-leise font-semibold mb-1">
                   Eigene Bezeichnung *
-                </label>
+                </span>
                 <input
                   type="text"
                   value={custom}
@@ -348,9 +348,9 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                   placeholder="Name"
                   autoFocus
                 />
-              </div>
-              <div>
-                <label className="block text-xs uppercase text-leise font-semibold mb-1">Quelle</label>
+              </label>
+              <label className="block">
+                <span className="block text-xs uppercase text-leise font-semibold mb-1">Quelle</span>
                 <input
                   type="text"
                   value={customSource}
@@ -358,7 +358,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                   className="w-full p-2 border border-rahmen rounded-knopf bg-flaeche text-schrift text-sm"
                   placeholder="z.B. Eigen, Erweiterungsband..."
                 />
-              </div>
+              </label>
             </div>
           )}
 
@@ -456,7 +456,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({
                   </Knopf>
                   <input
                     type="number"
-                    value={level}
+                    value={level} aria-label="Stufe"
                     readOnly
                     className="w-12 text-center font-bold p-1 border-none bg-transparent text-schrift"
                   />

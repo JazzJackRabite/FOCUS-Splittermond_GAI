@@ -821,7 +821,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                 <span className="font-semibold text-schrift flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5" /> Zauberwirkung &amp; Verstärkungen
                 </span>
-                <Knopf >
+                <Knopf nurSymbol aria-expanded={showSpellDetails} aria-label="Beschreibung ein- oder ausklappen">
                   {showSpellDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 </Knopf>
               </div>
@@ -1951,8 +1951,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                         </div>
                       </div>
 
-                      <div>
-                        <label className="block text-leise font-medium mb-1">Würfelart</label>
+                      <label className="block">
+                        <span className="block text-leise font-medium mb-1">Würfelart</span>
                         <select
                           value={customDiceSides}
                           onChange={(e) => setCustomDiceSides(parseInt(e.target.value, 10))}
@@ -1965,27 +1965,27 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                           <option value={4}>W4</option>
                           <option value={20}>W20</option>
                         </select>
-                      </div>
+                      </label>
 
-                      <div>
-                        <label className="block text-leise font-medium mb-1">Basis-Bonus</label>
+                      <label className="block">
+                        <span className="block text-leise font-medium mb-1">Basis-Bonus</span>
                         <input
                           type="number"
                           value={customBaseBonus}
                           onChange={(e) => setCustomBaseBonus(parseInt(e.target.value, 10) || 0)}
                           className="w-full border border-rahmen rounded-knopf px-2 py-0.5 tabular-nums text-xs bg-flaeche text-schrift"
                         />
-                      </div>
+                      </label>
 
-                      <div>
-                        <label className="block text-leise font-medium mb-1">Schadensart</label>
+                      <label className="block">
+                        <span className="block text-leise font-medium mb-1">Schadensart</span>
                         <input
                           type="text"
                           value={customDamageType}
                           onChange={(e) => setCustomDamageType(e.target.value)}
                           className="w-full border border-rahmen rounded-knopf px-2 py-0.5 text-xs bg-flaeche text-schrift"
                         />
-                      </div>
+                      </label>
                     </div>
                   )}
 

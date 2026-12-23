@@ -764,7 +764,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                       −
                     </Knopf>
                     <input
-                      type="number"
+                      type="number" aria-label="Verteidigung des Ziels"
                       value={targetVTD}
                       onFocus={(e) => e.target.select()}
                       onChange={(e) => setTargetVTD(Math.max(1, parseInt(e.target.value, 10) || 15))}
@@ -798,7 +798,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                       −
                     </Knopf>
                     <input
-                      type="number"
+                      type="number" aria-label="Schadensreduktion des Ziels"
                       value={targetArmor}
                       onFocus={(e) => e.target.select()}
                       onChange={(e) => setTargetArmor(Math.max(0, parseInt(e.target.value, 10) || 0))}
@@ -1197,7 +1197,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
               <form onSubmit={handleManualRollSubmit} className="flex items-center gap-2 bg-seite p-2 rounded-knopf border border-erschoepft">
                 <span className="text-xs text-schrift">Würfelsumme (2W10):</span>
                 <input
-                  type="number"
+                  type="number" aria-label="Ergebnis der Würfel am Tisch"
                   min="2"
                   max="30"
                   placeholder="z.B. 14"

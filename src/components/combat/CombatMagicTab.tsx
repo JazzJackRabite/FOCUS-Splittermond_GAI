@@ -475,7 +475,7 @@ export const CombatMagicTab: React.FC = () => {
                         ? enchantments.hasEnchantment
                           ? 'bg-erhoeht border-gold ring-2 ring-gold '
                           : 'bg-erhoeht border-gold ring-1 ring-rahmen'
-                        : 'bg-flaeche border-rahmen opacity-85 hover:opacity-100'
+                        : 'bg-flaeche border-rahmen opacity-95 hover:opacity-100'
                     }`}
                   >
                     {/* Header Row: Title, Badges & Secondary Controls */}
@@ -778,7 +778,7 @@ export const CombatMagicTab: React.FC = () => {
                       className={`rounded-karte border p-3.5 transition-all ${
                         a.equipped
                           ? 'bg-erhoeht border-gold ring-1 ring-rahmen'
-                          : 'bg-flaeche border-rahmen opacity-80 hover:opacity-100'
+                          : 'bg-flaeche border-rahmen opacity-95 hover:opacity-100'
                       }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">

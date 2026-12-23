@@ -499,10 +499,10 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
             <EscapeSchliesst onSchliessen={() => setShowAddNoteModal(false)} />
             <Dialogkopf symbol={<FileText className="w-5 h-5" />} titel="Notiz zum Protokoll hinzufügen" onSchliessen={() => setShowAddNoteModal(false)} />
             <form onSubmit={handleAddCustomNote} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-leise mb-1 uppercase tracking-wide">
+              <label className="block">
+                <span className="block text-xs font-bold text-leise mb-1 uppercase tracking-wide">
                   Titel / Ereignis
-                </label>
+                </span>
                 <input
                   type="text"
                   value={noteTitle}
@@ -512,11 +512,11 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
                   autoFocus
                   required
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-leise mb-1 uppercase tracking-wide">
+              </label>
+              <label className="block">
+                <span className="block text-xs font-bold text-leise mb-1 uppercase tracking-wide">
                   Details / Beschreibung (optional)
-                </label>
+                </span>
                 <textarea
                   value={noteDetail}
                   onChange={(e) => setNoteDetail(e.target.value)}
@@ -524,7 +524,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
                   rows={3}
                   className="w-full bg-flaeche border border-rahmen rounded-knopf p-2.5 text-sm text-schrift focus:outline-none focus:ring-2 focus:ring-gold"
                 />
-              </div>
+              </label>
               <div className="flex justify-end space-x-2 pt-2 border-t border-rahmen">
                 <Knopf
                   onClick={() => setShowAddNoteModal(false)}

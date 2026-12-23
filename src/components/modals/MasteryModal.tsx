@@ -500,10 +500,10 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
           {/* Custom mastery input */}
           {selectedName === 'custom' && (
             <div className="space-y-2 bg-seite p-3 rounded-knopf border border-gold ">
-              <div>
-                <label className="block text-[11px] uppercase text-gold font-bold mb-1">
+              <label className="block">
+                <span className="block text-[11px] uppercase text-gold font-bold mb-1">
                   Eigener Name *
-                </label>
+                </span>
                 <input
                   type="text"
                   value={customName}
@@ -512,12 +512,12 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
                   placeholder="z.B. Waffenmeister (S2)"
                   autoFocus
                 />
-              </div>
+              </label>
               <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] uppercase text-leise font-bold mb-1">
+                <label className="block">
+                  <span className="block text-[11px] uppercase text-leise font-bold mb-1">
                     Schwelle
-                  </label>
+                  </span>
                   <select
                     value={tier}
                     onChange={(e) => setTier(parseInt(e.target.value, 10))}
@@ -533,11 +533,11 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
                       );
                     })}
                   </select>
-                </div>
-                <div>
-                  <label className="block text-[11px] uppercase text-leise font-bold mb-1">
+                </label>
+                <label className="block">
+                  <span className="block text-[11px] uppercase text-leise font-bold mb-1">
                     Quelle
-                  </label>
+                  </span>
                   <input
                     type="text"
                     value={customSource}
@@ -545,7 +545,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
                     className="w-full p-2 border border-rahmen rounded-knopf bg-seite text-schrift text-xs"
                     placeholder="z.B. Eigen, Erw."
                   />
-                </div>
+                </label>
               </div>
             </div>
           )}
@@ -710,10 +710,10 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
           )}
 
           {/* Optional user note */}
-          <div>
-            <label className="block text-[11px] uppercase text-leise font-bold tracking-wider mb-1">
+          <label className="block">
+            <span className="block text-[11px] uppercase text-leise font-bold tracking-wider mb-1">
               Zusatztext / Spezialisierung (optional)
-            </label>
+            </span>
             <input
               type="text"
               value={userNote}
@@ -721,7 +721,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
               className="w-full p-2 border border-rahmen rounded-knopf bg-seite text-schrift text-xs sm:text-sm focus:ring-1 focus:ring-gold focus:border-gold outline-none"
               placeholder="z.B. Sinn: Gehör, Spezifikation..."
             />
-          </div>
+          </label>
 
           {/* Cost display */}
           <div className="flex justify-between items-baseline border-t border-rahmen pt-3">

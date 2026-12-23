@@ -275,6 +275,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
                   type="number"
                   min={0}
                   max={99}
+                  aria-label="Eingehender Schaden"
                   value={rawDamage}
                   onFocus={(e) => e.target.select()}
                   onChange={(e) => setRawDamage(Math.max(0, parseInt(e.target.value, 10) || 0))}
@@ -495,7 +496,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
 
             {/* Additional condition dropdown */}
             <div className="pt-2 border-t border-rahmen flex items-center gap-2">
-              <select
+              <select aria-label="Weiterer Zustand"
                 value={extraCondition}
                 onChange={(e) => setExtraCondition(e.target.value)}
                 className="bg-seite border border-rahmen rounded-knopf px-2 py-1 text-xs text-schrift font-medium focus:outline-none focus:border-gold flex-1 min-w-[120px]"
@@ -600,10 +601,10 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
           )}
 
           {/* 8. Schadensquelle / Notiz */}
-          <div>
-            <label className="block text-[11px] font-bold text-leise uppercase tracking-wide mb-1">
+          <label className="block">
+            <span className="block text-[11px] font-bold text-leise uppercase tracking-wide mb-1">
               Schadensquelle / Notiz (optional)
-            </label>
+            </span>
             <input
               type="text"
               placeholder="z. B. Ork-Krieger Kriegsaxt, Sturz aus 5m, Feuerfalle"
@@ -611,7 +612,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
               onChange={(e) => setDamageNote(e.target.value)}
               className="w-full bg-seite border border-rahmen rounded-knopf px-2.5 py-1.5 text-xs text-schrift placeholder-leise focus:outline-none focus:border-gold"
             />
-          </div>
+          </label>
         </form>
 
         {/* Footer Actions */}

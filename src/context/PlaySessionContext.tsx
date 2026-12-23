@@ -1,3 +1,4 @@
+import { bezahlen, einzahlen, geldInTelare } from '../regelwerk/geld';
 import { attributKuerzel } from '../utils/worte';
 import type { ProbenErgebnis } from '../regelwerk/proben';
 import { tiergestaltLage } from '../regelwerk/tiergestalt';
@@ -16,6 +17,7 @@ import { getActiveProfileId } from '../hooks/useLocalStorage';
 import { toast } from 'react-hot-toast';
 import type {
   InventoryItem,
+  Money,
   Begleiter,
   CharacterAction,
   PlayState,
@@ -23,7 +25,7 @@ import type {
   ChanneledSpell,
   StatusCondition,
 } from '../types';
-import { useCharacter } from './CharacterContext';
+import { CharacterContext, useCharacter } from './CharacterContext';
 import type { ProbenArt } from '../components/play/Probenart';
 import { zustaendeFuerAbzuege } from '../regelwerk/staerkenfelder';
 import { aktiverKatalog } from '../regelwerk/bruecke';
@@ -99,14 +101,20 @@ export type { AbwehrAnzeige };
 export type RestResultModalState = RestResultModalData;
 
 /** Gegenstand vor dem Ereignis und wie viele davon verbraucht werden (0 = nur beschädigt) */
-interface GepaeckRueckgabe { item: InventoryItem; menge: number }
+interface GepaeckRueckgabe {
+  item: InventoryItem; menge: number;
+  /** weitere geänderte Felder des Gegenstands, die „Rückgängig“ auf den Stand von `item` setzt */
+  felder?: (keyof InventoryItem)[];
+}
+/** Was ein Ereignis außerhalb des Spielzustands bewegt hat: Gegenstände, Geld, neue Gegenstände */
+type Begleitung = GepaeckRueckgabe | { geld: { vorher: Money; nachher: Money } } | { neu: string };
 
 /** Stand vor einem Spiel-Ereignis für „Rückgängig“ */
 interface SpielSchnappschuss {
   playState: PlayState;
   protocolHistory: LogEntry[];
   begleiter?: Begleiter['zustand'][];
-  gepaeck?: GepaeckRueckgabe[];
+  gepaeck?: Begleitung[];
 }
 
 export interface PlaySessionContextType {
@@ -219,9 +227,17 @@ function zustandsAenderung(vorher: StatusCondition[], nachher: StatusCondition[]
   return { aufgehoben, gesenkt };
 }
 
+const KEIN_GELD: Money = { solare: 0, lunare: 0, telare: 0 };
+/** Betrag dazu (positiv) oder weg (negativ, höchstens alles) */
+const geldUm = (m: Money, telare: number): Money => (telare >= 0 ? einzahlen(m, telare) : bezahlen(m, Math.min(-telare, geldInTelare(m))) ?? m);
+
+/** Aktionen am Spielzustand, die kein eigener Schritt sind: Rücknahme selbst, Angleichen der LP-Leiste, neuer Spielzustand */
+const OHNE_VERLAUF = new Set<CharacterAction['type']>(['PLAY_SET_STATE', 'PLAY_LP_ANPASSEN', 'PLAY_RESET']);
+
 /** `ohneProtokoll`: Spielbrett oder Kartograph ist offen, das Protokoll des Helden gehört nicht dorthin */
 export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?: boolean }> = ({ children, ohneProtokoll }) => {
-  const { state, dispatch, calc } = useCharacter();
+  const held = useCharacter();
+  const { state, dispatch, calc } = held;
   const { playState, mode } = state;
   const {
     maxLP,
@@ -244,7 +260,9 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
   const [protocolHistory, setProtocolHistory] = useState<LogEntry[]>([]);
   const [playHistory, setPlayHistory] = useState<SpielSchnappschuss[]>([]);
   // Gegenstände, die das laufende Spiel-Ereignis verbraucht oder beschädigt (siehe gepaeckSichern)
-  const gepaeckVormerkung = useRef<GepaeckRueckgabe[]>([]);
+  const gepaeckVormerkung = useRef<Begleitung[]>([]);
+  /** ob im laufenden Ereignis schon ein Stand gesichert wurde */
+  const gesichert = useRef(false);
   // Protokoll und Rückgängig gehören zum geladenen Charakter: beim Wechsel leeren,
   // sonst schriebe „Rückgängig“ den Spielstand des vorigen Charakters in den neuen.
   const profilId = getActiveProfileId();
@@ -282,6 +300,8 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     // Spielzustand der Begleiter mitsichern, damit Rückgängig auch Schaden, Heilung und Rast der Begleiter zurücknimmt
     const begleiter = (state.begleiter ?? []).map((b) => b.zustand);
     const gepaeck = gepaeckVormerkung.current;
+    gesichert.current = true;
+    queueMicrotask(() => { gesichert.current = false; });
     setPlayHistory((prev) => {
       // Ein Ereignis aus mehreren Teilen (Schaden mit Zustand, Fehlschlag mit Patzerfolge) ist ein Schritt: derselbe Stand
       // davor wird nur einmal gesichert, sonst bliebe das zweite „Rückgängig“ ohne Wirkung
@@ -299,10 +319,11 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
    * Vor einem Spiel-Ereignis aufrufen, das einen Gegenstand verbraucht (`menge`) oder beschädigt: „Rückgängig“ legt ihn
    * dann zurück ins Gepäck. Gilt nur für Schritte, die im selben Augenblick gesichert werden.
    */
-  const gepaeckSichern = (item: InventoryItem, menge = 0) => {
-    gepaeckVormerkung.current = [...gepaeckVormerkung.current, { item, menge }];
+  const vormerken = (...was: Begleitung[]) => {
+    gepaeckVormerkung.current = [...gepaeckVormerkung.current, ...was];
     queueMicrotask(() => { gepaeckVormerkung.current = []; });
   };
+  const gepaeckSichern = (item: InventoryItem, menge = 0) => vormerken({ item, menge });
 
   const handleUndoPlay = () => {
     if (playHistory.length === 0) return;
@@ -312,9 +333,18 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     if (lastSnapshot.begleiter && lastSnapshot.begleiter.length === (state.begleiter ?? []).length) {
       dispatch({ type: 'BEGLEITER_ZUSTAENDE_SETZEN', payload: lastSnapshot.begleiter.map((zustand, index) => ({ index, zustand })) });
     }
-    for (const { item, menge } of lastSnapshot.gepaeck ?? []) {
+    let geld = state.money ?? KEIN_GELD;
+    for (const x of [...(lastSnapshot.gepaeck ?? [])].reverse()) {
+      if ('geld' in x) {
+        // unberührt: genau die Münzen von vorher; sonst nur der Betrag des Ereignisses
+        geld = geldInTelare(geld) === geldInTelare(x.geld.nachher) ? x.geld.vorher : geldUm(geld, geldInTelare(x.geld.vorher) - geldInTelare(x.geld.nachher));
+        dispatch({ type: 'SET_MONEY', payload: geld });
+        continue;
+      }
+      if ('neu' in x) { dispatch({ type: 'REMOVE_INVENTORY_ITEM', payload: { id: x.neu } }); continue; }
+      const { item, menge, felder } = x;
       const da = (state.inventory ?? []).find((i) => i.id === item.id);
-      if (da) dispatch({ type: 'UPDATE_INVENTORY_ITEM', payload: { id: item.id, updates: { quantity: (da.quantity ?? 1) + menge, beschaedigung: item.beschaedigung } } });
+      if (da) dispatch({ type: 'UPDATE_INVENTORY_ITEM', payload: { id: item.id, updates: { ...Object.fromEntries((felder ?? []).map((f) => [f, item[f]])), quantity: (da.quantity ?? 1) + menge, beschaedigung: item.beschaedigung } } });
       else if (menge > 0) dispatch({ type: 'ADD_INVENTORY_ITEM', payload: { ...item, quantity: menge } });
     }
     setProtocolHistory(lastSnapshot.protocolHistory);
@@ -323,7 +353,38 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
 
   const letztes = useRef<{ titel?: string; undo: () => void }>({ undo: handleUndoPlay });
   const oben = protocolHistory[0];
-  letztes.current = { titel: oben && 'title' in oben ? oben.title : undefined, undo: handleUndoPlay };
+  // Schritte ohne Protokolleintrag (z. B. Licht umgestellt) liegen über dem Eintrag: dann ist er nicht mehr der letzte
+  const eintragZuletzt = playHistory[0]?.protocolHistory !== protocolHistory;
+  letztes.current = { titel: eintragZuletzt && oben && 'title' in oben ? oben.title : undefined, undo: handleUndoPlay };
+
+  /**
+   * Jede Änderung am Spielzustand lässt sich zurücknehmen: Was eine Ansicht darunter ohne eigenen Verlaufsschritt auslöst
+   * („Neuer Tag“, Umgebung, Splittergaben, Tiergestalt …), wird hier gesichert. Derselbe Stand davor zählt nur einmal.
+   */
+  const mitVerlauf = useRef<(a: CharacterAction) => void>(dispatch);
+  const geldStand = useRef<Money | null>(null);
+  mitVerlauf.current = (a) => {
+    if (a.type.startsWith('PLAY_') && !OHNE_VERLAUF.has(a.type)) pushPlayHistory();
+    else if (a.type === 'SET_MONEY' || a.type === 'ADD_INVENTORY_ITEM' || a.type === 'UPDATE_INVENTORY_ITEM' || a.type === 'REMOVE_INVENTORY_ITEM') {
+      // Geld und Gegenstände gehören zum Schritt, wenn sich im selben Augenblick auch der Spielzustand ändert (Projekt, Reserven)
+      if (a.type === 'SET_MONEY') {
+        const vorher = geldStand.current ?? state.money ?? KEIN_GELD; const nachher = { ...vorher, ...a.payload };
+        geldStand.current = nachher; queueMicrotask(() => { geldStand.current = null; });
+        vormerken({ geld: { vorher, nachher } });
+      } else if (a.type === 'ADD_INVENTORY_ITEM') vormerken({ neu: a.payload.id });
+      else {
+        const { id } = a.payload; const item = (state.inventory ?? []).find((i) => i.id === id);
+        if (item && !gepaeckVormerkung.current.some((x) => 'item' in x && x.item.id === id)) {
+          const updates = a.type === 'UPDATE_INVENTORY_ITEM' ? a.payload.updates : null; const menge = item.quantity ?? 1;
+          vormerken({ item, menge: updates ? menge - (updates.quantity ?? menge) : menge, felder: updates ? (Object.keys(updates) as (keyof InventoryItem)[]).filter((f) => f !== 'quantity') : undefined });
+        }
+      }
+      if (gesichert.current) pushPlayHistory();
+    }
+    dispatch(a);
+  };
+  const dispatchMitVerlauf = useCallback((a: CharacterAction) => mitVerlauf.current(a), []);
+  const heldMitVerlauf = useMemo(() => ({ ...held, dispatch: dispatchMitVerlauf }), [held, dispatchMitVerlauf]);
   const nimmZurueck = useCallback((titel: string) => {
     if (letztes.current.titel === titel) letztes.current.undo();
     else toast('Inzwischen ist mehr passiert. „Rückgängig“ im Reiter Spielen nimmt die Schritte einzeln zurück.');
@@ -841,7 +902,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
         if (existing) {
           if (existing.level && existing.level > 1) {
             const updated = conditions.map((c) => (c.id === existing.id ? { ...c, level: (c.level ?? 2) - 1 } : c));
-            dispatch({ type: 'PLAY_SET_STATE', payload: { ...playState, conditions: updated } });
+            dispatch({ type: 'PLAY_FELDER', payload: { conditions: updated } });
             toast.success(`Zustand „${condKey}“ um 1 Stufe verringert (jetzt Stufe ${existing.level - 1})`);
           } else {
             dispatch({ type: 'PLAY_REMOVE_CONDITION', payload: { id: existing.id } });
@@ -1117,6 +1178,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     + Math.min(0, playState.wundabzugUebernommen ?? 0);
 
   return (
+    <CharacterContext.Provider value={heldMitVerlauf}>
     <PlaySessionContext.Provider
       value={{
         protocolHistory,
@@ -1317,6 +1379,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
         />
       )}
     </PlaySessionContext.Provider>
+    </CharacterContext.Provider>
   );
 };
 

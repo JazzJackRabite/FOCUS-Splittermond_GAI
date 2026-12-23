@@ -32,8 +32,8 @@ const QUELLEN: { id: Quelle; text: string }[] = [{ id: 'brand', text: 'Feuer' },
 
 const zText = (zs: Zustandsangabe[]) => zs.map((z) => `${z.name}${z.stufe !== undefined ? ` ${z.stufe}` : ''}${z.ursache ? ` (${z.ursache})` : ''}${z.dauer_ticks ? ` für ${nTicks(z.dauer_ticks)}` : ''}`).join(', ');
 const fName = (id: string) => aktiverKatalog()?.get(id)?.name ?? id;
-const Zahl: React.FC<{ wert: string; setze: (s: string) => void; testid?: string; breit?: boolean }> = ({ wert, setze, testid, breit }) => (
-  <input type="number" value={wert} onChange={(e) => setze(e.target.value)} data-testid={testid}
+const Zahl: React.FC<{ wert: string; setze: (s: string) => void; testid?: string; breit?: boolean; name?: string }> = ({ wert, setze, testid, breit, name }) => (
+  <input type="number" aria-label={name} value={wert} onChange={(e) => setze(e.target.value)} data-testid={testid}
     className={`${breit ? 'w-20' : 'w-16'} bg-flaeche border border-rahmen rounded-knopf px-2 py-0.5 text-schrift`} />
 );
 
@@ -250,7 +250,7 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
           </div>
           {quelle === 'fall' ? (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-leise">Fallhöhe in m</span><Zahl wert={hoehe} setze={setHoehe} testid="fall-hoehe" />
+              <span className="text-leise">Fallhöhe in m</span><Zahl wert={hoehe} setze={setHoehe} testid="fall-hoehe" name="Fallhöhe in m" />
               <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={freiwillig} onChange={(e) => setFreiwillig(e.target.checked)} /> freiwillig gesprungen (bis {q.fall.freiwillig_bis_m} m: Stufe {q.fall.freiwillig_stufe})</label>
             </div>
           ) : (
@@ -357,7 +357,7 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
           )}
           {gift && <div className="text-xs text-leise">{gift.art ? `${gift.art} ` : 'Grad '}{gift.grad} / {zText(gift.zustaende)}{gift.dauer ? ` / ${gift.dauer}` : ''}</div>}
           <div className="flex flex-wrap items-center gap-2">
-            <span>Körperlicher Widerstand</span><Zahl wert={kwWert} setze={setKwWert} testid="gift-kw" />
+            <span>Körperlicher Widerstand</span><Zahl wert={kwWert} setze={setKwWert} testid="gift-kw" name="Körperlicher Widerstand" />
             <span className="text-xs text-leise">(mit Aktiver Abwehr erhöhen)</span>
           </div>
           <div className="flex gap-2">
@@ -418,7 +418,7 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
             <>
               <div className="text-xs text-leise">{krankheit.infektionsart} · Auskurieren: {fName(krankheit.auskurieren.fertigkeit)} gegen {krankheit.auskurieren.schwierigkeit} alle {krankheit.intervall_ruhephasen} Ruhephasen · höchstens {krankheit.grad * kr.hoechstdauerWochenJeGrad} Wochen{krankheit.besonderheiten ? ` · ${krankheit.besonderheiten}` : ''}</div>
               <div className="flex flex-wrap items-center gap-2">
-                <span>KW</span><Zahl wert={kwWert} setze={setKwWert} />
+                <span>KW</span><Zahl wert={kwWert} setze={setKwWert} name="Körperlicher Widerstand" />
                 <Knopf eng className="text-xs" data-testid="infektion-wurf" onClick={() => setInfWurf(wuerfelAusdruck('2W10'))}>Infektionswurf ({kr.jeGrad * krankheit.grad} + 2W10)</Knopf>
                 {infErg && <b data-testid="infektion-ergebnis">{infErg.wert}: {infErg.infiziert ? 'infiziert' : 'nicht infiziert'}</b>}
                 {infErg?.infiziert && (

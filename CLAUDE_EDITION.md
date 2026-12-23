@@ -2597,3 +2597,31 @@ Protokoll, Höhe und die Meldung ohne Vermittlungsdienst sind mit Stand 120 beho
 - Der Ladebildschirm heißt FOCUS statt FOKUS.
 
 Noch nicht geprüft: mehrere Haushalte, Safari auf dem iPhone. Test: `spielbrett.test.ts` (Meldung bei einem gesperrten Dienst).
+
+## Stand 121 (23.12.2026): Rückgängig für alles am Spieltisch, Punktgrenzen der Module, kleine Bildschirme
+
+Anlass: Stand 117 und 119 unter focus-splittermond.ai.studio nachgeprüft (alle Behebungen bestätigt), danach eine weitere Testrunde.
+
+**Behoben: Rückgängig**
+- Der Pfeil im Kopf nahm im Inventar, bei den Begleitern und im Spiel ohne Verlauf eine **Steigerung** zurück. Steigerungen nimmt er jetzt nur noch
+  im Steigerungsmodus zurück, sonst immer den letzten Schritt am Spieltisch.
+- „Neuer Tag“, „Probe vorbei“, Umgebung, Splittergaben, Reserven und Tiergestalt ließen sich gar nicht zurücknehmen. `PlaySessionProvider` sichert jetzt
+  jede `PLAY_*`-Aktion, die eine Ansicht darunter auslöst (`mitVerlauf`; Ausnahmen in `OHNE_VERLAUF`). Geld und Gegenstände desselben Ereignisses gehen
+  mit zurück (`Begleitung`). Wer einen neuen Vorgang baut, muss dafür nichts tun.
+- „Rückgängig“ in einer Meldung nimmt nur noch den Schritt zurück, zu dem die Meldung gehört.
+
+**Behoben: Regeln**
+- Ein Zauber, der einen Zustand um eine Stufe senkt, kostete keinen Fokus (der eben gebuchte Fokus wurde überschrieben).
+- Kultur- und Abstammungsmodule ließen sich bei der Erschaffung über die Punktgrenzen hinaus eintragen. Jetzt kommt eine Meldung mit dem Grund.
+- Ein Klick auf ein kanalisiertes Fokuskästchen löste einen Punkt aus einem laufenden Zauber, der mit voller Zahl weiterlief. Es gibt nur noch Fokus frei,
+  der zu keinem eigenen Zauber gehört; sonst steht dort, wo der Zauber zu beenden ist.
+
+**Behoben: Oberfläche**
+- „Eigener Gegenstand“ und (Handy quer) die Katalogliste schnitten den unteren Teil ab und ließen sich nicht rollen.
+- Bei 320 Pixel Breite ragten die Marke neben „Lebenspunkte“ und der Titel „Verschnaufpause“ über den Kartenrand.
+- Vorlesehilfen: 49 Eingabefelder hatten eine sichtbare, aber nicht verbundene Beschriftung; Fenster nennen ihren Titel; der Inhalt steht in `<main>`.
+  Abgelegte Ausrüstung hat genug Kontrast.
+
+**Geprüft:** 48 zufällige Spielabende mit acht Helden (je rund 70 Schritte, danach alles zurückgenommen: jedes Mal der Stand vom Anfang), 14 Runden
+Steigern mit Rücknahme, 12 zufällige Erschaffungen, alle Fenster bei 360×640 und 667×375, Spielbrett mit drei und Kartograph mit zwei Teilnehmern
+über einen lokalen Vermittlungsdienst (Rechte, Übergabe, Neuladen aller Seiten, Ende). Tests: `verlauf.test.tsx`, `kopfRueckgaengig.test.tsx`, `stand117.test.tsx`.

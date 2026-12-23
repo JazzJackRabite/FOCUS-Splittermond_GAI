@@ -156,10 +156,10 @@ export const FocusCostModal: React.FC<FocusCostModalProps> = ({ onClose, maxFO, 
           </div>
 
           {/* Zauber / Fähigkeit */}
-          <div>
-            <label className="block text-[11px] font-bold text-leise uppercase tracking-wide mb-1">
+          <label className="block">
+            <span className="block text-[11px] font-bold text-leise uppercase tracking-wide mb-1">
               Zauber / Fähigkeit {quelle === 'notation' && kosten.isChanneled ? '(Name für „Kanalisierte Zauber“)' : '(optional)'}
-            </label>
+            </span>
             <input
               type="text"
               placeholder="z. B. Flammende Waffe, Stimme des Sturms"
@@ -167,7 +167,7 @@ export const FocusCostModal: React.FC<FocusCostModalProps> = ({ onClose, maxFO, 
               onChange={(e) => setZauberName(e.target.value)}
               className="w-full bg-seite border border-rahmen rounded-knopf px-2.5 py-1.5 text-xs text-schrift placeholder-leise focus:outline-none focus:border-gold"
             />
-          </div>
+          </label>
 
           {quelle === 'notation' ? (
             /* 2. Kosten in Splittermond-Notation */
@@ -277,8 +277,8 @@ export const FocusCostModal: React.FC<FocusCostModalProps> = ({ onClose, maxFO, 
           </div>
 
           {/* Notiz */}
-          <div>
-            <label className="block text-[11px] font-bold text-leise uppercase tracking-wide mb-1">Notiz (optional)</label>
+          <label className="block">
+            <span className="block text-[11px] font-bold text-leise uppercase tracking-wide mb-1">Notiz (optional)</span>
             <input
               type="text"
               placeholder="z. B. Ziel, Gegenstand, Meisterschaft"
@@ -286,7 +286,7 @@ export const FocusCostModal: React.FC<FocusCostModalProps> = ({ onClose, maxFO, 
               onChange={(e) => setNotiz(e.target.value)}
               className="w-full bg-seite border border-rahmen rounded-knopf px-2.5 py-1.5 text-xs text-schrift placeholder-leise focus:outline-none focus:border-gold"
             />
-          </div>
+          </label>
         </form>
 
         <div className="px-4 sm:px-5 py-3 border-t border-erschoepft bg-seite flex items-center justify-between gap-3 shrink-0">

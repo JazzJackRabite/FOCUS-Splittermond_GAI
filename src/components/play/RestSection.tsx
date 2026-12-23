@@ -215,7 +215,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
                   <Sun size={18} className="text-gold" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-base text-gold-hell fantasy-font">
+                  <h4 className="font-bold text-base max-[359px]:text-[13px] text-gold-hell fantasy-font">
                     Verschnaufpause
                   </h4>
                   <div className="flex flex-wrap items-center gap-1.5 text-xs mt-0.5">
@@ -266,7 +266,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
                   <Moon size={18} className="text-schrift" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-base text-gold-hell fantasy-font">
+                  <h4 className="font-bold text-base max-[359px]:text-[13px] text-gold-hell fantasy-font">
                     Ruhephase
                   </h4>
                   <div className="flex flex-wrap items-center gap-1.5 text-xs mt-0.5">
@@ -444,7 +444,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
                       )}
                       <p className="text-[11px] text-leise">
                         {vpHealAllStun
-                          ? 'Entfernt sämtlichen Betäubungsschaden (Gelb ✕ / Blau /) aus der Schadensleiste.'
+                          ? 'Entfernt sämtlichen Betäubungsschaden.'
                           : `Heilt maximal ${anzahl(vpStunAmount, 'Punkt', 'Punkte')} Betäubungsschaden.`}
                       </p>
                     </div>

@@ -1,5 +1,7 @@
 import React, { useMemo } from 'react';
 import { Knopf } from '../../fundament';
+import { regelverstoss } from '../../fundament/hausregeln';
+import { anzahl } from '../../utils/worte';
 import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
 import { useCharacter } from '../../context/CharacterContext';
 import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
@@ -22,6 +24,20 @@ const ModulAuswahl: React.FC<{ art: Art; k: Katalog }> = ({ art, k }) => {
 
   const eintragen = () => {
     if (!ergebnis || ergebnis.fehlend.length) return;
+    // passt das Modul noch hinein? Sonst stünden am Ende mehr Punkte da, als die Erschaffung hergibt
+    const u = calc.creationUsage; const w = ergebnis.werte;
+    if (u) {
+      const summe = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
+      const mehr = (n: number, frei: number, ein: string, viele: string) => (n > 0 && n > frei ? [`${anzahl(n, ein, viele)}, frei ${Math.max(0, frei) === 1 ? 'ist' : 'sind'} ${Math.max(0, frei)}`] : []);
+      const st = w.staerke && !state.strengthsList.some(s => s.name === w.staerke!.name && !s.isRacial) ? w.staerke.stufe : 0;
+      const zuViel = [
+        ...mehr(summe(w.fertigkeiten), u.skillLimit - u.skill, 'Fertigkeitspunkt', 'Fertigkeitspunkte'),
+        ...mehr(summe(w.ressourcen), u.resourceLimit - u.resource, 'Ressourcenpunkt', 'Ressourcenpunkte'),
+        ...mehr(st, u.strengthLimit - u.strength, 'Stärkenpunkt', 'Stärkenpunkte'),
+      ];
+      const zuHoch = Object.entries(w.fertigkeiten).filter(([n, x]) => (state.skillsBase[n] ?? 0) + x > u.skillMax).map(([n, x]) => `${n} käme auf ${(state.skillsBase[n] ?? 0) + x} (höchstens ${u.skillMax})`);
+      if ((zuViel.length || zuHoch.length) && regelverstoss([zuViel.length ? `Das Modul bringt mit: ${zuViel.join('; ')}.` : '', zuHoch.length ? `${zuHoch.join('; ')}.` : '', 'Nimm zuerst Punkte zurück.'].filter(Boolean).join(' '))) return;
+    }
     const beschreibungen = modulBeschreibungen(k, ergebnis.werte.meisterschaft ?? undefined);
     // Kultur: Muttersprache und Basargnomisch (GRW S. 25–26), solange noch Start-Sprachen frei sind, und die Heimatregion für die Kulturkunde
     const frei = Math.max(0, (calc.creationUsage?.languageLimit ?? 0) - (state.languagesList ?? []).length);

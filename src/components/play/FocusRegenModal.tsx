@@ -240,8 +240,8 @@ export const FocusRegenModal: React.FC<FocusRegenModalProps> = ({
           </div>
 
           {/* Notiz */}
-          <div>
-            <label className="block text-[11px] font-bold text-leise uppercase tracking-wide mb-1">Notiz (optional)</label>
+          <label className="block">
+            <span className="block text-[11px] font-bold text-leise uppercase tracking-wide mb-1">Notiz (optional)</span>
             <input
               type="text"
               placeholder="z. B. ruhige Stunde am Abend"
@@ -249,7 +249,7 @@ export const FocusRegenModal: React.FC<FocusRegenModalProps> = ({
               onChange={(e) => setNotiz(e.target.value)}
               className="w-full bg-seite border border-rahmen rounded-knopf px-2.5 py-1.5 text-xs text-schrift placeholder-leise focus:outline-none focus:border-unverletzt"
             />
-          </div>
+          </label>
         </form>
 
         <div className="px-4 sm:px-5 py-3 border-t border-unverletzt bg-seite flex items-center justify-between gap-3 shrink-0">

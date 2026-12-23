@@ -165,8 +165,8 @@ export const SpellModal: React.FC<SpellModalProps> = ({
 
           {isCustom && (
             <div className="space-y-2 bg-flaeche p-3 rounded-knopf border border-gold ">
-              <div>
-                <label className="block text-xs uppercase text-leise font-semibold mb-1">Name *</label>
+              <label className="block">
+                <span className="block text-xs uppercase text-leise font-semibold mb-1">Name *</span>
                 <input
                   type="text"
                   value={customName}
@@ -175,9 +175,9 @@ export const SpellModal: React.FC<SpellModalProps> = ({
                   placeholder="Zaubername"
                   autoFocus
                 />
-              </div>
-              <div>
-                <label className="block text-xs uppercase text-leise font-semibold mb-1">Grad</label>
+              </label>
+              <label className="block">
+                <span className="block text-xs uppercase text-leise font-semibold mb-1">Grad</span>
                 <select
                   value={customGrade}
                   onChange={(e) => setCustomGrade(parseInt(e.target.value))}
@@ -189,11 +189,11 @@ export const SpellModal: React.FC<SpellModalProps> = ({
                     </option>
                   ))}
                 </select>
-              </div>
-              <div>
-                <label className="block text-xs uppercase text-leise font-semibold mb-1">
+              </label>
+              <label className="block">
+                <span className="block text-xs uppercase text-leise font-semibold mb-1">
                   Beschreibung
-                </label>
+                </span>
                 <input
                   type="text"
                   value={customDesc}
@@ -201,9 +201,9 @@ export const SpellModal: React.FC<SpellModalProps> = ({
                   className="w-full p-2 border border-rahmen rounded-knopf bg-flaeche text-schrift text-sm"
                   placeholder="Kurzbeschreibung"
                 />
-              </div>
-              <div>
-                <label className="block text-xs uppercase text-leise font-semibold mb-1">Quelle</label>
+              </label>
+              <label className="block">
+                <span className="block text-xs uppercase text-leise font-semibold mb-1">Quelle</span>
                 <input
                   type="text"
                   value={customSource}
@@ -211,7 +211,7 @@ export const SpellModal: React.FC<SpellModalProps> = ({
                   className="w-full p-2 border border-rahmen rounded-knopf bg-flaeche text-schrift text-sm"
                   placeholder="z.B. Eigen, Erweiterungsband..."
                 />
-              </div>
+              </label>
             </div>
           )}
 

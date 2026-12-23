@@ -594,10 +594,10 @@ export const RollModal: React.FC<RollModalProps> = ({
 
         {/* Situativer Zusatz-Modifier + Schwierigkeit */}
         <div className="flex gap-3 mb-4">
-          <div className="flex-1">
-            <label className="block text-xs uppercase text-leise font-bold mb-1">
+          <label className="block flex-1">
+            <span className="block text-xs uppercase text-leise font-bold mb-1">
               Situativer Zusatz-Mod.
-            </label>
+            </span>
             <input
               type="number"
               value={extraModifierStr}
@@ -609,11 +609,11 @@ export const RollModal: React.FC<RollModalProps> = ({
               }}
               className="w-full bg-flaeche border border-rahmen rounded-knopf px-3 py-1.5 text-schrift font-bold focus:outline-none focus:border-rahmen"
             />
-          </div>
-          <div className="flex-1">
-            <label className="block text-xs uppercase text-leise font-bold mb-1">
+          </label>
+          <label className="block flex-1">
+            <span className="block text-xs uppercase text-leise font-bold mb-1">
               {probenArt === 'vergleichend' ? 'Ergebnis Kontrahent' : 'Schwierigkeit (optional)'}
-            </label>
+            </span>
             <input
               type="number"
               value={schwierigkeitStr}
@@ -626,7 +626,7 @@ export const RollModal: React.FC<RollModalProps> = ({
               }}
               className="w-full bg-flaeche border border-rahmen rounded-knopf px-3 py-1.5 text-schrift font-bold focus:outline-none focus:border-rahmen"
             />
-          </div>
+          </label>
         </div>
 
         {gruppiert && (

@@ -691,7 +691,7 @@ export const InventoryView: React.FC = () => {
 
             {/* Tab 1: Catalog */}
             {modalTab === 'catalog' && (
-              <div className="space-y-3 flex-1 flex flex-col min-h-0">
+              <div className="space-y-3 flex-1 flex flex-col min-h-0 flach:block flach:overflow-y-auto">
                 {/* Search & Category Filter */}
                 <div className="flex flex-col sm:flex-row gap-2">
                   <div className="relative flex-1">
@@ -704,7 +704,7 @@ export const InventoryView: React.FC = () => {
                       className="w-full bg-erhoeht border border-rahmen rounded-knopf pl-8 pr-3 py-1.5 text-xs text-schrift placeholder:text-leise focus:outline-none focus:border-gold"
                     />
                   </div>
-                  <select
+                  <select aria-label="Nach Kategorie filtern"
                     value={catalogCategoryFilter}
                     onChange={(e) => setCatalogCategoryFilter(e.target.value)}
                     className="bg-erhoeht border border-rahmen rounded-knopf px-2 py-1.5 text-xs text-schrift focus:outline-none focus:border-gold"
@@ -719,7 +719,7 @@ export const InventoryView: React.FC = () => {
                     value={catalogSourceFilter}
                     onChange={(e) => setCatalogSourceFilter(e.target.value)}
                     className="bg-erhoeht border border-rahmen rounded-knopf px-2 py-1.5 text-xs text-schrift focus:outline-none focus:border-gold"
-                    title="Nach Quelle / Regelwerk filtern"
+                    title="Nach Quelle / Regelwerk filtern" aria-label="Nach Quelle filtern"
                   >
                     <option value="all">Alle Quellen ({catalogSources.length})</option>
                     {catalogSources.map((s) => (
@@ -798,10 +798,10 @@ export const InventoryView: React.FC = () => {
 
             {/* Tab 2: Custom Item Form */}
             {modalTab === 'custom' && (
-              <form onSubmit={handleAddCustomItem} className="space-y-3">
+              <form onSubmit={handleAddCustomItem} className="space-y-3 flex-1 min-h-0 overflow-y-auto pr-1">
                 <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="col-span-2">
-                    <label className="font-bold text-schrift block mb-1">Gegenstandsname *</label>
+                  <label className="block col-span-2">
+                    <span className="font-bold text-schrift block mb-1">Gegenstandsname *</span>
                     <input
                       type="text"
                       placeholder="z.B. Kletterseil, Seidengewand, Heiltrank"
@@ -810,10 +810,10 @@ export const InventoryView: React.FC = () => {
                       className="w-full bg-flaeche border border-rahmen rounded-knopf px-3 py-1.5 text-xs text-schrift"
                       required
                     />
-                  </div>
+                  </label>
 
-                  <div>
-                    <label className="font-bold text-schrift block mb-1">Typ</label>
+                  <label className="block">
+                    <span className="font-bold text-schrift block mb-1">Typ</span>
                     <select
                       value={customItem.type}
                       onChange={(e) =>
@@ -828,10 +828,10 @@ export const InventoryView: React.FC = () => {
                       <option value="alchemika">Alchemika / Trank</option>
                       <option value="other">Sonstiges</option>
                     </select>
-                  </div>
+                  </label>
 
-                  <div>
-                    <label className="font-bold text-schrift block mb-1">Kategorie / Notiz</label>
+                  <label className="block">
+                    <span className="font-bold text-schrift block mb-1">Kategorie / Notiz</span>
                     <input
                       type="text"
                       placeholder="z.B. Kleidung, Werkzeug"
@@ -839,10 +839,10 @@ export const InventoryView: React.FC = () => {
                       onChange={(e) => setCustomItem({ ...customItem, category: e.target.value })}
                       className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1.5 text-xs text-schrift"
                     />
-                  </div>
+                  </label>
 
-                  <div>
-                    <label className="font-bold text-schrift block mb-1">Anzahl</label>
+                  <label className="block">
+                    <span className="font-bold text-schrift block mb-1">Anzahl</span>
                     <input
                       type="number"
                       min={1}
@@ -852,10 +852,10 @@ export const InventoryView: React.FC = () => {
                       }
                       className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1.5 text-xs text-schrift"
                     />
-                  </div>
+                  </label>
 
-                  <div>
-                    <label className="font-bold text-schrift block mb-1">Last (pro Stück)</label>
+                  <label className="block">
+                    <span className="font-bold text-schrift block mb-1">Last (pro Stück)</span>
                     <input
                       type="number"
                       min={0}
@@ -865,10 +865,10 @@ export const InventoryView: React.FC = () => {
                       }
                       className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1.5 text-xs text-schrift"
                     />
-                  </div>
+                  </label>
 
-                  <div>
-                    <label className="font-bold text-schrift block mb-1">Preis</label>
+                  <label className="block">
+                    <span className="font-bold text-schrift block mb-1">Preis</span>
                     <input
                       type="text"
                       placeholder="z.B. 2 L 50 T"
@@ -876,10 +876,10 @@ export const InventoryView: React.FC = () => {
                       onChange={(e) => setCustomItem({ ...customItem, price: e.target.value })}
                       className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1.5 text-xs text-schrift"
                     />
-                  </div>
+                  </label>
 
-                  <div>
-                    <label className="font-bold text-schrift block mb-1">Merkmale (optional)</label>
+                  <label className="block">
+                    <span className="font-bold text-schrift block mb-1">Merkmale (optional)</span>
                     <input
                       type="text"
                       placeholder="z.B. Wasserdicht, Haltbar"
@@ -887,7 +887,7 @@ export const InventoryView: React.FC = () => {
                       onChange={(e) => setCustomItem({ ...customItem, attributes: e.target.value })}
                       className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1.5 text-xs text-schrift"
                     />
-                  </div>
+                  </label>
 
                   <div>
                     <label className="font-bold text-schrift block mb-1">Quelle (Quellenvermerk)</label>
@@ -908,8 +908,8 @@ export const InventoryView: React.FC = () => {
                     </datalist>
                   </div>
 
-                  <div>
-                    <label className="font-bold text-schrift block mb-1">Seite (optional)</label>
+                  <label className="block">
+                    <span className="font-bold text-schrift block mb-1">Seite (optional)</span>
                     <input
                       type="number"
                       min={1}
@@ -918,10 +918,10 @@ export const InventoryView: React.FC = () => {
                       onChange={(e) => setCustomItem({ ...customItem, page: e.target.value })}
                       className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1.5 text-xs text-schrift"
                     />
-                  </div>
+                  </label>
 
-                  <div className="col-span-2">
-                    <label className="font-bold text-schrift block mb-1">Beschreibung</label>
+                  <label className="block col-span-2">
+                    <span className="font-bold text-schrift block mb-1">Beschreibung</span>
                     <textarea
                       placeholder="Details oder besondere Wirkung..."
                       value={customItem.desc}
@@ -929,7 +929,7 @@ export const InventoryView: React.FC = () => {
                       rows={2}
                       className="w-full bg-flaeche border border-rahmen rounded-knopf px-3 py-1.5 text-xs text-schrift"
                     />
-                  </div>
+                  </label>
                 </div>
 
                 <div className="flex justify-end gap-2 pt-2 border-t border-rahmen">
@@ -1003,8 +1003,8 @@ export const InventoryView: React.FC = () => {
               className="space-y-3 overflow-y-auto pr-1 flex-1"
             >
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="col-span-2">
-                  <label className="font-bold text-schrift block mb-1">Gegenstandsname *</label>
+                <label className="block col-span-2">
+                  <span className="font-bold text-schrift block mb-1">Gegenstandsname *</span>
                   <input
                     type="text"
                     value={editingItem.name}
@@ -1012,10 +1012,10 @@ export const InventoryView: React.FC = () => {
                     className="w-full bg-flaeche border border-rahmen rounded-knopf px-3 py-1.5 text-xs text-schrift"
                     required
                   />
-                </div>
+                </label>
 
-                <div>
-                  <label className="font-bold text-schrift block mb-1">Typ</label>
+                <label className="block">
+                  <span className="font-bold text-schrift block mb-1">Typ</span>
                   <select
                     value={editingItem.type || 'gear'}
                     onChange={(e) =>
@@ -1030,20 +1030,20 @@ export const InventoryView: React.FC = () => {
                     <option value="alchemika">Alchemika / Trank</option>
                     <option value="other">Sonstiges</option>
                   </select>
-                </div>
+                </label>
 
-                <div>
-                  <label className="font-bold text-schrift block mb-1">Kategorie</label>
+                <label className="block">
+                  <span className="font-bold text-schrift block mb-1">Kategorie</span>
                   <input
                     type="text"
                     value={editingItem.category || ''}
                     onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value })}
                     className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1.5 text-xs text-schrift"
                   />
-                </div>
+                </label>
 
-                <div>
-                  <label className="font-bold text-schrift block mb-1">Anzahl</label>
+                <label className="block">
+                  <span className="font-bold text-schrift block mb-1">Anzahl</span>
                   <input
                     type="number"
                     min={1}
@@ -1053,10 +1053,10 @@ export const InventoryView: React.FC = () => {
                     }
                     className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1.5 text-xs text-schrift"
                   />
-                </div>
+                </label>
 
-                <div>
-                  <label className="font-bold text-schrift block mb-1">Last (pro Stück)</label>
+                <label className="block">
+                  <span className="font-bold text-schrift block mb-1">Last (pro Stück)</span>
                   <input
                     type="number"
                     min={0}
@@ -1066,7 +1066,7 @@ export const InventoryView: React.FC = () => {
                     }
                     className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1.5 text-xs text-schrift"
                   />
-                </div>
+                </label>
 
                 <div>
                   <label className="font-bold text-schrift block mb-1" htmlFor="bearbeiten-haerte">Härte</label>
@@ -1082,25 +1082,25 @@ export const InventoryView: React.FC = () => {
                   />
                 </div>
 
-                <div>
-                  <label className="font-bold text-schrift block mb-1">Preis</label>
+                <label className="block">
+                  <span className="font-bold text-schrift block mb-1">Preis</span>
                   <input
                     type="text"
                     value={editingItem.price || ''}
                     onChange={(e) => setEditingItem({ ...editingItem, price: e.target.value })}
                     className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1.5 text-xs text-schrift"
                   />
-                </div>
+                </label>
 
-                <div>
-                  <label className="font-bold text-schrift block mb-1">Merkmale</label>
+                <label className="block">
+                  <span className="font-bold text-schrift block mb-1">Merkmale</span>
                   <input
                     type="text"
                     value={editingItem.attributes || ''}
                     onChange={(e) => setEditingItem({ ...editingItem, attributes: e.target.value })}
                     className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1.5 text-xs text-schrift"
                   />
-                </div>
+                </label>
 
                 {/* Quellenvermerk */}
                 <div className="bg-erhoeht p-2.5 rounded-knopf border border-rahmen col-span-2 grid grid-cols-2 gap-2">
@@ -1125,10 +1125,10 @@ export const InventoryView: React.FC = () => {
                     </datalist>
                   </div>
 
-                  <div>
-                    <label className="font-bold text-schrift block mb-1">
+                  <label className="block">
+                    <span className="font-bold text-schrift block mb-1">
                       Seite (optional)
-                    </label>
+                    </span>
                     <input
                       type="number"
                       min={1}
@@ -1142,100 +1142,100 @@ export const InventoryView: React.FC = () => {
                       }
                       className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1.5 text-xs text-schrift font-medium"
                     />
-                  </div>
+                  </label>
                 </div>
 
                 {editingItem.type === 'weapon' && (
                   <div className="col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-2 bg-rahmen p-2 rounded-knopf border border-rahmen">
-                    <div>
-                      <label className="font-bold text-schrift block mb-1">Fertigkeit</label>
+                    <label className="block">
+                      <span className="font-bold text-schrift block mb-1">Fertigkeit</span>
                       <input
                         type="text"
                         value={editingItem.weaponSkill || ''}
                         onChange={(e) => setEditingItem({ ...editingItem, weaponSkill: e.target.value })}
                         className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1 text-xs"
                       />
-                    </div>
-                    <div>
-                      <label className="font-bold text-schrift block mb-1">Schaden</label>
+                    </label>
+                    <label className="block">
+                      <span className="font-bold text-schrift block mb-1">Schaden</span>
                       <input
                         type="text"
                         value={editingItem.damage || ''}
                         onChange={(e) => setEditingItem({ ...editingItem, damage: e.target.value })}
                         className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1 text-xs"
                       />
-                    </div>
-                    <div>
-                      <label className="font-bold text-schrift block mb-1">WGS</label>
+                    </label>
+                    <label className="block">
+                      <span className="font-bold text-schrift block mb-1">WGS</span>
                       <input
                         type="text"
                         value={editingItem.wgs ?? ''}
                         onChange={(e) => setEditingItem({ ...editingItem, wgs: e.target.value })}
                         className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1 text-xs"
                       />
-                    </div>
-                    <div>
-                      <label className="font-bold text-schrift block mb-1">Reichweite</label>
+                    </label>
+                    <label className="block">
+                      <span className="font-bold text-schrift block mb-1">Reichweite</span>
                       <input
                         type="text"
                         value={editingItem.range || ''}
                         onChange={(e) => setEditingItem({ ...editingItem, range: e.target.value })}
                         className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1 text-xs"
                       />
-                    </div>
+                    </label>
                   </div>
                 )}
 
                 {(editingItem.type === 'armor' || editingItem.type === 'shield') && (
                   <div className="col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-2 bg-rahmen p-2 rounded-knopf border border-rahmen">
-                    <div>
-                      <label className="font-bold text-schrift block mb-1">SR</label>
+                    <label className="block">
+                      <span className="font-bold text-schrift block mb-1">SR</span>
                       <input
                         type="number"
                         value={editingItem.sr ?? 0}
                         onChange={(e) => setEditingItem({ ...editingItem, sr: parseInt(e.target.value, 10) || 0 })}
                         className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1 text-xs"
                       />
-                    </div>
-                    <div>
-                      <label className="font-bold text-schrift block mb-1">VTD</label>
+                    </label>
+                    <label className="block">
+                      <span className="font-bold text-schrift block mb-1">VTD</span>
                       <input
                         type="number"
                         value={editingItem.vtdBonus ?? 0}
                         onChange={(e) => setEditingItem({ ...editingItem, vtdBonus: parseInt(e.target.value, 10) || 0 })}
                         className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1 text-xs"
                       />
-                    </div>
-                    <div>
-                      <label className="font-bold text-schrift block mb-1">Behinderung</label>
+                    </label>
+                    <label className="block">
+                      <span className="font-bold text-schrift block mb-1">Behinderung</span>
                       <input
                         type="number"
                         value={editingItem.handicap ?? 0}
                         onChange={(e) => setEditingItem({ ...editingItem, handicap: parseInt(e.target.value, 10) || 0 })}
                         className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1 text-xs"
                       />
-                    </div>
-                    <div>
-                      <label className="font-bold text-schrift block mb-1">Tick-Zuschlag</label>
+                    </label>
+                    <label className="block">
+                      <span className="font-bold text-schrift block mb-1">Tick-Zuschlag</span>
                       <input
                         type="number"
                         value={editingItem.tickModifier ?? 0}
                         onChange={(e) => setEditingItem({ ...editingItem, tickModifier: parseInt(e.target.value, 10) || 0 })}
                         className="w-full bg-flaeche border border-rahmen rounded-knopf px-2 py-1 text-xs"
                       />
-                    </div>
+                    </label>
                   </div>
                 )}
 
-                <div className="col-span-2">
-                  <label className="font-bold text-schrift block mb-1">Beschreibung</label>
+                <label className="block col-span-2">
+                  <span className="font-bold text-schrift block mb-1">Beschreibung</span>
                   <textarea
                     rows={2}
                     value={editingItem.desc || ''}
                     onChange={(e) => setEditingItem({ ...editingItem, desc: e.target.value })}
                     className="w-full bg-flaeche border border-rahmen rounded-knopf px-3 py-1.5 text-xs text-schrift"
                   />
-                </div>
+                </label>
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-rahmen">

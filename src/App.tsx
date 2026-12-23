@@ -46,9 +46,11 @@ const HeaderUndoButton: React.FC<{ gesperrt?: boolean }> = ({ gesperrt }) => {
   const { state, dispatch } = useCharacter();
   const session = usePlaySession();
 
-  const isPlayOrCombat = state.mode === 'play' || state.mode === 'combat';
-  const canUndoPlay = isPlayOrCombat && session.playHistory.length > 0;
-  const canUndoAdvancement = (state.advancementHistory?.length ?? 0) > 0;
+  // Im Spiel (auch im Inventar und bei den Begleitern) der letzte Schritt am Tisch, im Reiter Charakter die letzte Steigerung –
+  // nie das eine, während man auf das andere schaut
+  const steigern = state.mode === 'xp';
+  const canUndoPlay = !steigern && state.mode !== 'creation' && session.playHistory.length > 0;
+  const canUndoAdvancement = steigern && (state.advancementHistory?.length ?? 0) > 0;
   const canUndo = !gesperrt && (canUndoPlay || canUndoAdvancement);
 
   const handleUndo = () => {
@@ -373,6 +375,7 @@ const App: React.FC = () => {
           </div>
 
           {/* MAIN CONTENT */}
+          <main>
           {brettOffen ? <SpielbrettView /> : karteOffen ? (
             <React.Suspense fallback={<p className="m-0 p-6 text-center text-sm text-leise" role="status">Kartograph wird geladen …</p>}><KartographView /></React.Suspense>
           ) : <>
@@ -382,6 +385,7 @@ const App: React.FC = () => {
             {mode === 'inventory' && <InventoryView />}
             {mode === 'begleiter' && <BegleiterView />}
           </>}
+          </main>
         </div>
       </PlaySessionProvider>
     </CharacterContext.Provider>

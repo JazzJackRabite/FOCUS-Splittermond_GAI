@@ -577,10 +577,10 @@ export const HealModal: React.FC<HealModalProps> = ({
 
           </>)}
           {/* 6. Quelle / Notiz */}
-          <div>
-            <label className="block text-[11px] font-bold text-leise uppercase tracking-wide mb-1">
+          <label className="block">
+            <span className="block text-[11px] font-bold text-leise uppercase tracking-wide mb-1">
               Quelle / Heiler / Zauber (optional)
-            </label>
+            </span>
             <input
               type="text"
               placeholder="z. B. Balsam von Elena (4 LP), Erste Hilfe (3 EG), Heiltrank Q2"
@@ -588,7 +588,7 @@ export const HealModal: React.FC<HealModalProps> = ({
               onChange={(e) => setHealNote(e.target.value)}
               className="w-full bg-seite border border-rahmen rounded-knopf px-2.5 py-1.5 text-xs text-schrift placeholder-leise focus:outline-none focus:border-unverletzt"
             />
-          </div>
+          </label>
         </form>
 
         {/* Footer Actions */}

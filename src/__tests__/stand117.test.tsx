@@ -3,7 +3,7 @@
  * Traglast ist für neue Helden aus (Optionalregel, GRW S. 181).
  */
 import React from 'react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { toast } from 'react-hot-toast';
 import { CharacterContext } from '../context/CharacterContext';
@@ -16,7 +16,11 @@ import { alchemieRegeln } from '../regelwerk/handwerk';
 import { alleAusruestung } from '../regelwerk/ausruestung';
 import { alchemikaGrenze } from '../regelwerk/spieltisch';
 import { nTicks, zeitText } from '../regelwerk/tickText';
+import { ErschaffungRegelwerk } from '../components/creation/ErschaffungRegelwerk';
+import { aktiverKatalog } from '../regelwerk/bruecke';
 import type { InventoryItem, PlayState } from '../types';
+
+vi.mock('../regelwerk/RegelwerkContext', async (echt) => ({ ...(await echt<object>()), useRegelwerk: () => ({ katalog: aktiverKatalog() }) }));
 
 const trank = (name: string, quantity = 1, x: Partial<InventoryItem> = {}): InventoryItem => ({ id: `i-${name}`, name, type: 'alchemika', quantity, weight: 0, ...x } as InventoryItem);
 let maxLP = 0; let ctx: ReturnType<typeof useCharacterState>; let spiel: ReturnType<typeof usePlaySession>;
@@ -120,4 +124,25 @@ describe('Zeitangaben', () => {
   it('Einzahl bei einem Tick', () => {
     expect([nTicks(1), nTicks(3), zeitText('1 Ticks'), zeitText('11 Ticks'), zeitText(undefined)]).toEqual(['1 Tick', '3 Ticks', '1 Tick', '11 Ticks', undefined]);
   });
+});
+
+describe('Kultur-Modul und die Punktgrenzen der Erschaffung (GRW S. 22–24)', () => {
+  const Seite: React.FC = () => {
+    ctx = useCharacterState(); const calc = useCalculations(ctx.state);
+    return <CharacterContext.Provider value={{ state: ctx.state, dispatch: ctx.dispatch, calc } as never}><ErschaffungRegelwerk /></CharacterContext.Provider>;
+  };
+  const bereit = (skillsBase: Record<string, number>) => {
+    render(<Seite />);
+    act(() => ctx.dispatch({ type: 'LOAD_STATE', payload: { ...DEFAULT_STATE, mode: 'creation', skillsBase } } as never));
+    fireEvent.change(screen.getAllByRole('combobox')[0], { target: { value: aktiverKatalog()!.nachTyp('kultur').find((e) => e.name === 'Furgand')!.id } });
+    // alle offenen Wahlen des Moduls mit dem ersten Vorschlag füllen
+    for (let i = 0; i < 6; i++) for (const s of screen.getAllByRole('combobox') as HTMLSelectElement[]) if (!s.value && s.options[0]?.text === '– wählen –' && s.options.length > 1) fireEvent.change(s, { target: { value: s.options[1].value } });
+    fireEvent.click(screen.getByRole('button', { name: 'Modulwerte eintragen' }));
+    return Object.values(ctx.state.skillsBase).reduce((a, b) => a + b, 0);
+  };
+  it('passt es nicht mehr hinein, sagt es das und trägt nichts ein', () => {
+    expect(bereit({ Heimlichkeit: 6, Wahrnehmung: 6, Athletik: 6, Akrobatik: 6, Heilkunde: 6, Schwimmen: 6, Alchemie: 6, Diplomatie: 6, Jagdkunst: 2 })).toBe(50);
+    expect(ctx.state.erschaffung?.kultur?.angewendet).toBeUndefined();
+  });
+  it('mit genug freien Punkten geht es', () => { expect(bereit({})).toBe(15); expect(ctx.state.erschaffung?.kultur?.angewendet).toBeTruthy(); });
 });

@@ -75,7 +75,7 @@ export const Startausruestung: React.FC = () => {
       </div>
       {kandidaten.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <select value={markieren} onChange={(e) => setMarkieren(e.target.value)} data-testid="start-markieren"
+          <select value={markieren} onChange={(e) => setMarkieren(e.target.value)} data-testid="start-markieren" aria-label="Gegenstand als Startausrüstung zählen"
             className="bg-flaeche border border-rahmen rounded-knopf px-2 py-0.5 text-schrift">
             <option value="">Gegenstand als Startausrüstung zählen …</option>
             {kandidaten.map((x) => <option key={x.id} value={x.id}>{x.name}{x.price ? ` (${x.price})` : ''}</option>)}

@@ -143,10 +143,10 @@ export const EditTotalXpModal: React.FC<EditTotalXpModalProps> = ({
           </div>
 
           {/* Comment / Reason field */}
-          <div>
-            <label className="block text-xs font-bold text-schrift mb-1 uppercase tracking-wide">
+          <label className="block">
+            <span className="block text-xs font-bold text-schrift mb-1 uppercase tracking-wide">
               Kommentar / Begründung (wird im Protokoll angezeigt)
-            </label>
+            </span>
             <textarea
               value={comment}
               onChange={(e) => setComment(e.target.value)}
@@ -154,7 +154,7 @@ export const EditTotalXpModal: React.FC<EditTotalXpModalProps> = ({
               rows={2}
               className="w-full bg-flaeche border border-rahmen rounded-knopf p-2.5 text-sm text-schrift placeholder-leise focus:outline-none focus:ring-2 focus:ring-gold"
             />
-          </div>
+          </label>
 
           {/* Notice */}
           <div className="flex items-start gap-2 text-xs text-leise bg-erhoeht p-2.5 rounded-knopf border border-rahmen">

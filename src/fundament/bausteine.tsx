@@ -319,6 +319,11 @@ export const Dialogfenster = React.forwardRef<HTMLDivElement, React.HTMLAttribut
   const eigen = useRef<HTMLDivElement | null>(null);
   useDialogfokus(eigen);
   useImperativeHandle(ref, () => eigen.current!, []);
+  // Name des Fensters für Vorlesehilfen: die eigene Überschrift, wenn keiner angegeben ist
+  useEffect(() => {
+    const e = eigen.current;
+    if (e && !e.hasAttribute('aria-label') && !e.hasAttribute('aria-labelledby')) { const h = e.querySelector('h1, h2, h3')?.textContent?.trim(); if (h) e.setAttribute('aria-label', h); }
+  }, []);
   return (
     <div ref={eigen} role="dialog" aria-modal="true" tabIndex={-1} className={zusammen('w-full max-h-[92vh] my-auto flex flex-col overflow-hidden bg-flaeche text-schrift border border-rahmen rounded-karte shadow-2xl outline-none', FENSTERBREITE[breite], className)} {...rest} />
   );
