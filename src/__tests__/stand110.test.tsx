@@ -3,13 +3,14 @@
  * (Verstärkung eines GRW-Zaubers) und Verstärkungen, die am Zauberer zählen. Zahlen aus dem Paket.
  */
 import React from 'react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { aktiverKatalog } from '../regelwerk/bruecke';
 import { beitragImKampf, helferMeisterschaften, helferRegel, initiativeAusText, initiativRegel, initiativWuerfel, startfeld } from '../regelwerk/kampfbeginn';
 import { kampfwerte } from '../regelwerk/zauberwerte';
 import { AttackModal, type AttackSuccessResult, type AttackFailureResult } from '../components/play/AttackModal';
 import { InitiativWurf } from '../components/play/InitiativWurf';
+import { WURF_DAUER_MS } from '../components/ui/WuerfelFlaeche';
 import { PlaySharedVitals } from '../components/play/PlaySharedVitals';
 import { AuswirkungAnzeige } from '../components/play/AuswirkungAnzeige';
 import { CharacterContext } from '../context/CharacterContext';
@@ -75,6 +76,24 @@ describe('Initiativwurf', () => {
     expect(screen.getByTestId('initiative-ergebnis').textContent).toContain('Start auf Tick 11');
     act(() => { fireEvent.click(screen.getByTestId('initiative-fertig')); });
     expect(titel()[0]).toBe('Initiative: Start auf Tick 11');
+  });
+  it('Würfeln in der App: gleiche Animation wie die anderen Wurf-Modale, danach Würfel mit Augenzahl', () => {
+    vi.useFakeTimers();
+    try {
+      render(<Huelle><InitiativWurf initiative={7} onClose={() => {}} /></Huelle>);
+      fireEvent.click(screen.getByTestId('initiative-wuerfeln'));
+      expect(screen.getByTestId('wuerfel-rollen').querySelectorAll('.dice-roll').length).toBe(1);
+      expect(screen.queryByTestId('initiative-ergebnis')).toBeNull();
+      expect((screen.getByTestId('initiative-wuerfeln') as HTMLButtonElement).disabled).toBe(true);
+      act(() => { vi.advanceTimersByTime(WURF_DAUER_MS); });
+      expect(screen.queryByTestId('wuerfel-rollen')).toBeNull();
+      const auge = Number(screen.getByTestId('initiative-wuerfel').textContent);
+      expect(auge).toBeGreaterThanOrEqual(1);
+      expect(auge).toBeLessThanOrEqual(6);
+      expect(screen.getByTestId('initiative-ergebnis').textContent).toContain(`Start auf Tick ${7 - auge}`);
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it('unzulässige Würfe vom Tisch zählen nicht; negatives Startfeld wird erklärt', () => {
     render(<Huelle><InitiativWurf initiative={2} onClose={() => {}} /></Huelle>);

@@ -2,9 +2,10 @@
  * Initiativwurf beim Kampfbeginn (GRW S. 157–158): Initiative − 1W6 ergibt das Startfeld auf der Tickleiste, die die Spielleitung führt.
  * Überrascht (Hinterhalt), Lagen aus Meisterschaften und die Mondzeichen-Gabe gegen Überraschung sind wählbar. Zahlen aus dem Paket.
  */
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Dialog, Eingabe, Knopf, Wahlknopf } from '../../fundament';
 import DiceIcon from '../ui/DiceIcon';
+import { WuerfelFlaeche, WuerfelRollen, WURF_DAUER_MS } from '../ui/WuerfelFlaeche';
 import { CharacterContext } from '../../context/CharacterContext';
 import { usePlaySessionOptional } from '../../context/PlaySessionContext';
 import { mondgabe } from '../../regelwerk/grwListen';
@@ -29,7 +30,26 @@ export const InitiativWurf: React.FC<{
   const [mod, setMod] = useState('');
   const [wurf, setWurf] = useState<number | null>(null);
   const [gabe, setGabe] = useState<{ bonus: number; name: string } | null>(null);
+  // gewürfelt in der App: Augen je Würfel und Animation wie bei Proben, Angriffen und Zaubern
+  const [augen, setAugen] = useState<number[] | null>(null);
+  const [rollt, setRollt] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   if (!r) return null;
+
+  const wuerfeln = () => {
+    if (rollt) return;
+    const neu = Array.from({ length: r.anzahl }, () => initiativWuerfel({ ...r, anzahl: 1 }));
+    setRollt(true);
+    setWurf(null);
+    setAugen(null);
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      setRollt(false);
+      setAugen(neu);
+      setWurf(neu.reduce((a, b) => a + b, 0));
+    }, WURF_DAUER_MS);
+  };
 
   const lageListe = begleiter ? [] : initiativeInLage(ctx?.calc?.wirkungen?.liste);
   const g = begleiter ? null : mondgabe(ctx?.state?.moonSign);
@@ -92,12 +112,19 @@ export const InitiativWurf: React.FC<{
       ))}
       <Eingabe beschriftung="Sonstiger Modifikator (Spielleitung, + später dran)" type="number" value={mod} placeholder="0" className="w-24" data-testid="initiative-modifikator" onChange={(e) => setMod(e.target.value)} />
       <div className="flex flex-wrap items-end gap-2">
-        <Knopf art="primaer" onClick={() => setWurf(initiativWuerfel(r))} data-testid="initiative-wuerfeln"><DiceIcon size={15} stroke="currentColor" />{wurf === null ? `${r.anzahl}W${r.seiten} würfeln` : 'Neu würfeln'}</Knopf>
+        <Knopf art="primaer" onClick={wuerfeln} disabled={rollt} data-testid="initiative-wuerfeln"><DiceIcon size={15} stroke="currentColor" />{wurf === null ? `${r.anzahl}W${r.seiten} würfeln` : 'Neu würfeln'}</Knopf>
         <Eingabe beschriftung="oder Wurf vom Tisch" type="number" min={r.anzahl} max={r.anzahl * r.seiten} className="w-20" value={wurf ?? ''} data-testid="initiative-tisch"
-          onChange={(e) => { const n = parseInt(e.target.value, 10); setWurf(n >= r.anzahl && n <= r.anzahl * r.seiten ? n : null); }} />
+          disabled={rollt}
+          onChange={(e) => { const n = parseInt(e.target.value, 10); setAugen(null); setWurf(n >= r.anzahl && n <= r.anzahl * r.seiten ? n : null); }} />
       </div>
+      {rollt && <WuerfelRollen anzahl={r.anzahl} className="flex justify-center gap-4 py-2" />}
       {start !== null && (
         <div className="rounded-knopf border border-gold bg-erhoeht p-3" data-testid="initiative-ergebnis">
+          {augen && (
+            <div className="flex justify-center gap-3 mb-2" data-testid="initiative-wuerfel">
+              {augen.map((v, i) => <WuerfelFlaeche key={i} value={v} />)}
+            </div>
+          )}
           <div className="font-titel text-2xl text-schrift tabular-nums">{ansage}</div>
           <div className="text-xs text-leise">{rechnung}</div>
           {start < 0 && <div className="text-xs text-leise">{Math.abs(start)} {Math.abs(start) === 1 ? 'Feld' : 'Felder'} vor Position 0.</div>}

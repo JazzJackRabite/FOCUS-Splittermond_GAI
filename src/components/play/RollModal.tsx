@@ -5,6 +5,7 @@ import { KreaturContext } from '../../context/KreaturContext';
 import React, { useState, useEffect, useRef, useMemo, useContext } from 'react';
 import { X, Sparkles, Zap, Check, Clock } from 'lucide-react';
 import DiceIcon from '../ui/DiceIcon';
+import { WuerfelFlaeche as D10Face, WuerfelRollen, WURF_DAUER_MS } from '../ui/WuerfelFlaeche';
 import { Dialog, Knopf, Wahlknopf } from '../../fundament';
 import { Mondgabe } from './Mondgabe';
 import type { RollEntry } from './DiceLog';
@@ -129,31 +130,6 @@ export interface RollModalProps {
   /** Gruppierte Fertigkeit: Schwerpunkt der Probe, dessen beste Meisterschaft vorgewählt ist (leer: die beste überhaupt); fehlt: keine Vorwahl */
   gruppiertSchwerpunkt?: string;
 }
-
-// ---------------------------------------------------------------
-// Animated D10 die face – uses DiceIcon shape with overlaid number
-// ---------------------------------------------------------------
-const DICE_VIEWBOX_WIDTH = 130.97302;
-const DICE_VIEWBOX_HEIGHT = 115.3993;
-
-const D10Face: React.FC<{ value: number; dimmed?: boolean }> = ({ value, dimmed = false }) => {
-  const iconSize = 54;
-  const iconHeight = Math.round(iconSize * (DICE_VIEWBOX_HEIGHT / DICE_VIEWBOX_WIDTH));
-  return (
-    <div
-      className={`relative inline-flex items-center justify-center drop-shadow-md${dimmed ? ' opacity-40' : ''}`}
-      style={{ width: iconSize, height: iconHeight }}
-    >
-      <DiceIcon size={iconSize} />
-      <span
-        className="absolute inset-0 flex items-center justify-center font-bold"
-        style={{ fontFamily: 'var(--font-titel)', fontSize: 18, color: 'var(--color-schrift)' }}
-      >
-        {value}
-      </span>
-    </div>
-  );
-};
 
 export const RollModal: React.FC<RollModalProps> = ({
   skillName,
@@ -406,7 +382,7 @@ export const RollModal: React.FC<RollModalProps> = ({
           isPatzer: r.isFumble,
         });
       }
-    }, 560);
+    }, WURF_DAUER_MS);
   };
 
   const handleRoll = () => {
@@ -742,15 +718,7 @@ export const RollModal: React.FC<RollModalProps> = ({
         </Knopf>
 
         {/* Dice rolling animation */}
-        {isRolling && (
-          <div className="flex justify-center gap-4 mb-4">
-            {Array.from({ length: diceCount }).map((_, i) => (
-              <div key={i} className="dice-roll">
-                <DiceIcon size={48} />
-              </div>
-            ))}
-          </div>
-        )}
+        {isRolling && <WuerfelRollen anzahl={diceCount} />}
 
         {/* Result */}
         {!isRolling && result && total !== null && (
