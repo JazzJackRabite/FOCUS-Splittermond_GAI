@@ -30,6 +30,8 @@ import { toast } from 'react-hot-toast';
 import { ReliktKarte } from '../../components/relikte/ReliktKarte';
 import { Startausruestung } from './Startausruestung';
 import { gegenstandEntfernen } from './entfernen';
+import { TrinkenDialog } from './Trinken';
+import { trankwirkung } from '../../regelwerk/traenke';
 import { haendlerpreis } from '../../regelwerk/handel';
 import { aktiverKatalog, meisterschaftId } from '../../regelwerk/bruecke';
 import { erschaffungsVermoegen, startvermoegen } from '../../regelwerk/grwListen';
@@ -59,6 +61,7 @@ export const InventoryView: React.FC = () => {
   // GRW-Liste plus Ausrüstung der hochgeladenen Regelpakete
   const ALL_EQUIPMENT = useMemo(() => alleAusruestung(katalog), [katalog]);
 
+  const [trank, setTrank] = useState<InventoryItem | null>(null);
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
@@ -289,7 +292,7 @@ export const InventoryView: React.FC = () => {
   return (
     <div className="p-4 md:p-6 space-y-6 w-full">
       {/* ── HEADER & VERMÖGEN ── */}
-      <div className="bg-erhoeht text-schrift rounded-karte border border-gold p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="bg-erhoeht text-schrift rounded-karte border border-gold p-4 lg:p-5 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
           <h2 className="font-bold text-[17px] fantasy-font text-gold-hell tracking-wide flex items-center gap-2">
             <Package size={24} className="text-gold" />
@@ -301,8 +304,8 @@ export const InventoryView: React.FC = () => {
         </div>
 
         {/* ── GELDBEUTEL (Solare, Lunare, Telare) ── */}
-        <div className="bg-erhoeht border border-gold rounded-karte p-2.5 sm:p-3 flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
-          <div className="flex items-center gap-1.5 text-xs shrink-0 mr-0.5">
+        <div className="bg-erhoeht border border-gold rounded-karte p-2.5 flex flex-wrap items-center gap-1.5 w-full sm:w-auto lg:shrink-0">
+          <div className="flex items-center gap-1.5 text-xs shrink-0">
             <Coins size={16} className="text-gold" />
             <span className="font-bold uppercase tracking-wider text-schrift">Geld:</span>
           </div>
@@ -312,7 +315,7 @@ export const InventoryView: React.FC = () => {
             return (
               <div
                 key={m.feld}
-                className="flex items-center justify-between gap-1.5 bg-flaeche border border-gold rounded-knopf p-1 w-full sm:w-auto"
+                className="flex items-center justify-between gap-1 bg-flaeche border border-gold rounded-knopf p-1 w-full sm:w-auto"
                 title={`${m.titel} · Shift+Klick auf − / +: 10er-Schritte`}
               >
                 <Knopf nurSymbol onClick={(e) => handleModifyMoney(m.feld, e.shiftKey ? -10 : -1)}
@@ -329,7 +332,7 @@ export const InventoryView: React.FC = () => {
                   value={wert}
                   onFocus={(e) => e.target.select()}
                   onChange={(e) => handleSetMoney(m.feld, parseInt(e.target.value, 10) || 0)}
-                  className="w-9 text-center tabular-nums font-bold text-sm bg-transparent text-schrift focus:outline-none p-0"
+                  className="w-8 text-center tabular-nums font-bold text-sm bg-transparent text-schrift focus:outline-none p-0"
                   aria-label={m.titel}
                 />
                 <Knopf nurSymbol onClick={(e) => handleModifyMoney(m.feld, e.shiftKey ? 10 : 1)}
@@ -369,32 +372,27 @@ export const InventoryView: React.FC = () => {
           <div className="flex items-center gap-2 flex-wrap">
             <Weight size={18} className="text-schrift" />
             <h3 className="font-bold text-base text-gold-hell">Tragkraft &amp; Last</h3>
-            <span className="text-xs text-leise font-medium">
+            <span className={`text-xs text-leise font-medium ${state.ignoreEncumbrance ? 'hidden' : ''}`}>
               Tragkraft = {traglast()?.attribut ?? ''} × {traglast()?.lastJePunkt ?? ''} = {loadCapacity}
             </span>
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
-            {/* Checkbox: Traglast ignorieren */}
             <label
               className="flex items-center gap-1.5 cursor-pointer text-xs select-none bg-erhoeht hover:bg-rahmen text-schrift border border-gold px-2.5 py-1 rounded-knopf transition-colors"
-              title="Aktivieren, um ohne die optionale Traglast-Regel zu spielen (Überlastung erzeugt keine Behinderung)"
+              title="Optionalregel: Wer mehr trägt als seine Tragkraft, bekommt Behinderung"
             >
               <input
                 type="checkbox"
-                checked={!!state.ignoreEncumbrance}
-                onChange={(e) => dispatch({ type: 'SET_IGNORE_ENCUMBRANCE', payload: e.target.checked })}
+                checked={!state.ignoreEncumbrance}
+                onChange={(e) => dispatch({ type: 'SET_IGNORE_ENCUMBRANCE', payload: !e.target.checked })}
                 className="w-3.5 h-3.5 rounded-knopf border-gold text-schrift focus:ring-gold cursor-pointer accent-schrift"
               />
-              <span className="font-bold">Traglast ignorieren</span>
+              <span className="font-bold">Mit Traglast spielen</span>
             </label>
 
-            <span
-              className={`tabular-nums font-bold text-sm ${
-                isOverweight && !state.ignoreEncumbrance ? 'text-schrift' : 'text-schrift'
-              }`}
-            >
-              Last: {totalLoad} / {loadCapacity}
+            <span className="tabular-nums font-bold text-sm text-schrift">
+              Last: {totalLoad}{state.ignoreEncumbrance ? '' : ` / ${loadCapacity}`}
             </span>
             {isOverweight && !state.ignoreEncumbrance && (
               <span className="bg-schaden-grund text-schrift border border-schaden text-xs px-2 py-0.5 rounded-knopf font-bold flex items-center gap-1">
@@ -402,35 +400,22 @@ export const InventoryView: React.FC = () => {
                 +{overweightAmount} Behinderung
               </span>
             )}
-            {isOverweight && state.ignoreEncumbrance && (
-              <span
-                className="bg-seite text-leise border border-rahmen text-xs px-2 py-0.5 rounded-knopf font-medium flex items-center gap-1"
-                title="Traglast wird ignoriert (Optionalregel inaktiv) – kein Behinderungs-Malus"
-              >
-                Last ignoriert
-              </span>
-            )}
           </div>
         </div>
 
-        {/* Progress bar */}
-        <div className="w-full bg-erhoeht h-2.5 rounded-full overflow-hidden border border-rahmen">
-          <div
-            className={`h-full transition-all duration-300 ${
-              state.ignoreEncumbrance
-                ? 'bg-erhoeht'
-                : isOverweight
-                  ? 'bg-schaden'
-                  : totalLoad > loadCapacity * 0.8
-                    ? 'bg-erschoepft'
-                    : 'bg-unverletzt'
-            }`}
-            style={{ width: `${Math.min(100, (totalLoad / Math.max(1, loadCapacity)) * 100)}%` }}
-          />
-        </div>
-        <p className="text-xs text-leise mt-2" data-testid="last-frei">
-          Optionalregel (GRW S. 181). Grundausstattung und getragene Rüstung zählen nicht mit{freeLoad > 0 ? `: Last ${freeLoad}` : ''}.
-        </p>
+        {state.ignoreEncumbrance ? (
+          <p className="text-xs text-leise mt-2" data-testid="last-frei">Optionalregel (GRW S. 181), gerade aus: Die Last hat keine Folgen.</p>
+        ) : (<>
+          <div className="w-full bg-erhoeht h-2.5 rounded-full overflow-hidden border border-rahmen">
+            <div
+              className={`h-full transition-all duration-300 ${isOverweight ? 'bg-schaden' : totalLoad > loadCapacity * 0.8 ? 'bg-erschoepft' : 'bg-unverletzt'}`}
+              style={{ width: `${Math.min(100, (totalLoad / Math.max(1, loadCapacity)) * 100)}%` }}
+            />
+          </div>
+          <p className="text-xs text-leise mt-2" data-testid="last-frei">
+            Optionalregel (GRW S. 181). Grundausstattung und getragene Rüstung zählen nicht mit{freeLoad > 0 ? `: Last ${freeLoad}` : ''}.
+          </p>
+        </>)}
       </div>
 
       {/* ── CONTROLS: CATEGORIES & SEARCH & ADD BUTTON ── */}
@@ -560,7 +545,7 @@ export const InventoryView: React.FC = () => {
                   <div className="flex items-center gap-2.5 text-xs text-leise mt-1.5 flex-wrap">
                     <span className="tabular-nums text-leise bg-seite border border-rahmen px-2 py-0.5 rounded-knopf text-[11px]">
                       Last: <strong className="text-schrift">{(item.weight ?? 0) * (item.quantity ?? 1)}</strong>{' '}
-                      {(item.quantity ?? 1) > 1 && `(${item.weight} je Stk.)`}
+                      {(item.quantity ?? 1) > 1 && (item.weight ?? 0) > 0 && `(${item.weight} je Stk.)`}
                     </span>
                     {item.hardness !== undefined && (
                       <span className="tabular-nums text-leise bg-seite border border-rahmen px-2 py-0.5 rounded-knopf text-[11px]">
@@ -624,11 +609,11 @@ export const InventoryView: React.FC = () => {
                 {/* Action Controls */}
                 <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 max-w-full self-end sm:self-center sm:shrink-0">
                   {/* Quantity Controls */}
-                  <div className="flex items-center bg-seite rounded-knopf border border-rahmen px-1 py-0.5">
+                  <div className="flex items-center bg-seite rounded-knopf border border-rahmen px-0.5 sm:px-1 py-0.5">
                     <Knopf nurSymbol className="max-sm:w-9" onClick={() => handleAdjustQuantity(item, -1)} title="Eins weniger" aria-label={`${item.name}: eins weniger`}>
                       -
                     </Knopf>
-                    <span className="w-8 text-center tabular-nums font-bold text-xs text-schrift">
+                    <span className="w-7 sm:w-8 text-center tabular-nums font-bold text-xs text-schrift">
                       {item.quantity ?? 1}x
                     </span>
                     <Knopf nurSymbol className="max-sm:w-9" onClick={() => handleAdjustQuantity(item, 1)} title="Eins mehr" aria-label={`${item.name}: eins mehr`}>
@@ -643,13 +628,18 @@ export const InventoryView: React.FC = () => {
                     </Wahlknopf>
                   )}
 
+                  {/* Tränke mit bekannter Wirkung */}
+                  {item.type === 'alchemika' && (item.quantity ?? 1) > 0 && trankwirkung(item, katalog ?? undefined) && (
+                    <Knopf eng className="text-xs" onClick={() => setTrank(item)} aria-label={`${item.name} trinken`}><FlaskConical size={14} className="max-[379px]:hidden" />Trinken</Knopf>
+                  )}
+
                   {/* Edit button */}
-                  <Knopf nurSymbol onClick={() => setEditingItem({ ...item })} title="Gegenstand bearbeiten" aria-label={`${item.name} bearbeiten`}>
+                  <Knopf nurSymbol className="max-sm:w-9" onClick={() => setEditingItem({ ...item })} title="Gegenstand bearbeiten" aria-label={`${item.name} bearbeiten`}>
                     <Edit2 size={16} />
                   </Knopf>
 
                   {/* Delete button */}
-                  <Knopf art="gefahr" nurSymbol onClick={() => gegenstandEntfernen(dispatch, item)} title="Entfernen" aria-label={`${item.name} entfernen`}>
+                  <Knopf art="gefahr" nurSymbol className="max-sm:w-9" onClick={() => gegenstandEntfernen(dispatch, item)} title="Entfernen" aria-label={`${item.name} entfernen`}>
                     <Trash2 size={16} />
                   </Knopf>
                 </div>
@@ -661,6 +651,8 @@ export const InventoryView: React.FC = () => {
 
       {/* ── RELIKTE (Ressource Relikt; Baukasten aus den Regelpaketen) ── */}
       <ReliktKarte />
+
+      {trank && <TrinkenDialog item={trank} onClose={() => setTrank(null)} />}
 
       {/* ── MODAL: GEGENSTAND HINZUFÜGEN ── */}
       {showAddModal && (
@@ -739,7 +731,7 @@ export const InventoryView: React.FC = () => {
                 </div>
 
                 {/* Catalog items list */}
-                <div className="flex-1 overflow-y-auto space-y-2 pr-1 max-h-[350px]">
+                <div className="flex-1 overflow-y-auto space-y-2 pr-1 max-h-[350px] flach:flex-none flach:max-h-none">
                   {filteredCatalog.slice(0, 50).map((catItem: any, idx: number) => (
                     <div
                       key={catItem.id || `${catItem.name}-${idx}`}

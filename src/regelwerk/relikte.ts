@@ -6,6 +6,7 @@
  * - daten.baustein: Kosten, Höchstzahl, Gegenstandsart, Auswahl, Bedingungen und Wertänderungen je Baustein
  * Der Editor prüft nur und warnt; er sperrt nichts (viele Relikt-Regeln sind Spielleiterentscheid).
  */
+import { zeitText } from './tickText';
 import { anzahl } from '../utils/worte';
 import type { Katalog } from './katalog';
 import type { Eintrag } from './typen';
@@ -382,7 +383,7 @@ export function zauberZumWirken(k: Katalog, zauber: string, grad: number | undef
   const s = schulen.find(x => x.grad === (grad ?? 0)) ?? schulen[0];
   const spell: Spell = {
     name: z.name, school: (s && k.get(s.id)?.name) ?? s?.schule ?? '', grade: grad ?? s?.grad ?? 0, cost: txt(d.kosten),
-    castTime: txt(d.zauberdauer) || undefined, range: txt(d.reichweite) || undefined, duration: txt(d.wirkungsdauer) || undefined,
+    castTime: zeitText(txt(d.zauberdauer)) || undefined, range: txt(d.reichweite) || undefined, duration: txt(d.wirkungsdauer) || undefined,
     target: (d.typus ?? []).join(', ') || undefined,
     description: [txt(d.wirkung), txt(d.erfolgsgrade) ? `Erfolgsgrade:\n${txt(d.erfolgsgrade)}` : ''].filter(Boolean).join('\n\n'),
     page: (z.quelle.buch_seiten ?? [])[0], source: k.pakete[z.quelle.paket]?.kuerzel ?? z.quelle.paket.toUpperCase(),

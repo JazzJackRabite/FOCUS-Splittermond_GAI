@@ -2,6 +2,7 @@
  * Schaden von außen (GRW S. 174–178, 191): Brand-, Fall-, Hitze- und Kälteschaden, Ersticken, Überanstrengung,
  * Verhungern, Gifte mit Gegengift, Krankheiten mit Phasen, Ausdauertrunk. Alle Zahlen kommen aus dem Paket.
  */
+import { nTicks } from './tickText';
 import type { Katalog } from './katalog';
 import { aktiverKatalog } from './bruecke';
 import { erfolgsgrade, type ProbenErgebnis } from './proben';
@@ -143,7 +144,7 @@ export function zustaendeHinzu<C extends ZustandsCond>(conds: C[], neu: Zustands
   const anteile: ZustandsAnteil[] = [];
   for (const z of neu) {
     const n = z.ursache ? `${note} (${z.ursache})` : note;
-    const nn = z.dauer_ticks ? `${n}, ${z.dauer_ticks} Ticks` : n;
+    const nn = z.dauer_ticks ? `${n}, ${nTicks(z.dauer_ticks)}` : n;
     if (einmalig && out.some((c) => c.key === z.name && c.note === nn)) continue;
     const vorhanden = z.stufe !== undefined && z.name !== 'Sterbend' ? out.find((c) => c.key === z.name) : undefined;
     if (vorhanden) {

@@ -280,7 +280,8 @@ export function komplexitaet(buchstabe: string | undefined, k: Katalog | null = 
 }
 
 // ---------------------------------------------------------------- Alchemika
-export interface AlchemieWirkung { name: string; kosten: number; je_grad?: boolean; /** Höchstzahl der Stufen (z. B. höchstens 12 Punkte Heilung); fehlt: keine Grenze */ hoechstens?: number; /** sofortige Heilung je Stufe in Lebenspunkten */ heilung_lp?: number }
+export interface AlchemieWirkung { name: string; kosten: number; je_grad?: boolean; /** Höchstzahl der Stufen (z. B. höchstens 12 Punkte Heilung); fehlt: keine Grenze */ hoechstens?: number; /** sofortige Heilung je Stufe in Lebenspunkten */ heilung_lp?: number;
+  /** Giftgrade, die jede Stufe aufhebt */ gegengift_je_stufe?: number; heilt_zustand?: { name: string; stufen?: number; bis_stufe?: number }; /** schadet: nichts zum Trinken */ gift?: boolean }
 export function alchemieRegeln(k: Katalog | null = aktiverKatalog()) {
   const s = strukt(k, ID.alchemika);
   return s ? { wirkungen: s.wirkungen as AlchemieWirkung[], frei: s.freie_stufen as number, hoechstens: s.hoechstens_wirkungen as number, artZusatz: s.zusaetzliche_wirkungsart as number, arten: s.wirkungsarten as string[] } : null;

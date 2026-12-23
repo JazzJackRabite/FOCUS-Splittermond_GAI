@@ -2,6 +2,7 @@
  * Schaden von außen (GRW S. 174–178, 191): Brand, Sturz, Hitze, Kälte, Ersticken, Überanstrengung, Verhungern,
  * Gifte mit Gegengift, Krankheiten mit Phasen und Auskurieren, Ausdauertrunk. Zahlen aus dem Paket (regelwerk/aussenschaden.ts).
  */
+import { nTicks } from '../../regelwerk/tickText';
 import { anzahl } from '../../utils/worte';
 import React, { useState } from 'react';
 import { Dialog, Knopf, Wahlknopf } from '../../fundament';
@@ -16,6 +17,9 @@ import { gruppierteFertigkeit, gruppierteOptionen, gruppierteVorwahl } from '../
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { staerkenFeld } from '../../regelwerk/staerkenfelder';
 import { giftSchwierigkeit, heilkundeFolge, heilkundeRegeln, krankheitBehandelt, krankheitSchwierigkeit } from '../../regelwerk/heilkunde';
+import { alchemikaGrenze } from '../../regelwerk/spieltisch';
+import { regelverstoss } from '../../fundament/hausregeln';
+import { useGepaeckTraenke } from './useGepaeckTraenke';
 import { alleZustaende } from '../../regelwerk/zustaende';
 import {
   auskurieren, fallStufe, gegengifte, gifte, giftProbe, infektion, krankheitsRegeln, probenMinderung, quellenStufe, schadensquellen,
@@ -26,7 +30,7 @@ type Reiter = 'umwelt' | 'weitere' | 'gift' | 'krankheit';
 type Quelle = 'brand' | 'fall' | 'hitze' | 'kaelte';
 const QUELLEN: { id: Quelle; text: string }[] = [{ id: 'brand', text: 'Feuer' }, { id: 'fall', text: 'Sturz' }, { id: 'hitze', text: 'Hitze' }, { id: 'kaelte', text: 'Kälte' }];
 
-const zText = (zs: Zustandsangabe[]) => zs.map((z) => `${z.name}${z.stufe !== undefined ? ` ${z.stufe}` : ''}${z.ursache ? ` (${z.ursache})` : ''}${z.dauer_ticks ? ` für ${z.dauer_ticks} Ticks` : ''}`).join(', ');
+const zText = (zs: Zustandsangabe[]) => zs.map((z) => `${z.name}${z.stufe !== undefined ? ` ${z.stufe}` : ''}${z.ursache ? ` (${z.ursache})` : ''}${z.dauer_ticks ? ` für ${nTicks(z.dauer_ticks)}` : ''}`).join(', ');
 const fName = (id: string) => aktiverKatalog()?.get(id)?.name ?? id;
 const Zahl: React.FC<{ wert: string; setze: (s: string) => void; testid?: string; breit?: boolean }> = ({ wert, setze, testid, breit }) => (
   <input type="number" value={wert} onChange={(e) => setze(e.target.value)} data-testid={testid}
@@ -153,12 +157,27 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
       { title: `Vergiftet: ${gift.name}`, description: `${giftErg.wert} gegen KW ${kwWert} · ${zText(giftErg.zustaende)}${gift.dauer ? ` · ${gift.dauer}` : ''} (GRW S. 175–176)`, badge: 'Gift' });
     setGiftWurf(undefined);
   };
+  // Gegengift und Ausdauertrunk zählen zur Grenze hilfreicher Alchemika (GRW S. 144) und kommen, wenn vorhanden, aus dem Gepäck
+  const gepaeck = useGepaeckTraenke();
+  const alchemikum = (name: string): boolean => {
+    const g = alchemikaGrenze(kon);
+    const n = ps.alchemikaSeitRuhe ?? 0;
+    if (g && n >= g.grenze && regelverstoss(`Schon ${n} hilfreiche Alchemika seit der letzten Ruhephase (Grenze ${g.grenze}): weitere bleiben wirkungslos (${g.quelle}).`)) return false;
+    gepaeck.nimm(name);
+    return true;
+  };
+  const imGepaeck = (name: string) => { const n = gepaeck.anzahlVon(name); return n ? ` · im Gepäck: ${n}` : ''; };
   const giftAufheben = (id: string, mit?: string) => {
     const v = (ps.vergiftungen ?? []).find((x) => x.id === id);
-    if (!v) return;
+    if (!v || (mit && !alchemikum(mit))) return;
     const rest = (ps.vergiftungen ?? []).filter((x) => x.id !== id);
-    felder({ conditions: zustaendeEntfernen(ps.conditions ?? [], v.anteile), vergiftungen: rest.length ? rest : undefined },
+    felder({ conditions: zustaendeEntfernen(ps.conditions ?? [], v.anteile), vergiftungen: rest.length ? rest : undefined, ...(mit ? { alchemikaSeitRuhe: (ps.alchemikaSeitRuhe ?? 0) + 1 } : {}) },
       { title: mit ? `${mit}: ${v.name} aufgehoben` : `${v.name} abgeklungen`, description: mit ? 'GRW S. 191' : undefined });
+  };
+  /** das schwächste ausreichende Gegengift; eines aus dem Gepäck geht vor */
+  const passendesGegengift = (grad: number) => {
+    const l = gegengifte().filter((g) => g.bisGrad >= grad);
+    return [l.find((g) => gepaeck.anzahlVon(g.name) > 0) ?? l[0]].filter(Boolean);
   };
   const heilmittel = zustandsHeilmittel();
   // Heilkunde gegen Gift und Krankheit (GRW S. 140–141): eine Probe je Vergiftung bzw. Krankheit und Tag
@@ -357,8 +376,8 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
               {(ps.vergiftungen ?? []).map((v) => (
                 <div key={v.id} className="flex flex-wrap items-center gap-2" data-testid="vergiftung">
                   <span>{v.name} (Grad {v.grad}{v.dauer ? `, ${v.dauer}` : ''})</span>
-                  {gegengifte().filter((g) => g.bisGrad >= v.grad).slice(0, 1).map((g) => (
-                    <Knopf key={g.id} eng className="text-xs" data-testid="gegengift" title={`wirkt bis Giftgrad ${g.bisGrad} (GRW S. 191)`} onClick={() => giftAufheben(v.id, g.name)}>{g.name}</Knopf>
+                  {passendesGegengift(v.grad).map((g) => (
+                    <Knopf key={g.id} eng className="text-xs" data-testid="gegengift" title={`wirkt bis Giftgrad ${g.bisGrad} (GRW S. 191)`} onClick={() => giftAufheben(v.id, g.name)}>{g.name}{imGepaeck(g.name)}</Knopf>
                   ))}
                   <Knopf eng className="text-xs" onClick={() => giftAufheben(v.id)}>abgeklungen</Knopf>
                   {hkr && (v.heilkunde
@@ -380,8 +399,8 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
                 const c = (ps.conditions ?? []).find((x) => x.key === h.zustand);
                 return (
                   <Knopf key={h.id} eng className="text-xs" disabled={!c} data-testid="heilmittel" title="GRW S. 191"
-                    onClick={() => c && felder({ conditions: zustaendeEntfernen(ps.conditions ?? [], [{ id: c.id, stufe: c.level === undefined ? undefined : h.stufen }]) }, { title: `${h.name}: ${h.zustand} −${h.stufen}`, description: 'GRW S. 191' })}>
-                    {h.name}: {h.zustand} −{h.stufen}
+                    onClick={() => c && alchemikum(h.name) && felder({ alchemikaSeitRuhe: (ps.alchemikaSeitRuhe ?? 0) + 1, conditions: zustaendeEntfernen(ps.conditions ?? [], [{ id: c.id, stufe: c.level === undefined ? undefined : h.stufen }]) }, { title: `${h.name}: ${h.zustand} −${h.stufen}`, description: 'GRW S. 191' })}>
+                    {h.name}: {h.zustand} −{h.stufen}{imGepaeck(h.name)}
                   </Knopf>
                 );
               })}

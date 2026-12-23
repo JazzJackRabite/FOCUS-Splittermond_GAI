@@ -2,8 +2,8 @@
  * Zaubermechanik aus Meisterschaften (Gruppe B): Kosten und Zauberdauer im Zauber-Dialog, Filter nach Magieschule.
  */
 import React from 'react';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { setzeAktivenKatalog } from '../bruecke';
 import { CharacterContext } from '../../context/CharacterContext';
 import { CastSpellModal } from '../../components/play/CastSpellModal';
@@ -113,9 +113,9 @@ describe('Zauber-Dialog', () => {
           onClose={leer} onCastSuccess={leer} onCastFailure={leer} onSpendSplitterpunkt={leer} />
       </CharacterContext.Provider>,
     );
-    expect(screen.getByText(/^1 Ticks/)).toBeTruthy();
+    expect(screen.getByText(/^1 Tick\b/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Schnelle Reaktion/ }));
-    expect(screen.queryByText(/^1 Ticks/)).toBeNull();
+    expect(screen.queryByText(/^1 Tick\b/)).toBeNull();
   });
 
   it('Sparsamer Zauberer senkt die Grundkosten, Auge des Zauberers verlängert die Zauberdauer', () => {
@@ -137,5 +137,20 @@ describe('Zauber-Dialog', () => {
     fireEvent.click(screen.getByRole('button', { name: /Auge des Zauberers/ }));
     expect(screen.getByText('14 Ticks')).toBeTruthy();
     expect(screen.getByText('7V3')).toBeTruthy();
+  });
+
+  it('zu wenig Fokus nach dem Wurf: der Grund steht über dem gesperrten Knopf', () => {
+    const dialog = (frei: number) => (
+      <CharacterContext.Provider value={{ state: DEFAULT_STATE, dispatch: leer, calc: { wirkungen: { liste: [], fertigkeitsBoni: {} } } as never }}>
+        <CastSpellModal spell={{ ...(spell as object), difficulty: '15', difficultyType: 'fest', difficultyValue: 15 } as never} schoolSkillTotal={30} schoolSkillName="Feuermagie" availableFocus={frei} maxFO={20}
+          focusState={{ exhausted: 0, channeled: 0, consumed: 0 } as never} splitterpunkte={3}
+          onClose={leer} onCastSuccess={leer} onCastFailure={leer} onSpendSplitterpunkt={leer} />
+      </CharacterContext.Provider>);
+    const zufall = vi.spyOn(Math, 'random').mockReturnValue(0.6); vi.useFakeTimers();
+    const { rerender } = render(dialog(4));
+    fireEvent.click(screen.getByRole('button', { name: 'Jetzt würfeln' })); act(() => { vi.advanceTimersByTime(3000); }); vi.useRealTimers(); zufall.mockRestore();
+    expect(screen.queryByTestId('fokus-fehlt')).toBeNull();
+    rerender(dialog(1));
+    expect(screen.getByTestId('fokus-fehlt').textContent).toContain('kostet 4 FO, frei ist 1 FO');
   });
 });

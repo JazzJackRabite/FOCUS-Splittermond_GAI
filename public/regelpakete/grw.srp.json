@@ -89740,7 +89740,8 @@
       {
        "name": "Heilung eines Giftes, pro Giftgrad",
        "kosten": 1,
-       "je_grad": true
+       "je_grad": true,
+       "gegengift_je_stufe": 1
       },
       {
        "name": "Schwierigkeit der Behandlung einer Krankheit sinkt um 10, pro Krankheitsgrad",
@@ -89755,31 +89756,48 @@
       {
        "name": "Heilung des Zustandes Bewusstlos",
        "kosten": 2,
-       "hoechstens": 1
+       "hoechstens": 1,
+       "heilt_zustand": {
+        "name": "Bewusstlos"
+       }
       },
       {
        "name": "Heilung einer Stufe des Zustandes Erschöpft",
-       "kosten": 1
+       "kosten": 1,
+       "heilt_zustand": {
+        "name": "Erschöpft",
+        "stufen": 1
+       }
       },
       {
        "name": "Heilung von Siechtum 1",
        "kosten": 2,
-       "hoechstens": 1
+       "hoechstens": 1,
+       "heilt_zustand": {
+        "name": "Siechtum",
+        "bis_stufe": 1
+       }
       },
       {
        "name": "Heilung von Siechtum 2 (nur gegen eine einzelne konkrete Ursache)",
        "kosten": 4,
-       "hoechstens": 1
+       "hoechstens": 1,
+       "heilt_zustand": {
+        "name": "Siechtum",
+        "bis_stufe": 2
+       }
       },
       {
        "name": "Gift (Klingenfett: Blut 1/ Blutend (Gift)/60 Ticks)",
        "kosten": 1,
-       "hoechstens": 1
+       "hoechstens": 1,
+       "gift": true
       },
       {
        "name": "Gift (Echsentarr: Blut 2/ Benommen (Gift)/5 Minuten)",
        "kosten": 2,
-       "hoechstens": 1
+       "hoechstens": 1,
+       "gift": true
       }
      ],
      "freie_stufen": 1,
@@ -93553,8 +93571,21 @@
       {
        "id": "grw:regel:kampf-regeln:weitere-handlungen",
        "text": "Bei vielen Fertigkeiten sind häufige Anwendungen im Kampf explizit erwähnt, inklusive ihrer Dauer."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "einen Trank aus der Gürteltasche hervorziehen und trinken (zweimal)"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "einem Gefährten einen Heiltrank einflößen (dreimal)"
       }
-     ]
+     ],
+     "trank": {
+      "aus_der_hand": 1,
+      "aus_der_guerteltasche": 2,
+      "einfloessen": 3
+     }
     }
    },
    "hinweise": [

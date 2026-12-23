@@ -11,8 +11,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "jspdf": "2.5.1",
-    "jspdf-autotable": "3.5.28",
+    "jspdf": "4.2.1",
+    "jspdf-autotable": "5.0.9",
     "lucide-react": "^0.408.0",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",

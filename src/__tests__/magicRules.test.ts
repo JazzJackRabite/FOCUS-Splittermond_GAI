@@ -447,6 +447,9 @@ describe('useCharacterState - spell actions', () => {
 
       const atkBonuses = getActiveSpellRollBonuses(channeled, 'Klingenwaffen', true);
       expect(atkBonuses.find((b) => b.source === 'Aura des Anführers')?.bonus).toBe(2);
+      // Aktive Abwehr mit der Waffe ist kein Angriff
+      expect(getActiveSpellRollBonuses(channeled, 'Klingenwaffen', 'abwehr')).toEqual([]);
+      expect(getActiveSpellRollBonuses([{ id: 'k', name: 'Katzenreflexe', channeledFocus: 4 }], 'Akrobatik', 'abwehr')).toHaveLength(1);
 
       // Flammende Waffe und Waffe des Lichtes sind nicht kombinierbar (Typen Schaden und Waffe, GRW S. 229/250):
       // es zählt nur ein Zusatzschaden.

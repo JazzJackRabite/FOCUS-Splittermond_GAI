@@ -89,7 +89,8 @@ export const DEFAULT_STATE: CharacterState = {
   money: { solare: 0, lunare: 5, telare: 0 },
   advancementLog: [],
   creationFinalized: false,
-  ignoreEncumbrance: false,
+  // Traglast ist eine Optionalregel (GRW S. 181): neue Helden beginnen ohne sie, gespeicherte behalten ihre Einstellung
+  ignoreEncumbrance: true,
 };
 
 // ---------------------------------------------------------------
@@ -163,6 +164,16 @@ function lpInTiergestalt(state: CharacterState, action: CharacterAction): Charac
   const zaehl = (typ: string) => neu.playState.healthSlots.filter((x) => x.type === typ).length;
   return { ...neu, playState: { ...neu.playState, healthSlots: state.playState.healthSlots,
     tiergestalt: { ...t, zustand: { schaden: Math.max(0, zaehl('consumed') - fehlend), betaeubung: zaehl('exhausted'), kanalisiert: zaehl('channeled') } } } };
+}
+
+/** Heimatregion setzen: die kostenlose Kulturkunde der Kultur zieht mit (GRW S. 23), ohne Region fällt sie weg */
+function mitHeimatregion(staerken: ItemEntry[], region: string): Pick<CharacterState, 'homeRegion' | 'strengthsList'> {
+  const gratis = gratisStaerkeDerKultur();
+  const name = region && gratis ? `${gratis} (${region})` : '';
+  const ohneAlte = gratis ? staerken.filter((s) => !s.name.startsWith(gratis) || s.name === name || s.source !== 'creation' || !s.isFree) : staerken;
+  if (!name || ohneAlte.some((s) => s.name === name)) return { homeRegion: region, strengthsList: ohneAlte };
+  const daten = grwStaerken().find((sd) => sd.name === gratis);
+  return { homeRegion: region, strengthsList: [...ohneAlte, { name, level: 1, isFree: true, isRacial: false, source: 'creation', desc: daten?.desc ?? 'Heimatregion', pointCost: 0, sourceRef: 'GRW', page: daten?.page }] };
 }
 
 export function baseCharacterReducer(
@@ -345,35 +356,8 @@ export function baseCharacterReducer(
     case 'SET_MOON_SIGN':
       return { ...state, moonSign: action.payload };
 
-    case 'SET_HOME_REGION': {
-      const newHomeRegion = action.payload;
-      if (!newHomeRegion) {
-        return { ...state, homeRegion: newHomeRegion };
-      }
-      const gratis = gratisStaerkeDerKultur();
-      const regionStrengthName = `${gratis} (${newHomeRegion})`;
-      // Einträge dieser Stärke aus früheren Heimatregionen (Quelle Erschaffung) entfernen
-      const staerkenOhneAlteRegion = state.strengthsList.filter(
-        (s) => !s.name.startsWith(gratis) || s.name === regionStrengthName || s.source !== 'creation',
-      );
-      const hatRegionSchon = state.strengthsList.some((s) => s.name === regionStrengthName);
-      if (hatRegionSchon) {
-        return { ...state, homeRegion: newHomeRegion, strengthsList: staerkenOhneAlteRegion };
-      }
-      const hrData = grwStaerken().find((sd) => sd.name === gratis);
-      const gratisEintrag: ItemEntry = {
-        name: regionStrengthName,
-        level: 1,
-        isFree: true,
-        isRacial: false,
-        source: 'creation',
-        desc: hrData ? hrData.desc : 'Heimatregion',
-        pointCost: 0,
-        sourceRef: 'GRW',
-        page: hrData?.page,
-      };
-      return { ...state, homeRegion: newHomeRegion, strengthsList: [...staerkenOhneAlteRegion, gratisEintrag] };
-    }
+    case 'SET_HOME_REGION':
+      return { ...state, ...mitHeimatregion(state.strengthsList, action.payload) };
 
     case 'MOD_ATTR_BASE': {
       const key = action.payload.key;
@@ -1474,8 +1458,14 @@ export function baseCharacterReducer(
           masteries = { ...masteries, [skill]: [...liste, m] };
         }
       }
+      // Start-Sprachen und Heimatregion der Kultur: nur, was noch fehlt; gemerkt wird, was wirklich dazukam
+      const sprachen = (werte.sprachen ?? []).filter((x) => !state.languagesList.some((l) => l.name === x.name));
+      const { sprachen: _s, heimatregion: _h, ...rest } = werte; void _s; void _h;
+      const angewendet = { ...rest, ...(sprachen.length ? { sprachen } : {}), ...(werte.heimatregion && !state.homeRegion ? { heimatregion: werte.heimatregion } : {}) };
       return { ...state, skillsBase, resourcesList, strengthsList, masteries,
-        erschaffung: { ...(state.erschaffung ?? {}), [art]: { ...modul, angewendet: werte } } };
+        ...(sprachen.length ? { languagesList: [...state.languagesList, ...sprachen] } : {}),
+        ...(angewendet.heimatregion ? mitHeimatregion(strengthsList, angewendet.heimatregion) : {}),
+        erschaffung: { ...(state.erschaffung ?? {}), [art]: { ...modul, angewendet } } };
     }
 
     case 'ERSCHAFFUNG_MODUL_AUSTRAGEN': {
@@ -1499,7 +1489,9 @@ export function baseCharacterReducer(
         masteries = { ...masteries, [skill]: (masteries[skill] ?? []).filter((m) => !(m.name === name && m.isCreationBonus)) };
       }
       const { angewendet: _a, ...ohne } = modul; void _a;
-      return { ...state, skillsBase, resourcesList, strengthsList, masteries, erschaffung: { ...(state.erschaffung ?? {}), [art]: ohne } };
+      const languagesList = werte.sprachen?.length ? state.languagesList.filter((l) => !werte.sprachen!.some((x) => x.name === l.name)) : state.languagesList;
+      const region = werte.heimatregion && state.homeRegion === werte.heimatregion ? mitHeimatregion(strengthsList, '') : {};
+      return { ...state, skillsBase, resourcesList, strengthsList, masteries, languagesList, ...region, erschaffung: { ...(state.erschaffung ?? {}), [art]: ohne } };
     }
 
     default:

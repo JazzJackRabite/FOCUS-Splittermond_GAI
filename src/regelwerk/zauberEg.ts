@@ -2,6 +2,7 @@
  * Zauber durch Erfolgsgrade verbessern (GRW S. 221–222) und Auslösezeit (GRW S. 222) aus dem GRW-Paket:
  * EG je Option, Höchstzahl, Mindestwerte. Ohne Paket ist keine Option wählbar.
  */
+import { nTicks } from './tickText';
 import type { Katalog } from './katalog';
 import { aktiverKatalog, idNachName } from './bruecke';
 
@@ -73,6 +74,6 @@ export function zauberErfolgsgrade(name: string, k: Katalog | null = aktiverKata
 
 /** Anzeige eines verursachten Zustands: „Benommen 1 (30 Ticks)“, „Liegend (bei misslungener Probe)“ */
 export function verstaerkungsZustandText(z: VerstaerkungsZustand): string {
-  const zusatz = [z.ticks ? `${z.ticks} Ticks` : '', z.bedingt === 'probe' ? 'bei misslungener Probe' : ''].filter(Boolean).join(', ');
+  const zusatz = [z.ticks ? nTicks(z.ticks) : '', z.bedingt === 'probe' ? 'bei misslungener Probe' : ''].filter(Boolean).join(', ');
   return `${z.name}${z.stufe ? ` ${z.stufe}` : ''}${zusatz ? ` (${zusatz})` : ''}`;
 }

@@ -3,6 +3,7 @@
  * Schwächen, Ressourcen, Sprachen, Mondzeichen, Fertigkeiten mit ihren Attributen und die Meisterschaftsschwellen.
  * Der Editor startet erst mit geladenem Paket (app/RegelwerkTor.tsx); ohne Paket liefern die Funktionen leere Listen.
  */
+import { zeitText } from './tickText';
 import { aktiverKatalog, norm, schwierigkeitVon } from './bruecke';
 import type { Katalog } from './katalog';
 import type { Eintrag } from './typen';
@@ -74,7 +75,7 @@ function ausPaket(k: Katalog): Listen | null {
       const beschreibung = [d.wirkung, d.erfolgsgrade ? `Erfolgsgrade:\n${d.erfolgsgrade}` : ''].filter(Boolean).join('\n\n');
       for (const s of d.schulen ?? []) {
         if (s.grad === null || s.grad === undefined) continue;
-        L.zauber.push({ name: e.name, school: name.get(s.id) ?? s.schule, grade: zahl(s.grad), cost: String(d.kosten ?? ''), castTime: d.zauberdauer,
+        L.zauber.push({ name: e.name, school: name.get(s.id) ?? s.schule, grade: zahl(s.grad), cost: String(d.kosten ?? ''), castTime: zeitText(d.zauberdauer),
           range: d.reichweite, duration: d.wirkungsdauer ?? '', target: (d.typus ?? []).join(', '), description: beschreibung, damage: '', source: kurz, page: seite(e),
           ...schwierigkeitVon(d) });
       }
@@ -326,6 +327,11 @@ export function gratisStaerkeDerKultur(k: Katalog | null = aktiverKatalog()): st
   return (ref && k?.get(ref.id)?.name) || '';
 }
 
+/** Region einer Kultur: Feld „Kulturkunde“, sonst ihr Name (auch wenn dort ein ganzer Satz steht) */
+export function heimatregionVon(e: Eintrag): string {
+  const kk = String(e.daten.felder?.kulturkunde ?? '').trim();
+  return kk && kk.length <= 40 ? kk : e.name;
+}
 /**
  * Heimatregionen für die kostenlose Kulturkunde: das Feld „Kulturkunde“ der Kultur-Module (GRW S. 39–50 und Grimoires),
  * Ohne Paket keine.
@@ -335,8 +341,7 @@ export function grwHeimatregionen(k: Katalog | null = aktiverKatalog()): string[
   const r = new Set<string>();
   for (const e of Object.values(k.eintraege)) {
     if (e.typ !== 'kultur') continue;
-    const kk = String(e.daten.felder?.kulturkunde ?? '').trim();
-    r.add(kk && kk.length <= 40 ? kk : e.name);
+    r.add(heimatregionVon(e));
   }
   return [...r].sort((a, b) => a.localeCompare(b, 'de'));
 }

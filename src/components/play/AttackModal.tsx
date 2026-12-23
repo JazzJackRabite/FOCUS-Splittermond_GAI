@@ -1,3 +1,4 @@
+import { nTicks } from '../../regelwerk/tickText';
 import { anzahl } from '../../utils/worte';
 import { erzwungeneWurfart } from '../../regelwerk/zustaende';
 import { KreaturContext } from '../../context/KreaturContext';
@@ -458,7 +459,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const trifft = !!egCalculation?.isSuccess && !zuWenigReichweite && !trifftDeckung;
   // Herausragender Angriff: einen Tick weniger (GRW S. 95); Ansage der Dauer fürs Protokoll
   const herausragend = trifft && egCalculation && !hilfeFertigkeit ? herausragendTicks(tickKosten, egCalculation.outcomeLabel.split(' – ').pop() ?? '', nahkampf) : null;
-  const tickAnsage = tickKosten?.gesamt != null ? ` · ${herausragend ? tickKosten.gesamt - herausragend.weniger : tickKosten.gesamt} Ticks` : '';
+  const tickAnsage = tickKosten?.gesamt != null ? ` · ${nTicks(herausragend ? tickKosten.gesamt - herausragend.weniger : tickKosten.gesamt)}` : '';
   // Verheerender Misserfolg (Patzer oder EG unter der Grenze): Wurf auf die Patzertabelle im Kampf (GRW S. 172)
   const patzertabelle = useMemo(() => kampfPatzertabelle(), []);
   const verheerend = !!egCalculation && !egCalculation.isSuccess
@@ -721,7 +722,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
               <span className="max-sm:hidden">·</span>
               <span>Schaden: <strong className="text-schrift">{weapon.damage || '1W6'}</strong></span>
               {tickKosten ? (<><span className="max-sm:hidden">·</span><TickZeile kosten={tickKosten} testid="angriff-ticks" /></>) : weapon.wgs && (<><span className="max-sm:hidden">·</span><span>WGS: {weapon.wgs} Ticks</span></>)}
-              {weapon.attributes && (<><span className="max-sm:hidden">·</span><span className="italic truncate max-w-[180px]" title={weapon.attributes}>{weapon.attributes}</span></>)}
+              {weapon.attributes && !/^[-–—\s]*$/.test(weapon.attributes) && (<><span className="max-sm:hidden">·</span><span className="italic truncate max-w-[180px]" title={weapon.attributes}>{weapon.attributes}</span></>)}
             </span>
           }
           aktionen={splitterpunkte > 0 && (
@@ -924,7 +925,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 {(nahkampf ? lage.lueckeSuchen : lage.zielen) && (() => {
                   const r = (nahkampf ? lage.lueckeSuchen : lage.zielen)!;
                   return (
-                    <EgZaehler titel={nahkampf ? 'Lücke suchen' : 'Zielen'} text={`+${r.bonus} je ${r.ticks} Ticks, höchstens +${r.hoechstens} (${nahkampf ? lage.quellen.nah : lage.quellen.fern})`}
+                    <EgZaehler titel={nahkampf ? 'Lücke suchen' : 'Zielen'} text={`+${r.bonus} je ${nTicks(r.ticks)}, höchstens +${r.hoechstens} (${nahkampf ? lage.quellen.nah : lage.quellen.fern})`}
                       wert={vorbereitungTicks} setze={setVorbereitungTicks} mehrMoeglich={vorbereitungsBonus(vorbereitungTicks, art) < r.hoechstens} testid="lage-ticks" einheit="Tick" />
                   );
                 })()}
@@ -1025,7 +1026,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
             {nahkampf && hilfeRegel && !target.nurFreieManoever && !gelegenheit && (
               <div className="flex flex-wrap items-center gap-1.5" data-testid="zusammenarbeit">
                 <Wahlknopf gewaehlt={helfen} disabled={hasRolled} className="text-xs" data-testid="angriff-helfen" onClick={() => setHelfen(!helfen)}
-                  title={`Zusammenarbeit im Kampf (${hilfeRegel.quelle}): Hilfsangriff gegen die um ${Math.abs(hilfeRegel.verteidigung)} gesenkte Verteidigung, ${hilfeRegel.ticks} Ticks, kein Schaden`}>
+                  title={`Zusammenarbeit im Kampf (${hilfeRegel.quelle}): Hilfsangriff gegen die um ${Math.abs(hilfeRegel.verteidigung)} gesenkte Verteidigung, ${nTicks(hilfeRegel.ticks)}, kein Schaden`}>
                   Ich helfe
                 </Wahlknopf>
                 {helfen && hilfeMs.fertigkeit && hilfeFertigkeitswert !== null && (
@@ -1248,9 +1249,9 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="text-right">
+                  <div className="sm:text-right">
                     <span
-                      className={`text-sm font-bold fantasy-font tracking-wide px-2.5 py-0.5 rounded-knopf border ${
+                      className={`inline-block text-sm font-bold fantasy-font tracking-wide px-2.5 py-0.5 rounded-knopf border ${
                         trifft
                           ? isCrit
                             ? 'bg-erschoepft-grund text-gold-hell border-erschoepft'
@@ -1270,7 +1271,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     </div>
                     {herausragend && (
                       <div className="text-xs text-schrift font-semibold mt-0.5" data-testid="angriff-herausragend-ticks" title={herausragend.quelle}>
-                        Herausragend: {herausragend.weniger} Tick weniger, Angriff dauert {herausragend.ticks} Ticks
+                        Herausragend: {herausragend.weniger} Tick weniger, Angriff dauert {nTicks(herausragend.ticks)}
                       </div>
                     )}
                   </div>
@@ -1564,7 +1565,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
           <div className="flex items-center gap-2">
             {!hasRolled && (
               // am Handy liegt der Würfelknopf weit unten im Formular
-              <Knopf art="primaer" className="sm:hidden" disabled={isRolling} onClick={() => handleExecuteRoll()}><Dice1 size={16} />Jetzt würfeln</Knopf>
+              <Knopf art="primaer" className="sm:hidden flach:inline-flex" disabled={isRolling} onClick={() => handleExecuteRoll()}><Dice1 size={16} />Jetzt würfeln</Knopf>
             )}
             {hasRolled && (
               trifft && attackCausesDamage && !damageRollResult ? (

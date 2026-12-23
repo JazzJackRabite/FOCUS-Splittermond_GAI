@@ -6,6 +6,7 @@
 import { anzahl } from '../../utils/worte';
 import React, { useMemo, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
+import { wirkungGebraut } from '../../regelwerk/traenke';
 import { Dialog, Knopf, Wahlknopf } from '../../fundament';
 import { regelverstoss, useHausregeln } from '../../fundament/hausregeln';
 import { useCharacter } from '../../context/CharacterContext';
@@ -181,7 +182,8 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const name = aName.trim() || `Alchemikum (Qualität ${aQErgebnis})`;
     // sofortige Heilung: steht danach im Heildialog als Trank im Gepäck
     const heilung = Object.entries(aWahl).reduce((n, [i, st]) => n + st * (ar.wirkungen[Number(i)].heilung_lp ?? 0), 0);
-    const ergebnis: InventoryItem = { id: generateId(), name, type: 'alchemika', quantity: 1, price: aPreis !== null ? telareText(aPreis) : '', qualitaet: aQErgebnis, ...(heilung > 0 ? { heilungLp: heilung } : {}),
+    const trankWirkung = wirkungGebraut(Object.entries(aWahl).map(([i, stufen]) => ({ wirkung: ar.wirkungen[Number(i)], stufen })));
+    const ergebnis: InventoryItem = { id: generateId(), name, type: 'alchemika', quantity: 1, price: aPreis !== null ? telareText(aPreis) : '', qualitaet: aQErgebnis, ...(heilung > 0 ? { heilungLp: heilung } : {}), ...(trankWirkung ? { trankWirkung } : {}),
       desc: `Wirkung: ${w.join(', ')}\nAnwendung: ${(arten.length ? arten : [ar.arten[0]]).join(', ')}`, source: 'Eigen' };
     if (!neuesProjekt({ fertigkeit: 'Alchemie', schwierigkeit: aRegeln.schwierigkeit, zielFp: aRegeln.zielFp, ...(am ? { zeitraum: zeitraumJeProbe(am.probenJeTag) } : {}),
       projekt: { art: 'alchemie', qualitaet: aQ.qualitaet, name, ergebnis, ...(aMaterial !== null ? { materialTelare: aMaterial } : {}) } })) return;

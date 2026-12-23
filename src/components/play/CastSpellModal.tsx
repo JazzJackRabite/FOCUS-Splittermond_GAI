@@ -1,3 +1,4 @@
+import { nTicks } from '../../regelwerk/tickText';
 import { anzahl } from '../../utils/worte';
 import { erzwungeneWurfart } from '../../regelwerk/zustaende';
 import { KreaturContext } from '../../context/KreaturContext';
@@ -650,8 +651,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
         selectedEnhancementIds: [...allocations.selectedEnhancementIds],
         enhancements: finalCosts.modificationsSummary,
         notes: [
-          `Auslösezeit: ${finalCosts.effectiveCastTicks} Ticks`,
-          zauberTickKosten?.gesamt != null ? `Gesamtdauer: ${zauberTickKosten.gesamt} Ticks` : '',
+          `Auslösezeit: ${nTicks(finalCosts.effectiveCastTicks)}`,
+          zauberTickKosten?.gesamt != null ? `Gesamtdauer: ${nTicks(zauberTickKosten.gesamt)}` : '',
           `EG: ${totalEarnedEG}`,
           targetItemName ? `Ziel: ${targetItemName}` : '',
           ...finalCosts.modificationsSummary,
@@ -736,22 +737,22 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
         />
 
         {/* Workflow Progress Steps */}
-        <div className="border-b border-gold px-3 sm:px-4 py-2 flex items-center justify-between text-xs font-semibold text-leise overflow-x-auto gap-1.5 sm:gap-2 shrink-0">
+        <div className="border-b border-gold px-3 sm:px-4 py-2 flex items-center justify-between text-xs font-semibold text-leise overflow-x-auto gap-1.5 shrink-0">
           <div className="flex items-center gap-1.5 shrink-0 text-schrift">
             <span className="w-5 h-5 rounded-full bg-gold text-seite font-bold flex items-center justify-center text-[11px]">1</span>
             <span className={hasRolled ? 'max-sm:hidden' : undefined}>Vorbereitung &amp; Ziel</span>
           </div>
-          <span className="text-leise">→</span>
+          <span className="text-leise max-md:hidden">→</span>
           <div className={`flex items-center gap-1.5 shrink-0 ${hasRolled ? 'text-schrift' : 'text-leise'}`}>
             <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${hasRolled ? 'bg-gold text-seite' : 'bg-seite text-schrift'}`}>2</span>
             <span className={hasRolled && !egCalculation?.isSuccess ? undefined : 'max-sm:hidden'}>Zauberprobe (2W10)</span>
           </div>
-          <span className="text-leise">→</span>
+          <span className="text-leise max-md:hidden">→</span>
           <div className={`flex items-center gap-1.5 shrink-0 ${hasRolled && egCalculation?.isSuccess ? 'text-schrift' : 'text-leise'}`}>
             <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${hasRolled && egCalculation?.isSuccess ? 'bg-gold text-seite' : 'bg-seite text-schrift'}`}>3</span>
             <span className={hasRolled && egCalculation?.isSuccess ? undefined : 'max-sm:hidden'}>EG-Modifikationen</span>
           </div>
-          <span className="text-leise">→</span>
+          <span className="text-leise max-md:hidden">→</span>
           <div className={`flex items-center gap-1.5 shrink-0 ${hasRolled ? 'text-schrift' : 'text-leise'}`}>
             <span className="w-5 h-5 rounded-full bg-seite text-leise font-bold flex items-center justify-center text-[11px]">4</span>
             <span className="max-sm:hidden">Fokus abstreichen</span>
@@ -778,10 +779,10 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
               <p className="font-bold text-schrift mt-0.5 text-sm sm:text-base">
                 {finalCosts.effectiveCastTicks !== egR.grundAusloesezeit ? (
                   <span>
-                    {finalCosts.effectiveCastTicks} Ticks <span className="line-through text-xs text-leise font-normal">{egR.grundAusloesezeit} Ticks</span>
+                    {nTicks(finalCosts.effectiveCastTicks)} <span className="line-through text-xs text-leise font-normal">{nTicks(egR.grundAusloesezeit)}</span>
                   </span>
                 ) : (
-                  `${egR.grundAusloesezeit} Ticks`
+                  nTicks(egR.grundAusloesezeit)
                 )}
               </p>
             </div>
@@ -1234,7 +1235,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
               /* Already Rolled Display */
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between bg-erhoeht rounded-karte p-3.5 border border-rahmen gap-3" data-testid="zauber-ergebnis">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     <div className="flex gap-1">
                       {rollDice.map((d, i) => (
                         <div
@@ -1247,7 +1248,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                         </div>
                       ))}
                     </div>
-                    <div>
+                    <div className="min-w-[9.5rem] flex-1">
                       <div className="text-xs text-leise">
                         Würfel {diceSum} {totalRollModifier >= 0 ? `+ ${totalRollModifier}` : `- ${Math.abs(totalRollModifier)}`}
                         {extraSPBonus > 0 ? ` + ${extraSPBonus} SP` : ''}
@@ -1255,9 +1256,9 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                           ({rollType === 'standard' ? 'Standard' : rollType === 'safe' ? 'Sicherheit' : 'Risiko'})
                         </span>
                       </div>
-                      <div className="font-extrabold text-xl md:text-2xl text-schrift flex items-center gap-2">
-                        <span>Ergebnis: {totalRollResult}</span>
-                        <span className="text-xs font-normal text-leise">(gegen {difficulty})</span>
+                      <div className="font-extrabold text-xl md:text-2xl text-schrift flex flex-wrap items-center gap-x-2">
+                        <span className="whitespace-nowrap">Ergebnis: {totalRollResult}</span>
+                        <span className="text-xs font-normal text-leise whitespace-nowrap">(gegen {difficulty})</span>
                         {isCrit && <span className="text-gold text-xs font-bold uppercase tracking-wider">Triumph</span>}
                         {isFumble && <span className="text-schrift text-xs font-bold uppercase tracking-wider">Patzer</span>}
                       </div>
@@ -1325,7 +1326,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                           </div>
                         </div>
                         <div className="text-right">
-                          <span className="inline-block bg-erhoeht text-gold border border-gold px-3 py-1 rounded-knopf font-bold text-sm tabular-nums">
+                          <span className="inline-block bg-erhoeht text-gold border border-gold px-3 py-1 rounded-knopf font-bold text-sm tabular-nums whitespace-nowrap">
                             {egCalculation.eg} EG
                           </span>
                         </div>
@@ -1685,8 +1686,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       </div>
                       <p className="text-xs text-leise">
                         {allocations.reduceCastTime > 0
-                          ? `Auslösezeit sinkt von ${egR.grundAusloesezeit} auf ${finalCosts.effectiveCastTicks} Ticks.`
-                          : `Auslösezeit ${egR.grundAusloesezeit} Ticks.`}
+                          ? `Auslösezeit sinkt von ${egR.grundAusloesezeit} auf ${nTicks(finalCosts.effectiveCastTicks)}.`
+                          : `Auslösezeit ${nTicks(egR.grundAusloesezeit)}.`}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -2216,6 +2217,11 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
             Noch {remainingEG} EG nicht eingesetzt. Oben verteilen – oder noch einmal auf „vollenden“ klicken, dann verfallen sie.
           </p>
         )}
+        {hasRolled && egCalculation?.isSuccess && !canAffordFocus && (
+          <p className="m-0 px-4 sm:px-5 py-2 text-xs border-t border-schaden bg-schaden-grund text-schrift" role="status" data-testid="fokus-fehlt">
+            Der Zauber kostet {finalCosts.totalFocus} FO, frei {availableFocus === 1 ? 'ist' : 'sind'} {availableFocus} FO.{remainingEG > 0 ? ' Mit den freien EG kannst du oben Fokus einsparen.' : ''}
+          </p>
+        )}
         {/* Modal Footer */}
         <div className="bg-erhoeht border-t border-rahmen px-4 sm:px-5 py-3 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5">
           <Knopf
@@ -2227,7 +2233,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
 
           {!hasRolled && (
             // am Handy liegt der Würfelknopf weit unten im Formular
-            <Knopf art="primaer" className="sm:hidden w-full" disabled={isRolling} onClick={() => performRoll(rollType)}><DiceIcon size={16} stroke="currentColor" />Jetzt würfeln</Knopf>
+            <Knopf art="primaer" className="sm:hidden flach:inline-flex w-full sm:w-auto" disabled={isRolling} onClick={() => performRoll(rollType)}><DiceIcon size={16} stroke="currentColor" />Jetzt würfeln</Knopf>
           )}
           {hasRolled && egCalculation?.isSuccess && (
             currentHealingInfo?.isHealingSpell ? (

@@ -6,3 +6,6 @@
 
 /* Gemeinsame Klassen: Grundstil, Protokollkarten, Druck */
 @import "./fundament/klassen.css";
+
+/* Handy quer: wenig Höhe, breiter als „sm“ */
+@custom-variant flach (@media (max-height: 500px));

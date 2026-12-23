@@ -628,7 +628,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
                         </Knopf>
                       </div>
                       <p className="text-[11px] text-leise">
-                        Heilt echten Schaden (Verzehrt ■ / Schrägstrich).
+                        Heilt echten Schaden.
                       </p>
                       {activeModal === 'ruhephase' && ruhephaseHinweise.map((h) => (
                         <p key={h} className="text-[11px] text-schrift" data-testid="ruhephase-hinweis">{h}</p>

@@ -2,6 +2,7 @@
  * Auswirkung einer Fertigkeitsprobe nach dem Wurf (GRW S. 106–139): Text der Stufe aus dem Paket und Knöpfe für die festen Folgen
  * (Schaden, Zustand, Folgeprobe, erneuter Versuch mit Malus, Bonus oder Malus merken).
  */
+import { nTicks } from '../../regelwerk/tickText';
 import React, { useContext, useState } from 'react';
 import { Knopf } from '../../fundament';
 import { CharacterContext } from '../../context/CharacterContext';
@@ -77,7 +78,7 @@ export const AuswirkungAnzeige: React.FC<{
       }
       case 'wiederholung':
         return onWiederholen ? <Knopf eng className="text-xs" data-testid="auswirkung-wiederholen" onClick={() => onWiederholen(f.malus ?? 0, !!f.kumulativ)}>
-          Erneut versuchen ({f.malus}{f.kumulativ ? ', kumulativ' : ''}{f.warten_ticks ? `, nach ${f.warten_ticks} Ticks` : ''})</Knopf> : null;
+          Erneut versuchen ({f.malus}{f.kumulativ ? ', kumulativ' : ''}{f.warten_ticks ? `, nach ${nTicks(f.warten_ticks)}` : ''})</Knopf> : null;
       case 'bonus': {
         const roh = f.je_negativem_eg ? folgeBetrag(f, eg) : (f.wert ?? 0);
         const wert = f.mit_aufwand ? mitAufwand(roh, aufwandFaktor) : roh;

@@ -275,6 +275,8 @@ export interface InventoryItem {
   zutatenQualitaet?: number;
   /** selbst gebrautes Alchemikum mit sofortiger Heilung: Lebenspunkte je Anwendung (GRW S. 144) */
   heilungLp?: number;
+  /** selbst gebrautes Alchemikum: weitere Wirkungen auf den Trinkenden (GRW S. 144); `sonst` trägt der Spieler selbst ein */
+  trankWirkung?: { gegengift?: number; zustaende?: { name: string; stufen?: number; bisStufe?: number }[]; sonst?: string[] };
   /** ID des Grundgegenstands im Paket (Relikte): Angriffsattribute und Mindestattribute kommen von dort */
   basisId?: string;
   /** Strukturgeber, dauerhaft oder einmalig (GRW S. 254–255): Widerstandsbonus und verankerte Zauber */
@@ -451,6 +453,9 @@ export interface ErschaffungsModulAngewendet {
   ressourcen: Record<string, number>;
   staerke?: { name: string; stufe: number };
   meisterschaft?: { skill: string; name: string };
+  /** mit eingetragene Start-Sprachen und Heimatregion (nur Kultur); beim Austragen wieder zurückgenommen */
+  sprachen?: ItemEntry[];
+  heimatregion?: string;
 }
 export interface ErschaffungsModulZustand { modul: string; wahl?: ErschaffungsModulWahl; angewendet?: ErschaffungsModulAngewendet }
 export interface ErschaffungsWahl { kultur?: ErschaffungsModulZustand | null; abstammung?: ErschaffungsModulZustand | null }

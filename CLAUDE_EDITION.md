@@ -2457,3 +2457,43 @@ Geprüft mit drei Browsern zugleich (1440, 1280 und 390 Pixel, dazu 320), Finger
 Gast. Noch nicht: eine echte Runde über mehrere Haushalte.
 
 Tests: `features/spielbrett/__tests__/spielbrett.test.ts` (Dienst im Speicher: `hilfsdienst.ts`), `experimente.test.tsx`.
+
+## Stand 117 (23.12.2026): jsPDF 4, Traglast ab Werk aus, Tränke trinken – und noch ein voller Kundentest
+
+Anlass: die drei offenen Entscheidungen aus Stand 115 („Setze jetzt 1–3 um“), danach derselbe Test noch einmal mit anderen Helden.
+
+**Die drei Entscheidungen**
+- **jsPDF 4.2.1 und jspdf-autotable 5.0.9** (vorher 2.5.1 und 3.5.28): `npm audit` meldet keine Schwachstelle mehr. Bögen mehrerer
+  Helden mit der alten Fassung verglichen: Aufbau und Text gleich.
+- **Traglast (Optionalregel, GRW S. 181) ist für neue Helden aus.** Im Inventar schaltet „Mit Traglast spielen“ sie ein. Gespeicherte
+  Helden behalten ihre Einstellung. Ohne Regel nennt der PDF-Bogen nur die Last, keine Grenze.
+- **Trinken:** Heiltränke, Gegengifte und Ausdauertränke haben im Inventar einen Knopf (`features/inventory/Trinken.tsx`,
+  `regelwerk/traenke.ts`). Das Fenster sagt vorher, was jetzt passiert, zählt zur Grenze hilfreicher Alchemika (GRW S. 144), nennt die
+  Ticks aus der Hand und aus der Gürteltasche und lässt sich zurücknehmen. Selbst gebraute Tränke tragen ihre Wirkung
+  (`InventoryItem.trankWirkung`). Gegengift und Ausdauertrunk im Fenster „Umwelt, Gift, Krankheit“ kommen aus dem Gepäck.
+  Paket: `gegengift_je_stufe`, `heilt_zustand`, `gift` in „Alchemika herstellen“, `trank` in „Weitere Handlungen“.
+
+**Regelfehler behoben (Test)**
+- **Behinderung fehlte bei der Aktiven Abwehr**: Ausweichen und Ausweichsprung (Akrobatik) wurden ohne den Abzug aus Rüstung und Schild
+  gewürfelt, ebenso jede Probe mit eigenem Titel. Sie zählt für alle Proben mit Beweglichkeit (GRW S. 165). Auch Zauberboni auf die
+  verwendete Fertigkeit kamen dort nicht an.
+- **Kultur-Modul** trägt jetzt auch Muttersprache, Basargnomisch (GRW S. 25–26), Heimatregion und die kostenlose Kulturkunde (GRW S. 23)
+  ein und nimmt genau das wieder zurück. Ohne Heimatregion meldet die Regelprüfung, dass die Kulturkunde fehlt.
+- Rassenwechsel löschte die Stärke aus dem Kultur- oder Abstammungsmodul, obwohl das Modul als eingetragen galt. Sie bleibt.
+
+**PDF:** Unter den allgemeinen Fertigkeiten steht, bei welchen die Behinderung noch abgeht. Zwischenzeilen stehen nie allein unten auf
+einer Seite.
+
+**Bedienung und Handy**
+- Handy quer: „Jetzt würfeln“ in der Fußzeile von Angriff und Zauber, Katalogliste ohne eigenes Rollfenster (Variante `flach`).
+- Kanalisierte Zauber mit Wirkung ragten am Handy aus der Fokus-Karte (`KanalisierterZauber`).
+- „Zauber vollenden“ gesperrt: Der Grund (Fokus fehlt) steht jetzt über dem Knopf.
+- Hauptreiter am Handy gleichmäßig verteilt, „Kampf & Magie“ auf dem Tablet einzeilig; Geldbeutel in einer Zeile; Attributnamen bei
+  320 Pixeln ausgeschrieben; Würfelergebnis und Erfolgsmarken brechen sauber um; „1 Tick“ statt „1 Ticks“ (`regelwerk/tickText.ts`).
+
+**Geprüft:** alle sieben Archetypen (jeder Angriff, jeder Zauber, jedes Mal zurückgenommen), 341 Zauber aus den Grimoires, zwei neue
+Helden von Grund auf (einer bis Heldengrad 2), alle Reiter bei zwölf Bildgrößen von 320 bis 2560 Pixeln, dazu bei zehn Helden jede
+Schaltfläche samt den Knöpfen in ihren Fenstern (rund 17.000 Klicks): kein Absturz, kein kaputter Text, kein klemmendes Fenster.
+
+Tests: `stand117.test.tsx`, Ergänzungen in `erschaffungEditor.test.ts`, `zauberWirkungen.test.tsx`, `magicRules.test.ts`,
+`behinderungRules.test.ts`, `regelabdeckung.test.tsx`.

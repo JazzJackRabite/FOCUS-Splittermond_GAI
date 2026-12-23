@@ -33,7 +33,7 @@ import type { AppMode } from './types';
 
 // ---------------------------------------------------------------
 /** Reiter der Hauptleiste: am Handy schmal genug, dass alle ohne Schieben nebeneinander passen */
-const REITER_KLASSE = 'flex-auto sm:flex-1 min-w-0 leading-tight py-2 sm:py-2.5 md:py-3 font-titel px-0.5 min-[380px]:px-1 sm:px-3 uppercase tracking-tight min-[430px]:tracking-normal sm:tracking-wider md:tracking-widest text-[10px] min-[380px]:text-[11px] sm:text-xs md:text-sm';
+const REITER_KLASSE = 'flex-auto sm:flex-1 min-w-0 leading-tight py-2 sm:py-2.5 md:py-3 font-titel px-0.5 min-[380px]:px-1 sm:px-3 uppercase tracking-tight min-[430px]:tracking-normal sm:tracking-wider lg:tracking-widest text-[10px] min-[380px]:text-[11px] sm:text-xs lg:text-sm';
 
 // Header Undo Button
 // ---------------------------------------------------------------
@@ -331,7 +331,7 @@ const App: React.FC = () => {
             </Reiter>
 
             <Reiter gewaehlt={!brettOffen && mode === 'combat'} onClick={() => handleTabClick('combat')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
-              <span>Kampf &amp; Magie</span>
+              <span>Kampf &amp; {!mitSpielbrett && <br className="sm:hidden" />}Magie</span>
             </Reiter>
 
             <Reiter gewaehlt={!brettOffen && mode === 'inventory'} onClick={() => handleTabClick('inventory')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>

@@ -11,7 +11,7 @@ import { KAMPFPOSITION_LIEGEND } from '../regelwerk/zustaende';
 import { aktiveAbwehrRegel, ausweichsprungRegel, defensivEg, type AbwehrAnzeige, type AbwehrOption } from '../regelwerk/abwehr';
 import { fokusDurchZustaende, zustandswerte } from '../regelwerk/zustandswerte';
 import { alleZustaende, nachPause, ohneNatuerlicheHeilung } from '../regelwerk/zustaende';
-import React, { createContext, useContext, useState, useMemo, useEffect, useRef, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useMemo, useEffect, useRef, useCallback, ReactNode } from 'react';
 import { getActiveProfileId } from '../hooks/useLocalStorage';
 import { toast } from 'react-hot-toast';
 import type {
@@ -118,6 +118,8 @@ export interface PlaySessionContextType {
   handleUndoPlay: () => void;
   /** vor einem Ereignis, das einen Gegenstand verbraucht (`menge`) oder beschädigt: Rückgängig stellt ihn wieder her */
   gepaeckSichern: (item: InventoryItem, menge?: number) => void;
+  /** nimmt das letzte Ereignis zurück, wenn es noch das mit diesem Titel ist (für Knöpfe in Meldungen; die Funktion bleibt gleich) */
+  nimmZurueck: (titel: string) => void;
   dispatchWithHistory: (action: CharacterAction) => void;
   logAndDispatch: (
     action: CharacterAction,
@@ -317,6 +319,14 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
     setProtocolHistory(lastSnapshot.protocolHistory);
     toast.success('Letztes Spiel-Ereignis rückgängig gemacht');
   };
+
+  const letztes = useRef<{ titel?: string; undo: () => void }>({ undo: handleUndoPlay });
+  const oben = protocolHistory[0];
+  letztes.current = { titel: oben && 'title' in oben ? oben.title : undefined, undo: handleUndoPlay };
+  const nimmZurueck = useCallback((titel: string) => {
+    if (letztes.current.titel === titel) letztes.current.undo();
+    else toast('Inzwischen ist mehr passiert. „Rückgängig“ im Reiter Spielen nimmt die Schritte einzeln zurück.');
+  }, []);
 
   const dispatchWithHistory = (action: CharacterAction) => {
     pushPlayHistory();
@@ -1114,6 +1124,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
         pushPlayHistory,
         handleUndoPlay,
         gepaeckSichern,
+        nimmZurueck,
         dispatchWithHistory,
         logAndDispatch,
         handleRecordRoll,

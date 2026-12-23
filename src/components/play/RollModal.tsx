@@ -192,7 +192,7 @@ export const RollModal: React.FC<RollModalProps> = ({
 
   const initialModifiers = useMemo(() => {
     if (activeModifiers) return activeModifiers;
-    const isAffected = isSkillAffectedByBehinderung(skillName);
+    const isAffected = isSkillAffectedByBehinderung(fertigkeit ?? skillName);
     return getActiveRollModifiers(
       conditions,
       woundPenalty,
@@ -210,8 +210,9 @@ export const RollModal: React.FC<RollModalProps> = ({
 
   // Splittermond GRW: Aktive kanalisierte Zauber-Boni (automatisch aktiv)
   const spellBonuses = useMemo(() => {
-    return getActiveSpellRollBonuses(channeledSpells, skillName, false);
-  }, [channeledSpells, skillName]);
+    // Aktive Abwehr mit einer Kampffertigkeit ist kein Angriff: Angriffsboni zählen dort nicht
+    return getActiveSpellRollBonuses(channeledSpells, fertigkeit ?? skillName, abwehr ? 'abwehr' : false);
+  }, [channeledSpells, skillName, fertigkeit, abwehr]);
 
   const [activeSpellBonusIds, setActiveSpellBonusIds] = useState<Set<string>>(() => {
     return new Set(spellBonuses.filter((b) => b.active).map((b) => b.id));

@@ -8,7 +8,8 @@ import type { InventoryItem } from '../../types';
 
 const passt = (i: InventoryItem, t: Heiltrank) => (`gepaeck:${i.id}` === t.id || (i.name === t.name && !i.heilungLp)) && (i.quantity ?? 1) > 0;
 
-export function useGepaeckTraenke(): { eigeneTraenke: Heiltrank[]; vorrat: Record<string, number>; benutze: (trankId: string | undefined) => Heiltrank | undefined } {
+export function useGepaeckTraenke(): { eigeneTraenke: Heiltrank[]; vorrat: Record<string, number>; benutze: (trankId: string | undefined) => Heiltrank | undefined;
+  /** Anzahl eines Alchemikums im Gepäck (nach Name) */ anzahlVon: (name: string) => number; /** zieht eines ab, falls vorhanden */ nimm: (name: string) => boolean } {
   const { state, dispatch } = useCharacter();
   const spiel = usePlaySessionOptional();
   const inventar = state.inventory;
@@ -29,5 +30,18 @@ export function useGepaeckTraenke(): { eigeneTraenke: Heiltrank[]; vorrat: Recor
     }
     return trank;
   };
-  return { eigeneTraenke, vorrat, benutze };
+  const imGepaeck = (name: string) => (inventar ?? []).filter((i) => i.type === 'alchemika' && i.name === name && (i.quantity ?? 1) > 0);
+  const anzahlVon = (name: string) => imGepaeck(name).reduce((n, i) => n + (i.quantity ?? 1), 0);
+  const nimm = (name: string): boolean => {
+    const item = imGepaeck(name)[0];
+    if (!item) return false;
+    const rest = (item.quantity ?? 1) - 1;
+    spiel?.gepaeckSichern?.(item, 1);
+    dispatch(rest > 0
+      ? { type: 'UPDATE_INVENTORY_ITEM', payload: { id: item.id, updates: { quantity: rest } } }
+      : { type: 'REMOVE_INVENTORY_ITEM', payload: { id: item.id } });
+    toast.success(`${name} benutzt (noch ${anzahlVon(name) - 1} im Gepäck)`);
+    return true;
+  };
+  return { eigeneTraenke, vorrat, benutze, anzahlVon, nimm };
 }

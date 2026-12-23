@@ -2,6 +2,7 @@
  * Anzeige der Tick-Kosten (Stand 105): was eine Handlung kostet, damit der Spieler es der Spielleitung ansagen kann.
  * Die Tickleiste selbst führt die Spielleitung. Regeln aus dem Paket (regelwerk/tickkosten.ts).
  */
+import { nTicks } from '../../regelwerk/tickText';
 import React, { useContext, useMemo } from 'react';
 import { Clock } from 'lucide-react';
 import { handlungen, handlungFuer, meisterschaftsAktionen, tickAenderungen, tickregeln, tickText, zauberTicks, zustandsTicks, type TickKontext, type TickKosten } from '../../regelwerk/tickkosten';
@@ -49,7 +50,7 @@ export function useZauberTicks(spell: Pick<Spell, 'name' | 'castTime' | 'school'
 /** Kleine Marke „⏱ 9 Ticks“; Aufschlüsselung im Tooltip */
 export const TickMarke: React.FC<{ kosten: TickKosten | null; testid?: string; className?: string }> = ({ kosten, testid, className }) => {
   if (!kosten) return null;
-  const haupt = kosten.gesamt !== null ? `${kosten.gesamt} ${kosten.gesamt === 1 ? 'Tick' : 'Ticks'}` : `${kosten.sonst} + ${kosten.schritte.map((s) => s.ticks).join(' + ')} Ticks`;
+  const haupt = kosten.gesamt !== null ? `${nTicks(kosten.gesamt)}` : `${kosten.sonst} + ${kosten.schritte.map((s) => s.ticks).join(' + ')} Ticks`;
   return (
     <span data-testid={testid} title={`${tickText(kosten)} (${kosten.quelle})`}
       className={`inline-flex items-center gap-1 rounded-knopf border border-rahmen bg-flaeche px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-schrift whitespace-nowrap ${className ?? ''}`}>
@@ -66,10 +67,10 @@ export const TickZeile: React.FC<{ kosten: TickKosten | null; testid?: string; t
   return (
     <span data-testid={testid} title={kosten.quelle} className="inline-flex items-center gap-1 flex-wrap">
       <Clock size={12} className="text-gold shrink-0" aria-hidden="true" />
-      <span>{titel}: <strong className="text-schrift tabular-nums">{kosten.gesamt !== null ? `${kosten.gesamt} Ticks` : `${kosten.sonst} + ${kosten.schritte.map((s) => s.ticks).join(' + ')} Ticks`}</strong></span>
+      <span>{titel}: <strong className="text-schrift tabular-nums">{kosten.gesamt !== null ? nTicks(kosten.gesamt) : `${kosten.sonst} + ${kosten.schritte.map((s) => s.ticks).join(' + ')} Ticks`}</strong></span>
       {(kosten.schritte.length > 1 || kosten.schritte[0]?.teile.length > 1) && <span className="text-leise">({teile.join('; ')})</span>}
       {kosten.varianten?.map((v) => (
-        <span key={v.text} className="basis-full text-leise pl-4" data-testid={testid ? `${testid}-variante` : undefined}>{v.text}: <strong className="text-schrift tabular-nums">{v.gesamt} Ticks</strong></span>
+        <span key={v.text} className="basis-full text-leise pl-4" data-testid={testid ? `${testid}-variante` : undefined}>{v.text}: <strong className="text-schrift tabular-nums">{nTicks(v.gesamt)}</strong></span>
       ))}
     </span>
   );
@@ -115,7 +116,7 @@ export const HandlungenKarte: React.FC<{ kontext?: TickKontext }> = ({ kontext }
                   {zeilen.map((h) => {
                     const f0 = handlungFuer(h, kx, r);
                     const istSchildstoss = !!ss && h.gruppe === 'nahkampf' && h.ticks === ss.ticks && ssAufschlag > 0 && f0.ticks !== null;
-                    const f = istSchildstoss ? { ...f0, ticks: f0.ticks! + ssAufschlag, text: `${f0.ticks! + ssAufschlag} Ticks`, teile: [...f0.teile, `falsche Hand ${ssAufschlag}`] } : f0;
+                    const f = istSchildstoss ? { ...f0, ticks: f0.ticks! + ssAufschlag, text: nTicks(f0.ticks! + ssAufschlag), teile: [...f0.teile, `falsche Hand ${ssAufschlag}`] } : f0;
                     return (
                       <li key={h.name} data-testid={`handlung-${h.name}`}>
                         <div className="flex justify-between gap-2">

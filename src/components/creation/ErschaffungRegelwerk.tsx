@@ -3,18 +3,19 @@ import { Knopf } from '../../fundament';
 import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
 import { useCharacter } from '../../context/CharacterContext';
 import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
-import { freieErschaffungText, modulAuswahlListe, modulBeschreibungen, moduleDerArt, modulGruppen, modulWerte, pruefeErschaffungImEditor, type ModulGruppe } from '../../regelwerk/erschaffungEditor';
+import { freieErschaffungText, kulturBeigaben, modulAuswahlListe, modulBeschreibungen, moduleDerArt, modulGruppen, modulWerte, pruefeErschaffungImEditor, type ModulGruppe } from '../../regelwerk/erschaffungEditor';
 import type { Katalog } from '../../regelwerk/katalog';
 import type { ErschaffungsModulWahl, ErschaffungsModulZustand } from '../../types';
 
 type Art = 'kultur' | 'abstammung';
 const TITEL: Record<Art, string> = { kultur: 'Kultur (Schritt 3)', abstammung: 'Abstammung (Schritt 4)' };
 const ModulAuswahl: React.FC<{ art: Art; k: Katalog }> = ({ art, k }) => {
-  const { state, dispatch } = useCharacter();
+  const { state, dispatch, calc } = useCharacter();
   const zustand = state.erschaffung?.[art] ?? null;
   const module = useMemo(() => moduleDerArt(k, art), [k, art]);
   const g = zustand?.modul ? modulGruppen(k, zustand.modul) : null;
   const ergebnis = zustand?.modul ? modulWerte(k, zustand.modul, zustand.wahl) : null;
+  const beigaben = art === 'kultur' && zustand?.modul ? kulturBeigaben(k, zustand.modul) : null;
   const eingetragen = !!zustand?.angewendet;
   const setze = (m: ErschaffungsModulZustand | null) => dispatch({ type: 'ERSCHAFFUNG_MODUL_SETZEN', payload: { art, modul: m } });
   const waehle = (teil: Partial<ErschaffungsModulWahl>) => zustand && setze({ ...zustand, wahl: { ...(zustand.wahl ?? {}), ...teil } });
@@ -22,7 +23,12 @@ const ModulAuswahl: React.FC<{ art: Art; k: Katalog }> = ({ art, k }) => {
   const eintragen = () => {
     if (!ergebnis || ergebnis.fehlend.length) return;
     const beschreibungen = modulBeschreibungen(k, ergebnis.werte.meisterschaft ?? undefined);
-    dispatch({ type: 'ERSCHAFFUNG_MODUL_EINTRAGEN', payload: { art, werte: ergebnis.werte, beschreibungen } });
+    // Kultur: Muttersprache und Basargnomisch (GRW S. 25–26), solange noch Start-Sprachen frei sind, und die Heimatregion für die Kulturkunde
+    const frei = Math.max(0, (calc.creationUsage?.languageLimit ?? 0) - (state.languagesList ?? []).length);
+    const sprachen = (beigaben?.sprachen ?? []).filter(x => !(state.languagesList ?? []).some(l => l.name === x.name)).slice(0, frei)
+      .map(x => ({ name: x.name, level: 1, source: 'creation' as const, pointCost: 0, isFree: true, desc: x.mutter ? 'Muttersprache' : 'Handelssprache', sourceRef: x.quelle, page: x.seite }));
+    const werte = art === 'kultur' ? { ...ergebnis.werte, ...(sprachen.length ? { sprachen } : {}), ...(beigaben?.region ? { heimatregion: beigaben.region } : {}) } : ergebnis.werte;
+    dispatch({ type: 'ERSCHAFFUNG_MODUL_EINTRAGEN', payload: { art, werte, beschreibungen } });
   };
 
   const gruppe = (feld: 'fertigkeiten' | 'ressourcen', gr: ModulGruppe) => {
@@ -88,6 +94,9 @@ const ModulAuswahl: React.FC<{ art: Art; k: Katalog }> = ({ art, k }) => {
             </div>
           )}
           {g.kulturkunde && <div>Kulturkunde: <strong>{g.kulturkunde}</strong> (kostenlos)</div>}
+          {beigaben && beigaben.sprachen.length > 0 && (
+            <div data-testid="kultur-sprachen">Sprachen: <strong>{beigaben.sprachen.map(x => x.name).join(', ')}</strong> (GRW S. 25–26){beigaben.wahl && ` · ${beigaben.wahl}`}</div>
+          )}
           <div className="pt-1">
             {eingetragen ? (
               <Knopf onClick={() => dispatch({ type: 'ERSCHAFFUNG_MODUL_AUSTRAGEN', payload: { art } })}

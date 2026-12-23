@@ -6,6 +6,7 @@
  * - Resonanz: Splitterpunkte überlassen oder bekommen, Gabe eines Gefährten verstärken, geheime Gaben eines Gefährten.
  * Alle Zahlen kommen aus dem Paket.
  */
+import { nTicks } from '../../regelwerk/tickText';
 import React, { useContext, useState } from 'react';
 import { Moon, Shield, Users } from 'lucide-react';
 import { Knopf, Wahlknopf } from '../../fundament';
@@ -26,7 +27,7 @@ const FREMD_IM_DIALOG = new Set(['sicherheit_als_standard', 'risiko_zweitniedrig
 export function gabenWirkung(art: string | undefined, w: MondgabeStufe & { ruhephaseRegenerationen?: number }): string {
   switch (art) {
     case 'ueberraschung_aufheben': return `keine Überraschung, Initiative +${w.initiativeBonus} im Hinterhalt`;
-    case 'kampfhandlung_kuerzer': return `eine Kampfhandlung ${w.ticks} Ticks kürzer (mindestens ${w.mindestensTicks})`;
+    case 'kampfhandlung_kuerzer': return `eine Kampfhandlung ${nTicks(w.ticks ?? 0)} kürzer (mindestens ${w.mindestensTicks})`;
     case 'fertigkeitspunkte_verleihen': return 'Fertigkeitspunkte für eine Probe an einen Gefährten verliehen';
     case 'fertigkeitswert_verleihen': return 'kompletten Fertigkeitswert für eine Probe an einen Gefährten verliehen';
     case 'gegnerprobe_wiederholen': return `Spielleitung wiederholt eine Probe gegen dich${w.malus ? ` mit −${w.malus}` : ''}; die zweite gilt`;

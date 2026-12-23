@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { Katalog } from '../katalog';
 import { basisAusDateien } from './hilfen';
-import { bauAusEditor, freieErschaffungText, modulWerte, pruefeErschaffungImEditor } from '../erschaffungEditor';
+import { aktiverKatalog } from '../bruecke';
+import { bauAusEditor, freieErschaffungText, kulturBeigaben, modulWerte, pruefeErschaffungImEditor } from '../erschaffungEditor';
 import { baseCharacterReducer, DEFAULT_STATE } from '../../hooks/useCharacterState';
 import type { CharacterAction, CharacterState, Mastery, Spell } from '../../types';
 
@@ -22,7 +23,7 @@ function lauf(s: CharacterState, ...a: CharacterAction[]) { return a.reduce((x, 
 
 function gueltigerGnom(): CharacterState {
   let s: CharacterState = {
-    ...DEFAULT_STATE, mode: 'creation', race: 'Gnom', raceBonusAttrs: ['MYS'],
+    ...DEFAULT_STATE, mode: 'creation', race: 'Gnom', homeRegion: 'Ioria', raceBonusAttrs: ['MYS'],
     attrBase: { AUS: 1, BEW: 2, INT: 2, KON: 2, MYS: 3, STA: 2, VER: 3, WIL: 3 },
     strengthsList: ['Feensinn', 'Hoher Geistiger Widerstand', 'Flink'].map(name => ({ name, level: 1, source: 'creation', isRacial: true, isFree: true, pointCost: 0 })),
     resourcesList: [], languagesList: [], masteries: {}, spellsList: [], skillsBase: {}, skillsXp: {},
@@ -92,6 +93,8 @@ describe('Regelprüfung der Erschaffung im Editor', () => {
     expect(r.hinweise).toEqual([]);
     expect(r.befunde).toEqual([]);
     expect(Object.values(s.skillsBase).reduce((a, b) => a + b, 0)).toBe(55);
+    // ohne Heimatregion fehlt die kostenlose Kulturkunde (GRW S. 23)
+    expect(pruefeErschaffungImEditor({ ...s, homeRegion: '' }, K)!.hinweise.join()).toContain('Heimatregion noch wählen');
   });
   it('meldet überzogene Schritte und Höchstwerte', () => {
     const s = lauf(gueltigerGnom(), { type: 'MOD_SKILL', payload: { key: 'Bannmagie', delta: 1 } });
@@ -141,5 +144,29 @@ describe('Stärken für 0 Punkte (Priester)', () => {
       const p = pruefeErschaffungImEditor({ ...g, strengthsList: liste }, K)!;
       expect(p.befunde.filter(([, t]) => /Stärken für/.test(t))).toEqual([]);
     }
+  });
+});
+
+describe('Kultur eintragen: Start-Sprachen und Heimatregion (GRW S. 25–26)', () => {
+  const k = aktiverKatalog()!;
+  const kultur = (n: string) => k.nachTyp('kultur').find((e) => e.name === n)!.id;
+  it('Muttersprache der Kultur und Basargnomisch; auch unter anderem Namen', () => {
+    expect(kulturBeigaben(k, kultur('Furgand'))).toMatchObject({ sprachen: [{ name: 'Furato', mutter: true }, { name: 'Basargnomisch', mutter: false }], wahl: '', region: 'Furgand' });
+    // „Dragoreisch“ steht in der Sprachenliste als Gemein-Dragoreisch
+    expect(kulturBeigaben(k, kultur('Selenia')).sprachen[0].name).toBe('Gemein-Dragoreisch');
+  });
+  it('Muttersprache Basargnomisch: nur einmal, dafür eine weitere nach Wahl', () => {
+    const b = kulturBeigaben(k, kultur('Ioria'));
+    expect(b.sprachen.map((x) => x.name)).toEqual(['Basargnomisch']); expect(b.wahl).toContain('eine weitere Sprache');
+  });
+  it('Austragen nimmt nur zurück, was das Modul gebracht hat', () => {
+    const sprache = (name: string) => ({ name, level: 1, source: 'creation' as const, isFree: true });
+    const ab = (z: CharacterState, ...l: CharacterAction[]) => l.reduce((x, y) => baseCharacterReducer(x, y), z);
+    const drin = ab({ ...DEFAULT_STATE }, { type: 'ADD_LANGUAGE', payload: sprache('Basargnomisch') }, { type: 'ERSCHAFFUNG_MODUL_SETZEN', payload: { art: 'kultur', modul: { modul: kultur('Furgand') } } },
+      { type: 'ERSCHAFFUNG_MODUL_EINTRAGEN', payload: { art: 'kultur', werte: { fertigkeiten: {}, ressourcen: {}, sprachen: [sprache('Furato'), sprache('Basargnomisch')], heimatregion: 'Furgand' } } });
+    expect(drin.languagesList.map((l) => l.name)).toEqual(['Basargnomisch', 'Furato']); expect(drin.homeRegion).toBe('Furgand');
+    expect(drin.strengthsList.map((x) => [x.name, x.isFree])).toEqual([['Kulturkunde (Furgand)', true]]);
+    const raus = ab(drin, { type: 'ERSCHAFFUNG_MODUL_AUSTRAGEN', payload: { art: 'kultur' } });
+    expect(raus.languagesList.map((l) => l.name)).toEqual(['Basargnomisch']); expect(raus.homeRegion).toBe(''); expect(raus.strengthsList).toEqual([]);
   });
 });

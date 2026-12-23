@@ -1,4 +1,4 @@
-import { attributKuerzel } from '../../utils/worte';
+import { anzahl, attributKuerzel } from '../../utils/worte';
 import { getFullSpellInfo } from '../../utils/magicRules';
 import type { jsPDF } from 'jspdf';
 
@@ -14,6 +14,7 @@ import { grwAttribute, grwFertigkeitsKategorien, grwFertigkeitsattribute, grwRas
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { begleiterSeiten, pdfText } from './begleiterPdf';
 import { alleAusruestung, findeAusruestung, mindestattributeVon, mindestFehlbetrag, waffenAttribute, waffenlosImPaket } from '../../regelwerk/ausruestung';
+import { isSkillAffectedByBehinderung } from '../../utils/conditionModifiers';
 import { beschaedigungsMalus } from '../../regelwerk/patzer';
 import { auswahlAnzeige, bausteineAktiv, reliktWerte } from '../../regelwerk/relikte';
 import { wirkungKurz, type WirkungsStatus } from '../../regelwerk/wirkungen';
@@ -60,12 +61,12 @@ export async function generatePDF(opts: GeneratePdfOptions): Promise<void> {
     import('jspdf'),
     import('jspdf-autotable'),
   ]);
-  const autoTable = (autoTableModule.default || autoTableModule) as unknown as (d: jsPDF, options: unknown) => void;
+  const autoTable = (autoTableModule.default || autoTableModule) as unknown as AutoTable;
   const doc = charakterbogen(opts, jsPDFClass, autoTable);
   doc.save(`${(opts.state.name || 'Held').replace(/[^\p{L}\p{N}_-]+/gu, '_')}_Charakterbogen.pdf`);
 }
 
-type AutoTable = (d: jsPDF, options: unknown) => void;
+type AutoTable = (d: jsPDF, options: import('jspdf-autotable').UserOptions) => void;
 const ART: Record<string, string> = { gear: 'Ausrüstung', alchemika: 'Alchemikum', other: 'Sonstiges' };
 const vz = (n: number) => (n > 0 ? `+${n}` : String(n));
 
@@ -122,6 +123,22 @@ export function charakterbogen(opts: GeneratePdfOptions, jsPDFClass: new () => j
     y = endY() + 8;
   };
 
+  /**
+   * Tabelle mit Zwischenzeilen: passt eine Gruppe nicht mehr auf die Seite, beginnt sie auf der nächsten (mit Kopfzeile),
+   * damit eine Zwischenzeile nie allein unten steht. Höhe geschätzt (rund 7 mm je Zeile).
+   */
+  const gruppenTabelle = (head: string[] | null, gruppen: { titel: string; zeilen: Array<Array<string | number>> }[], spalten: number, titelStil: Record<string, unknown>, extra: Record<string, unknown>) => {
+    let kopf = true;
+    for (const g of gruppen) {
+      const hoehe = 7 * (g.zeilen.length + 1 + (kopf && head ? 1 : 0));
+      if (y > 20 && y + Math.min(hoehe, 7 * 4) > 280 || (y > 60 && y + hoehe > 280 && hoehe < 100)) { doc.addPage(); y = 20; kopf = true; }
+      const titel = { content: pdfText(g.titel), colSpan: spalten, styles: { fillColor: colLight, fontStyle: 'bold', ...titelStil } } as unknown as string;
+      tabelle(kopf ? head : null, [[titel], ...g.zeilen], extra);
+      y -= 8; kopf = false;
+    }
+    y += 8;
+  };
+
   // Title Section
   doc.setFillColor(colBlue[0], colBlue[1], colBlue[2]);
   doc.rect(0, 0, 210, 35, 'F');
@@ -155,9 +172,9 @@ export function charakterbogen(opts: GeneratePdfOptions, jsPDFClass: new () => j
     theme: 'plain',
     styles: { font: 'times', fontSize: 10, cellPadding: 2, textColor: colText },
     columnStyles: {
-      0: { fontStyle: 'bold', cellWidth: 35 },
+      0: { fontStyle: 'bold', cellWidth: 38 },
       1: { cellWidth: 50 },
-      2: { fontStyle: 'bold', cellWidth: 35 },
+      2: { fontStyle: 'bold', cellWidth: 41 },
       3: { cellWidth: 'wrap' },
     },
     margin: { left: 14, right: 14 },
@@ -308,9 +325,13 @@ export function charakterbogen(opts: GeneratePdfOptions, jsPDFClass: new () => j
       y =
         (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY +
         8;
-      if (cat.key === 'COMBAT') {
+      // Die Werte stehen wie in der App ohne Behinderung; was am Tisch noch abgeht, steht darunter
+      const behindert = calc.totalHandicap > 0 ? catSkills.filter(isSkillAffectedByBehinderung) : [];
+      const zusatz = cat.key === 'COMBAT' ? 'Kampffertigkeiten: Der Angriffswert hängt von der Waffe ab, siehe Waffen.'
+        : cat.key === 'GENERAL' && behindert.length ? `Behinderung: noch ${calc.totalHandicap} abziehen bei ${behindert.join(', ')}.` : '';
+      if (zusatz) {
         doc.setFont('times', 'italic'); doc.setFontSize(8); doc.setTextColor(colText[0], colText[1], colText[2]);
-        doc.text('Kampffertigkeiten: Der Angriffswert hängt von der Waffe ab, siehe Waffen.', 14, y - 4);
+        doc.text(pdfText(zusatz), 14, y - 4);
         y += 2;
       }
     }
@@ -462,17 +483,13 @@ export function charakterbogen(opts: GeneratePdfOptions, jsPDFClass: new () => j
     doc.text('ZAUBER', 14, y);
     y += 2;
     // je Zauber die Angaben, die man am Tisch braucht; Schulen als Zwischenzeilen
-    const zeilen: Array<Array<unknown>> = [];
-    for (const g of groupedSpells) {
-      zeilen.push([{ content: pdfText(g.skill), colSpan: 8, styles: { fillColor: colLight, textColor: colBlue, fontStyle: 'bold' } }]);
-      for (const roh of g.items) {
-        const z = getFullSpellInfo(roh);
-        const schwierigkeit = z.difficultyType === 'fest' ? String(z.difficultyValue ?? z.difficulty ?? '–') : z.difficultyType ?? z.difficulty ?? '–';
-        zeilen.push([z.name, z.grade, schwierigkeit, String(z.cost ?? '–'), z.castTime ?? '–', z.range ?? '–', z.duration ?? '–', `${z.source ?? ''}${z.page ? ` S. ${z.page}` : ''}`]
-          .map((x) => (typeof x === 'string' ? pdfText(x === '—' ? '–' : x) : x)));
-      }
-    }
-    tabelle(['Zauber', 'Grad', 'Schw.', 'Fokus', 'Zauberdauer', 'Reichweite', 'Wirkungsdauer', 'Quelle'], zeilen as Array<Array<string | number>>, {
+    const gruppen = groupedSpells.map((g) => ({ titel: g.skill, zeilen: g.items.map((roh) => {
+      const z = getFullSpellInfo(roh);
+      const schwierigkeit = z.difficultyType === 'fest' ? String(z.difficultyValue ?? z.difficulty ?? '–') : z.difficultyType ?? z.difficulty ?? '–';
+      return [z.name, z.grade, schwierigkeit, String(z.cost ?? '–'), z.castTime ?? '–', z.range ?? '–', z.duration ?? '–', `${z.source ?? ''}${z.page ? ` S. ${z.page}` : ''}`]
+        .map((x) => (x === '—' ? '–' : x)) as Array<string | number>;
+    }) }));
+    gruppenTabelle(['Zauber', 'Grad', 'Schw.', 'Fokus', 'Zauberdauer', 'Reichweite', 'Wirkungsdauer', 'Quelle'], gruppen, 8, { textColor: colBlue }, {
       columnStyles: { 0: { cellWidth: 47, fontStyle: 'bold' }, 1: { cellWidth: 11, halign: 'center' }, 2: { cellWidth: 13, halign: 'center' }, 3: { cellWidth: 16, halign: 'center' }, 4: { cellWidth: 22 }, 5: { cellWidth: 22 }, 6: { cellWidth: 27 }, 7: { cellWidth: 24 } },
     });
   }
@@ -482,19 +499,13 @@ export function charakterbogen(opts: GeneratePdfOptions, jsPDFClass: new () => j
     { status: 'dauerhaft', titel: 'Dauerhaft' }, { status: 'bedingt', titel: 'In bestimmten Lagen' }, { status: 'manoever', titel: 'Bei Manövern' },
   ];
   const wl = calc.wirkungen?.liste ?? [];
-  const wZeilen: Array<Array<string | number>> = [];
-  for (const g of gruppen) {
-    const l = wl.filter((x) => x.status === g.status);
-    if (!l.length) continue;
-    wZeilen.push([{ content: pdfText(g.titel), colSpan: 2, styles: { fontStyle: 'bold', fillColor: colLight } } as unknown as string]);
-    for (const cw of l) {
-      const bed = cw.wirkung.bedingung || (cw.wirkung.gegen_typus ? `gegen ${cw.wirkung.gegen_typus}` : '');
-      wZeilen.push([cw.quelleName, `${wirkungKurz(cw.wirkung)}${bed ? ` – ${bed}` : ''}`]);
-    }
-  }
-  if (wZeilen.length) {
+  const wGruppen = gruppen.map((g) => ({ titel: g.titel, zeilen: wl.filter((x) => x.status === g.status).map((cw) => {
+    const bed = cw.wirkung.bedingung || (cw.wirkung.gegen_typus ? `gegen ${cw.wirkung.gegen_typus}` : '');
+    return [cw.quelleName, `${wirkungKurz(cw.wirkung)}${bed ? ` – ${bed}` : ''}`];
+  }) })).filter((g) => g.zeilen.length);
+  if (wGruppen.length) {
     y += 6; platz(30); ueberschrift('WIRKUNGEN UND SITUATIVE BONI'); y += 2;
-    tabelle(null, wZeilen, { columnStyles: { 0: { cellWidth: 50, fontStyle: 'bold' } } });
+    gruppenTabelle(null, wGruppen, 2, {}, { columnStyles: { 0: { cellWidth: 50, fontStyle: 'bold' } } });
   }
 
   // Ausrüstung, Traglast und Geld
@@ -507,7 +518,7 @@ export function charakterbogen(opts: GeneratePdfOptions, jsPDFClass: new () => j
       { columnStyles: { 0: { cellWidth: 90, fontStyle: 'bold' }, 2: { halign: 'center' }, 3: { halign: 'center' } } });
   } else y += 7;
   doc.setFont('times', 'normal'); doc.setFontSize(10); doc.setTextColor(colText[0], colText[1], colText[2]);
-  const last = Number.isFinite(calc.loadCapacity) ? `Traglast: ${calc.totalLoad} von ${calc.loadCapacity}` : `Last gesamt: ${calc.totalLoad}`;
+  const last = !state.ignoreEncumbrance && Number.isFinite(calc.loadCapacity) ? `Traglast: ${calc.totalLoad} von ${calc.loadCapacity}` : `Last gesamt: ${calc.totalLoad}`;
   doc.text(pdfText(`Geld: ${geld.solare ?? 0} Solare, ${geld.lunare ?? 0} Lunare, ${geld.telare ?? 0} Telare    ${last}`), 14, y - 3);
   y += 6;
 
@@ -546,7 +557,7 @@ export function charakterbogen(opts: GeneratePdfOptions, jsPDFClass: new () => j
       platz(25);
       doc.setFillColor(colLight[0], colLight[1], colLight[2]); doc.rect(14, y, 182, 6, 'F');
       doc.setFont('times', 'bold'); doc.setFontSize(10); doc.setTextColor(colBlue[0], colBlue[1], colBlue[2]);
-      doc.text(pdfText(`${r.name} (${r.punkte} Punkte)`), 16, y + 4.5);
+      doc.text(pdfText(`${r.name} (${anzahl(r.punkte, 'Punkt', 'Punkte')})`), 16, y + 4.5);
       y += 6;
       tabelle(null, z, { theme: 'plain', columnStyles: { 0: { cellWidth: 40, fontStyle: 'bold' } } });
       y -= 4;

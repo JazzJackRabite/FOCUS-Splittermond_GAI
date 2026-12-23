@@ -271,6 +271,7 @@ describe('Splittermond Behinderung (Handicap) Rules (GRW S. 187)', () => {
         race: 'Mensch',
         attrBase: { AUS: 2, BEW: 3, INT: 2, KON: 2, MYS: 2, STA: 2, VER: 2, WIL: 2 },
         inventory: [heavyCargo],
+        ignoreEncumbrance: false,
       };
 
       const calc = calculateCharacter(state);

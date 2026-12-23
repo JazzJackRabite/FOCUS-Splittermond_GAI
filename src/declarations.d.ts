@@ -1,2 +1,1 @@
-// Type shims for packages that don't include proper exports/types fields.
-declare module 'jspdf-autotable';
+// Platz für Typen fremder Pakete ohne eigene Typangaben; derzeit braucht sie keines (jspdf-autotable 5 bringt eigene mit).

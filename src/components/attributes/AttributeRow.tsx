@@ -19,7 +19,7 @@ export const AttributeRow: React.FC<AttributeRowProps> = ({
 }) => (
   <div className="flex items-center justify-between py-2 border-b border-rahmen last:border-0 print:border-leise gap-2">
     <div className="flex flex-col min-w-0 flex-1 pr-1">
-      <span className="font-bold text-sm sm:text-base text-schrift truncate">
+      <span className="font-bold text-xs min-[360px]:text-sm sm:text-base text-schrift break-words hyphens-auto leading-tight">
         {grwAttribute()[attrKey as keyof ReturnType<typeof grwAttribute>]}
       </span>
       <div className="flex items-center gap-1.5 text-xs text-leise">

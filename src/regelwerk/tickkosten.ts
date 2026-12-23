@@ -4,6 +4,7 @@
  * `angriff_mindestens_ticks`, `herausragend`, `sonstiges`, `ausloesezeit_ticks`, jeweils mit Belegsätzen).
  * Das Tool zeigt nur, was eine Handlung kostet; die Tickleiste führt die Spielleitung. Ohne Paket: keine Angaben.
  */
+import { nTicks } from './tickText';
 import type { Katalog } from './katalog';
 import { aktiverKatalog, meisterschaftId } from './bruecke';
 import type { CharacterState, StatusCondition } from '../types';
@@ -180,7 +181,7 @@ export interface HandlungFuerHeld { ticks: number | null; art: string; text: str
 export function handlungFuer(h: Handlung, kx: TickKontext, r: Tickregeln | null = tickregeln()): HandlungFuerHeld {
   const passend = kx.aenderungen.filter((a) => a.ziel === 'handlung' && a.handlung === h.name);
   const fest = passend.filter((a) => !a.nur);
-  const hinweise = passend.filter((a) => a.nur).map((a) => `${a.quelle}: ${a.ticks !== undefined ? `${a.ticks} Ticks` : `${a.weniger} Ticks weniger`} ${a.nur}`);
+  const hinweise = passend.filter((a) => a.nur).map((a) => `${a.quelle}: ${a.ticks !== undefined ? nTicks(a.ticks) : `${nTicks(a.weniger!)} weniger`} ${a.nur}`);
   let art = h.art; let grund = h.ticks; const teile: string[] = [];
   for (const a of fest) {
     if (a.art) art = a.art;
@@ -195,7 +196,7 @@ export function handlungFuer(h: Handlung, kx: TickKontext, r: Tickregeln | null 
     return { ticks: null, art, text: zusatz ? `${h.text} + ${zusatz}` : (h.text ?? ''), teile, hinweise };
   }
   const ticks = grund + z + kx.benommen;
-  return { ticks, art, text: `${ticks} Ticks`, teile, hinweise };
+  return { ticks, art, text: nTicks(ticks), teile, hinweise };
 }
 
 const schritt = (h: Handlung | null, fallbackName: string, grund: number, grundText: string, zuschlag: number, r: Tickregeln,

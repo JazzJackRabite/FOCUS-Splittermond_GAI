@@ -8,6 +8,7 @@ import { ruestungsHinweise } from '../../regelwerk/spieltisch';
 import { Dialog, Knopf } from '../../fundament';
 import type { AbwehrGegen, AbwehrOption } from '../../regelwerk/abwehr';
 import { aktiveAbwehrRegel } from '../../regelwerk/abwehr';
+import { isSkillAffectedByBehinderung } from '../../utils/conditionModifiers';
 
 const GRUPPEN: { gegen: AbwehrGegen; titel: string }[] = [
   { gegen: 'nahkampf', titel: 'VTD gegen einen Nahkampfangriff' },
@@ -28,6 +29,7 @@ export const AktiveAbwehr: React.FC<AktiveAbwehrProps> = ({ optionen, widerstand
   const r = aktiveAbwehrRegel();
   // Standfestigkeit u. ä. (Merkmal der Rüstung, GRW S. 186): Bonus auf den KW gegen bestimmte Angriffe
   const ctx = useContext(CharacterContext);
+  const behinderung = ctx?.calc?.totalHandicap ?? 0;
   const kwHinweise = (ctx?.state?.inventory ?? []).filter((i) => i.equipped && i.type === 'armor').flatMap((i) => ruestungsHinweise(i.attributes)).filter((h) => h.art === 'kw');
   const wert = (g: AbwehrGegen) => (g === 'kw' ? widerstand.KW : g === 'gw' ? widerstand.GW : g === 'flaechenschaden' ? 0 : widerstand.VTD);
   return (
@@ -47,7 +49,7 @@ export const AktiveAbwehr: React.FC<AktiveAbwehrProps> = ({ optionen, widerstand
               <div className="flex flex-wrap gap-1.5">
                 {liste.map((o) => (
                   <Knopf key={o.id} data-testid={`abwehr-${o.id}`} className="text-xs" onClick={() => { onWahl(o, wert(gegen)); onClose(); }}>
-                    {o.label}: {o.wert}{o.defensivEg > 0 ? ` · Defensiv +${o.defensivEg} EG` : ''}
+                    {o.label}: {o.wert}{behinderung > 0 && isSkillAffectedByBehinderung(o.fertigkeit) ? ` · Behinderung\u00a0−${behinderung}` : ''}{o.defensivEg > 0 ? ` · Defensiv +${o.defensivEg} EG` : ''}
                   </Knopf>
                 ))}
               </div>

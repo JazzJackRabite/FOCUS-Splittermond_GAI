@@ -2,6 +2,7 @@
  * Patzertabellen aus dem GRW-Paket: verheerende Misserfolge im Kampf (GRW S. 172) und
  * verheerende Zauberauswirkungen für Zauberer (GRW S. 199–200). Ohne Paket keine Tabelle.
  */
+import { nTicks } from './tickText';
 import type { Katalog } from './katalog';
 import { aktiverKatalog } from './bruecke';
 
@@ -119,8 +120,8 @@ export function patzerFolgenText(e: PatzerErgebnis, liegendName = 'Liegend'): st
   const f = e.zeile.folgen ?? {};
   const teile: string[] = [];
   if (e.lp !== undefined) teile.push(`${e.lp} LP (${f.lp_verlust})`);
-  for (const z of patzerZustaende(e, liegendName)) teile.push(`${z.name}${z.stufe ? ` ${z.stufe}` : ''}${z.dauer_ticks ? ` für ${z.dauer_ticks} Ticks` : ''}`);
-  if (f.ticks) teile.push(`${f.ticks} Ticks`);
+  for (const z of patzerZustaende(e, liegendName)) teile.push(`${z.name}${z.stufe ? ` ${z.stufe}` : ''}${z.dauer_ticks ? ` für ${nTicks(z.dauer_ticks)}` : ''}`);
+  if (f.ticks) teile.push(nTicks(f.ticks));
   if (f.waffe_beschaedigt) teile.push('Waffe beschädigt');
   if (f.keine_zauber_bis) teile.push(`keine Zauber bis zur nächsten ${f.keine_zauber_bis}`);
   return teile.join(', ');

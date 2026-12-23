@@ -46,7 +46,9 @@ describe('Traglast (Optionalregel, GRW S. 181)', () => {
     expect(t).toMatchObject({ attribut: 'Stärke' });
     expect(t.lastJePunkt).toBeGreaterThan(0);
     const { result } = renderHook(() => useCharacterState());
-    const s = result.current.state;
+    // Optionalregel: neue Helden beginnen ohne sie
+    expect(result.current.state.ignoreEncumbrance).toBe(true);
+    const s = { ...result.current.state, ignoreEncumbrance: false };
     const leer = calculateCharacter(s);
     const cap = leer.loadCapacity;
     const schwer = calculateCharacter({ ...s, inventory: [{ id: 'x', name: 'Last', type: 'gear', weight: cap + 2, quantity: 1 } as never] });

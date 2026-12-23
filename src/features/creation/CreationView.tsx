@@ -122,11 +122,13 @@ export function CreationView() {
 
   const handleRaceChange = useCallback((newRace: string) => {
     if (mode === 'xp') return;
-    const hasPurchasedStrengths = strengthsList.some((s) => !s.isRacial && !s.isFree);
+    // Stärken aus eingetragenen Kultur- und Abstammungsmodulen gehören zum Modul und bleiben beim Rassenwechsel
+    const ausModulen = [state.erschaffung?.kultur, state.erschaffung?.abstammung].map((m) => m?.angewendet?.staerke?.name).filter(Boolean);
+    const hasPurchasedStrengths = strengthsList.some((s) => !s.isRacial && !s.isFree && !ausModulen.includes(s.name));
     const doChange = () => {
       const racialStrengths = buildRacialStrengths(newRace);
       const regionStrengthName = homeRegion ? `${gratisStaerkeDerKultur()} (${homeRegion})` : '';
-      const keptStrengths = strengthsList.filter((s) => s.name === regionStrengthName);
+      const keptStrengths = strengthsList.filter((s) => s.name === regionStrengthName || (!s.isRacial && ausModulen.includes(s.name)));
       dispatch({ type: 'SET_RACE', payload: { race: newRace, racialStrengths, keptStrengths } });
       toast.success(`Rasse zu ${newRace} geändert`);
     };
@@ -134,13 +136,13 @@ export function CreationView() {
       setConfirmDialog({
         title: 'Rasse wechseln?',
         jaText: `Zu ${newRace} wechseln`,
-        message: `Möchtest du wirklich zu ${newRace} wechseln? Alle gekauften Stärken werden gelöscht!`,
+        message: `Möchtest du wirklich zu ${newRace} wechseln? Die selbst gewählten Stärken gehen dabei verloren.`,
         onConfirm: () => { doChange(); setConfirmDialog(null); },
       });
     } else {
       doChange();
     }
-  }, [mode, strengthsList, race, homeRegion, dispatch]);
+  }, [mode, strengthsList, race, homeRegion, state.erschaffung, dispatch]);
 
   const { addListEntry, removeListEntry } = useItemHandlers({
     state: { mode, strengthsList, resourcesList, weaknessesList, languagesList, spellsList, schwaechenHg: state.schwaechenHg },

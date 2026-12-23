@@ -1,3 +1,4 @@
+import { zeitText } from '../regelwerk/tickText';
 import type { Spell as DbSpell } from '../types/regeldaten';
 import { getResolvedSpells, getSpellDescription } from './gameResourceManager';
 import type { Spell } from '../types';
@@ -114,7 +115,7 @@ export function getFullSpellInfo(spell: Spell): Spell & { dbCost?: string; isCha
   return {
     ...spell,
     cost: costString ?? spell.cost,
-    castTime: spell.castTime || dbEntry?.castTime || '—',
+    castTime: zeitText(spell.castTime || dbEntry?.castTime || '—'),
     range: spell.range || dbEntry?.range || '—',
     duration: spell.duration || dbEntry?.duration || (parsed.isChanneled ? 'kanalisiert' : '—'),
     target: spell.target || dbEntry?.target || '—',
@@ -701,12 +702,12 @@ const KAMPFFERTIGKEITEN = ['handgemenge', 'hiebwaffen', 'kettenwaffen', 'klingen
 export function getActiveSpellRollBonuses(
   channeledSpells: import('../types').ChanneledSpell[] = [],
   skillName: string,
-  isCombatAttack: boolean = false,
+  isCombatAttack: boolean | 'abwehr' = false,
   weaponId?: string,
   katalog: Katalog | null = aktiverKatalog()
 ): ActiveSpellRollBonus[] {
   const cleanSkill = (skillName || '').trim();
-  const angriff = isCombatAttack || KAMPFFERTIGKEITEN.includes(cleanSkill.toLowerCase());
+  const angriff = isCombatAttack !== 'abwehr' && (isCombatAttack || KAMPFFERTIGKEITEN.includes(cleanSkill.toLowerCase()));
   return probenboni(katalog, channeledSpells, { fertigkeit: cleanSkill, attribute: grwFertigkeitsattribute()[cleanSkill] || [], angriff, waffenId: weaponId })
     .map((b) => ({ id: b.id, source: b.quelle, bonus: b.bonus, description: b.text, active: b.vorausgewaehlt }));
 }

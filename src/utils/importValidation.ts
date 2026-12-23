@@ -389,6 +389,11 @@ function validateInventoryItem(v: unknown): InventoryItem | null {
     ...(isNumber(v.qualitaet) ? { qualitaet: v.qualitaet } : {}),
     ...(isArray(v.verbesserungen) && v.verbesserungen.every(isString) ? { verbesserungen: v.verbesserungen as string[] } : {}),
     ...(isNumber(v.heilungLp) ? { heilungLp: v.heilungLp } : {}),
+    ...(isRecord(v.trankWirkung) ? { trankWirkung: {
+      ...(isNumber(v.trankWirkung.gegengift) ? { gegengift: v.trankWirkung.gegengift } : {}),
+      ...(isArray(v.trankWirkung.zustaende) ? { zustaende: v.trankWirkung.zustaende.filter(isRecord).filter((z) => isString(z.name)).map((z) => ({ name: z.name as string, ...(isNumber(z.stufen) ? { stufen: z.stufen } : {}), ...(isNumber(z.bisStufe) ? { bisStufe: z.bisStufe } : {}) })) } : {}),
+      ...(isArray(v.trankWirkung.sonst) ? { sonst: v.trankWirkung.sonst.filter(isString) } : {}),
+    } } : {}),
     ...(isNumber(v.zutatenQualitaet) ? { zutatenQualitaet: v.zutatenQualitaet } : {}),
     ...(isString(v.basisId) ? { basisId: v.basisId } : {}),
     ...(isRecord(v.artefakt) && (v.artefakt.art === 'strukturgeber' || v.artefakt.art === 'einmalig') && isNumber(v.artefakt.qualitaet)

@@ -358,7 +358,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
                       onClick={() => handleCreateFromPreset(preset)}
                       className="mt-3 w-full text-xs gap-1"
                     >
-                      <Sparkles size={14} className="text-gold" /> Als neuen Held laden
+                      <Sparkles size={14} className="text-gold" /> Als neuen Helden laden
                     </Knopf>
                   </div>
                 ))}

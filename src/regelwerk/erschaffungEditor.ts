@@ -16,7 +16,7 @@ import type { CharacterState } from '../types';
 export type { ModulWahl };
 
 import type { ErschaffungsModulAngewendet as ModulAngewendet, ErschaffungsModulZustand as ErschaffungsModul, ErschaffungsWahl } from '../types';
-import { gratisStaerkeDerKultur, grwAlleFertigkeiten } from './grwListen';
+import { gratisStaerkeDerKultur, grwAlleFertigkeiten, heimatregionVon } from './grwListen';
 import { anpassungsWirkungen } from './systemanpassungen';
 export type { ModulAngewendet, ErschaffungsModul, ErschaffungsWahl };
 
@@ -40,6 +40,30 @@ export function modulGruppen(k: Katalog, modulId: string) {
     staerken: (mw.staerke_optionen ?? []) as { id?: string; text: string }[],
     meisterschaften: (mw.meisterschaft_optionen ?? []) as { id?: string; text: string; schwerpunkt?: { fertigkeit: string; name: string } }[],
     kulturkunde: mw.kulturkunde as string | undefined,
+  };
+}
+
+/**
+ * Start-Sprachen und Heimatregion einer Kultur (GRW S. 25–26, 38): die Muttersprache der Kultur und dazu Basargnomisch bekommt
+ * jeder Held von selbst. `wahl`: Hinweis, wenn der Spieler selbst wählt (zwei Muttersprachen, Muttersprache ist schon Basargnomisch).
+ */
+export function kulturBeigaben(k: Katalog, modulId: string): { sprachen: { name: string; mutter: boolean; quelle: string; seite?: number }[]; wahl: string; region: string } {
+  const e = k.get(modulId);
+  const felder = e?.daten.felder as { muttersprache?: string } | undefined;
+  const S = k.get('grw:regel:erschaffung-regeln:uebersicht-ueber-die-charaktererschaffung')?.daten.strukturiert?.feinschliff as { sprachen?: string[]; wenn_muttersprache_basargnomisch?: string } | undefined;
+  const text = (felder?.muttersprache ?? '').trim();
+  const alle = k.nachTyp('sprache');
+  const sprache = (n: string, mutter: boolean) => {
+    const x = alle.find((s) => s.name === n) ?? alle.find((s) => ((s.daten.auch_genannt ?? []) as string[]).includes(n));
+    const q = x ?? e;
+    return { name: x?.name ?? n, mutter, quelle: q ? k.pakete[q.quelle.paket]?.kuerzel ?? q.quelle.paket : '', seite: (q?.quelle.buch_seiten ?? [])[0] };
+  };
+  const mehrere = / oder |,/.test(text);
+  const weitere = (S?.sprachen ?? []).filter((n) => n !== 'Muttersprache');
+  return {
+    sprachen: [...(text && !mehrere ? [sprache(text, true)] : []), ...weitere.filter((n) => n !== text).map((n) => sprache(n, false))],
+    wahl: mehrere ? `Muttersprache unter „Sprachen“ wählen: ${text}` : text && weitere.includes(text) ? `Muttersprache ist ${text}; dafür ${S?.wenn_muttersprache_basargnomisch ?? 'eine weitere Sprache'} wählen` : '',
+    region: e ? heimatregionVon(e) : '',
   };
 }
 
@@ -197,8 +221,10 @@ export function bauAusEditor(k: Katalog, state: CharacterState): { bau: Bau; hin
   // ---- Stärken (ohne Rassenstärken und die kostenlose Stärke der Kultur)
   const staerken: string[] = [];
   const gratis = gratisStaerkeDerKultur(k);
+  if (gratis && !state.homeRegion) hinweise.push(`Heimatregion noch wählen: Die Kultur bringt ${gratis} dafür kostenlos mit`);
   for (const s of state.strengthsList) {
-    if (s.isRacial || s.name.startsWith(gratis) || s.source === 'xp') continue;
+    // kostenlos ist nur die Kulturkunde der Heimatregion; eine zweite kostet Punkte
+    if (s.isRacial || s.source === 'xp' || (s.name.startsWith(gratis) && (s.isFree || Number(s.pointCost ?? 0) === 0))) continue;
     const i = idNachName(k, 'staerke', s.name.replace(/\s*\(.*\)$/, ''));
     if (!i) { hinweise.push(`Stärke „${s.name}“ steht nicht im Regelwerk`); continue; }
     for (let j = 0; j < Math.max(1, Number(s.level) || 1); j++) staerken.push(i);

@@ -12,7 +12,7 @@ import { begleiterAnsicht, artInfo, type Ansicht } from '../begleiter/ansicht';
 import { besitzerBerechnen } from '../begleiter/besitzer';
 import { spielDaten } from '../begleiter/BegleiterSpiel';
 
-type AutoTable = (d: jsPDF, options: unknown) => void;
+type AutoTable = (d: jsPDF, options: import('jspdf-autotable').UserOptions) => void;
 type Farbe = [number, number, number];
 export interface PdfFarben { blau: Farbe; gold: Farbe; text: Farbe; hell: Farbe }
 

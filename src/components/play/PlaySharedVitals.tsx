@@ -166,6 +166,38 @@ export interface PlaySharedVitalsProps {
   isMinimal?: boolean;
 }
 
+/** ein kanalisierter Zauber in der Fokuskarte: Name, gebundener Fokus, Wirkung und „Aufheben“ in einer Zeile, die am Handy umbricht */
+const KanalisierterZauber: React.FC<{ s: ChanneledSpell; wirkung?: string; aufheben: () => void }> = ({ s, wirkung, aufheben }) => (
+  <div
+    title={`${s.name}: Bindet ${s.channeledFocus} kanalisierten Fokus.${wirkung ? ` Aktiver Effekt: ${wirkung}.` : ''} „Aufheben“ wandelt diesen Fokus in erschöpften Fokus um.`}
+    className="flex w-full items-center justify-between gap-2 bg-flaeche text-schrift border border-kanalisiert rounded-knopf pl-2.5 pr-1 py-1 text-xs"
+  >
+    <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0">
+      <span className="font-semibold break-words min-w-0">{s.name}</span>
+      <span
+        className="tabular-nums font-bold text-[11px] bg-kanalisiert-grund px-1.5 rounded-knopf border border-kanalisiert"
+        title={`Bindet ${anzahl(s.channeledFocus, 'kanalisierten Fokuspunkt', 'kanalisierte Fokuspunkte')}`}
+      >
+        K{s.channeledFocus}
+      </span>
+      {wirkung && (
+        <span className="text-[11px] font-bold bg-magie-grund px-1.5 rounded-knopf border border-magie min-w-0 break-words">
+          {wirkung}
+        </span>
+      )}
+    </span>
+    <Knopf
+      eng
+      onClick={aufheben}
+      className="shrink-0 text-xs"
+      aria-label={`${s.name} aufheben`}
+      title={`„${s.name}“ aufheben (${s.channeledFocus} K-Fokus wird zu erschöpftem Fokus)`}
+    >
+      Aufheben
+    </Knopf>
+  </div>
+);
+
 export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = false }) => {
   const { state, dispatch, calc } = useCharacter();
   const session = usePlaySession();
@@ -1069,31 +1101,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                     {channeledSpells.map((s) => {
                       const buff = activeSpellMods.breakdown.find((b) => b.spellName.toLowerCase() === (s.name || '').toLowerCase());
                       return (
-                        <span
-                          key={s.id}
-                          title={`${s.name}: Bindet ${s.channeledFocus} kanalisierten Fokus.${buff ? ` Aktiver Effekt: ${buff.description}.` : ''} Klick auf '×' hebt Zauber auf.`}
-                          className="inline-flex items-center gap-1.5 bg-erhoeht hover:bg-rahmen text-schrift border border-kanalisiert hover:border-kanalisiert rounded-full px-2 py-0.5 text-xs font-medium transition-colors"
-                        >
-                          <span className="font-semibold text-schrift">{s.name}</span>
-                          {buff && (
-                            <span className="text-[11px] text-schrift font-bold bg-magie-grund px-1.5 py-0.2 rounded-knopf border border-magie">
-                              {buff.description}
-                            </span>
-                          )}
-                          <span
-                            className="text-schrift tabular-nums font-bold text-[11px] bg-kanalisiert-grund px-1.5 py-0.2 rounded-knopf border border-kanalisiert"
-                            title={`Bindet ${s.channeledFocus} K-Fokus`}
-                          >
-                            K{s.channeledFocus}
-                          </span>
-                          <Knopf
-                            onClick={() => session.handleCancelChanneledSpell(s)}
-                            className="ml-0.5 text-xs leading-none"
-                            title={`'${s.name}' aufheben (${s.channeledFocus} K-Fokus wird zu erschöpftem Fokus)`}
-                          >
-                            ×
-                          </Knopf>
-                        </span>
+                        <KanalisierterZauber key={s.id} s={s} wirkung={buff?.description} aufheben={() => session.handleCancelChanneledSpell(s)} />
                       );
                     })}
                   </div>
@@ -1183,32 +1191,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                     {channeledSpells.map((s) => {
                       const buff = activeSpellMods.breakdown.find((b) => b.spellName.toLowerCase() === (s.name || '').toLowerCase());
                       return (
-                        <span
-                          key={s.id}
-                          title={`${s.name}: Bindet ${s.channeledFocus} kanalisierten Fokus.${buff ? ` Aktiver Effekt: ${buff.description}.` : ''} Klick auf 'Aufheben' wandelt diesen Fokus in erschöpften Fokus um.`}
-                          className="inline-flex items-center gap-1.5 bg-erhoeht hover:bg-rahmen text-schrift border border-kanalisiert hover:border-kanalisiert rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors"
-                        >
-                          <span className="font-semibold text-schrift">{s.name}</span>
-                          {buff && (
-                            <span className="text-[11px] text-schrift font-bold bg-magie-grund px-1.5 py-0.2 rounded-knopf border border-magie">
-                              {buff.description}
-                            </span>
-                          )}
-                          <span
-                            className="text-schrift tabular-nums font-bold text-[11px] bg-kanalisiert-grund px-1.5 py-0.2 rounded-knopf border border-kanalisiert"
-                            title={`Bindet ${anzahl(s.channeledFocus, 'kanalisierten Fokuspunkt', 'kanalisierte Fokuspunkte')}`}
-                          >
-                            K{s.channeledFocus}
-                          </span>
-                          <Knopf
-                            onClick={() => session.handleCancelChanneledSpell(s)}
-                            className="ml-1 text-[11px] font-bold text-leise hover:text-schrift bg-flaeche hover:bg-rahmen px-1.5 py-0.5 rounded-knopf transition-all cursor-pointer flex items-center gap-0.5"
-                            title={`'${s.name}' aufheben (${s.channeledFocus} K-Fokus wird zu erschöpftem Fokus)`}
-                          >
-                            <span>×</span>
-                            <span>Aufheben</span>
-                          </Knopf>
-                        </span>
+                        <KanalisierterZauber key={s.id} s={s} wirkung={buff?.description} aufheben={() => session.handleCancelChanneledSpell(s)} />
                       );
                     })}
                   </div>

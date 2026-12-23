@@ -5,6 +5,7 @@
  * - abgeleiteteFuerCharakter(): abgeleitete Werte nach den Formeln des Grundregelwerks (daten.strukturiert).
  * - voraussetzungAusKatalog(): Voraussetzungen einer Meisterschaft über erfuellt().
  */
+import { zeitText } from './tickText';
 import type { Katalog } from './katalog';
 import { regelIdsErmitteln } from './ids';
 import { fertigkeitsBoni, werteBoni, wirkungenDesCharakters, type CharakterWirkung, type FertigkeitsBonus } from './wirkungen';
@@ -145,7 +146,7 @@ export function grimoireModule(): RulebookModulePackage[] {
         for (const s of d.schulen ?? []) {
           if (s.grad === null || s.grad === undefined) continue;
           spells.push({ id: e.id, name: e.name, school: ix.fertigkeitName.get(s.id) ?? s.schule, grade: zahl(s.grad), cost: String(d.kosten ?? ''),
-            castTime: d.zauberdauer, range: d.reichweite, duration: d.wirkungsdauer, target: (d.typus ?? []).join(', '),
+            castTime: zeitText(d.zauberdauer), range: d.reichweite, duration: d.wirkungsdauer, target: (d.typus ?? []).join(', '),
             description: beschreibung, source: kurz, page: seite(e), ...schwierigkeitVon(d) });
         }
       } else if (e.typ === 'meisterschaft') {
@@ -321,7 +322,7 @@ export function zauberAlsSpell(k: Katalog, id: string, schuleId?: string): impor
   const s = (d.schulen ?? []).find((x: { id: string }) => x.id === schuleId) ?? d.schulen?.[0];
   return {
     name: e.name, school: ix.fertigkeitName.get(s?.id) ?? s?.schule ?? '', grade: zahl(s?.grad), cost: String(d.kosten ?? ''),
-    castTime: d.zauberdauer, range: d.reichweite, duration: d.wirkungsdauer, ...schwierigkeitVon(d),
+    castTime: zeitText(d.zauberdauer), range: d.reichweite, duration: d.wirkungsdauer, ...schwierigkeitVon(d),
     description: [d.wirkung, d.erfolgsgrade ? `Erfolgsgrade:\n${d.erfolgsgrade}` : ''].filter(Boolean).join('\n\n'),
     source: k.pakete[e.quelle.paket]?.kuerzel ?? e.quelle.paket, page: seite(e),
   } as import('../types').Spell;
