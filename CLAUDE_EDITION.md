@@ -2598,7 +2598,7 @@ Protokoll, Höhe und die Meldung ohne Vermittlungsdienst sind mit Stand 120 beho
 
 Noch nicht geprüft: mehrere Haushalte, Safari auf dem iPhone. Test: `spielbrett.test.ts` (Meldung bei einem gesperrten Dienst).
 
-## Stand 121 (23.12.2026): Rückgängig für alles am Spieltisch, Punktgrenzen der Module, kleine Bildschirme
+## Stand 122 (23.12.2026): Rückgängig für alles am Spieltisch, Punktgrenzen der Module, kleine Bildschirme
 
 Anlass: Stand 117 und 119 unter focus-splittermond.ai.studio nachgeprüft (alle Behebungen bestätigt), danach eine weitere Testrunde.
 
