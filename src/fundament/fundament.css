@@ -32,6 +32,13 @@
   --color-temporaer: #6BA99C;
   --color-temporaer-grund: #1E2D29;
 
+  /* Figuren auf dem Spielbrett: Scheibe in dieser Farbe, Symbol darauf in --color-seite; keine Bedeutung, nur Unterscheidung */
+  --color-figur-rubin: #DE7468;
+  --color-figur-bernstein: #E8C15A;
+  --color-figur-smaragd: #5FAE7F;
+  --color-figur-saphir: #6FA3DC;
+  --color-figur-amethyst: #B99BDD;
+
   /* Schrift */
   --font-titel: 'Cinzel', serif;        /* Marke, Überschriften, große Zahlen */
   --font-text: 'Merriweather', serif;   /* alles andere */

@@ -43,6 +43,12 @@ Gemini in Google AI Studio – liest diese Datei zuerst und hält sich daran.
 9. **„Einmal pro Heldengrad“ zählt jede Quelle** (Entscheidung 11.12.2026). Stärken mit `mehrfach_waehlbar.je_heldengrad`
    darf ein Abenteurer höchstens so oft haben, wie es sein Heldengrad erlaubt – Rassenstärke, Kulturmodul, Erschaffung und
    Steigerung zählen zusammen. Bei der Erschaffung gilt Heldengrad 1.
+10. **Unfertiges steht hinter „Experimentelle Inhalte“** (Entscheidung 23.12.2026; Einstellungen → Allgemein, Standard: aus).
+    Jedes Experiment steht in der Liste in `src/fundament/experimente.ts`, hat dort einen eigenen Haken und ein Startdatum und
+    trägt in der Ansicht die Marke „Experimentell“. Höchstens drei laufen zugleich; ist eines fertig, wird der Eintrag
+    gelöscht und die Funktion gilt für alle. Ein Experiment baut vorhandene Heldendaten nicht um, speichert Eigenes getrennt
+    und löscht beim Ausschalten nichts. Alle übrigen Grundsätze gelten auch hier; Fehlerkorrekturen und Regeländerungen
+    kommen nie hinter den Schalter.
 
 ## 2. Regelquellen
 
@@ -158,6 +164,7 @@ Alle Werte stehen in `src/fundament/fundament.css` und **nur dort**. Ansichten v
 | `kanalisiert` / `-grund` | `#6C8CAA` / `#1F2836` | kanalisierter Fokus |
 | `magie` / `-grund` | `#9683AB` / `#292233` | Zauber, Magieschulen, Zauberboni |
 | `temporaer` / `-grund` | `#6BA99C` / `#1E2D29` | temporäre Lebenspunkte |
+| `figur-rubin`, `-bernstein`, `-smaragd`, `-saphir`, `-amethyst` | `#DE7468`, `#E8C15A`, `#5FAE7F`, `#6FA3DC`, `#B99BDD` | Scheiben der Figuren auf dem Spielbrett, Symbol darauf in `seite`; nur zur Unterscheidung, ohne Bedeutung |
 
 Schrift: **Cinzel** (`font-titel`) für Marke, Überschriften und große Zahlen; **Merriweather** (`font-text`) für alles andere.
 Die Schriftdateien liegen in `public/fonts` (`src/fundament/schriften.css`); die App lädt nichts von fremden Servern.
@@ -174,7 +181,8 @@ Rundungen: Karten und Dialoge 12 (`rounded-karte`), Knöpfe und Felder 8 (`round
    Eine Bedeutung hängt nie allein an der Farbe: Es steht immer ein Wort oder eine Zahl dabei.
 4. **Schaltflächen sind mindestens 44 Pixel hoch** und echte `<button>`- bzw. `<a>`-Elemente. Knöpfe nur mit Symbol
    brauchen eine Beschriftung für Vorleseprogramme (`aria-label`). Eingabefelder haben immer eine Beschriftung.
-5. **Keine Verläufe, keine Leuchteffekte, keine Emojis.** Flächen sind einfarbig; Symbole kommen aus `lucide-react`.
+5. **Keine Verläufe, keine Leuchteffekte, keine Emojis.** Flächen sind einfarbig; Symbole kommen aus `lucide-react`
+   (Ausnahme: die Figuren des Spielbretts, eigene Zeichnungen in `src/features/spielbrett/symbole.tsx`).
 6. **Lesbarkeit geht vor.** Schrift und Hintergrund desselben Elements haben ein Kontrastverhältnis von mindestens
    4,5 : 1. Verboten sind damit dunkle Schrift auf dunklem Grund und helle Schrift auf hellem Grund. Erlaubte Paare:
 

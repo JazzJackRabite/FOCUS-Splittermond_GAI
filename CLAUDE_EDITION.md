@@ -2422,3 +2422,38 @@ betroffene HTML-Funktion nicht. Die Optionalregel Traglast ist weiter ab Werk an
 
 Tests: `stand115.test.tsx`, `stand115Bedienung.test.tsx`, `zauberSchwierigkeit.test.tsx`, Ergänzungen in `pdfBogen.test.ts`,
 `erschaffungEditor.test.ts`, `characterCalculations.test.ts`.
+
+## Stand 116 (23.12.2026): Experimentelle Inhalte, Spielbrett
+
+Anlass: „Einstellungen → Allgemein → Experimentelle Inhalte aktivieren“, erste Funktion ein digitales Spielbrett.
+
+**Schalter** (`src/fundament/experimente.ts`, FUNDAMENT Grundsatz 10): Hauptschalter, darunter je Experiment ein eigener Haken; beides ab
+Werk aus. Die Auswahl bleibt beim Ausschalten gemerkt.
+
+**Spielbrett** (`src/features/spielbrett/`): sechster Reiter ganz rechts, am Handy stehen die Reiter dann in zwei Zeilen. Vom Helden
+getrennt: eigener Speicher (`fokus_spielbrett`), kein Eintrag im Charakter, geht auch ohne fertige Erschaffung.
+- **Hosten und beitreten:** Der Host bekommt einen Code (acht Zeichen, ohne verwechselbare). Der Host bewegt alle Figuren, alle anderen
+  nur ihre eigenen; er prüft jeden Zug (`darf` in `brett.ts`) und kann Figuren übergeben. Bewegungen sind bei allen live zu sehen.
+- **Rad der Zeit:** die Tickleiste als Kreis mit 40 Feldern ab 0 (GRW S. 157; die Vorlage S. 343 hat 38), Abwarte- und Bereithaltefeld in
+  der Mitte (S. 158, 343), auf einem Feld Aufstellung von innen nach außen in der Reihenfolge des Eintreffens (S. 157). Mehr Regeln
+  kennt das Brett nicht. Die Entscheidung vom 20.12.2026 (die Tickleiste führt die Spielleitung) gilt für die übrigen Reiter weiter.
+- **Figuren:** 16 Symbole für Heldinnen und Helden, 12 für Monster, fünf Farben, bis zu 12 gleiche auf einmal (durchnummeriert),
+  höchstens 60. Setzen durch Ziehen, über „Ticks – Weiterrücken“, die Auswahl „Setzen auf“ oder die Pfeiltasten. Zoom mit zwei Fingern oder
+  Strg + Mausrad.
+- **Verbindung** (`vermittlung.ts`): FOCUS hat keinen Server. Wie bei Excalidraw reicht ein Vermittlungsdienst verschlüsselte Nachrichten
+  weiter (Schlüssel aus dem Code: PBKDF2, AES-GCM); er sieht weder Code noch Namen. Voreingestellt sind die öffentlichen MQTT-Dienste
+  von HiveMQ und, als Ersatz, EMQX. Vom Rechner des Nutzers gemessen: HiveMQ rund 10 ms, keine Verluste; EMQX rund 185 ms, verwirft
+  Nachrichten im Abstand von 60 ms (35 von 50 kamen an), ab 120 ms nicht mehr. Deshalb höchstens alle 120 ms und jeder Stand zweimal.
+  Eigener Dienst: `VITE_SPIELBRETT_VERMITTLER`. Verbindung nur, wenn jemand hostet, beitritt oder nach dem Neuladen in seine Runde
+  zurückkehrt.
+- **Abbrüche:** Neuladen, Reiterwechsel, gesperrtes Handy, Ausfall eines Dienstes und Abwesenheit des Hosts überstehen Runde und Brett.
+- **Für später:** `runde.fuehreAus({ art: 'vor', id, ticks })` rückt eine Figur weiter; daran können Spielen und Kampf & Magie anschließen.
+  Dafür fehlt noch die Zuordnung Held → Figur.
+
+**Grenzen:** Die öffentlichen Dienste sagen keine Verfügbarkeit zu; vor dem Ende des Experiments braucht es einen eigenen. Die Rechte schützen vor
+Versehen, nicht vor einem umgebauten Programm: Wer den Code hat, gehört zur Runde. Keine Zeichenwerkzeuge.
+
+Geprüft mit drei Browsern zugleich (1440, 1280 und 390 Pixel, dazu 320), Finger, Tastatur, Ausfall eines Dienstes, Neuladen von Host und
+Gast. Noch nicht: eine echte Runde über mehrere Haushalte.
+
+Tests: `features/spielbrett/__tests__/spielbrett.test.ts` (Dienst im Speicher: `hilfsdienst.ts`), `experimente.test.tsx`.

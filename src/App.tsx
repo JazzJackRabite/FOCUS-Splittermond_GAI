@@ -25,24 +25,27 @@ import { InventoryView } from './features/inventory/InventoryView';
 import { BegleiterView } from './features/begleiter/BegleiterView';
 import { PlaySessionProvider, usePlaySession } from './context/PlaySessionContext';
 import { ReliktAbgleich } from './components/relikte/ReliktKarte';
+import { SpielbrettView } from './features/spielbrett/SpielbrettView';
+import { runde } from './features/spielbrett/runde';
+import { useExperiment } from './fundament/experimente';
 import type { ConfirmDialogState } from './hooks/useModals';
 import type { AppMode } from './types';
 
 // ---------------------------------------------------------------
-/** Reiter der Hauptleiste: am Handy schmal genug, dass alle fünf ohne Schieben nebeneinander passen */
+/** Reiter der Hauptleiste: am Handy schmal genug, dass alle ohne Schieben nebeneinander passen */
 const REITER_KLASSE = 'flex-auto sm:flex-1 min-w-0 leading-tight py-2 sm:py-2.5 md:py-3 font-titel px-0.5 min-[380px]:px-1 sm:px-3 uppercase tracking-tight min-[430px]:tracking-normal sm:tracking-wider md:tracking-widest text-[10px] min-[380px]:text-[11px] sm:text-xs md:text-sm';
 
 // Header Undo Button
 // ---------------------------------------------------------------
 
-const HeaderUndoButton: React.FC = () => {
+const HeaderUndoButton: React.FC<{ gesperrt?: boolean }> = ({ gesperrt }) => {
   const { state, dispatch } = useCharacter();
   const session = usePlaySession();
 
   const isPlayOrCombat = state.mode === 'play' || state.mode === 'combat';
   const canUndoPlay = isPlayOrCombat && session.playHistory.length > 0;
   const canUndoAdvancement = (state.advancementHistory?.length ?? 0) > 0;
-  const canUndo = canUndoPlay || canUndoAdvancement;
+  const canUndo = !gesperrt && (canUndoPlay || canUndoAdvancement);
 
   const handleUndo = () => {
     if (canUndoPlay) {
@@ -147,7 +150,19 @@ const App: React.FC = () => {
     if (n > 0 && calc.maxLP > 0 && lpKaestchen(calc.maxLP) > 0 && n !== lpKaestchen(calc.maxLP)) dispatch({ type: 'PLAY_LP_ANPASSEN', payload: { maxLP: calc.maxLP } });
   }, [state.playState.healthSlots.length, calc.maxLP, state.systemanpassungen, dispatch]);
 
+  // Experiment Spielbrett: eigener Reiter neben dem Helden. Bewusst nicht im Modus des Charakters gespeichert, das Brett
+  // hat mit ihm nichts zu tun; die Runde läuft weiter, wenn man den Reiter wechselt.
+  const mitSpielbrett = useExperiment('spielbrett');
+  const [brettGewaehlt, setBrettGewaehlt] = useState(() => { try { return sessionStorage.getItem('fokus_spielbrett_offen') === '1'; } catch { return false; } });
+  const brettOffen = mitSpielbrett && brettGewaehlt;
+  const zeigeBrett = (offen: boolean) => {
+    setBrettGewaehlt(offen);
+    try { sessionStorage.setItem('fokus_spielbrett_offen', offen ? '1' : '0'); } catch { /* gilt dann bis zum Neuladen */ }
+  };
+  useEffect(() => { if (mitSpielbrett) void runde.nimmWiederAuf(); else runde.trenne(); }, [mitSpielbrett]);
+
   const handleTabClick = (targetMode: AppMode) => {
+    zeigeBrett(false);
     if (targetMode === mode) return;
 
     if (targetMode === 'creation') {
@@ -237,7 +252,7 @@ const App: React.FC = () => {
           )}
 
           {/* Freie EP beim Steigern stets im Blick; lässt Klicks durch und liegt unter den Dialogen */}
-          {mode === 'xp' && (
+          {mode === 'xp' && !brettOffen && (
             <div data-testid="ep-plakette" className="fixed bottom-3 left-1/2 -translate-x-1/2 pointer-events-none bg-erhoeht px-4 py-1.5 rounded-full shadow-2xl z-30 flex items-baseline gap-2 no-print border border-gold select-none whitespace-nowrap">
               <span className="text-xs text-gold font-bold">Verfügbar</span>
               <span className={`text-sm sm:text-base font-bold tabular-nums ${xpAvailable < 0 ? 'text-schrift' : 'text-schrift'}`}>{xpAvailable} EP</span>
@@ -270,7 +285,7 @@ const App: React.FC = () => {
                   <Settings size={19} />
                 </Knopf>
 
-                <HeaderUndoButton />
+                <HeaderUndoButton gesperrt={brettOffen} />
               </div>
             </div>
           </div>
@@ -297,8 +312,10 @@ const App: React.FC = () => {
           )}
 
           {/* TABS */}
-          <div role="tablist" aria-label="Bereiche" className="sticky top-0 z-30 flex bg-flaeche border-b border-rahmen no-print w-full overflow-x-auto px-1 sm:px-4">
-            <Reiter gewaehlt={mode === 'creation' || mode === 'xp'} onClick={() => {
+          {/* mit dem Spielbrett sind es sechs: am Handy zwei Zeilen zu je drei, nebeneinander passen sie nicht */}
+          <div role="tablist" aria-label="Bereiche" className={`sticky top-0 z-30 ${mitSpielbrett ? 'grid grid-cols-3 sm:flex' : 'flex'} bg-flaeche border-b border-rahmen no-print w-full overflow-x-auto px-1 sm:px-4`}>
+            <Reiter gewaehlt={!brettOffen && (mode === 'creation' || mode === 'xp')} onClick={() => {
+                zeigeBrett(false);
                 if (mode === 'creation' || mode === 'xp') return;
                 if (state.creationFinalized) {
                   dispatch({ type: 'SET_MODE', payload: 'xp' });
@@ -309,29 +326,37 @@ const App: React.FC = () => {
               <span>Charakter</span>
             </Reiter>
 
-            <Reiter gewaehlt={mode === 'play'} onClick={() => handleTabClick('play')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
+            <Reiter gewaehlt={!brettOffen && mode === 'play'} onClick={() => handleTabClick('play')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
               <span>Spielen</span>
             </Reiter>
 
-            <Reiter gewaehlt={mode === 'combat'} onClick={() => handleTabClick('combat')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
+            <Reiter gewaehlt={!brettOffen && mode === 'combat'} onClick={() => handleTabClick('combat')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
               <span>Kampf &amp; Magie</span>
             </Reiter>
 
-            <Reiter gewaehlt={mode === 'inventory'} onClick={() => handleTabClick('inventory')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
+            <Reiter gewaehlt={!brettOffen && mode === 'inventory'} onClick={() => handleTabClick('inventory')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
               <span>Inventar</span>
             </Reiter>
 
-            <Reiter gewaehlt={mode === 'begleiter'} onClick={() => handleTabClick('begleiter')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
+            <Reiter gewaehlt={!brettOffen && mode === 'begleiter'} onClick={() => handleTabClick('begleiter')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
               <span>Begleiter</span>
             </Reiter>
+
+            {mitSpielbrett && (
+              <Reiter gewaehlt={brettOffen} onClick={() => zeigeBrett(true)} className={REITER_KLASSE}>
+                <span>Spielbrett</span>
+              </Reiter>
+            )}
           </div>
 
           {/* MAIN CONTENT */}
-          {(mode === 'creation' || mode === 'xp') && <CreationView />}
-          {mode === 'play' && <PlayView />}
-          {mode === 'combat' && <CombatMagicTab />}
-          {mode === 'inventory' && <InventoryView />}
-          {mode === 'begleiter' && <BegleiterView />}
+          {brettOffen ? <SpielbrettView /> : <>
+            {(mode === 'creation' || mode === 'xp') && <CreationView />}
+            {mode === 'play' && <PlayView />}
+            {mode === 'combat' && <CombatMagicTab />}
+            {mode === 'inventory' && <InventoryView />}
+            {mode === 'begleiter' && <BegleiterView />}
+          </>}
         </div>
       </PlaySessionProvider>
     </CharacterContext.Provider>

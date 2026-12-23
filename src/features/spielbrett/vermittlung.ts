@@ -1,0 +1,192 @@
+/**
+ * Spielbrett: Verbindung zwischen den Browsern einer Runde.
+ *
+ * FOCUS hat keinen eigenen Server. Die Nachrichten laufen deshalb – wie bei Excalidraw – über einen Vermittlungsdienst,
+ * der sie nur weiterreicht: Aus dem Code der Runde entstehen im Browser der Name des Raums und der Schlüssel (PBKDF2);
+ * übertragen wird nur Verschlüsseltes (AES-GCM). Der Dienst sieht weder Code noch Namen noch Figuren.
+ * Voreingestellt sind zwei öffentliche MQTT-Dienste ohne Anmeldung und ohne Zusage zur Verfügbarkeit – gut genug für ein
+ * Experiment. Ein eigener Dienst lässt sich über VITE_SPIELBRETT_VERMITTLER eintragen (wss-Adressen, durch Komma getrennt).
+ *
+ * Von MQTT 3.1.1 ist nur das Nötige umgesetzt: verbinden (mit Abschiedsnachricht), abonnieren, senden (QoS 0), Lebenszeichen.
+ */
+
+export const VERMITTLER: string[] = (import.meta.env.VITE_SPIELBRETT_VERMITTLER as string | undefined)?.split(',').map((x) => x.trim()).filter(Boolean)
+  // Reihenfolge nach Messung am 23.12.2026: HiveMQ stellt in rund 10 ms zu und verliert nichts; EMQX braucht rund 185 ms und
+  // verwirft Nachrichten, wenn sie dichter als etwa alle 100 ms kommen – dort nur als Ersatz
+  ?? ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+
+// ---------------------------------------------------------------- Code
+/** ohne verwechselbare Zeichen (I, L, O, U, 0, 1) */
+const ZEICHEN = 'ABCDEFGHJKMNPQRSTVWXYZ23456789';
+const CODE_LAENGE = 8;
+
+const zufall = (n: number): Uint8Array => crypto.getRandomValues(new Uint8Array(n));
+
+export function neuerCode(): string {
+  let out = '';
+  // gleichmäßig: Werte oberhalb des letzten vollen Vielfachen verwerfen
+  while (out.length < CODE_LAENGE) for (const b of zufall(16)) if (b < 256 - (256 % ZEICHEN.length) && out.length < CODE_LAENGE) out += ZEICHEN[b % ZEICHEN.length];
+  return codeAnzeige(out);
+}
+export const neueKennung = (): string => [...zufall(8)].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+/** Eingabe vereinheitlichen: groß, ohne Trennzeichen, nur erlaubte Zeichen */
+const codeKern = (eingabe: string): string => [...eingabe.toUpperCase()].filter((z) => ZEICHEN.includes(z)).join('');
+export const codeAnzeige = (eingabe: string): string => { const k = codeKern(eingabe).slice(0, CODE_LAENGE); return k.length > 4 ? `${k.slice(0, 4)}-${k.slice(4)}` : k; };
+export const codeVollstaendig = (eingabe: string): boolean => codeKern(eingabe).length === CODE_LAENGE;
+
+// ---------------------------------------------------------------- Verschlüsselung
+export interface Raum { name: string; schluessel: CryptoKey }
+
+export const verschluesselungMoeglich = (): boolean => typeof crypto !== 'undefined' && !!crypto.subtle;
+
+export async function raumAus(code: string): Promise<Raum> {
+  const roh = new TextEncoder();
+  const basis = await crypto.subtle.importKey('raw', roh.encode(codeKern(code)), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: roh.encode('focus-spielbrett-1'), iterations: 250_000 }, basis, 384));
+  return {
+    name: [...bits.slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join(''),
+    schluessel: await crypto.subtle.importKey('raw', bits.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt']),
+  };
+}
+
+const zuBytes = (s: string) => new TextEncoder().encode(s);
+
+/** Der Kanal geht in die Prüfsumme ein: Eine Nachricht gilt nur dort, wo sie hingeschickt wurde. */
+export async function verschluesseln(raum: Raum, kanal: string, inhalt: unknown): Promise<Uint8Array> {
+  const iv = zufall(12);
+  const c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv as BufferSource, additionalData: zuBytes(kanal) as BufferSource }, raum.schluessel, zuBytes(JSON.stringify(inhalt)) as BufferSource);
+  return verkettet(iv, new Uint8Array(c));
+}
+/** null, wenn die Nachricht nicht aus dieser Runde stammt oder beschädigt ist */
+export async function entschluesseln(raum: Raum, kanal: string, bytes: Uint8Array): Promise<unknown> {
+  if (bytes.length < 29) return null;
+  try {
+    const klar = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) as BufferSource, additionalData: zuBytes(kanal) as BufferSource }, raum.schluessel, bytes.slice(12) as BufferSource);
+    return JSON.parse(new TextDecoder().decode(klar));
+  } catch { return null; }
+}
+
+// ---------------------------------------------------------------- MQTT-Pakete
+function verkettet(...teile: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(teile.reduce((n, t) => n + t.length, 0));
+  let i = 0;
+  for (const t of teile) { out.set(t, i); i += t.length; }
+  return out;
+}
+const mitLaenge = (b: Uint8Array): Uint8Array => verkettet(new Uint8Array([b.length >> 8, b.length & 255]), b);
+const text = (s: string): Uint8Array => mitLaenge(zuBytes(s));
+
+export function paket(kopf: number, ...teile: Uint8Array[]): Uint8Array {
+  const rumpf = verkettet(...teile);
+  const laenge: number[] = [];
+  let n = rumpf.length;
+  do { const b = n % 128; n = Math.floor(n / 128); laenge.push(n > 0 ? b | 128 : b); } while (n > 0);
+  return verkettet(new Uint8Array([kopf, ...laenge]), rumpf);
+}
+
+export interface Paket { kopf: number; rumpf: Uint8Array }
+/** Zerlegt den Datenstrom; ein WebSocket-Rahmen kann mehrere Pakete oder nur ein Stück davon enthalten */
+export function paketleser(): (stueck: Uint8Array) => Paket[] {
+  let rest: Uint8Array = new Uint8Array(0);
+  return (stueck) => {
+    rest = verkettet(rest, stueck);
+    const out: Paket[] = [];
+    for (;;) {
+      let laenge = 0, i = 1;
+      for (; ; i++) {
+        if (i >= rest.length) return out;
+        if (i > 4) throw new Error('Paketlänge ungültig');
+        laenge += (rest[i] & 127) * 128 ** (i - 1);
+        if (!(rest[i] & 128)) break;
+      }
+      const ende = i + 1 + laenge;
+      if (rest.length < ende) return out;
+      out.push({ kopf: rest[0], rumpf: rest.slice(i + 1, ende) });
+      rest = rest.slice(ende);
+    }
+  };
+}
+
+export const themaUndInhalt = (rumpf: Uint8Array): { thema: string; inhalt: Uint8Array } => {
+  const n = (rumpf[0] << 8) | rumpf[1];
+  return { thema: new TextDecoder().decode(rumpf.slice(2, 2 + n)), inhalt: rumpf.slice(2 + n) };
+};
+export const senden = (thema: string, inhalt: Uint8Array): Uint8Array => paket(0x30, text(thema), inhalt);
+
+// ---------------------------------------------------------------- Leitung
+/** `host`: an den Host · `alle`: an die ganze Runde */
+export type Kanal = 'host' | 'alle';
+export interface Leitung {
+  adresse: string;
+  sende(kanal: Kanal, inhalt: unknown): void;
+  /** `leise`: ohne Abschiedsnachricht */
+  schliesse(leise?: boolean): void;
+}
+export interface LeitungOptionen {
+  raum: Raum;
+  empfange: Kanal[];
+  /** sendet der Dienst, wenn die Verbindung abreißt */
+  abschied: { kanal: Kanal; inhalt: unknown };
+  nachricht: (kanal: Kanal, inhalt: unknown) => void;
+  getrennt: () => void;
+}
+
+const LEBENSZEICHEN_S = 150;
+
+/** Verbindet mit einem Vermittlungsdienst; erfüllt, sobald die Kanäle abonniert sind */
+export async function verbinden(adresse: string, o: LeitungOptionen, fristMs = 15_000): Promise<Leitung> {
+  const thema = (k: Kanal) => `focus-spielbrett/1/${o.raum.name}/${k}`;
+  const abschied = await verschluesseln(o.raum, o.abschied.kanal, o.abschied.inhalt);
+  return new Promise<Leitung>((fertig, fehler) => {
+    const ws = new WebSocket(adresse, 'mqtt');
+    ws.binaryType = 'arraybuffer';
+    const lies = paketleser();
+    let offen = false, zu = false;
+    let schlange: Promise<void> = Promise.resolve();
+    let eingang: Promise<void> = Promise.resolve();
+    let puls: ReturnType<typeof setInterval> | undefined;
+    const beenden = () => {
+      if (zu) return;
+      zu = true;
+      clearTimeout(frist); clearInterval(puls);
+      try { ws.close(); } catch { /* schon zu */ }
+      if (offen) o.getrennt(); else fehler(new Error(`Keine Verbindung zu ${adresse}`));
+    };
+    const frist = setTimeout(beenden, fristMs);
+    const roh = (b: Uint8Array) => { if (ws.readyState === 1) ws.send(b as BufferSource); };
+    ws.onerror = beenden;
+    ws.onclose = beenden;
+    ws.onopen = () => roh(paket(0x10, text('MQTT'), new Uint8Array([4, 0b00000110, LEBENSZEICHEN_S >> 8, LEBENSZEICHEN_S & 255]),
+      text(`focus${neueKennung()}`), text(thema(o.abschied.kanal)), mitLaenge(abschied)));
+    const leitung: Leitung = {
+      adresse,
+      // Verschlüsseln ist asynchron: über die Schlange bleibt die Reihenfolge erhalten
+      sende(kanal, inhalt) { schlange = schlange.then(async () => roh(senden(thema(kanal), await verschluesseln(o.raum, kanal, inhalt)))).catch(() => {}); },
+      schliesse(leise = true) {
+        void schlange.then(() => { if (leise) roh(paket(0xe0)); offen = false; if (!zu) { zu = true; clearTimeout(frist); clearInterval(puls); try { ws.close(); } catch { /* schon zu */ } } });
+      },
+    };
+    ws.onmessage = (e: MessageEvent) => {
+      let pakete: Paket[];
+      try { pakete = lies(new Uint8Array(e.data as ArrayBuffer)); } catch { beenden(); return; }
+      for (const p of pakete) {
+        const art = p.kopf >> 4;
+        if (art === 2) {
+          if (p.rumpf[1] !== 0) { beenden(); return; }
+          roh(paket(0x82, new Uint8Array([0, 1]), ...o.empfange.map((k) => verkettet(text(thema(k)), new Uint8Array([0])))));
+        } else if (art === 9 && !offen) {
+          if (p.rumpf.slice(2).includes(0x80)) { beenden(); return; }
+          offen = true;
+          clearTimeout(frist);
+          puls = setInterval(() => roh(paket(0xc0)), 25_000);
+          fertig(leitung);
+        } else if (art === 3) {
+          const { thema: t, inhalt } = themaUndInhalt(p.rumpf);
+          const kanal = o.empfange.find((k) => thema(k) === t);
+          if (kanal) eingang = eingang.then(async () => { const x = await entschluesseln(o.raum, kanal, inhalt); if (x !== null && !zu) o.nachricht(kanal, x); }).catch(() => {});
+        }
+      }
+    };
+  });
+}
