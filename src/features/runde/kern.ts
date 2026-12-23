@@ -1,0 +1,468 @@
+/**
+ * Gemeinsamer Kern einer Runde (ein Objekt je Browser-Tab, unabhängig von der Ansicht und vom Helden): eröffnen, mit Code
+ * beitreten, wiederfinden, wer am Tisch sitzt, und die eigenen, noch unbestätigten Aktionen. Was gespielt wird und wie der
+ * Inhalt übertragen wird, legen Spielbrett (spielbrett/runde.ts) und Kartograph (kartograph/runde.ts) fest.
+ *
+ * Der Host führt den Inhalt: Alle anderen schicken ihm Aktionen, er prüft die Rechte und verteilt das Ergebnis. Eigene
+ * Aktionen zeigt der Browser sofort und gleicht sie mit dem nächsten Stand des Hosts ab. Die Rechte schützen vor Versehen,
+ * nicht vor einem umgebauten Programm: Wer den Code hat, gehört zur Runde.
+ */
+import { VERMITTLER, codeAnzeige, neueKennung, neuerCode, raumAus, verbinden, verschluesselungMoeglich, type Bereich, type Kanal, type Leitung, type LeitungOptionen, type Raum } from './vermittlung';
+
+export const NAME_HOECHSTENS = 24;
+export const kurz = (x: string, laenge = NAME_HOECHSTENS): string => x.replace(/\s+/g, ' ').trim().slice(0, laenge);
+export const istId = (x: unknown): x is string => typeof x === 'string' && /^[a-z0-9]{6,32}$/.test(x);
+
+export interface Spieler { id: string; name: string; host: boolean }
+export interface Mitspieler extends Spieler { da: boolean }
+export type Rolle = 'host' | 'gast';
+export interface KernStand {
+  /** `getrennt`: Verbindung oder Host weg, es wird von selbst weiter versucht */
+  phase: 'aus' | 'verbindet' | 'laeuft' | 'getrennt';
+  rolle: Rolle | null;
+  code: string;
+  ich: Spieler | null;
+  spieler: Mitspieler[];
+  hinweis: string | null;
+}
+
+/** Zeiten in Millisekunden; ein Tab im Hintergrund meldet sich im ungünstigsten Fall nur einmal je Minute */
+export const ZEITEN = { suche: 20_000, antwort: 5_000, vorsprung: 8_000, nachschlag: 900, takt: 1_000, standAlle: 10_000, halloAlle: 15_000, stille: 100_000, nochmal: 3_000, aufgeben: 15_000, pause: [1_000, 2_000, 4_000, 8_000, 15_000] };
+export const warte = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
+
+// ---------------------------------------------------------------- Speicher (nur dieser Browser)
+/** was zum Fortsetzen nötig ist; `brett` und `karte` nur beim Host */
+export interface Merkzettel { code: string; id: string; name: string; brett?: unknown; karte?: unknown }
+export interface Ablage { name?: string; person?: string; host?: Merkzettel; gast?: Merkzettel }
+const istZettel = (x: unknown): x is Merkzettel => !!x && typeof (x as Merkzettel).code === 'string' && typeof (x as Merkzettel).id === 'string' && typeof (x as Merkzettel).name === 'string';
+
+/** Eine Kennung gehört höchstens einem Tab (auch nach „Tab duplizieren“). Ohne Web Locks gilt sie als frei. */
+async function belegen(schloss: string): Promise<(() => void) | null> {
+  if (typeof navigator === 'undefined' || !navigator.locks) return () => {};
+  for (let versuch = 0; versuch < 3; versuch++) {
+    const frei = await new Promise<(() => void) | null>((r) => {
+      navigator.locks.request(schloss, { ifAvailable: true }, (s) => (s ? new Promise<void>((los) => r(() => los())) : void r(null))).catch(() => r(() => {}));
+    });
+    if (frei) return frei;
+    // beim Neuladen gibt die alte Seite ihr Schloss erst einen Augenblick später frei
+    await warte(250);
+  }
+  return null;
+}
+
+export type Lose = Record<string, unknown>;
+
+export interface Spielart<Z, A> {
+  bereich: Bereich;
+  /** Schlüssel in localStorage; mit `_tab` in sessionStorage */
+  ablage: string;
+  leer: Z;
+  aktionLesen: (x: unknown) => A | null;
+  /** gibt denselben Inhalt zurück, wenn die Aktion unerlaubt oder unmöglich ist */
+  anwenden: (z: Z, a: A, wer: Spieler) => Z;
+  /** Gehört dieser Person noch etwas? Dann bleibt sie in der Liste, auch wenn sie weg ist. */
+  gehoertEtwas: (z: Z, spieler: string) => boolean;
+  texte: { unsicher: string; nichtGefunden: (code: string) => string; verloren: string };
+}
+
+export abstract class Kern<Z, A, S extends KernStand> {
+  protected stand: S;
+  private hoerer = new Set<() => void>();
+  private raum: Raum | null = null;
+  protected leitung: Leitung | null = null;
+  private freigeben: (() => void) | null = null;
+  private takt: ReturnType<typeof setInterval> | undefined;
+  /** zählt mit jedem Start und Ende hoch: Rückmeldungen früherer Verbindungen gelten nicht mehr */
+  protected lauf = 0;
+  private suchlauf = 0;
+  /** beim erneuten Verbinden zuerst derselbe Dienst: dort warten die anderen */
+  private letzteAdresse: string | undefined;
+  // Host
+  private gesehen = new Map<string, number>();
+  /** je Person die letzte bearbeitete Aktion */
+  protected bis: Record<string, number> = {};
+  protected zuletztGesendet = 0;
+  private standGeplant = false;
+  private nachschlag: ReturnType<typeof setTimeout> | undefined;
+  // Gast
+  protected vomHost: Z;
+  private offen: { nr: number; aktion: A; seit: number; gesendet: number; beigabe: Lose }[] = [];
+  private nr = 0;
+  protected hostId: string | null = null;
+  private hostGehoert = 0;
+
+  protected constructor(protected art: Spielart<Z, A>, private aus: S, private adressen: string[] = VERMITTLER) { this.stand = aus; this.vomHost = art.leer; }
+
+  // -------------------------------------------------------------- Was die Spielart festlegt
+  protected abstract inhalt(): Z;
+  /** Inhalt in den Stand der Ansicht übernehmen */
+  protected abstract zeige(z: Z): void;
+  /** Host: Inhalt hat sich geändert (merken, verteilen) */
+  protected abstract hostNeu(z: Z, aktion: A, wer: Spieler): void;
+  /** Host: Lebenszeichen an alle, Nachricht mit `t: 'stand'`; sagt immer, wer am Tisch sitzt */
+  protected abstract sendeStand(): void;
+  /** Gast: der Stand des Hosts ist da (Absender geprüft) */
+  protected abstract gastStand(n: Lose): void;
+  /** Inhalt, mit dem die Runde beginnt; null: nicht mehr vorhanden */
+  protected abstract anfang(rolle: Rolle, zettel: Merkzettel): Promise<Z | null> | Z | null;
+  /** was der Merkzettel des Hosts außer Code und Name enthält */
+  protected abstract zettelInhalt(): Partial<Merkzettel>;
+  /** übrige Nachrichten; Absender ist geprüft und nie man selbst */
+  protected hostMehr(_n: Lose, _von: Mitspieler): void { /* keine */ }
+  protected gastMehr(_n: Lose): void { /* keine */ }
+  protected anAlle(_n: Lose): void { /* keine */ }
+  protected bytes(_b: Uint8Array): void { /* keine */ }
+  protected beiJedemTakt(_jetzt: number): void { /* nichts */ }
+  protected beiVerbunden(): void { /* nichts */ }
+  protected beiEnde(): void { /* nichts */ }
+  /** Zusatzangaben zu einer Aktion, die der Host mit `passt` prüft (z. B. für welche Karte sie gilt) */
+  protected beigabe(): Lose { return {}; }
+  protected passt(_n: Lose): boolean { return true; }
+  protected gastKennung(code: string): string { const alt = this.ablageLesen().gast; return alt?.code === code ? alt.id : neueKennung(); }
+
+  abonniere = (h: () => void): (() => void) => { this.hoerer.add(h); return () => { this.hoerer.delete(h); }; };
+  lies = (): S => this.stand;
+  protected setze(teil: Partial<S> | Partial<KernStand>): void { this.stand = { ...this.stand, ...teil }; this.hoerer.forEach((h) => h()); }
+
+  // -------------------------------------------------------------- Speicher
+  ablageLesen = (): Ablage => {
+    try {
+      const x = JSON.parse(localStorage.getItem(this.art.ablage) ?? '{}') as Ablage;
+      return { name: typeof x.name === 'string' ? kurz(x.name) : undefined, person: istId(x.person) ? x.person : undefined, host: istZettel(x.host) ? x.host : undefined, gast: istZettel(x.gast) ? x.gast : undefined };
+    } catch { return {}; }
+  };
+  protected ablageSchreiben(teil: Ablage): void { try { localStorage.setItem(this.art.ablage, JSON.stringify({ ...this.ablageLesen(), ...teil })); } catch { /* voll oder gesperrt: dann ohne Fortsetzen */ } }
+  private tabLesen(): { rolle: Rolle; zettel: Merkzettel } | null {
+    try { const x = JSON.parse(sessionStorage.getItem(`${this.art.ablage}_tab`) ?? 'null'); return x && (x.rolle === 'host' || x.rolle === 'gast') && istZettel(x.zettel) ? x : null; } catch { return null; }
+  }
+  private tabSchreiben(x: { rolle: Rolle; zettel: Merkzettel } | null): void {
+    try { if (x) sessionStorage.setItem(`${this.art.ablage}_tab`, JSON.stringify(x)); else sessionStorage.removeItem(`${this.art.ablage}_tab`); } catch { /* egal */ }
+  }
+  /** Host: Inhalt zum Fortsetzen merken */
+  protected hostMerken(): void {
+    const h = this.ablageLesen().host;
+    if (h && h.id === this.stand.ich?.id) this.ablageSchreiben({ host: { ...h, ...this.zettelInhalt() } });
+  }
+
+  // -------------------------------------------------------------- Beginnen und Beenden
+  async hoste(name: string, mit: Partial<Merkzettel> = {}): Promise<void> {
+    await this.starte('host', { code: neuerCode(), id: neueKennung(), name: kurz(name) || 'Spielleitung', ...mit }, false);
+  }
+
+  async trittBei(code: string, name: string): Promise<void> {
+    const c = codeAnzeige(code);
+    await this.starte('gast', { code: c, id: this.gastKennung(c), name: kurz(name) || 'Gast' }, false);
+  }
+
+  /** Runde vom letzten Mal fortsetzen (Knopf auf der Startseite) */
+  async setzeFort(rolle: Rolle): Promise<void> {
+    const z = this.ablageLesen()[rolle];
+    if (z) await this.starte(rolle, z, false);
+  }
+
+  /** Nach dem Neuladen der Seite von selbst zurück in die Runde dieses Tabs */
+  async nimmWiederAuf(): Promise<void> {
+    const t = this.tabLesen();
+    if (!t || this.stand.phase !== 'aus') return;
+    const host = t.rolle === 'host' ? this.ablageLesen().host : undefined;
+    await this.starte(t.rolle, host?.id === t.zettel.id ? host : t.zettel, true);
+  }
+
+  private async starte(rolle: Rolle, zettel: Merkzettel, still: boolean): Promise<void> {
+    if (this.stand.phase !== 'aus') return;
+    if (!verschluesselungMoeglich()) { this.setze({ hinweis: this.art.texte.unsicher }); return; }
+    const lauf = ++this.lauf;
+    const { code } = zettel;
+    let { id } = zettel;
+    this.setze({ ...this.aus, phase: 'verbindet', rolle, code });
+    const schloss = (k: string) => `fokus-${this.art.bereich}-${k}`;
+    let frei = await belegen(schloss(id));
+    if (!frei) {
+      if (lauf !== this.lauf) return;
+      if (still || rolle === 'host') { this.raeumeAuf(still ? null : 'Diese Runde läuft schon in einem anderen Tab.', still); return; }
+      // zweiter Tab im selben Browser: eigene Person
+      id = neueKennung();
+      frei = await belegen(schloss(id));
+    }
+    const raum = await raumAus(code, this.art.bereich);
+    const beginn = await this.anfang(rolle, zettel);
+    if (lauf !== this.lauf) { frei?.(); return; }
+    this.freigeben = frei;
+    if (beginn === null) { this.ablageSchreiben({ [rolle]: undefined }); this.raeumeAuf('Der Inhalt dieser Runde ist in diesem Browser nicht mehr vorhanden.', true); return; }
+    this.raum = raum;
+    const ich: Spieler = { id, name: zettel.name, host: rolle === 'host' };
+    this.gesehen.clear(); this.bis = {}; this.offen = []; this.hostId = null; this.vomHost = this.art.leer;
+    // auch nach dem Neuladen größer als alles, was der Host von uns kennt
+    this.nr = Date.now();
+    this.letzteAdresse = undefined;
+    this.setze({ ich, spieler: rolle === 'host' ? [{ ...ich, da: true }] : [] });
+    this.zeige(beginn);
+    this.takt = setInterval(() => this.beiTakt(), ZEITEN.takt);
+    document.addEventListener('visibilitychange', this.beiSichtbar);
+
+    const klappt = rolle === 'host' ? await this.hostVerbinden() : await this.hostSuchen();
+    if (lauf !== this.lauf) return;
+    if (!klappt && !still) {
+      this.raeumeAuf(rolle === 'host'
+        ? 'Der Vermittlungsdienst ist gerade nicht erreichbar. Prüfe deine Internetverbindung und versuche es noch einmal.'
+        : this.art.texte.nichtGefunden(code), false);
+      return;
+    }
+    const merken: Merkzettel = { code, id, name: ich.name };
+    this.tabSchreiben({ rolle, zettel: merken });
+    this.ablageSchreiben({ name: ich.name, ...(rolle === 'gast' ? { person: this.ablageLesen().person ?? id } : {}), [rolle]: rolle === 'host' ? { ...merken, ...this.zettelInhalt() } : merken });
+    if (klappt) this.setze({ phase: 'laeuft' }); else void this.verbindeErneut();
+    if (klappt) this.beiVerbunden();
+  }
+
+  /** Runde verlassen; als Host für alle beenden */
+  verlasse(): void {
+    const { rolle, ich } = this.stand;
+    if (!rolle || !ich) { this.raeumeAuf(null, true); return; }
+    if (rolle === 'host') this.leitung?.sende('alle', { t: 'ende', von: ich.id });
+    else this.leitung?.sende('host', { t: 'tschuess', von: ich.id });
+    this.ablageSchreiben({ [rolle]: undefined });
+    this.raeumeAuf(null, true);
+  }
+
+  /** Nur die Verbindung lösen (Experiment ausgeschaltet); die Runde lässt sich fortsetzen */
+  trenne(): void { if (this.stand.phase !== 'aus' || this.stand.hinweis) this.raeumeAuf(null, true); }
+
+  hinweisWeg(): void { if (this.stand.hinweis) this.setze({ hinweis: null }); }
+
+  private raeumeAuf(hinweis: string | null, tabVergessen: boolean): void {
+    this.lauf++; this.suchlauf++;
+    clearInterval(this.takt); clearTimeout(this.nachschlag);
+    document.removeEventListener('visibilitychange', this.beiSichtbar);
+    this.leitung?.schliesse();
+    this.leitung = null; this.raum = null;
+    this.freigeben?.(); this.freigeben = null;
+    if (tabVergessen) this.tabSchreiben(null);
+    this.beiEnde();
+    this.setze({ ...this.aus, hinweis });
+  }
+
+  // -------------------------------------------------------------- Verbinden
+  private optionen(rolle: Rolle, nachricht: LeitungOptionen['nachricht'], getrennt: () => void): LeitungOptionen {
+    const von = this.stand.ich!.id;
+    return {
+      raum: this.raum!, nachricht, getrennt, bytes: (b) => this.bytes(b),
+      empfange: rolle === 'host' ? ['host', 'alle'] : ['alle'],
+      abschied: rolle === 'host' ? { kanal: 'alle', inhalt: { t: 'hostweg', von } } : { kanal: 'host', inhalt: { t: 'tschuess', von } },
+    };
+  }
+
+  /**
+   * Host: der bevorzugte Dienst; der nächste kommt erst dazu, wenn dieser absagt oder zu lange braucht. Beim erneuten
+   * Verbinden steht der bisherige vorn, weil die anderen dort warten.
+   */
+  private async hostVerbinden(zuerst?: string): Promise<boolean> {
+    const lauf = this.lauf;
+    const reihe = zuerst ? [zuerst, ...this.adressen.filter((a) => a !== zuerst)] : this.adressen;
+    let gewonnen = false;
+    const verbinde = async (adresse: string): Promise<Leitung> => {
+      if (gewonnen || lauf !== this.lauf) throw new Error('nicht gebraucht');
+      let meine: Leitung | null = null;
+      const l = await verbinden(adresse, this.optionen('host', (k, x) => { if (meine && meine === this.leitung) this.hostEmpfaengt(k, x); }, () => { if (meine && meine === this.leitung) this.abgerissen(); }));
+      meine = l;
+      if (gewonnen || lauf !== this.lauf) { l.schliesse(); throw new Error('nicht gebraucht'); }
+      gewonnen = true;
+      return l;
+    };
+    const versuche: Promise<Leitung>[] = [];
+    for (const [i, a] of reihe.entries()) {
+      const abwarten = i === 0 ? Promise.resolve() : Promise.race([versuche[i - 1].then(() => {}, () => {}), warte(ZEITEN.vorsprung * i)]);
+      versuche.push(abwarten.then(() => verbinde(a)));
+    }
+    const l = await Promise.any(versuche).catch(() => null);
+    if (!l) return false;
+    if (lauf !== this.lauf) { l.schliesse(); return false; }
+    this.leitung = l;
+    this.letzteAdresse = l.adresse;
+    this.sendeStand();
+    return true;
+  }
+
+  /** Gast: bei allen Diensten anklopfen; wo der Host antwortet, bleibt die Verbindung */
+  private hostSuchen(): Promise<boolean> {
+    const lauf = this.lauf, suche = ++this.suchlauf;
+    const alte = this.leitung;
+    this.leitung = null;
+    alte?.schliesse();
+    const leitungen: Leitung[] = [];
+    return new Promise<boolean>((fertig) => {
+      let entschieden = false, erledigt = 0;
+      let antwort: ReturnType<typeof setTimeout> | undefined;
+      const gilt = () => lauf === this.lauf && suche === this.suchlauf;
+      const ende = (treffer: Leitung | null) => {
+        if (entschieden) return;
+        entschieden = true;
+        clearTimeout(frist); clearTimeout(antwort);
+        for (const l of leitungen) if (l !== treffer) l.schliesse();
+        fertig(!!treffer);
+      };
+      const frist = setTimeout(() => ende(null), ZEITEN.suche);
+      // alle Dienste gefragt (oder unerreichbar): ein Host, der da ist, antwortet in wenigen Augenblicken
+      const einerMehr = () => {
+        if (++erledigt < this.adressen.length || entschieden) return;
+        if (!leitungen.length) { ende(null); return; }
+        antwort = setTimeout(() => ende(null), ZEITEN.antwort);
+        setTimeout(() => { if (!entschieden) for (const l of leitungen) l.sende('host', this.hallo()); }, ZEITEN.antwort / 3);
+      };
+      for (const a of this.adressen) {
+        let meine: Leitung | null = null;
+        verbinden(a, this.optionen('gast', (_k, x) => {
+          if (!gilt() || !meine) return;
+          if (!this.leitung && !entschieden && (x as Lose)?.t === 'stand') { this.leitung = meine; this.gastEmpfaengt(x); ende(meine); } else if (meine === this.leitung) this.gastEmpfaengt(x);
+        }, () => { if (gilt() && meine && meine === this.leitung) this.abgerissen(); })).then((l) => {
+          if (entschieden || !gilt()) { l.schliesse(); return; }
+          meine = l;
+          leitungen.push(l);
+          l.sende('host', this.hallo());
+          einerMehr();
+        }, einerMehr);
+      }
+    });
+  }
+
+  private abgerissen(): void {
+    this.leitung = null;
+    if (this.stand.phase === 'laeuft') void this.verbindeErneut();
+  }
+
+  private async verbindeErneut(): Promise<void> {
+    const lauf = this.lauf;
+    this.setze({ phase: 'getrennt' });
+    this.beiGetrennt();
+    for (let i = 0; lauf === this.lauf; i++) {
+      const klappt = this.stand.rolle === 'host' ? await this.hostVerbinden(i === 0 ? this.letzteAdresse : undefined) : await this.hostSuchen();
+      if (lauf !== this.lauf) return;
+      if (klappt) { this.setze({ phase: 'laeuft' }); this.beiVerbunden(); return; }
+      await warte(ZEITEN.pause[Math.min(i, ZEITEN.pause.length - 1)]);
+    }
+  }
+  protected beiGetrennt(): void { /* nichts */ }
+
+  // -------------------------------------------------------------- Takt
+  private beiTakt(): void {
+    const jetzt = Date.now();
+    this.beiJedemTakt(jetzt);
+    if (this.stand.phase !== 'laeuft') return;
+    if (this.stand.rolle === 'host') {
+      const spieler = this.stand.spieler.map((s) => (s.da && !s.host && jetzt - (this.gesehen.get(s.id) ?? 0) > ZEITEN.stille ? { ...s, da: false } : s));
+      if (spieler.some((s, i) => s !== this.stand.spieler[i])) { this.setze({ spieler: this.ohneFremde(spieler) }); this.planeStand(); } else if (jetzt - this.zuletztGesendet >= ZEITEN.standAlle) this.sendeStand();
+      return;
+    }
+    if (jetzt - this.hostGehoert > ZEITEN.stille) { void this.verbindeErneut(); return; }
+    if (jetzt - this.zuletztGesendet >= ZEITEN.halloAlle) this.sendeAnHost(this.hallo());
+    // unbestätigte Aktionen noch einmal schicken, irgendwann aufgeben
+    const verloren = this.offen.filter((o) => jetzt - o.seit > ZEITEN.aufgeben);
+    if (verloren.length) { this.offen = this.offen.filter((o) => !verloren.includes(o)); this.zeige(this.vorschau()); this.setze({ hinweis: this.art.texte.verloren }); }
+    for (const o of this.offen) if (jetzt - o.gesendet > ZEITEN.nochmal) { o.gesendet = jetzt; this.sendeAnHost({ ...o.beigabe, t: 'aktion', von: this.stand.ich!.id, nr: o.nr, aktion: o.aktion }); }
+  }
+
+  /** Handy wieder entsperrt oder Tab wieder vorn: gleich nachfragen statt auf den nächsten Takt zu warten */
+  private beiSichtbar = (): void => {
+    if (document.visibilityState !== 'visible' || this.stand.phase !== 'laeuft') return;
+    if (this.stand.rolle === 'host') this.sendeStand(); else this.sendeAnHost(this.hallo());
+  };
+
+  // -------------------------------------------------------------- Host
+  private hostEmpfaengt(kanal: Kanal, x: unknown): void {
+    const n = x as Lose;
+    const ich = this.stand.ich;
+    if (!ich || !istId(n?.von) || n.von === ich.id) return;
+    const von = n.von;
+    if (kanal === 'alle') { this.anAlle(n); return; }
+    this.gesehen.set(von, Date.now());
+    const kennt = this.stand.spieler.find((s) => s.id === von);
+    if (n.t === 'hallo') {
+      const name = (typeof n.name === 'string' && kurz(n.name)) || 'Gast';
+      if (!kennt || !kennt.da || kennt.name !== name) this.setze({ spieler: [...this.stand.spieler.filter((s) => s.id !== von), { id: von, name, host: false, da: true }] });
+      this.planeStand();
+    } else if (n.t === 'tschuess') {
+      if (kennt) { this.setze({ spieler: this.ohneFremde(this.stand.spieler.map((s) => (s.id === von ? { ...s, da: false } : s))) }); this.planeStand(); }
+    } else if (n.t === 'aktion' && kennt && typeof n.nr === 'number') {
+      const aktion = this.art.aktionLesen(n.aktion);
+      if (n.nr > (this.bis[von] ?? 0)) { this.bis[von] = n.nr; if (aktion && this.passt(n)) this.hostAnwenden(aktion, kennt); }
+      this.planeStand();
+    } else if (kennt) this.hostMehr(n, kennt);
+  }
+  /** Wer weg ist, bleibt nur in der Liste, solange ihm etwas gehört */
+  private ohneFremde = (liste: Mitspieler[]): Mitspieler[] => liste.filter((s) => s.da || this.art.gehoertEtwas(this.inhalt(), s.id));
+
+  private hostAnwenden(aktion: A, wer: Spieler): boolean {
+    const alt = this.inhalt();
+    const neu = this.art.anwenden(alt, aktion, wer);
+    if (neu === alt) return false;
+    this.zeige(neu);
+    this.hostNeu(neu, aktion, wer);
+    return true;
+  }
+  protected planeStand(): void {
+    if (this.standGeplant) return;
+    this.standGeplant = true;
+    setTimeout(() => { this.standGeplant = false; this.sendeStand(); }, 25);
+    // die Dienste sichern die Zustellung nicht zu: jede Änderung geht kurz darauf noch einmal hinaus
+    clearTimeout(this.nachschlag);
+    this.nachschlag = setTimeout(() => this.beiNachschlag(), ZEITEN.nachschlag);
+  }
+  protected beiNachschlag(): void { this.sendeStand(); }
+
+  // -------------------------------------------------------------- Gast
+  private hallo = () => ({ t: 'hallo', von: this.stand.ich!.id, name: this.stand.ich!.name });
+  protected sendeAnHost(x: unknown): void { this.zuletztGesendet = Date.now(); this.leitung?.sende('host', x); }
+  /** Inhalt des Hosts mit den eigenen, noch unbestätigten Aktionen */
+  protected vorschau = (): Z => this.offen.reduce((z, o) => this.art.anwenden(z, o.aktion, this.stand.ich!), this.vomHost);
+  /** unbestätigte Aktionen fallen lassen: Der Inhalt, für den sie gedacht waren, ist weg */
+  protected offeneVerwerfen(): void { this.offen = []; }
+  /** Was der Host bis zu dieser Nummer bearbeitet hat, steckt in seinem Stand */
+  protected bestaetigt(n: Lose): void {
+    const nr = Number((n.bis as Lose | undefined)?.[this.stand.ich!.id] ?? 0);
+    this.offen = this.offen.filter((o) => o.nr > nr);
+  }
+
+  private gastEmpfaengt(x: unknown): void {
+    const n = x as Lose;
+    const ich = this.stand.ich;
+    if (!ich || !istId(n?.von) || n.von === ich.id) return;
+    if (n.t === 'stand') {
+      if (!Array.isArray(n.spieler) || (this.hostId && this.hostId !== n.von)) return;
+      const spieler = (n.spieler as Lose[]).slice(0, 60).flatMap((s): Mitspieler[] => (typeof s?.id === 'string' && typeof s.name === 'string' ? [{ id: s.id, name: kurz(s.name), host: s.id === n.von, da: s.da === true }] : []));
+      this.hostId = n.von;
+      this.hostGehoert = Date.now();
+      this.setze({ spieler });
+      // der Host kennt uns nicht (mehr): zuerst neu vorstellen
+      if (!spieler.some((s) => s.id === ich.id && s.da)) this.sendeAnHost(this.hallo());
+      this.gastStand(n);
+      return;
+    }
+    if (n.von !== this.hostId) { this.anAlle(n); return; }
+    if (n.t === 'ende') { this.ablageSchreiben({ gast: undefined }); this.raeumeAuf('Der Host hat die Runde beendet.', true); return; }
+    if (n.t === 'hostweg' && this.stand.phase === 'laeuft') {
+      this.setze({ spieler: this.stand.spieler.map((s) => (s.host ? { ...s, da: false } : s)) });
+      void this.verbindeErneut();
+      return;
+    }
+    this.anAlle(n);
+    this.gastMehr(n);
+  }
+
+  // -------------------------------------------------------------- Aktionen
+  /** Darf ich gerade etwas ändern? Der Host immer, alle anderen nur, solange der Host da ist. */
+  bereit = (): boolean => !!this.stand.ich && (this.stand.rolle === 'host' || this.stand.phase === 'laeuft');
+
+  fuehreAus(aktion: A): boolean {
+    const { ich, rolle } = this.stand;
+    if (!ich || !this.bereit()) return false;
+    if (rolle === 'host') { if (!this.hostAnwenden(aktion, ich)) return false; this.planeStand(); return true; }
+    const alt = this.inhalt();
+    const neu = this.art.anwenden(alt, aktion, ich);
+    if (neu === alt) return false;
+    const o = { nr: ++this.nr, aktion, seit: Date.now(), gesendet: Date.now(), beigabe: this.beigabe() };
+    this.offen.push(o);
+    this.zeige(neu);
+    this.sendeAnHost({ ...o.beigabe, t: 'aktion', von: ich.id, nr: o.nr, aktion });
+    return true;
+  }
+}

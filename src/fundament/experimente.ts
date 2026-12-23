@@ -6,7 +6,7 @@
  */
 import { useSyncExternalStore } from 'react';
 
-export type ExperimentId = 'spielbrett';
+export type ExperimentId = 'spielbrett' | 'kartograph';
 
 export interface Experiment { id: ExperimentId; name: string; beschreibung: string; /** Tag, an dem das Experiment begonnen hat */ seit: string }
 
@@ -15,6 +15,12 @@ export const EXPERIMENTE: Experiment[] = [
     id: 'spielbrett',
     name: 'Spielbrett',
     beschreibung: 'Rad der Zeit und Spielfeld für die ganze Runde: Einer hostet, die anderen treten mit einem Code bei. Eigener Reiter ganz rechts, für den Rechner gemacht und getrennt von deinen Helden.',
+    seit: '2026-12-23',
+  },
+  {
+    id: 'kartograph',
+    name: 'Splittermond Kartograph',
+    beschreibung: 'Eigene Karte hochladen, Maßstab einstellen, Strecken messen, Orte und Wege eintragen und mit einem Code gemeinsam nutzen. Weltkugel oben zwischen „Charaktere“ und Einstellungen.',
     seit: '2026-12-23',
   },
 ];

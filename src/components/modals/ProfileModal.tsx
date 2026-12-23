@@ -207,7 +207,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
         {/* Navigation Tabs */}
         <div role="tablist" className="flex border-b border-rahmen bg-seite">
           <Reiter gewaehlt={tab === 'profiles'} className="flex-1 py-3 text-sm uppercase tracking-wider" onClick={() => setTab('profiles')}>
-            Meine Charaktere ({profiles.length})
+            Charaktere ({profiles.length})
           </Reiter>
           <Reiter gewaehlt={tab === 'presets'} className="flex-1 py-3 text-sm uppercase tracking-wider" onClick={() => setTab('presets')}>
             <Sparkles size={16} /> Archetypen

@@ -20,6 +20,7 @@ export const dienste = new Map<string, Hilfsdienst>();
 export class FalscherSocket {
   readyState = 0;
   binaryType = '';
+  bufferedAmount = 0;
   onopen: (() => void) | null = null; onclose: (() => void) | null = null; onerror: (() => void) | null = null;
   onmessage: ((e: { data: ArrayBuffer }) => void) | null = null;
   themen = new Set<string>();
@@ -47,7 +48,7 @@ export class FalscherSocket {
         const antwort = [p.rumpf[0], p.rumpf[1]];
         for (let i = 2; i < p.rumpf.length;) { let t: Uint8Array; [t, i] = textAb(p.rumpf, i); i++; this.themen.add(lesbar(t)); antwort.push(0); }
         this.gib(paket(0x90, new Uint8Array(antwort)));
-      } else if (art === 3) { const { thema, inhalt } = themaUndInhalt(p.rumpf); this.dienst?.verteile(thema, inhalt); } else if (art === 14) this.abschied = null;
+      } else if (art === 10) { for (let i = 2; i < p.rumpf.length;) { let t: Uint8Array; [t, i] = textAb(p.rumpf, i); this.themen.delete(lesbar(t)); } } else if (art === 3) { const { thema, inhalt } = themaUndInhalt(p.rumpf); this.dienst?.verteile(thema, inhalt); } else if (art === 14) this.abschied = null;
     }
   }
   close() { if (this.readyState < 2) this.abriss(); }

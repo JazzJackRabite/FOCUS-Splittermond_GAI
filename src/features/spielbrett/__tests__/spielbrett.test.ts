@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FELDER, KARTE_RAND, LEERES_BRETT, aktionLesen, anwenden, brettLesen, figurenAuf, namenFuer, type Brett, type Spieler } from '../brett';
 import { ABLAGEN, abstand, allesZeigen, amBand, aufteilen, ersteSicht, istIn, kartenStein, meterText, mitte, ortBei, plaetze, platz, stelleBei, vergroessern, zuBild, zuMeter } from '../geometrie';
 import { FARBEN, SYMBOLE } from '../symbole';
-import { codeAnzeige, codeVollstaendig, entschluesseln, neuerCode, paket, paketleser, raumAus, verschluesseln } from '../vermittlung';
+import { codeAnzeige, codeVollstaendig, entschluesseln, neuerCode, paket, paketleser, raumAus, verschluesseln } from '../../runde/vermittlung';
 import { Runde, ZEITEN } from '../runde';
-import { FalscherSocket, Hilfsdienst, dienste } from './hilfsdienst';
+import { FalscherSocket, Hilfsdienst, dienste } from '../../runde/__tests__/hilfsdienst';
 
 const HOST: Spieler = { id: 'aaaaaaaa', name: 'Johann', host: true };
 const MIRA: Spieler = { id: 'bbbbbbbb', name: 'Mira', host: false };

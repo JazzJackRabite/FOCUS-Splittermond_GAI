@@ -216,7 +216,7 @@ Fehlt einer, wird er dort ergänzt – nicht in der Ansicht nachgebaut.
 | `Karte` | Fläche für einen zusammengehörigen Bereich | – |
 | `Abschnittstitel` | Titel eines Bereichs | `h2`, `h3` |
 | `Marke` | kleine Kennzeichnung: Zustand, Bonus, Kosten | Ton: `neutral`, `gold`, `unverletzt`, `erschoepft`, `schaden`, `kanalisiert`, `magie`, `temporaer`; `klein` |
-| `Eingabe`, `Auswahl` | beschriftete Felder | Beschriftung sichtbar oder verborgen |
+| `Eingabe`, `Auswahl`, `Textfeld` | beschriftete Felder (`Textfeld`: mehrzeilig) | Beschriftung sichtbar oder verborgen |
 | `Rollbereich` | Bereich mit eigenem Scrollbalken | – |
 | `Dialog` | Fenster über der Ansicht: Titelzeile mit goldener Linie, Inhalt, Fußzeile mit Aktionen | `schmal`, `mittel`, `breit` |
 | `Dialogkopf` | Titelzeile eines Dialogs mit eigenem Aufbau (Symbol, Titel, Untertitel, Aktionen, Schließen-Knopf); dazu `Dialoghintergrund`, `Dialogfenster` (hält den Tastaturfokus im Dialog und gibt ihn danach zurück), `useEscape` (schließt nur den obersten Dialog) | Ton des Symbols wie bei `Marke` |

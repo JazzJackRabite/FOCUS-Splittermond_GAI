@@ -8,15 +8,17 @@
  * Jede Figur steht doppelt auf dem Brett: mit einem Marker auf dem Rad (`ort`) und einem auf dem Spielfeld in der Mitte
  * (`x`, `y` in Metern, frei beweglich). Beide sind unabhängig: Ticks verschieben niemanden im Raum und umgekehrt.
  */
+import { NAME_HOECHSTENS, istId, kurz, type Spieler } from '../runde/kern';
 import { SYMBOLE, istFarbe, istSymbol, symbolName, type FarbId, type SymbolId } from './symbole';
 
 /** Felder des Rads: 0 bis 49 wie auf der großen Tickleiste von Splittermond (Entscheidung 23.12.2026) */
 export const FELDER = 50;
 /** Das Spielfeld reicht von der Mitte in jede Richtung so viele Meter weit */
 export const KARTE_RAND = 200;
+export { NAME_HOECHSTENS };
+export type { Spieler };
 /** Obergrenze, damit das Brett übersichtlich und die Nachrichten klein bleiben */
 export const FIGUREN_HOECHSTENS = 60;
-export const NAME_HOECHSTENS = 24;
 const VERLAUF_HOECHSTENS = 30;
 
 /** Feldnummer, eines der beiden Felder in der Mitte oder der Vorrat neben dem Rad */
@@ -55,8 +57,6 @@ export type Aktion =
   | { art: 'weg'; id: string }
   /** alle Figuren zurück in den Vorrat (neuer Kampf) – nur Host */
   | { art: 'neuerKampf' };
-
-export interface Spieler { id: string; name: string; host: boolean }
 
 /** Der Host darf alles, alle anderen nur aufstellen und die eigenen Figuren führen */
 export function darf(brett: Brett, aktion: Aktion, wer: Spieler): boolean {
@@ -170,8 +170,6 @@ export function namenFuer(brett: Brett, wunsch: string, symbol: SymbolId, anzahl
 }
 
 // ---------------------------------------------------------------- Daten von außen prüfen
-export const kurz = (x: string): string => x.replace(/\s+/g, ' ').trim().slice(0, NAME_HOECHSTENS);
-const istId = (x: unknown): x is string => typeof x === 'string' && /^[a-z0-9]{6,32}$/.test(x);
 const istZahl = (x: unknown): x is number => typeof x === 'number' && Number.isSafeInteger(x);
 export const istOrt = (x: unknown): x is Ort => (istZahl(x) && x >= 0 && x < FELDER) || x === 'abwarten' || x === 'bereithalten' || x === 'vorrat';
 

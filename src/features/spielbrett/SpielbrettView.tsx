@@ -13,7 +13,8 @@ import { FigurDialog, type Figurwahl } from './FigurDialog';
 import { Brettflaeche } from './Brettflaeche';
 import { ablageLesen, runde, useRunde, type RundeStand } from './runde';
 import { FARBEN, Figurbild, type FarbId } from './symbole';
-import { codeAnzeige, codeVollstaendig, neueKennung } from './vermittlung';
+import { codeAnzeige, codeVollstaendig, neueKennung } from '../runde/vermittlung';
+import { GROSS_KLASSE, useGrossansicht, useVolleBreite } from '../runde/grossansicht';
 
 const ExperimentMarke = () => <Marke klein>Experimentell</Marke>;
 
@@ -126,20 +127,8 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const darf = (f: Figur) => bereit && (istHost || f.besitzer === ich.id);
   const nameVon = (id: string) => (id === ich.id ? 'du' : spieler.find((s) => s.id === id)?.name ?? 'niemand in der Runde');
 
-  // Großansicht: das Brett über dem ganzen Fenster, ohne Kopfzeile und Reiter
-  const [gross, setGross] = useState(() => { try { return sessionStorage.getItem('fokus_spielbrett_gross') === '1'; } catch { return false; } });
-  const groesseWechseln = () => { setGross(!gross); try { sessionStorage.setItem('fokus_spielbrett_gross', gross ? '0' : '1'); } catch { /* gilt dann bis zum Neuladen */ } };
-  useEffect(() => {
-    document.body.style.overflow = gross ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
-  }, [gross]);
-  // FOCUS ist sonst auf Lesebreite begrenzt; das Brett nutzt auf großen Bildschirmen die ganze
-  useEffect(() => {
-    const seite = document.getElementById('root');
-    if (!seite) return;
-    seite.style.maxWidth = '98%';
-    return () => { seite.style.maxWidth = ''; };
-  }, []);
+  const [gross, groesseWechseln] = useGrossansicht('fokus_spielbrett_gross');
+  useVolleBreite();
 
   useEffect(() => { if (stand.hinweis) { toast.error(stand.hinweis); runde.hinweisWeg(); } }, [stand.hinweis]);
 
@@ -166,7 +155,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const reihen = ([...(Array.from({ length: FELDER }, (_, n) => n) as Ort[]), 'abwarten', 'bereithalten', 'vorrat'] as Ort[]).flatMap((o) => figurenAuf(brett, o));
 
   return (
-    <div className={gross ? 'fixed inset-0 z-40 bg-seite p-2.5 overflow-y-auto' : 'p-2 lg:p-3 w-full'}>
+    <div className={gross ? GROSS_KLASSE : 'p-2 lg:p-3 w-full'}>
       <div className={`flex flex-col lg:flex-row gap-3 ${gross ? 'lg:h-full' : 'lg:h-[calc(100vh-186px)] lg:min-h-[460px]'}`}>
         <div className="lg:flex-1 min-w-0 h-[78vh] lg:h-auto">
           <Brettflaeche

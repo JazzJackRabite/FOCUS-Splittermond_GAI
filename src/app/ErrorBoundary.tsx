@@ -43,7 +43,7 @@ export class ErrorBoundary extends React.Component<React.PropsWithChildren, Erro
               <Knopf onClick={() => { setActiveProfileId(`char_${generateId()}`); window.location.reload(); }}>Mit neuem Charakter starten</Knopf>
             </div>
             <p className="text-leise text-xs mt-4">
-              Hilft „Neu laden“ nicht, sichere zuerst die Rohdaten. „Mit neuem Charakter starten“ löscht nichts: Deine Helden bleiben unter „Meine Charaktere“.
+              Hilft „Neu laden“ nicht, sichere zuerst die Rohdaten. „Mit neuem Charakter starten“ löscht nichts: Deine Helden bleiben unter „Charaktere“.
             </p>
           </div>
         </div>

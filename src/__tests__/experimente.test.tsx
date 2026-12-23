@@ -1,4 +1,4 @@
-/** Experimentelle Inhalte: Schalter in den Einstellungen, Reiter „Spielbrett“, Trennung vom Helden */
+/** Experimentelle Inhalte: Schalter in den Einstellungen, Reiter „Spielbrett“, Weltkugel „Kartograph“, Trennung vom Helden */
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -28,7 +28,7 @@ describe('Experimentelle Inhalte', () => {
     expect(haupt.checked).toBe(false);
     expect(screen.queryByRole('list', { name: 'Experimente' })).toBeNull();
     fireEvent.click(haupt);
-    const brett = within(screen.getByRole('list', { name: 'Experimente' })).getByRole('checkbox') as HTMLInputElement;
+    const brett = within(screen.getByRole('list', { name: 'Experimente' })).getByRole('checkbox', { name: /^Spielbrett/ }) as HTMLInputElement;
     expect(brett.checked).toBe(false);
     expect(reiter()).not.toContain('Spielbrett');
     fireEvent.click(brett);
@@ -57,4 +57,33 @@ describe('Experimentelle Inhalte', () => {
     expect(screen.getByRole('tab', { name: 'Charakter' }).getAttribute('aria-selected')).toBe('true');
     expect(socket).not.toHaveBeenCalled();
   }, 30_000);
+
+  it('Kartograph: Weltkugel zwischen „Charaktere“ und Einstellungen, nur mit eigenem Haken; der Held bleibt unberührt', async () => {
+    const socket = vi.fn();
+    vi.stubGlobal('WebSocket', socket);
+    localStorage.setItem('fokus_experimente', JSON.stringify({ an: true, aktiv: ['spielbrett'] }));
+    await app();
+    expect(screen.queryByRole('button', { name: 'Splittermond Kartograph' })).toBeNull();
+    einstellungen();
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Splittermond Kartograph/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Schließen' }));
+    const kopf = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent);
+    const i = kopf.indexOf('Splittermond Kartograph');
+    expect([kopf[i - 1], kopf[i + 1]]).toEqual(['Charaktere', 'Menü & Einstellungen']);
+    const held = () => JSON.stringify(Object.entries({ ...localStorage }).filter(([k]) => !k.startsWith('fokus_experimente')));
+    const vorher = held();
+    const kugel = screen.getByRole('button', { name: 'Splittermond Kartograph' });
+    fireEvent.click(kugel);
+    expect(await screen.findByRole('button', { name: 'Karte hochladen' }, { timeout: 20_000 })).toBeTruthy();
+    expect(screen.getByLabelText('Code der Karte')).toBeTruthy();
+    expect(kugel.getAttribute('aria-pressed')).toBe('true');
+    expect(within(screen.getByRole('tablist', { name: 'Bereiche' })).queryByRole('tab', { selected: true })).toBeNull();
+    expect((screen.getByRole('button', { name: 'Rückgängig' }) as HTMLButtonElement).disabled).toBe(true);
+    // nochmals drücken oder ein Reiter führt zurück zum Helden
+    fireEvent.click(kugel);
+    expect(screen.queryByRole('button', { name: 'Karte hochladen' })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Charakter' }).getAttribute('aria-selected')).toBe('true');
+    expect(held()).toBe(vorher);
+    expect(socket).not.toHaveBeenCalled();
+  }, 40_000);
 });

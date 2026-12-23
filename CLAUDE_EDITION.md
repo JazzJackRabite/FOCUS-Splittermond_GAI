@@ -2518,3 +2518,41 @@ Das Spielbrett ist für den Rechner gebaut; am Handy bleibt es bedienbar, wird a
 
 Geprüft mit zwei Browsern zugleich (1392 bis 1920 Pixel, dazu 900 und 390): Umordnen, Rechte, Entfernung bei beiden, Zoom, Neuladen, alte Runde.
 Tests: `spielbrett.test.ts` erweitert.
+
+## Stand 119 (23.12.2026): Splittermond Kartograph
+
+Anlass: zweites Experiment – eine Karte als Bild hochladen und wie in einem WebGIS nutzen, allein oder mit der Runde.
+
+**Einbau:** eigener Haken unter „Experimentelle Inhalte“, dann Weltkugel zwischen „Charaktere“ (vorher „Meine Charaktere“) und Einstellungen.
+Vom Helden getrennt. Volle Breite und Großansicht wie beim Spielbrett (`features/runde/grossansicht.ts`).
+
+**Karte** (`src/features/kartograph/`)
+- **OpenLayers 10.11** (neue Abhängigkeit, vom Projektinhaber freigegeben; BSD-2-Clause). Rund 125 kB komprimiert, geladen erst beim Öffnen.
+- **Bezugssystem:** Alles steht in Bildpunkten, Nullpunkt unten links; der Maßstab macht daraus Ost- und Nordwerte in km oder Meilen
+  (1 Meile = 1,609344 km). Ein berichtigter Maßstab verschiebt deshalb nichts. Ebene Karte, ohne Erdkrümmung.
+- **Maßstab:** waagerechte Linie ziehen, Entfernung eingeben; der Dialog nennt zur Kontrolle die Größe der ganzen Karte und warnt bei kurzen
+  Linien vor der Ungenauigkeit.
+- **Orte:** 31 eigene Zeichen als Nadel in den fünf Farben des Spielbretts, Name, Beschreibung, Popup, Verschieben (erst wählen, dann ziehen)
+  oder Koordinaten eintippen. **Linien:** beliebig viele Knicke und mehrere Teile (Abzweige), sechs Signaturen, Pfeilspitzen, drei Stärken.
+  Liste mit Suche; Strecken messen, Koordinatengitter, Maßstabsleiste.
+- **Reisezeit** zu Messung und Linie aus dem Paket (`regelwerk/reisen.ts`, GRW S. 151: Tagesleistung und Zone); die Karte legt nichts fest.
+- **Speichern:** von selbst im Browser (IndexedDB `fokus-kartograph`), mehrere Karten; `.json` mit Bild, Maßstab, Orten und Linien. Laden legt immer
+  eine neue Karte an. Bilder über 8192 Bildpunkte oder 8 MB werden verkleinert; SVG wird abgelehnt.
+
+**Runde:** Der gemeinsame Teil des Spielbretts steht jetzt in `features/runde/` (`kern.ts`, `vermittlung.ts`); Spielbrett und Kartograph haben eigene
+Codes. Alle tragen ein, ändern und löschen können sie nur Eigenes, der Host alles; Maßstab, Name und Bild ändert nur der Host. Wechselt er die
+Karte, wechseln alle mit. „Zeigen“ lässt eine Stelle bei allen aufleuchten.
+- Änderungen gehen einzeln hinaus, gezählt über eine Fassung; wer etwas verpasst hat, holt den ganzen Inhalt nach.
+- Das Bild geht in Blöcken zu 96 KB über einen eigenen Kanal, fehlende werden nachgefordert, der Fingerabdruck wird geprüft. Wer es schon hat,
+  lädt es nicht noch einmal. Gemessen vom Rechner des Nutzers mit Zufallsdaten: 6 MB in 4,2 s (HiveMQ, alle 60 ms) und 8,4 s (EMQX, alle
+  120 ms), ohne Verlust; gesendet wird bei beiden alle 120 ms.
+
+**Entscheidungen des Nutzers:** keine geheimen Marker, eigener Code, Nullpunkt unten links, Flächen später. Karten aus Büchern gehen beim Teilen
+verschlüsselt über den Vermittlungsdienst, gespeichert werden sie nur in den Browsern der Runde.
+
+**Grenzen:** nur waagerechter Maßstab, gleich für beide Richtungen; zwei Tabs mit derselben Karte: Es gilt, was zuletzt gespeichert wurde.
+Geprüft mit drei Browsern zugleich (1440, 1280, 390 Pixel, dazu 320 und 1920) über einen eigenen Testvermittler: Beitreten, Rechte, Neuladen
+von Host und Gast, Kartenwechsel, Bild mit 12.000 × 8.000 Bildpunkten. Noch nicht: eine Runde über die öffentlichen Dienste und
+mehrere Haushalte, Safari auf dem iPhone.
+
+Tests: `features/kartograph/__tests__/kartograph.test.ts`, `experimente.test.tsx`. Neuer Baustein: `Textfeld`.

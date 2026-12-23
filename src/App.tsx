@@ -7,7 +7,7 @@ import { anpassungsWirkungen } from './regelwerk/systemanpassungen';
 import { Knopf, Reiter } from './fundament';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Toaster, ToastBar, toast } from 'react-hot-toast';
-import { Users, Settings, RotateCcw } from 'lucide-react';
+import { Globe, Users, Settings, RotateCcw } from 'lucide-react';
 
 import { useCharacterState } from './hooks/useCharacterState';
 import { useCalculations } from './hooks/useCalculations';
@@ -28,8 +28,12 @@ import { ReliktAbgleich } from './components/relikte/ReliktKarte';
 import { SpielbrettView } from './features/spielbrett/SpielbrettView';
 import { runde } from './features/spielbrett/runde';
 import { useExperiment } from './fundament/experimente';
+
 import type { ConfirmDialogState } from './hooks/useModals';
 import type { AppMode } from './types';
+
+/** samt OpenLayers erst laden, wenn jemand den Kartographen öffnet */
+const KartographView = React.lazy(() => import('./features/kartograph/KartographView'));
 
 // ---------------------------------------------------------------
 /** Reiter der Hauptleiste: am Handy schmal genug, dass alle ohne Schieben nebeneinander passen */
@@ -150,19 +154,32 @@ const App: React.FC = () => {
     if (n > 0 && calc.maxLP > 0 && lpKaestchen(calc.maxLP) > 0 && n !== lpKaestchen(calc.maxLP)) dispatch({ type: 'PLAY_LP_ANPASSEN', payload: { maxLP: calc.maxLP } });
   }, [state.playState.healthSlots.length, calc.maxLP, state.systemanpassungen, dispatch]);
 
-  // Experiment Spielbrett: eigener Reiter neben dem Helden. Bewusst nicht im Modus des Charakters gespeichert, das Brett
-  // hat mit ihm nichts zu tun; die Runde läuft weiter, wenn man den Reiter wechselt.
+  // Experimente neben dem Helden: Spielbrett (eigener Reiter) und Kartograph (Weltkugel in der Kopfzeile). Bewusst nicht im
+  // Modus des Charakters gespeichert, sie haben mit ihm nichts zu tun; eine Runde läuft weiter, wenn man den Bereich wechselt.
   const mitSpielbrett = useExperiment('spielbrett');
-  const [brettGewaehlt, setBrettGewaehlt] = useState(() => { try { return sessionStorage.getItem('fokus_spielbrett_offen') === '1'; } catch { return false; } });
-  const brettOffen = mitSpielbrett && brettGewaehlt;
-  const zeigeBrett = (offen: boolean) => {
-    setBrettGewaehlt(offen);
-    try { sessionStorage.setItem('fokus_spielbrett_offen', offen ? '1' : '0'); } catch { /* gilt dann bis zum Neuladen */ }
+  const mitKartograph = useExperiment('kartograph');
+  const [daneben, setDaneben] = useState<'spielbrett' | 'kartograph' | null>(() => {
+    try { return sessionStorage.getItem('fokus_kartograph_sichtbar') === '1' ? 'kartograph' : sessionStorage.getItem('fokus_spielbrett_offen') === '1' ? 'spielbrett' : null; } catch { return null; }
+  });
+  const brettOffen = mitSpielbrett && daneben === 'spielbrett';
+  const karteOffen = mitKartograph && daneben === 'kartograph';
+  const heldOffen = !brettOffen && !karteOffen;
+  const zeigeDaneben = (was: typeof daneben) => {
+    setDaneben(was);
+    try {
+      sessionStorage.setItem('fokus_spielbrett_offen', was === 'spielbrett' ? '1' : '0');
+      sessionStorage.setItem('fokus_kartograph_sichtbar', was === 'kartograph' ? '1' : '0');
+    } catch { /* gilt dann bis zum Neuladen */ }
   };
   useEffect(() => { if (mitSpielbrett) void runde.nimmWiederAuf(); else runde.trenne(); }, [mitSpielbrett]);
+  useEffect(() => {
+    // Der Kartograph wird nur geladen, wenn dieser Tab in einer Kartenrunde ist: dann dorthin zurück oder sie trennen
+    try { if (!sessionStorage.getItem('fokus_kartograph_tab')) return; } catch { return; }
+    void import('./features/kartograph/runde').then(({ kartenrunde }) => { if (mitKartograph) void kartenrunde.nimmWiederAuf(); else kartenrunde.trenne(); });
+  }, [mitKartograph]);
 
   const handleTabClick = (targetMode: AppMode) => {
-    zeigeBrett(false);
+    zeigeDaneben(null);
     if (targetMode === mode) return;
 
     if (targetMode === 'creation') {
@@ -239,7 +256,7 @@ const App: React.FC = () => {
 
       <ReliktAbgleich />
       <PlaySessionProvider>
-        <div className={`relative z-0 paper-bg rounded-knopf min-h-[90vh] flex flex-col shadow-2xl ${brettOffen ? 'pb-2' : 'pb-20'} w-full`}>
+        <div className={`relative z-0 paper-bg rounded-knopf min-h-[90vh] flex flex-col shadow-2xl ${heldOffen ? 'pb-20' : 'pb-2'} w-full`}>
           {/* Confirm Dialog */}
           {confirmDialog && (
             <ConfirmDialog
@@ -252,7 +269,7 @@ const App: React.FC = () => {
           )}
 
           {/* Freie EP beim Steigern stets im Blick; lässt Klicks durch und liegt unter den Dialogen */}
-          {mode === 'xp' && !brettOffen && (
+          {mode === 'xp' && heldOffen && (
             <div data-testid="ep-plakette" className="fixed bottom-3 left-1/2 -translate-x-1/2 pointer-events-none bg-erhoeht px-4 py-1.5 rounded-full shadow-2xl z-30 flex items-baseline gap-2 no-print border border-gold select-none whitespace-nowrap">
               <span className="text-xs text-gold font-bold">Verfügbar</span>
               <span className={`text-sm sm:text-base font-bold tabular-nums ${xpAvailable < 0 ? 'text-schrift' : 'text-schrift'}`}>{xpAvailable} EP</span>
@@ -261,13 +278,14 @@ const App: React.FC = () => {
 
           {/* HEADER */}
           <div className="bg-flaeche text-schrift px-4 sm:px-6 pt-4 pb-3 relative z-10 no-print w-full">
-            <div className="flex items-center justify-between gap-3 lg:gap-4">
+            {/* mit der Weltkugel sind es vier Knöpfe: auf sehr schmalen Handys stehen sie unter dem Namen */}
+            <div className={`flex items-center justify-between gap-3 lg:gap-4 ${mitKartograph ? 'max-[374px]:flex-wrap' : ''}`}>
               {/* 1. Branding */}
-              <div className="min-w-0">
+              <div className={mitKartograph ? 'min-w-0 max-[374px]:basis-full' : 'min-w-0'}>
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-widest text-gold leading-none">
                   FOCUS
                 </h1>
-                <p className="text-[11px] sm:text-xs text-leise tracking-wide leading-tight mt-1 hidden min-[360px]:block">
+                <p className={`text-[11px] sm:text-xs text-leise tracking-wide leading-tight mt-1 hidden ${mitKartograph ? 'min-[560px]:block' : 'min-[360px]:block'}`}>
                   Freier Online Charaktereditor:<br />
                   Universum Splittermond v.1.2
                 </p>
@@ -275,17 +293,22 @@ const App: React.FC = () => {
 
               {/* 2. Action Controls */}
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <Knopf art="sekundaer" onClick={() => setShowProfileModal(true)} title="Helden-Profile & Vorlagen" aria-label="Meine Charaktere" className="text-xs sm:text-sm font-bold max-[429px]:w-11 max-[429px]:px-0">
+                <Knopf art="sekundaer" onClick={() => setShowProfileModal(true)} title="Helden-Profile & Vorlagen" aria-label="Charaktere" className="text-xs sm:text-sm font-bold max-[429px]:w-11 max-[429px]:px-0">
                   <Users size={17} aria-hidden />
-                  <span className="hidden sm:inline">Meine Charaktere</span>
-                  <span className="hidden min-[430px]:inline sm:hidden">Helden</span>
+                  <span className="hidden min-[430px]:inline">Charaktere</span>
                 </Knopf>
+
+                {mitKartograph && (
+                  <Knopf art={karteOffen ? 'primaer' : 'sekundaer'} nurSymbol onClick={() => zeigeDaneben(karteOffen ? null : 'kartograph')} aria-pressed={karteOffen} title={karteOffen ? 'Kartograph schließen' : 'Splittermond Kartograph'} aria-label="Splittermond Kartograph">
+                    <Globe size={19} aria-hidden />
+                  </Knopf>
+                )}
 
                 <Knopf art="sekundaer" nurSymbol onClick={() => setShowThemeModal(true)} title="Menü & Einstellungen" aria-label="Menü & Einstellungen">
                   <Settings size={19} />
                 </Knopf>
 
-                <HeaderUndoButton gesperrt={brettOffen} />
+                <HeaderUndoButton gesperrt={!heldOffen} />
               </div>
             </div>
           </div>
@@ -314,8 +337,8 @@ const App: React.FC = () => {
           {/* TABS */}
           {/* mit dem Spielbrett sind es sechs: am Handy zwei Zeilen zu je drei, nebeneinander passen sie nicht */}
           <div role="tablist" aria-label="Bereiche" className={`sticky top-0 z-30 ${mitSpielbrett ? 'grid grid-cols-3 sm:flex' : 'flex'} bg-flaeche border-b border-rahmen no-print w-full overflow-x-auto px-1 sm:px-4`}>
-            <Reiter gewaehlt={!brettOffen && (mode === 'creation' || mode === 'xp')} onClick={() => {
-                zeigeBrett(false);
+            <Reiter gewaehlt={heldOffen && (mode === 'creation' || mode === 'xp')} onClick={() => {
+                zeigeDaneben(null);
                 if (mode === 'creation' || mode === 'xp') return;
                 if (state.creationFinalized) {
                   dispatch({ type: 'SET_MODE', payload: 'xp' });
@@ -326,31 +349,33 @@ const App: React.FC = () => {
               <span>Charakter</span>
             </Reiter>
 
-            <Reiter gewaehlt={!brettOffen && mode === 'play'} onClick={() => handleTabClick('play')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
+            <Reiter gewaehlt={heldOffen && mode === 'play'} onClick={() => handleTabClick('play')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
               <span>Spielen</span>
             </Reiter>
 
-            <Reiter gewaehlt={!brettOffen && mode === 'combat'} onClick={() => handleTabClick('combat')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
+            <Reiter gewaehlt={heldOffen && mode === 'combat'} onClick={() => handleTabClick('combat')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
               <span>Kampf &amp; {!mitSpielbrett && <br className="sm:hidden" />}Magie</span>
             </Reiter>
 
-            <Reiter gewaehlt={!brettOffen && mode === 'inventory'} onClick={() => handleTabClick('inventory')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
+            <Reiter gewaehlt={heldOffen && mode === 'inventory'} onClick={() => handleTabClick('inventory')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
               <span>Inventar</span>
             </Reiter>
 
-            <Reiter gewaehlt={!brettOffen && mode === 'begleiter'} onClick={() => handleTabClick('begleiter')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
+            <Reiter gewaehlt={heldOffen && mode === 'begleiter'} onClick={() => handleTabClick('begleiter')} disabled={!isAdvancementUnlocked} title={!isAdvancementUnlocked ? 'Erst verfügbar wenn Erschaffung abgeschlossen' : ''} className={REITER_KLASSE}>
               <span>Begleiter</span>
             </Reiter>
 
             {mitSpielbrett && (
-              <Reiter gewaehlt={brettOffen} onClick={() => zeigeBrett(true)} className={REITER_KLASSE}>
+              <Reiter gewaehlt={brettOffen} onClick={() => zeigeDaneben('spielbrett')} className={REITER_KLASSE}>
                 <span>Spielbrett</span>
               </Reiter>
             )}
           </div>
 
           {/* MAIN CONTENT */}
-          {brettOffen ? <SpielbrettView /> : <>
+          {brettOffen ? <SpielbrettView /> : karteOffen ? (
+            <React.Suspense fallback={<p className="m-0 p-6 text-center text-sm text-leise" role="status">Kartograph wird geladen …</p>}><KartographView /></React.Suspense>
+          ) : <>
             {(mode === 'creation' || mode === 'xp') && <CreationView />}
             {mode === 'play' && <PlayView />}
             {mode === 'combat' && <CombatMagicTab />}

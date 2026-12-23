@@ -98,7 +98,7 @@ describe('Exportdatei des aktiven Charakters', () => {
   it('behält das Mondzeichen trotz „Nur gewöhnliche Sterbliche“', async () => {
     saveToLocalStorage({ ...held('Alrik'), moonSign: 'Der Fels', systemanpassungen: ['nur_sterbliche'] }, 'default');
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Meine Charaktere' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Charaktere' }));
     fireEvent.click(screen.getByRole('button', { name: 'Alrik als JSON exportieren' }));
     await waitFor(() => expect(dateien).toHaveLength(1));
     expect(JSON.parse(dateien[0].text)).toMatchObject({ name: 'Alrik', moonSign: 'Der Fels' });

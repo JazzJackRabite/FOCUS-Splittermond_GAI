@@ -217,6 +217,21 @@ export const Eingabe = React.forwardRef<HTMLInputElement, React.InputHTMLAttribu
 );
 Eingabe.displayName = 'Eingabe';
 
+/** Beschriftetes Feld für mehrzeiligen Text */
+export const Textfeld = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement> & { beschriftung: string }>(
+  ({ beschriftung, className, id, rows = 3, ...rest }, ref) => {
+    const eigene = useId();
+    const feldId = id ?? eigene;
+    return (
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={feldId} className="text-xs text-leise">{beschriftung}</label>
+        <textarea ref={ref} id={feldId} rows={rows} className={zusammen(FELD, 'py-2.5 leading-relaxed resize-y', className)} {...rest} />
+      </div>
+    );
+  },
+);
+Textfeld.displayName = 'Textfeld';
+
 /** Beschriftete Auswahlliste */
 export const Auswahl = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement> & { beschriftung: string; beschriftungVerborgen?: boolean }>(
   ({ beschriftung, beschriftungVerborgen, className, id, children, ...rest }, ref) => {
