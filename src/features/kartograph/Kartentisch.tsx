@@ -4,7 +4,7 @@ import { Check, Copy, Download, FileUp, Grid3x3, Hand, ImageUp, LogOut, Map as M
 import { toast } from 'react-hot-toast';
 import { Abschnittstitel, Karte as Flaeche, Knopf, Marke, Wahlknopf } from '../../fundament';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { GROSS_KLASSE, useGrossansicht, useVolleBreite } from '../runde/grossansicht';
+import { GROSS_KLASSE, useAbstandOben, useGrossansicht, useVolleBreite } from '../runde/grossansicht';
 import { neueKennung } from '../runde/vermittlung';
 import type { FarbId } from '../spielbrett/symbole';
 import { BildDialog, MassstabDialog, NameDialog, OrtDialog, TeilenDialog, WegDialog, type Ortwahl, type Wegwahl } from './Dialoge';
@@ -57,6 +57,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
   /** nächste gezeichnete Linie wird ein weiterer Teil dieser */
   const [teilVon, setTeilVon] = useState<string | null>(null);
   const [gross, groesseWechseln] = useGrossansicht('fokus_kartograph_gross');
+  const rahmen = useAbstandOben(gross);
   useVolleBreite();
   const [ansicht, setAnsicht] = useState(ansichtLesen);
   const merke = (teil: Partial<Ansicht>) => setAnsicht((a) => { const neu = { ...a, ...teil }; try { localStorage.setItem(ANSICHT, JSON.stringify({ namen: neu.namen, gitter: neu.gitter })); } catch { /* egal */ } return neu; });
@@ -234,7 +235,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
       </div>
       {!dauerhaft && !istGast && <p role="alert" className="m-0 p-3 rounded-knopf border border-erschoepft bg-erschoepft-grund text-schrift text-sm">Dieser Browser speichert die Karte nicht dauerhaft (privates Fenster oder Speicher voll). Sichere sie über „Speichern“ als Datei.</p>}
 
-      <div className={`grid gap-2.5 sm:gap-3 lg:grid-cols-[44px_272px_minmax(0,1fr)] ${gross ? 'lg:flex-1 lg:min-h-[420px]' : 'lg:h-[calc(100dvh-242px)] lg:min-h-[460px]'}`}>
+      <div ref={rahmen} className={`grid gap-2.5 sm:gap-3 lg:grid-cols-[44px_272px_minmax(0,1fr)] ${gross ? 'lg:flex-1 lg:min-h-[420px]' : 'lg:h-[calc(100dvh-var(--oben,228px)-20px)] lg:min-h-[460px]'}`}>
         <div role="toolbar" aria-label="Werkzeuge" className="flex flex-wrap lg:flex-col gap-1.5">
           {WERKZEUGE.filter((w) => w.id !== 'zeigen' || inRunde).map((w) => (
             <Wahlknopf key={w.id} gewaehlt={werkzeug === w.id && !teilVon} mittig aria-label={w.name} title={w.name} disabled={!bereit && w.id !== 'hand' && w.id !== 'messen'} className={werkzeugKlasse} onClick={() => { setTeilVon(null); setWerkzeug(werkzeug === w.id ? 'hand' : w.id); }}>{w.symbol}</Wahlknopf>

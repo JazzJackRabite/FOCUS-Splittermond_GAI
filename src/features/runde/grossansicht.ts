@@ -1,14 +1,36 @@
 /** Spielbrett und Kartograph brauchen Platz: ganze Fensterbreite und eine Großansicht ohne Kopfzeile und Reiter */
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-/** FOCUS ist sonst auf Lesebreite begrenzt (index.html); solange die Ansicht offen ist, gilt die ganze Breite */
+/**
+ * FOCUS ist sonst auf Lesebreite begrenzt und hat unten Abstand (index.html); solange die Ansicht offen ist, gilt die ganze
+ * Breite, und die Seite endet mit ihr, damit neben dem Brett nichts rollt.
+ */
 export function useVolleBreite(): void {
   useEffect(() => {
     const seite = document.getElementById('root');
     if (!seite) return;
-    seite.style.maxWidth = '98%';
-    return () => { seite.style.maxWidth = ''; };
+    seite.style.maxWidth = '98%'; seite.style.marginBottom = '0'; document.body.style.paddingBottom = '0';
+    return () => { seite.style.maxWidth = ''; seite.style.marginBottom = ''; document.body.style.paddingBottom = ''; };
   }, []);
+}
+
+/**
+ * Misst, wie weit eine Ansicht unter dem Seitenanfang beginnt, und schreibt es als `--oben` an das Element: Kopfzeile und
+ * Reiter sind je nach Fensterbreite ein- oder mehrzeilig. In der Großansicht steht die Ansicht oben, dann gilt das Maß nicht.
+ */
+export function useAbstandOben(gross: boolean): RefObject<HTMLDivElement | null> {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || gross) return;
+    const messen = () => el.style.setProperty('--oben', `${Math.round(el.getBoundingClientRect().top + window.scrollY)}px`);
+    messen();
+    window.addEventListener('resize', messen);
+    const o = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(messen);
+    o?.observe(document.body);
+    return () => { window.removeEventListener('resize', messen); o?.disconnect(); };
+  }, [gross]);
+  return ref;
 }
 
 /** Klassen für den Rahmen einer Ansicht in der Großansicht: über dem ganzen Fenster, unter den Dialogen */

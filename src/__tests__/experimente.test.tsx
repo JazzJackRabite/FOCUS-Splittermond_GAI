@@ -2,6 +2,8 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { DEFAULT_STATE } from '../hooks/useCharacterState';
+import { saveToLocalStorage } from '../hooks/useLocalStorage';
 
 window.matchMedia ??= ((query: string) => ({ matches: false, media: query })) as unknown as typeof window.matchMedia;
 
@@ -57,6 +59,19 @@ describe('Experimentelle Inhalte', () => {
     expect(screen.getByRole('tab', { name: 'Charakter' }).getAttribute('aria-selected')).toBe('true');
     expect(socket).not.toHaveBeenCalled();
   }, 30_000);
+
+  it('das Protokoll des Helden bleibt draußen, solange Spielbrett oder Kartograph offen sind', async () => {
+    localStorage.setItem('fokus_experimente', JSON.stringify({ an: true, aktiv: ['spielbrett', 'kartograph'] }));
+    saveToLocalStorage({ ...DEFAULT_STATE, name: 'Testheld', mode: 'play', creationFinalized: true } as unknown as Record<string, unknown>, 'default');
+    await app();
+    expect(screen.getAllByText(/Protokoll & Schnellwürfler/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('tab', { name: 'Spielbrett' }));
+    expect(screen.queryByText(/Protokoll & Schnellwürfler/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Splittermond Kartograph' }));
+    expect(screen.queryByText(/Protokoll & Schnellwürfler/)).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Spielen' }));
+    expect(screen.getAllByText(/Protokoll & Schnellwürfler/).length).toBeGreaterThan(0);
+  }, 40_000);
 
   it('Kartograph: Weltkugel zwischen „Charaktere“ und Einstellungen, nur mit eigenem Haken; der Held bleibt unberührt', async () => {
     const socket = vi.fn();

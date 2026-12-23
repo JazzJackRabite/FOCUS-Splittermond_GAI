@@ -219,7 +219,8 @@ function zustandsAenderung(vorher: StatusCondition[], nachher: StatusCondition[]
   return { aufgehoben, gesenkt };
 }
 
-export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+/** `ohneProtokoll`: Spielbrett oder Kartograph ist offen, das Protokoll des Helden gehört nicht dorthin */
+export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?: boolean }> = ({ children, ohneProtokoll }) => {
   const { state, dispatch, calc } = useCharacter();
   const { playState, mode } = state;
   const {
@@ -1303,7 +1304,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode }> = ({ childre
       )}
 
       {/* Docked DiceLog in Play and Combat modes */}
-      {isPlayOrCombat && (
+      {isPlayOrCombat && !ohneProtokoll && (
         <DiceLog
           entries={protocolHistory}
           onClearRolls={() => {

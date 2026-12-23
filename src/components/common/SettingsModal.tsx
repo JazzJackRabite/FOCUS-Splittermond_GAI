@@ -1,7 +1,7 @@
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Reiter, useEscape } from '../../fundament';
 import { setzeHausregeln, useHausregeln } from '../../fundament/hausregeln';
 import { EXPERIMENTE, setzeExperiment, setzeExperimente, useExperimente } from '../../fundament/experimente';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   X,
   Settings,
@@ -25,6 +25,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [activeTab, setActiveTab] = useState<SettingsTab>('general');
   const hausregeln = useHausregeln();
   const experimente = useExperimente();
+  // die Liste erscheint am unteren Rand des Fensters: nach dem Einschalten ins Blickfeld holen
+  const liste = useRef<HTMLUListElement>(null);
+  const geradeAn = useRef(false);
+  useEffect(() => { if (geradeAn.current && experimente.an) liste.current?.scrollIntoView?.({ block: 'nearest' }); geradeAn.current = false; }, [experimente.an]);
 
   useEscape(onClose);
 
@@ -100,7 +104,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   type="checkbox"
                   className="mt-1 h-5 w-5 accent-gold cursor-pointer shrink-0"
                   checked={experimente.an}
-                  onChange={(e) => setzeExperimente(e.target.checked)}
+                  onChange={(e) => { geradeAn.current = e.target.checked; setzeExperimente(e.target.checked); }}
                 />
                 <span>
                   <span className="block font-bold text-sm text-schrift">Experimentelle Inhalte aktivieren</span>
@@ -111,7 +115,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </span>
               </label>
               {experimente.an && (
-                <ul className="m-0 mt-3 p-0 pt-3 border-t border-rahmen list-none flex flex-col gap-2" aria-label="Experimente">
+                <ul ref={liste} className="m-0 mt-3 p-0 pt-3 border-t border-rahmen list-none flex flex-col gap-2 scroll-mb-8" aria-label="Experimente">
                   {EXPERIMENTE.map((x) => (
                     <li key={x.id}>
                       <label className="flex items-start gap-3 cursor-pointer min-h-11 sm:pl-8">

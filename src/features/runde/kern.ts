@@ -28,6 +28,7 @@ export interface KernStand {
 
 /** Zeiten in Millisekunden; ein Tab im Hintergrund meldet sich im ungünstigsten Fall nur einmal je Minute */
 export const ZEITEN = { suche: 20_000, antwort: 5_000, vorsprung: 8_000, nachschlag: 900, takt: 1_000, standAlle: 10_000, halloAlle: 15_000, stille: 100_000, nochmal: 3_000, aufgeben: 15_000, pause: [1_000, 2_000, 4_000, 8_000, 15_000] };
+const KEIN_DIENST = 'Der Vermittlungsdienst ist gerade nicht erreichbar. Prüfe deine Internetverbindung und versuche es noch einmal. Manche Firmen- und Schulnetze lassen die Verbindung nicht zu.';
 export const warte = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
 
 // ---------------------------------------------------------------- Speicher (nur dieser Browser)
@@ -75,6 +76,8 @@ export abstract class Kern<Z, A, S extends KernStand> {
   /** zählt mit jedem Start und Ende hoch: Rückmeldungen früherer Verbindungen gelten nicht mehr */
   protected lauf = 0;
   private suchlauf = 0;
+  /** Hat bei der letzten Suche überhaupt ein Dienst geantwortet? */
+  private dienstDa = false;
   /** beim erneuten Verbinden zuerst derselbe Dienst: dort warten die anderen */
   private letzteAdresse: string | undefined;
   // Host
@@ -203,9 +206,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
     const klappt = rolle === 'host' ? await this.hostVerbinden() : await this.hostSuchen();
     if (lauf !== this.lauf) return;
     if (!klappt && !still) {
-      this.raeumeAuf(rolle === 'host'
-        ? 'Der Vermittlungsdienst ist gerade nicht erreichbar. Prüfe deine Internetverbindung und versuche es noch einmal.'
-        : this.art.texte.nichtGefunden(code), false);
+      this.raeumeAuf(rolle === 'gast' && this.dienstDa ? this.art.texte.nichtGefunden(code) : KEIN_DIENST, false);
       return;
     }
     const merken: Merkzettel = { code, id, name: ich.name };
@@ -215,18 +216,30 @@ export abstract class Kern<Z, A, S extends KernStand> {
     if (klappt) this.beiVerbunden();
   }
 
-  /** Runde verlassen; als Host für alle beenden */
+  /** Runde verlassen; als Host für alle beenden. Ein Gast behält seinen Merkzettel: Kommt er wieder, gehört ihm noch, was ihm gehörte. */
   verlasse(): void {
     const { rolle, ich } = this.stand;
-    if (!rolle || !ich) { this.raeumeAuf(null, true); return; }
-    if (rolle === 'host') this.leitung?.sende('alle', { t: 'ende', von: ich.id });
-    else this.leitung?.sende('host', { t: 'tschuess', von: ich.id });
-    this.ablageSchreiben({ [rolle]: undefined });
+    if (rolle === 'host' && ich) {
+      this.leitung?.sende('alle', { t: 'ende', von: ich.id });
+      this.ablageSchreiben({ host: undefined });
+    } else this.abmelden();
     this.raeumeAuf(null, true);
   }
 
   /** Nur die Verbindung lösen (Experiment ausgeschaltet); die Runde lässt sich fortsetzen */
-  trenne(): void { if (this.stand.phase !== 'aus' || this.stand.hinweis) this.raeumeAuf(null, true); }
+  trenne(): void {
+    if (this.stand.phase === 'aus' && !this.stand.hinweis) return;
+    this.abmelden();
+    this.raeumeAuf(null, true);
+  }
+
+  /** Den anderen sagen, dass man weg ist: Bei einem geordneten Ende verschickt der Dienst den hinterlegten Abschied nicht */
+  private abmelden(): void {
+    const { rolle, ich } = this.stand;
+    if (!rolle || !ich) return;
+    if (rolle === 'host') this.leitung?.sende('alle', { t: 'hostweg', von: ich.id });
+    else this.leitung?.sende('host', { t: 'tschuess', von: ich.id });
+  }
 
   hinweisWeg(): void { if (this.stand.hinweis) this.setze({ hinweis: null }); }
 
@@ -288,6 +301,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
     const lauf = this.lauf, suche = ++this.suchlauf;
     const alte = this.leitung;
     this.leitung = null;
+    this.dienstDa = false;
     alte?.schliesse();
     const leitungen: Leitung[] = [];
     return new Promise<boolean>((fertig) => {
@@ -317,6 +331,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
         }, () => { if (gilt() && meine && meine === this.leitung) this.abgerissen(); })).then((l) => {
           if (entschieden || !gilt()) { l.schliesse(); return; }
           meine = l;
+          this.dienstDa = true;
           leitungen.push(l);
           l.sende('host', this.hallo());
           einerMehr();

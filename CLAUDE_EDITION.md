@@ -2556,3 +2556,27 @@ von Host und Gast, Kartenwechsel, Bild mit 12.000 × 8.000 Bildpunkten. Noch nic
 mehrere Haushalte, Safari auf dem iPhone.
 
 Tests: `features/kartograph/__tests__/kartograph.test.ts`, `experimente.test.tsx`. Neuer Baustein: `Textfeld`.
+
+## Stand 120 (23.12.2026): Spielbrett – Befunde aus dem Test der Online-Fassung
+
+Anlass: ausführlicher Test unter focus-splittermond.ai.studio mit drei Browser-Tabs an einem Rechner (Host und zwei Gäste) über den öffentlichen
+Vermittlungsdienst. Verbinden, Rechte, Ziehen, Entfernung, Reihenfolge, gleichzeitige Züge, 60 Figuren und das Neuladen des Hosts hielten stand.
+
+**Behoben (gemeinsamer Kern `features/runde/`, gilt auch für den Kartographen)**
+- Wer eine Runde verließ und mit demselben Code wiederkam, galt als neue Person und verlor seine Figuren. Der Merkzettel des Gastes bleibt jetzt
+  beim Verlassen erhalten („Zurück in Runde …“); gelöscht wird er erst, wenn der Host die Runde beendet.
+- Schaltete der Host das Experiment aus, zeigten die anderen bis zu 100 Sekunden lang „Verbunden“. `trenne()` meldet sich jetzt ab: Den
+  hinterlegten Abschied verschickt der Dienst nur bei einem Abriss, nicht bei einem geordneten Ende.
+- Ist kein Dienst erreichbar, erfährt das auch, wer beitritt (vorher: „Keine offene Runde mit dem Code …“).
+- Höhe: `useAbstandOben` misst, wo die Ansicht beginnt, statt mit einer festen Zahl zu rechnen (bei 1024 Pixel sind die Reiter zweizeilig, die Ablagen
+  ragten hinaus). Der Abstand unter der Seite entfällt, solange die Ansicht offen ist; nichts rollt mehr.
+
+**Behoben (Spielbrett und Einstellungen)**
+- „Protokoll & Schnellwürfler“ des Helden stand unter Spielbrett und Kartograph (`PlaySessionProvider ohneProtokoll`).
+- Die Liste der Experimente rollt nach dem Einschalten ins Blickfeld. Bei Figuren des Hosts steht „bewegt nur der Host“. In der Großansicht hieß
+  der Knopf zurück wie der zum Herauszoomen, jetzt „Normalansicht“. In einem Tab im Hintergrund springen Marker gleich ans Ziel.
+
+**Grenzen:** Manche Firmen- und Schulnetze sperren die Anschlüsse 8884 und 8084 der Vermittlungsdienste, dort kommt keine Verbindung zustande. Wer mit einem
+anderen Browser wiederkommt, ist eine neue Person; der Host gibt ihm seine Figuren über „Figur ändern → Gehört“. Noch nicht geprüft: mehrere Haushalte.
+
+Tests: `spielbrett.test.ts` und `experimente.test.tsx` erweitert.

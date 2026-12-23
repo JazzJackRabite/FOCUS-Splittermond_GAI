@@ -14,7 +14,7 @@ import { Brettflaeche } from './Brettflaeche';
 import { ablageLesen, runde, useRunde, type RundeStand } from './runde';
 import { FARBEN, Figurbild, type FarbId } from './symbole';
 import { codeAnzeige, codeVollstaendig, neueKennung } from '../runde/vermittlung';
-import { GROSS_KLASSE, useGrossansicht, useVolleBreite } from '../runde/grossansicht';
+import { GROSS_KLASSE, useAbstandOben, useGrossansicht, useVolleBreite } from '../runde/grossansicht';
 
 const ExperimentMarke = () => <Marke klein>Experimentell</Marke>;
 
@@ -74,7 +74,7 @@ const Start: React.FC<{ stand: RundeStand }> = ({ stand }) => {
 // ---------------------------------------------------------------- Gewählte Figur
 const ORTE: Ort[] = ['vorrat', 'abwarten', 'bereithalten', ...Array.from({ length: FELDER }, (_, n) => n)];
 
-const Steuerung: React.FC<{ figur: Figur; besitzer: string; darf: boolean; onAendern: () => void; onWeg: () => void }> = ({ figur, besitzer, darf, onAendern, onWeg }) => {
+const Steuerung: React.FC<{ figur: Figur; besitzer: string; /** wer sie außer dem Host bewegt */ mitHost?: string; darf: boolean; onAendern: () => void; onWeg: () => void }> = ({ figur, besitzer, mitHost, darf, onAendern, onWeg }) => {
   const [ticks, setTicks] = useState('');
   const aufRad = typeof figur.ort === 'number';
   const n = Math.round(Number(ticks));
@@ -107,7 +107,7 @@ const Steuerung: React.FC<{ figur: Figur; besitzer: string; darf: boolean; onAen
         <Auswahl beschriftung="Setzen auf" value={String(figur.ort)} onChange={(e) => { const o = ORTE.find((x) => String(x) === e.target.value); if (o !== undefined) runde.fuehreAus({ art: 'zug', id: figur.id, nach: o }); }}>
           {ORTE.map((o) => <option key={String(o)} value={String(o)}>{ortName(o)}</option>)}
         </Auswahl>
-      </> : <p className="m-0 text-xs text-leise">Diese Figur bewegen nur {besitzer} und der Host.</p>}
+      </> : <p className="m-0 text-xs text-leise">{mitHost ? `Diese Figur bewegen nur ${mitHost} und der Host.` : 'Diese Figur bewegt nur der Host.'}</p>}
     </Karte>
   );
 };
@@ -128,6 +128,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const nameVon = (id: string) => (id === ich.id ? 'du' : spieler.find((s) => s.id === id)?.name ?? 'niemand in der Runde');
 
   const [gross, groesseWechseln] = useGrossansicht('fokus_spielbrett_gross');
+  const rahmen = useAbstandOben(gross);
   useVolleBreite();
 
   useEffect(() => { if (stand.hinweis) { toast.error(stand.hinweis); runde.hinweisWeg(); } }, [stand.hinweis]);
@@ -150,13 +151,13 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
 
   const verlassen = () => setFrage(istHost
     ? { title: 'Runde beenden?', message: 'Das Brett verschwindet bei allen und wird gelöscht. Willst du nur Pause machen, schließ einfach die Seite: Die Runde lässt sich später unter „Hosten“ fortsetzen.', jaText: 'Runde beenden', ja: () => runde.verlasse() }
-    : { title: 'Runde verlassen?', message: 'Deine Figuren bleiben stehen, der Host kann sie weiter bewegen. Mit dem Code kannst du später wieder beitreten.', jaText: 'Verlassen', ja: () => runde.verlasse() });
+    : { title: 'Runde verlassen?', message: 'Deine Figuren bleiben stehen, der Host kann sie weiter bewegen. Trittst du in diesem Browser wieder bei, gehören sie weiter dir.', jaText: 'Verlassen', ja: () => runde.verlasse() });
 
   const reihen = ([...(Array.from({ length: FELDER }, (_, n) => n) as Ort[]), 'abwarten', 'bereithalten', 'vorrat'] as Ort[]).flatMap((o) => figurenAuf(brett, o));
 
   return (
     <div className={gross ? GROSS_KLASSE : 'p-2 lg:p-3 w-full'}>
-      <div className={`flex flex-col lg:flex-row gap-3 ${gross ? 'lg:h-full' : 'lg:h-[calc(100vh-186px)] lg:min-h-[460px]'}`}>
+      <div ref={rahmen} className={`flex flex-col lg:flex-row gap-3 ${gross ? 'lg:h-full' : 'lg:h-[calc(100vh-var(--oben,172px)-20px)] lg:min-h-[460px]'}`}>
         <div className="lg:flex-1 min-w-0 h-[78vh] lg:h-auto">
           <Brettflaeche
             brett={brett} gezogen={stand.gezogen} nameVon={nameVon} gewaehlt={gewaehlt} onWaehlen={setGewaehlt} darfZiehen={darf} istMeine={(f) => f.besitzer === ich.id} eigeneZeigen={!istHost}
@@ -186,13 +187,13 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
               <ExperimentMarke />
             </div>
             <div className="flex gap-2">
-              <Knopf eng className="flex-1" aria-pressed={gross} onClick={groesseWechseln}>{gross ? <Minimize2 size={15} aria-hidden /> : <Maximize2 size={15} aria-hidden />} {gross ? 'Verkleinern' : 'Großansicht'}</Knopf>
+              <Knopf eng className="flex-1" aria-pressed={gross} onClick={groesseWechseln}>{gross ? <Minimize2 size={15} aria-hidden /> : <Maximize2 size={15} aria-hidden />} {gross ? 'Normalansicht' : 'Großansicht'}</Knopf>
               <Knopf eng className="flex-1" title={istHost ? 'Runde beenden' : 'Runde verlassen'} onClick={verlassen}><LogOut size={15} aria-hidden /> {istHost ? 'Beenden' : 'Verlassen'}</Knopf>
             </div>
           </Karte>
           <Knopf art="primaer" className="shrink-0" disabled={!bereit || brett.figuren.length >= FIGUREN_HOECHSTENS} onClick={() => setDialog({})}><Plus size={16} aria-hidden /> Figur aufstellen</Knopf>
           {figur && <Steuerung
-            key={figur.id} figur={figur} besitzer={nameVon(figur.besitzer)} darf={darf(figur)} onAendern={() => setDialog({ figur })}
+            key={figur.id} figur={figur} besitzer={nameVon(figur.besitzer)} mitHost={spieler.find((s) => s.id === figur.besitzer && !s.host)?.name} darf={darf(figur)} onAendern={() => setDialog({ figur })}
             onWeg={() => setFrage({ title: 'Figur entfernen?', message: `${figur.name} verschwindet bei allen vom Brett.`, jaText: 'Entfernen', ja: () => { runde.fuehreAus({ art: 'weg', id: figur.id }); setGewaehlt(null); } })}
           />}
 

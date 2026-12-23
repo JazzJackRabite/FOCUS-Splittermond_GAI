@@ -52,7 +52,8 @@ function useGleiten(ref: React.RefObject<SVGGElement | null>, ziel: Punkt, sofor
     const setze = (p: Punkt) => { jetzt.current = p; ref.current?.setAttribute('transform', `translate(${p.x.toFixed(3)} ${p.y.toFixed(3)})`); };
     const start = jetzt.current, von = vorher.current;
     vorher.current = { aufteilung, feld };
-    if (sofort || von.aufteilung !== aufteilung || wenigBewegung() || (start.x === ziel.x && start.y === ziel.y)) { setze(ziel); return; }
+    // im Hintergrund zeichnet der Browser keine Bilder: gleich ans Ziel, sonst steht der Marker beim Zurückkommen noch am alten Platz
+    if (sofort || document.hidden || von.aufteilung !== aufteilung || wenigBewegung() || (start.x === ziel.x && start.y === ziel.y)) { setze(ziel); return; }
     const band = aufteilung && typeof von.feld === 'number' && typeof feld === 'number' && von.feld !== feld ? { a: aufteilung, von: von.feld, nach: feld } : null;
     const dauer = band ? 620 : 380, beginn = performance.now();
     let bild = 0;

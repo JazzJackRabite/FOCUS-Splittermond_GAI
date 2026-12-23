@@ -310,5 +310,35 @@ describe('Runde über den Vermittlungsdienst', () => {
     const h = runde();
     await h.hoste('Johann');
     expect(h.lies().hinweis).toContain('nicht erreichbar');
+    // auch wer beitritt, erfährt, dass es am Dienst liegt und nicht am Code
+    const g = runde();
+    await g.trittBei('ABCD-2345', 'Mira');
+    expect(g.lies().hinweis).toContain('nicht erreichbar');
+    expect(g.lies().hinweis).not.toContain('ABCD-2345');
+  }, 20_000);
+
+  it('wer geht und mit demselben Code wiederkommt, hat seine Figuren noch', async () => {
+    const { host, mira, tarek, code } = await eroeffnet();
+    tarek.fuehreAus({ art: 'aufstellen', figuren: [{ id: 'arrou001', symbol: 'waldlaeufer', farbe: 'smaragd', name: 'Arrou' }] });
+    await bis(() => host.lies().brett.figuren.length === 1);
+    const { id } = tarek.lies().ich!;
+    tarek.verlasse();
+    await bis(() => host.lies().spieler.find((s) => s.id === id)?.da === false);
+    expect(mira.lies().phase).toBe('laeuft');
+    await tarek.trittBei(code, 'Tarek');
+    expect(tarek.lies().ich!.id).toBe(id);
+    await bis(() => host.lies().spieler.filter((s) => s.name === 'Tarek' && s.da).length === 1 && host.lies().spieler.length === 3);
+    expect(tarek.fuehreAus({ art: 'zug', id: 'arrou001', nach: 7 })).toBe(true);
+    await bis(() => ort(host.lies().brett, 'arrou001') === 7);
+  }, 20_000);
+
+  it('Host schaltet das Experiment aus: die anderen merken es sofort und warten auf ihn', async () => {
+    const { host, mira } = await eroeffnet();
+    localStorage.setItem('fokus_spielbrett', JSON.stringify({ host: { code: host.lies().code, id: host.lies().ich!.id, name: 'Johann', brett: host.lies().brett } }));
+    host.trenne();
+    await bis(() => mira.lies().phase === 'getrennt');
+    expect(mira.lies().spieler.find((s) => s.host)?.da).toBe(false);
+    await host.setzeFort('host');
+    await bis(() => mira.lies().phase === 'laeuft');
   }, 20_000);
 });
