@@ -2724,3 +2724,15 @@ Gemessen in sechs Fenstergrößen von 1280 × 720 bis 3440 × 1300: gleiche Brei
 
 Geprüft im Browser mit Maus und Finger: Löschen, Einrasten bis 9 Punkte Abstand, kein Einrasten ab 14, Messen, Ziehen, Punkte bearbeiten.
 Tests: `kartograph.test.ts`.
+
+## Stand 130 (24.12.2026): Kartograph – Doppelklick löscht zuverlässig, + wieder entfernt
+
+- **Doppelklick auf einen Linienpunkt löschte oft nicht:** Schon 2 Bildschirmpunkte Bewegung während des Klicks galten als Ziehen, der Punkt
+  rückte ein Stück, statt zu verschwinden. Die Prüfung in Stand 129 klickte ohne jedes Zittern. Jetzt sind 4 Punkte Spiel erlaubt (Finger 10), und
+  zwei Klicks gelten bis 500 ms als Doppelklick wie unter Windows. Das gilt für die ganze Karte (`moveTolerance`): Auch Orte lassen sich mit
+  unruhiger Hand anwählen und verrutschen dabei nicht mehr.
+- **Die + aus Stand 127 sind wieder weg** (Wunsch). Neue Punkte kommen unter „Punkte bearbeiten“ dazu, per Klick oder Ziehen an der Linie.
+- Verschieben und Löschen funktionieren dort jetzt genauso wie an der gewählten Linie. Ein einzelner Klick löscht nicht mehr, das ging zu leicht
+  aus Versehen.
+
+Geprüft im Browser: 16 Doppelklicks mit 0 bis 4 Punkten Zittern und 60 bis 330 ms Pause in beiden Modi, Einfügen, Einrasten, Finger.

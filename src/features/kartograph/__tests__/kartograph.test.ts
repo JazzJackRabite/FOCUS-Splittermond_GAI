@@ -5,7 +5,7 @@ import { FalscherSocket, Hilfsdienst, dienste } from '../../runde/__tests__/hilf
 import { FARBEN } from '../../spielbrett/symbole';
 import { bildtyp } from '../bild';
 import { ausText, dateiname } from '../datei';
-import { FANG, entfernung, fensterplatz, gefangen, gesamtlaenge, gitter, glatt, glattAuf, koordinaten, leiste, massstabAus, ohnePunkt, reisedauer, strecke, zahlLesen, zwischenpunkte } from '../geometrie';
+import { FANG, entfernung, fensterplatz, gefangen, gesamtlaenge, gitter, glatt, glattAuf, koordinaten, leiste, massstabAus, ohnePunkt, reisedauer, strecke, zahlLesen } from '../geometrie';
 import { ALLEIN, LEERE_KARTE, PUNKTE_HOECHSTENS, SIGNATUREN, aktionLesen, anwenden, karteLesen, wegLesen, type Karte, type Kartenbild, type Ort, type Weg } from '../karte';
 import { bildHolen, bildSpeichern, fingerabdruck, karteHolen, karteSpeichern, kartenliste } from '../lager';
 import { striche } from '../linien';
@@ -132,12 +132,6 @@ describe('Maßstab, Entfernungen, Koordinaten', () => {
     const meiden = [[420, 200], [580, 420], [600, 300], [400, 300]], [l, o] = fensterplatz({ ...frage, meiden });
     expect(meiden.some(([p, q]) => p > l && p < l + 256 && q > o && q < o + 200)).toBe(false);
     expect([8, 650 - 38 - 200]).toContain(o);
-  });
-  it('+ in der Mitte jedes Abschnitts, nicht zwischen den Teilen und nicht, wo es eng wird', () => {
-    const teile: [number, number][][] = [[[0, 0], [100, 0], [100, 40]], [[500, 0], [500, 200]]];
-    expect(zwischenpunkte(teile, 1)).toEqual([{ teil: 0, vor: 1, bei: [50, 0] }, { teil: 1, vor: 1, bei: [500, 100] }]);
-    // näher heran ist auch auf dem kurzen Abschnitt Platz
-    expect(zwischenpunkte(teile, 0.5).map((z) => z.bei)).toEqual([[50, 0], [100, 20], [500, 100]]);
   });
   it('Einrasten: bis 10 Bildschirmpunkte an den Ort heran oder auf der Nadel, bei mehreren am nächsten', () => {
     const orte = [{ id: 'a', stelle: [100, 100] }, { id: 'b', stelle: [118, 100] }], bei = (x: number, y: number) => gefangen([x, y], orte)?.id ?? null;

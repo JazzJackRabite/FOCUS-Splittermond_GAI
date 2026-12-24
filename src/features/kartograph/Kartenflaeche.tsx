@@ -31,7 +31,7 @@ import Projection from 'ol/proj/Projection';
 import Static from 'ol/source/ImageStatic';
 import VectorSource from 'ol/source/Vector';
 import { Knopf } from '../../fundament';
-import { fensterplatz, gefangen, gitter as gitterlinien, koordinaten, laenge, leiste, ohnePunkt, zwischenpunkte } from './geometrie';
+import { fensterplatz, gefangen, gitter as gitterlinien, koordinaten, laenge, leiste, ohnePunkt } from './geometrie';
 import { gerundet, type Karte, type Kartenbild, type Linienstil, type Massstab, type Ort, type Punkt, type Weg } from './karte';
 import { gitterlinie, mitte, stilgeber } from './kartenstil';
 import type { Zeig } from './runde';
@@ -71,7 +71,7 @@ interface Props {
   onAuswahl: (a: Auswahl | null) => void;
   onOrt: (p: Punkt) => void;
   onVerschoben: (id: string, p: Punkt) => void;
-  /** Punkt der gewählten Linie verschoben, jetzt bei `bei`, oder (ohne `bei`) eingefügt oder gelöscht; false: ging nicht */
+  /** Punkt der gewählten Linie verschoben, jetzt bei `bei`, oder (ohne `bei`) gelöscht; keine Teile: Es bliebe keine Linie übrig. false: ging nicht */
   onPunkte: (id: string, teile: Punkt[][], bei?: Punkt) => boolean;
   onLinie: (punkte: Punkt[]) => void;
   /** Punkte während des Zeichnens, einschließlich der Stelle unter dem Zeiger */
@@ -92,8 +92,8 @@ const ohneDoppelte = (p: Punkt[]): Punkt[] => p.filter((q, i) => i === 0 || q[0]
 const nachKlick = (f: () => void) => { setTimeout(f, 80); };
 /** So nah am Punkt einer Linie greift man ihn */
 const ECKE = 11;
-/** So schnell hintereinander gelten zwei Klicks auf einen Punkt als Doppelklick; OpenLayers lässt nur 250 ms */
-const DOPPELKLICK_MS = 450;
+/** So schnell hintereinander gelten zwei Klicks auf einen Punkt als Doppelklick (wie Windows); OpenLayers lässt nur 250 ms */
+const DOPPELKLICK_MS = 500;
 /** [Teil, Punkt] der Linie, der dieser Stelle am nächsten liegt */
 const eckeBei = (map: OlKarte, f: Feature, pixel: number[], hoechstens: number): [number, number] | null => {
   let ecke: [number, number] | null = null, nah = hoechstens;
@@ -103,10 +103,6 @@ const eckeBei = (map: OlKarte, f: Feature, pixel: number[], hoechstens: number):
   }));
   return ecke;
 };
-/** das + der Linie an dieser Stelle; dort lässt sich ein Punkt einfügen */
-const plusBei = (map: OlKarte, f: Feature, pixel: number[], hoechstens: number) => zwischenpunkte((f.getGeometry() as MultiLineString).getCoordinates(), map.getView().getResolution() ?? 1)
-  .map((z) => { const [x, y] = map.getPixelFromCoordinate(z.bei); return { ...z, a: Math.hypot(x - pixel[0], y - pixel[1]) }; })
-  .filter((z) => z.a <= hoechstens).sort((x, y) => x.a - y.a)[0];
 /** mit dem Finger: Infofenster weiter weg, sonst trifft er es statt des Punkts */
 const grob = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 const zeichnet = (w: Werkzeug) => w === 'messen' || w === 'weg';
@@ -217,7 +213,7 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
     return o ? o.p : null;
   }, [ebenen]);
   const bearbeitet = useRef<Feature | null>(null);
-  /** Der letzte Druck galt einem Punkt oder einem + der gewählten Linie; der Klick danach wählt nichts an und nichts ab */
+  /** Der letzte Druck galt einem Punkt der gewählten Linie; der Klick danach wählt nichts an und nichts ab */
   const gegriffen = useRef(false);
 
   // ---------------------------------------------------------------- Karte anlegen (einmal je Bild)
@@ -225,7 +221,8 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
     const flaeche = [0, 0, bild.breite, bild.hoehe];
     const bezug = new Projection({ code: `focus-karte-${bild.hash.slice(0, 8)}`, units: 'pixels', extent: flaeche });
     const m = new OlKarte({
-      target: ziel.current!, controls: [], interactions: grundbedienung({ altShiftDragRotate: false, pinchRotate: false }),
+      // so weit darf die Hand beim Klicken wackeln; mit dem einen Punkt von OpenLayers wird aus fast jedem Doppelklick ein Ziehen
+      moveTolerance: 4, target: ziel.current!, controls: [], interactions: grundbedienung({ altShiftDragRotate: false, pinchRotate: false }),
       layers: [new ImageLayer({ source: new Static({ url: adresse, projection: bezug, imageExtent: flaeche }) }), ...Object.values(ebenen)],
       view: new View({
         projection: bezug, center: [bild.breite / 2, bild.hoehe / 2], extent: flaeche, constrainOnlyCenter: true, enableRotation: false,
@@ -310,7 +307,7 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
         if (e.dragging) { el.style.cursor = 'grabbing'; return; }
         const f = treffer(e.pixel);
         const meins = f && f.getId() === p.current.auswahl?.id && p.current.darfVerschieben;
-        el.style.cursor = !f ? zeiger : meins && (quellen.orte.hasFeature(f) || eckeBei(map, f, e.pixel, ECKE)) ? 'move' : meins && plusBei(map, f, e.pixel, ECKE) ? 'copy' : 'pointer';
+        el.style.cursor = !f ? zeiger : meins && (quellen.orte.hasFeature(f) || eckeBei(map, f, e.pixel, ECKE)) ? 'move' : 'pointer';
       });
       // zweimal auf einen Eintrag geklickt heißt anwählen, nicht hineinzoomen
       const doppelt = map.on('dblclick', (e: MapBrowserEvent) => { if (gegriffen.current || treffer(e.pixel)) e.stopPropagation(); });
@@ -378,9 +375,9 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
       const f = p.current.auswahl && (quellen.wege.getFeatureById(p.current.auswahl.id) as Feature | null);
       if (f) {
         bearbeitet.current = f;
-        // Punkt antippen entfernt ihn; Ziehen verschiebt, Ziehen an der Linie fügt einen ein
+        // fügt nur Punkte ein, wo man an der Linie drückt; Verschieben und Löschen übernimmt der Griff weiter unten
         abbau.push(() => fange(map, null));
-        const umbau = new Modify({ features: new Collection([f]), pixelTolerance: 12, style: stile.ecke, deleteCondition: (e) => (e.type === 'singleclick' || e.type === 'dblclick') && !gegriffen.current });
+        const umbau = new Modify({ features: new Collection([f]), pixelTolerance: 12, style: stile.ecke, deleteCondition: () => false });
         let imZug = false;
         umbau.on('modifystart', () => { imZug = true; });
         umbau.on('modifyend', () => { imZug = false; fange(map, null); });
@@ -422,43 +419,39 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
     return () => { map.removeInteraction(t); setZieht(false); };
   }, [map, gewaehlterOrt, bild, quellen]);
 
-  // ---------------------------------------------------------------- Punkte der gewählten Linie verschieben und einfügen
+  // ---------------------------------------------------------------- Punkte der gewählten Linie verschieben und löschen
   const gewaehlteLinie = auswahl?.art === 'weg' && (werkzeug === 'hand' || werkzeug === 'bearbeiten') && darfVerschieben ? auswahl.id : null;
-  // „Punkte bearbeiten“: Hier kommt nur das + dazu, gespeichert wird erst mit „Übernehmen“
+  // „Punkte bearbeiten“: gespeichert wird erst mit „Übernehmen“
   const entwurf = werkzeug === 'bearbeiten';
   useEffect(() => {
     const f = gewaehlteLinie && (quellen.wege.getFeatureById(gewaehlteLinie) as Feature | null);
     if (!map || !f) return;
-    let teile: Punkt[][] = [], ecken: [number, number][] = [], versatz = [0, 0], jetzt: Punkt | null = null, eingefuegt = false;
-    /** letzter Klick auf einen Punkt; nach dem + zählt erst der übernächste, sonst löschte ein Doppelklick auf das + den Punkt gleich wieder */
-    let klick = { zeit: 0, x: NaN, y: NaN }, gesetzt = -Infinity;
-    const zuruecksetzen = () => { const w = f.get('daten') as Weg | undefined; if (w) f.setGeometry(new MultiLineString(w.teile)); };
+    let teile: Punkt[][] = [], ecken: [number, number][] = [], versatz = [0, 0], jetzt: Punkt | null = null, start: number[] = [0, 0], spiel = 0;
+    /** letzter Klick auf einen Punkt; der zweite kurz darauf löscht ihn */
+    let klick = { zeit: 0, x: NaN, y: NaN };
+    const setze = (t: Punkt[][]) => f.setGeometry(new MultiLineString(t));
+    const zuruecksetzen = () => { const w = f.get('daten') as Weg | undefined; if (w) setze(w.teile); };
     const griff = new PointerInteraction({
       handleDownEvent: (e) => {
         gegriffen.current = false;
         const o = e.originalEvent as PointerEvent;
         if (o.button !== 0 || o.isPrimary === false) return false;
-        const nah = o.pointerType === 'touch' ? 2 * ECKE : ECKE, ecke = eckeBei(map, f, e.pixel, nah), plus = ecke ? undefined : plusBei(map, f, e.pixel, nah);
-        if (!plus && (!ecke || entwurf)) return false;
+        const finger = o.pointerType === 'touch', ecke = eckeBei(map, f, e.pixel, finger ? 2 * ECKE : ECKE);
+        if (!ecke) return false;
         teile = (f.getGeometry() as MultiLineString).getCoordinates() as Punkt[][];
-        if (plus) {
-          teile[plus.teil].splice(plus.vor, 0, gerundet(plus.bei, bild));
-          ecken = [[plus.teil, plus.vor]];
-          (f.getGeometry() as MultiLineString).setCoordinates(teile);
-        } else {
-          const [x, y] = teile[ecke![0]][ecke![1]];
-          // Teile, die sich genau hier treffen, bleiben beisammen
-          ecken = teile.flatMap((t, i) => t.flatMap((q, k) => (q[0] === x && q[1] === y ? [[i, k] as [number, number]] : [])));
-        }
-        const [x, y] = teile[ecken[0][0]][ecken[0][1]];
+        const [x, y] = teile[ecke[0]][ecke[1]];
+        // Teile, die sich genau hier treffen, bleiben beisammen
+        ecken = teile.flatMap((t, i) => t.flatMap((q, k) => (q[0] === x && q[1] === y ? [[i, k] as [number, number]] : [])));
         versatz = [x - e.coordinate[0], y - e.coordinate[1]];
         jetzt = null;
-        eingefuegt = !!plus;
+        start = e.pixel;
+        spiel = finger ? 10 : 4;
         gegriffen.current = true;
         bearbeitet.current = f;
         return true;
       },
       handleDragEvent: (e) => {
+        if (!jetzt && Math.hypot(e.pixel[0] - start[0], e.pixel[1] - start[1]) <= spiel) return;
         if (!jetzt && !entwurf) setZieht(true);
         const frei = [e.coordinate[0] + versatz[0], e.coordinate[1] + versatz[1]];
         const q = jetzt = fange(map, map.getPixelFromCoordinate(frei)) ?? gerundet(frei, bild);
@@ -467,19 +460,22 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
       },
       handleUpEvent: () => {
         fange(map, null);
-        if (entwurf) return false;
-        bearbeitet.current = null;
-        const zeit = performance.now(), [x, y] = teile[ecken[0][0]][ecken[0][1]];
-        if (eingefuegt) gesetzt = zeit;
-        if (!jetzt && !eingefuegt && zeit - gesetzt > DOPPELKLICK_MS) {
-          const doppelt = zeit - klick.zeit < DOPPELKLICK_MS && klick.x === x && klick.y === y;
-          klick = doppelt ? { zeit: 0, x: NaN, y: NaN } : { zeit, x, y };
-          if (!doppelt || !p.current.onPunkte(gewaehlteLinie, ohnePunkt(teile, [x, y]))) zuruecksetzen();
+        if (!entwurf) bearbeitet.current = null;
+        if (jetzt) {
+          klick = { zeit: 0, x: NaN, y: NaN };
+          if (entwurf) return false;
+          const neu = teile.map(ohneDoppelte);
+          if (neu.some((t) => t.length < 2) || !p.current.onPunkte(gewaehlteLinie, neu, jetzt)) zuruecksetzen();
+          setZieht(false);
           return false;
         }
-        const neu = teile.map(ohneDoppelte);
-        if (!(jetzt || eingefuegt) || neu.some((t) => t.length < 2) || !p.current.onPunkte(gewaehlteLinie, neu, jetzt ?? undefined)) zuruecksetzen();
-        setZieht(false);
+        const zeit = performance.now(), [x, y] = teile[ecken[0][0]][ecken[0][1]];
+        // was jemand anderes inzwischen an der Linie geändert hat, gilt
+        if (!entwurf) zuruecksetzen();
+        if (zeit - klick.zeit >= DOPPELKLICK_MS || klick.x !== x || klick.y !== y) { klick = { zeit, x, y }; return false; }
+        klick = { zeit: 0, x: NaN, y: NaN };
+        const rest = ohnePunkt(teile, [x, y]);
+        if (entwurf && rest.length) setze(rest); else p.current.onPunkte(gewaehlteLinie, rest);
         return false;
       },
     });
@@ -497,8 +493,8 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
     return () => unByKey(k);
   }, [map, zeigt]);
 
-  // Punkte und + der gewählten Linie soll das Infofenster möglichst nicht verdecken
-  const griffpunkte = useMemo(() => { const t = karte.wege.find((w) => w.id === gewaehlteLinie)?.teile ?? []; return [...t.flat(), ...zwischenpunkte(t, 0).map((z) => z.bei)]; }, [karte.wege, gewaehlteLinie]);
+  // die Punkte der gewählten Linie soll das Infofenster möglichst nicht verdecken
+  const griffpunkte = useMemo(() => karte.wege.find((w) => w.id === gewaehlteLinie)?.teile.flat() ?? [], [karte.wege, gewaehlteLinie]);
 
   const zeigePunkt = (bei: Punkt) => { const v = map?.getView(); v?.cancelAnimations(); v?.animate({ center: bei, duration: 350 }); };
   useImperativeHandle(ref, () => ({

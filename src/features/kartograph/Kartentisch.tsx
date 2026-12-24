@@ -171,7 +171,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
         <Reisezeit km={gesamtlaenge(gewaehlt.teile) * massstab.kmJePixel} knapp />
       </> : <p className="m-0 text-[11px] text-leise tabular-nums">{koordinaten([gewaehlt.x, gewaehlt.y], massstab)}</p>}
       {gewaehlt.von && <p className="m-0 text-[11px] text-leise">Eingetragen von {gewaehlt.von.name}</p>}
-      {'teile' in gewaehlt && darf(gewaehlt) && <p className="m-0 text-[11px] text-leise max-sm:hidden">Auf der Karte: Punkte ziehen verschiebt sie, ein + fügt einen ein, Doppelklick löscht.</p>}
+      {'teile' in gewaehlt && darf(gewaehlt) && <p className="m-0 text-[11px] text-leise max-sm:hidden">Punkte ziehen verschiebt sie, Doppelklick löscht. Neue fügst du unter „Punkte bearbeiten“ ein.</p>}
       {inRunde && !('teile' in gewaehlt) && <Knopf eng className="text-xs" disabled={!bereit} title="Der Ort pulsiert kurz bei allen in der Runde" onClick={() => pinge(gewaehlt.id)}><Radar size={14} aria-hidden /> Pingen</Knopf>}
       {darf(gewaehlt) && (
         <div className="flex flex-wrap gap-1.5">
@@ -203,7 +203,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
   const punkte = entwurf ?? messung;
   const km = massstab && punkte && punkte.length > 1 ? laenge(punkte) * massstab.kmJePixel : null;
   const hinweis = werkzeug === 'massstab' ? 'Zieh mit gedrückter Maustaste eine waagerechte Linie, am besten genau entlang der Maßstabsleiste auf der Karte.'
-    : werkzeug === 'bearbeiten' ? 'Punkte ziehen verschiebt sie, ein + oder Ziehen an der Linie fügt einen ein, ein Klick auf einen Punkt entfernt ihn.'
+    : werkzeug === 'bearbeiten' ? 'Klicken oder Ziehen an der Linie fügt einen Punkt ein. Ziehen an einem Punkt verschiebt ihn, Doppelklick löscht ihn.'
       : teilVon ? 'Zeichne den weiteren Teil. Er gehört dann zur selben Linie.' : WERKZEUGE.find((w) => w.id === werkzeug)!.hinweis;
   const voll = (werkzeug === 'marker' && karte.orte.length >= ORTE_HOECHSTENS) || (werkzeug === 'weg' && !teilVon && karte.wege.length >= WEGE_HOECHSTENS);
   const werkzeugKlasse = 'w-11 p-0!';
