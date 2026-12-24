@@ -5,6 +5,8 @@
  * FOCUS hat keinen eigenen Server. Die Nachrichten laufen deshalb – wie bei Excalidraw – über einen Vermittlungsdienst,
  * der sie nur weiterreicht: Aus dem Code der Runde entstehen im Browser der Name des Raums und der Schlüssel (PBKDF2);
  * übertragen wird nur Verschlüsseltes (AES-GCM). Der Dienst sieht weder Code noch Namen noch Figuren noch Karten.
+ * Unterschrieben ist außerdem alles, was jemand schickt (Schluesselpaar): Alle am Tisch kennen den Schlüssel der Runde, trotzdem kann
+ * sich niemand als Host oder als jemand anderes ausgeben, und eine mitgeschnittene Nachricht gilt kein zweites Mal.
  * Voreingestellt sind zwei öffentliche MQTT-Dienste ohne Anmeldung und ohne Zusage zur Verfügbarkeit – gut genug für ein
  * Experiment. Ein eigener Dienst lässt sich über VITE_SPIELBRETT_VERMITTLER eintragen (wss-Adressen, durch Komma getrennt).
  *
@@ -69,10 +71,94 @@ export async function bytesEntschluesseln(raum: Raum, kanal: string, bytes: Uint
     return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) as BufferSource, additionalData: zuBytes(kanal) as BufferSource }, raum.schluessel, bytes.slice(12) as BufferSource));
   } catch { return null; }
 }
-export const verschluesseln = (raum: Raum, kanal: string, inhalt: unknown): Promise<Uint8Array> => bytesVerschluesseln(raum, kanal, zuBytes(JSON.stringify(inhalt)));
-export async function entschluesseln(raum: Raum, kanal: string, bytes: Uint8Array): Promise<unknown> {
+
+// ---------------------------------------------------------------- Schlüsselpaar
+/**
+ * Schlüsselpaar eines Browsers. Die Kennung ist der Fingerabdruck des öffentlichen Schlüssels und damit nicht nachzumachen:
+ * Wer unter ihr sprechen will, braucht den geheimen, und der verlässt den Browser nicht.
+ */
+export interface Schluesselpaar { id: string; oeffentlich: Uint8Array; geheim: CryptoKey; /** zum Aufheben in diesem Browser */ text: string }
+const KURVE = { name: 'ECDSA', namedCurve: 'P-256' }, UNTERSCHRIFT = { name: 'ECDSA', hash: 'SHA-256' };
+const OEFFENTLICH = 65, UNTERSCHRIEBEN = 64, NUMMER = 12, KOPF = OEFFENTLICH + UNTERSCHRIEBEN + NUMMER;
+const hex = (b: Uint8Array): string => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+const kennungAus = async (oeffentlich: Uint8Array): Promise<string> => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', oeffentlich as BufferSource)).slice(0, 16));
+const ausBase64url = (s: string): Uint8Array => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (z) => z.charCodeAt(0));
+
+/** aus dem Speicher; null: keiner da oder beschädigt */
+export async function schluesselpaarLesen(text: string | undefined): Promise<Schluesselpaar | null> {
+  const [x, y, d] = (text ?? '').split('.');
+  if (!text || !x || !y || !d) return null;
+  try {
+    const geheim = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x, y, d }, KURVE, false, ['sign']);
+    const oeffentlich = verkettet(new Uint8Array([4]), ausBase64url(x), ausBase64url(y));
+    return oeffentlich.length === OEFFENTLICH ? { id: await kennungAus(oeffentlich), oeffentlich, geheim, text } : null;
+  } catch { return null; }
+}
+export async function neuesSchluesselpaar(): Promise<Schluesselpaar> {
+  const paar = await crypto.subtle.generateKey(KURVE, true, ['sign', 'verify']);
+  const { x, y, d } = await crypto.subtle.exportKey('jwk', paar.privateKey);
+  return (await schluesselpaarLesen(`${x}.${y}.${d}`))!;
+}
+
+/** Schon bekannte Absender: spart bei jeder Nachricht das Einlesen des Schlüssels */
+const bekannte = new Map<string, { id: string; schluessel: CryptoKey }>();
+const BEKANNTE_HOECHSTENS = 500;
+function begrenzt<K, V>(m: Map<K, V>, hoechstens: number): void { while (m.size > hoechstens) m.delete(m.keys().next().value!); }
+async function absender(oeffentlich: Uint8Array, neueDuerfen: () => boolean): Promise<{ id: string; schluessel: CryptoKey }> {
+  const k = hex(oeffentlich), da = bekannte.get(k);
+  if (da) { bekannte.delete(k); bekannte.set(k, da); return da; }
+  if (!neueDuerfen()) throw new Error('zu viele neue Absender');
+  const neu = { id: await kennungAus(oeffentlich), schluessel: await crypto.subtle.importKey('raw', oeffentlich as BufferSource, KURVE, false, ['verify']) };
+  bekannte.set(k, neu);
+  begrenzt(bekannte, BEKANNTE_HOECHSTENS);
+  return neu;
+}
+
+/** Verbindung (Zeit ihres Beginns) und laufende Nummer darin: Spätere Nachrichten haben immer eine höhere */
+export type Nummer = [verbindung: number, lfd: number];
+/** höchste Nummer je Absender und Kanal; gilt über Verbindungen hinweg, solange die Runde läuft */
+export type Gehoert = Map<string, Nummer>;
+const GEHOERT_HOECHSTENS = 500;
+const LETZTE = 0xffffffff;
+const nummerBytes = ([v, k]: Nummer): Uint8Array => { const b = new Uint8Array(NUMMER), d = new DataView(b.buffer); d.setFloat64(0, v); d.setUint32(8, k); return b; };
+
+/** Unterschrieben wird mit Thema (Raum und Kanal): Aus einer Runde lässt sich nichts in eine andere tragen */
+export async function versiegeln(raum: Raum, thema: string, kanal: string, schluesselpaar: Schluesselpaar, nr: Nummer, inhalt: Uint8Array): Promise<Uint8Array> {
+  const n = nummerBytes(nr);
+  const u = await crypto.subtle.sign(UNTERSCHRIFT, schluesselpaar.geheim, verkettet(zuBytes(thema), n, inhalt) as BufferSource);
+  return bytesVerschluesseln(raum, kanal, verkettet(schluesselpaar.oeffentlich, new Uint8Array(u), n, inhalt));
+}
+/** null: nicht aus dieser Runde, falsch unterschrieben oder schon einmal da gewesen */
+export async function entsiegeln(raum: Raum, thema: string, kanal: string, bytes: Uint8Array, gehoert: Gehoert, neueDuerfen: () => boolean = () => true): Promise<{ von: string; inhalt: Uint8Array } | null> {
   const klar = await bytesEntschluesseln(raum, kanal, bytes);
-  try { return klar && JSON.parse(new TextDecoder().decode(klar)); } catch { return null; }
+  if (!klar || klar.length < KOPF) return null;
+  try {
+    const { id: von, schluessel } = await absender(klar.slice(0, OEFFENTLICH), neueDuerfen);
+    const n = klar.slice(OEFFENTLICH + UNTERSCHRIEBEN, KOPF), inhalt = klar.slice(KOPF), d = new DataView(n.buffer);
+    const [v, k] = [d.getFloat64(0), d.getUint32(8)], platz = `${von} ${kanal}`, alt = gehoert.get(platz);
+    if (!Number.isSafeInteger(v) || (alt && (v < alt[0] || (v === alt[0] && k <= alt[1])))) return null;
+    if (!(await crypto.subtle.verify(UNTERSCHRIFT, schluessel, klar.slice(OEFFENTLICH, OEFFENTLICH + UNTERSCHRIEBEN) as BufferSource, verkettet(zuBytes(thema), n, inhalt) as BufferSource))) return null;
+    // ans Ende: Weggeworfen wird, wer am längsten nichts gesagt hat
+    gehoert.delete(platz);
+    gehoert.set(platz, [v, k]);
+    begrenzt(gehoert, GEHOERT_HOECHSTENS);
+    return { von, inhalt };
+  } catch { return null; }
+}
+
+/** So viel nimmt der Browser an, mehr schickt FOCUS nie: Nachricht in Bytes, wartende Nachrichten, je Absender und Sekunde, neue Absender */
+export const ANNAHME = { bytes: 400 * 1024, wartend: 300, jeSekunde: 60, aufEinmal: 150, neueJeSekunde: 2, neueAufEinmal: 60 };
+/** Wer zu viel auf einmal schickt, wird überhört, bis wieder Platz ist */
+export function eimer(jeSekunde = ANNAHME.jeSekunde, aufEinmal = ANNAHME.aufEinmal): (wer: string, jetzt?: number) => boolean {
+  const stand = new Map<string, { rest: number; zeit: number }>();
+  return (wer, jetzt = Date.now()) => {
+    const e = stand.get(wer) ?? { rest: aufEinmal, zeit: jetzt };
+    const rest = Math.min(aufEinmal, e.rest + (Math.max(0, jetzt - e.zeit) / 1000) * jeSekunde), gut = rest >= 1;
+    stand.delete(wer);
+    stand.set(wer, { rest: gut ? rest - 1 : rest, zeit: jetzt });
+    begrenzt(stand, GEHOERT_HOECHSTENS);
+    return gut;
+  };
 }
 
 // ---------------------------------------------------------------- MQTT-Pakete
@@ -94,11 +180,15 @@ export function paket(kopf: number, ...teile: Uint8Array[]): Uint8Array {
 }
 
 export interface Paket { kopf: number; rumpf: Uint8Array }
-/** Zerlegt den Datenstrom; ein WebSocket-Rahmen kann mehrere Pakete oder nur ein Stück davon enthalten */
-export function paketleser(): (stueck: Uint8Array) => Paket[] {
-  let rest: Uint8Array = new Uint8Array(0);
+/**
+ * Zerlegt den Datenstrom; ein WebSocket-Rahmen kann mehrere Pakete oder nur ein Stück davon enthalten. Was größer als `hoechstens`
+ * ist, wird weggelassen, ohne es zu sammeln.
+ */
+export function paketleser(hoechstens = Infinity): (stueck: Uint8Array) => Paket[] {
+  let rest: Uint8Array = new Uint8Array(0), weglassen = 0;
   return (stueck) => {
-    rest = verkettet(rest, stueck);
+    if (weglassen) { const n = Math.min(weglassen, stueck.length); weglassen -= n; stueck = stueck.subarray(n); }
+    rest = rest.length ? verkettet(rest, stueck) : stueck;
     const out: Paket[] = [];
     for (;;) {
       let laenge = 0, i = 1;
@@ -109,6 +199,7 @@ export function paketleser(): (stueck: Uint8Array) => Paket[] {
         if (!(rest[i] & 128)) break;
       }
       const ende = i + 1 + laenge;
+      if (laenge > hoechstens) { weglassen = Math.max(0, ende - rest.length); rest = rest.slice(ende); continue; }
       if (rest.length < ende) return out;
       out.push({ kopf: rest[0], rumpf: rest.slice(i + 1, ende) });
       rest = rest.slice(ende);
@@ -127,8 +218,6 @@ export const senden = (thema: string, inhalt: Uint8Array): Uint8Array => paket(0
 export type Kanal = 'host' | 'alle' | 'bild';
 export interface Leitung {
   adresse: string;
-  /** Kennung dieser Verbindung; steht als `_l` in jeder Nachricht. Spätere sind größer */
-  kennung: string;
   sende(kanal: Kanal, inhalt: unknown): void;
   sendeBytes(kanal: Kanal, bytes: Uint8Array): void;
   /** einen Kanal nachträglich abonnieren oder abbestellen */
@@ -140,56 +229,44 @@ export interface Leitung {
 }
 export interface LeitungOptionen {
   raum: Raum;
+  schluesselpaar: Schluesselpaar;
+  /** höher als bei jeder früheren Verbindung dieses Schlüsselpaars */
+  verbindung: number;
+  gehoert: Gehoert;
   empfange: Kanal[];
   /** sendet der Dienst, wenn die Verbindung abreißt */
   abschied: { kanal: Kanal; inhalt: unknown };
-  nachricht: (kanal: Kanal, inhalt: unknown) => void;
+  /** `von` ist geprüft: Das hat dieser Absender geschrieben, und zwar gerade eben */
+  nachricht: (kanal: Kanal, inhalt: Record<string, unknown>, von: string) => void;
   /** Blöcke im Kanal `bild` */
-  bytes?: (bytes: Uint8Array) => void;
+  bytes?: (bytes: Uint8Array, von: string) => void;
   getrennt: () => void;
 }
 
-/** Zahl erhöhen, wenn ältere Fassungen die Nachrichten nicht mehr verstehen (Spielbrett 2: Spielfeld in Metern, Rad mit 50 Feldern) */
-const FASSUNG: Record<Bereich, number> = { spielbrett: 2, karte: 1 };
+/** Zahl erhöhen, wenn ältere Fassungen die Nachrichten nicht mehr verstehen (Spielbrett 2: Spielfeld in Metern, Rad mit 50 Feldern; 3 und Karte 2: Unterschriften) */
+const FASSUNG: Record<Bereich, number> = { spielbrett: 3, karte: 2 };
 const LEBENSZEICHEN_S = 150;
 const PUFFER_VOLL = 256 * 1024;
-/**
- * Wer den Dienst mithört, kennt weder Code noch Inhalt, kann aber Mitgeschnittenes noch einmal schicken oder den Raum mit Müll fluten.
- * Deshalb trägt jede Nachricht die Kennung ihrer Verbindung (`_l`) und eine laufende Nummer (`_n`): Was schon da war, gilt nicht noch
- * einmal. Übergroßes und was bei einer Flut nicht mehr hinterherkommt, fällt weg; der nächste Stand gleicht das aus.
- */
-const NACHRICHT_HOECHSTENS = 2 * 1024 * 1024, RUECKSTAND_HOECHSTENS = 300, LEITUNGEN_GEMERKT = 400;
-const neueLeitung = (): string => `${Date.now().toString(36).padStart(9, '0')}${neueKennung()}`;
-/** merkt sich je Verbindung und Kanal die höchste Nummer; true: gab es schon */
-export function wiederholungen(): (kanal: string, x: unknown) => boolean {
-  const zuletzt = new Map<string, number>();
-  return (kanal, x) => {
-    const { _l: l, _n: n } = (x ?? {}) as { _l?: unknown; _n?: unknown };
-    // ältere Stände senden beides nicht, der hinterlegte Abschied keine Nummer
-    if (typeof l !== 'string' || l.length > 40 || !Number.isSafeInteger(n)) return false;
-    const k = `${kanal} ${l}`, bisher = zuletzt.get(k);
-    if (bisher !== undefined && (n as number) <= bisher) return true;
-    if (bisher === undefined && zuletzt.size >= LEITUNGEN_GEMERKT) zuletzt.delete(zuletzt.keys().next().value!);
-    zuletzt.set(k, n as number);
-    return false;
-  };
-}
 
 /** Verbindet mit einem Vermittlungsdienst; erfüllt, sobald die Kanäle abonniert sind */
 export async function verbinden(adresse: string, o: LeitungOptionen, fristMs = 15_000): Promise<Leitung> {
   const thema = (k: Kanal) => `focus-${o.raum.bereich}/${FASSUNG[o.raum.bereich]}/${o.raum.name}/${k}`;
-  const kennung = neueLeitung(), gabEsSchon = wiederholungen();
-  const abschied = await verschluesseln(o.raum, o.abschied.kanal, { ...(o.abschied.inhalt as object), _l: kennung });
+  let lfd = 0;
+  const schreibe = (kanal: Kanal, inhalt: Uint8Array, nr = ++lfd) => versiegeln(o.raum, thema(kanal), kanal, o.schluesselpaar, [o.verbindung, nr], inhalt);
+  const alsText = (x: unknown) => zuBytes(JSON.stringify(x));
+  // der Abschied kommt nach allem anderen aus dieser Verbindung und vor allem aus der nächsten
+  const abschied = await schreibe(o.abschied.kanal, alsText(o.abschied.inhalt), LETZTE);
+  const nichtZuViel = eimer(), neue = eimer(ANNAHME.neueJeSekunde, ANNAHME.neueAufEinmal);
   return new Promise<Leitung>((fertig, fehler) => {
     const ws = new WebSocket(adresse, 'mqtt');
     ws.binaryType = 'arraybuffer';
-    const lies = paketleser();
-    let offen = false, zu = false;
+    const lies = paketleser(ANNAHME.bytes);
+    let offen = false, zu = false, wartend = 0;
     let schlange: Promise<void> = Promise.resolve();
     let eingang: Promise<void> = Promise.resolve();
     let puls: ReturnType<typeof setInterval> | undefined;
-    const gehoert = new Set<Kanal>(o.empfange);
-    let nummer = 1, gesendet = 0, rueckstand = 0;
+    const hoert = new Set<Kanal>(o.empfange);
+    let nummer = 1;
     const beenden = () => {
       if (zu) return;
       zu = true;
@@ -204,16 +281,13 @@ export async function verbinden(adresse: string, o: LeitungOptionen, fristMs = 1
     ws.onopen = () => roh(paket(0x10, text('MQTT'), new Uint8Array([4, 0b00000110, LEBENSZEICHEN_S >> 8, LEBENSZEICHEN_S & 255]),
       text(`focus${neueKennung()}`), text(thema(o.abschied.kanal)), mitLaenge(abschied)));
     const leitung: Leitung = {
-      adresse, kennung,
+      adresse,
       // Verschlüsseln ist asynchron: über die Schlange bleibt die Reihenfolge erhalten
-      sende(kanal, inhalt) {
-        const mit = { ...(inhalt as object), _l: kennung, _n: ++gesendet };
-        schlange = schlange.then(async () => roh(senden(thema(kanal), await verschluesseln(o.raum, kanal, mit)))).catch(() => {});
-      },
-      sendeBytes(kanal, bytes) { schlange = schlange.then(async () => roh(senden(thema(kanal), await bytesVerschluesseln(o.raum, kanal, bytes)))).catch(() => {}); },
+      sende(kanal, inhalt) { schlange = schlange.then(async () => roh(senden(thema(kanal), await schreibe(kanal, alsText(inhalt))))).catch(() => {}); },
+      sendeBytes(kanal, bytes) { schlange = schlange.then(async () => roh(senden(thema(kanal), await schreibe(kanal, bytes)))).catch(() => {}); },
       hoere(kanal, an) {
-        if (an === gehoert.has(kanal)) return;
-        if (an) gehoert.add(kanal); else gehoert.delete(kanal);
+        if (an === hoert.has(kanal)) return;
+        if (an) hoert.add(kanal); else hoert.delete(kanal);
         nummer = (nummer % 65_535) + 1;
         const n = new Uint8Array([nummer >> 8, nummer & 255]);
         roh(an ? paket(0x82, n, text(thema(kanal)), new Uint8Array([0])) : paket(0xa2, n, text(thema(kanal))));
@@ -239,16 +313,21 @@ export async function verbinden(adresse: string, o: LeitungOptionen, fristMs = 1
           fertig(leitung);
         } else if (art === 3) {
           // Bit 0: aufgehobene Nachricht, die der Dienst jedem Neuen gibt. FOCUS lässt nie etwas aufheben.
-          if (p.kopf & 1 || p.rumpf.length > NACHRICHT_HOECHSTENS || rueckstand >= RUECKSTAND_HOECHSTENS) continue;
+          if (p.kopf & 1) continue;
           const { thema: t, inhalt } = themaUndInhalt(p.rumpf);
-          const kanal = [...gehoert].find((k) => thema(k) === t);
-          if (!kanal) continue;
-          rueckstand++;
+          const kanal = [...hoert].find((k) => thema(k) === t);
+          // kommt mehr, als sich prüfen lässt, fällt es weg: Der nächste Stand holt alles nach
+          if (!kanal || wartend >= ANNAHME.wartend) continue;
+          wartend++;
           eingang = eingang.then(async () => {
-            if (kanal === 'bild') { const b = await bytesEntschluesseln(o.raum, kanal, inhalt); if (b && !zu) o.bytes?.(b); return; }
-            const x = await entschluesseln(o.raum, kanal, inhalt);
-            if (x !== null && !zu && !gabEsSchon(kanal, x)) o.nachricht(kanal, x);
-          }).catch(() => {}).finally(() => { rueckstand--; });
+            const x = await entsiegeln(o.raum, t, kanal, inhalt, o.gehoert, () => neue(''));
+            if (!x || zu) return;
+            if (kanal === 'bild') { o.bytes?.(x.inhalt, x.von); return; }
+            if (!nichtZuViel(x.von)) return;
+            const n = JSON.parse(new TextDecoder().decode(x.inhalt)) as Record<string, unknown> | null;
+            // was als Absender dabeisteht, muss zur Unterschrift passen
+            if (n && n.von === x.von) o.nachricht(kanal, n, x.von);
+          }).catch(() => {}).then(() => { wartend--; });
         }
       }
     };

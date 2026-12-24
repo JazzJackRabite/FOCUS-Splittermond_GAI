@@ -11,11 +11,11 @@
  */
 import { useSyncExternalStore } from 'react';
 import { LEERES_BRETT, aktionLesen, anwenden, brettLesen, istKoordinate, istOrt, meter, type Aktion, type Brett, type Ort } from './brett';
+import { eimer } from '../runde/vermittlung';
 import { Kern, ZEITEN, istId, warte, type KernStand, type Lose, type Merkzettel, type Mitspieler, type Rolle } from '../runde/kern';
 import { PUNKTE_HOECHSTENS, cm, istStaerke, istStrichart, istStrichfarbe, istDing, istStrich, passtNoch, punkteLesen, strichLesen, zeichnungLesen, type Feldelement, type Staerke, type Strich, type Strichart, type Strichfarbe } from './zeichnung';
 import { dingLesen, winkel, type Ding } from './bilder';
-import { bildHolen, bildSpeichern } from './bildlager';
-import { neueKennung } from '../runde/vermittlung';
+import { ZEICHNUNG_SPEICHER as SPEICHER, aufraeumen, bildHolen, bildSpeichern } from './bildlager';
 import { bildPruefen } from './bildaufnahme';
 import { Bildweg, type Bildquelle } from './bildweg';
 export { ZEITEN };
@@ -42,17 +42,19 @@ export interface RundeStand extends KernStand {
 const LEER: Feldelement[] = [];
 const AUS: RundeStand = { phase: 'aus', rolle: null, code: '', ich: null, brett: LEERES_BRETT, spieler: [], gezogen: {}, zeichnung: LEER, stifte: {}, geschoben: {}, laden: {}, szene: 0, zurueck: 0, hinweis: null };
 
+const BEWEGT: (keyof RundeStand)[] = ['gezogen', 'stifte', 'geschoben', 'laden'];
+
 /** Geiststift: so lange bleibt ein Strich nach dem Absetzen stehen, dann blendet er aus (Millisekunden) */
 export const GEIST = { bleibt: 2_500, ausblenden: 1_200 };
 /** Meldet sich jemand mitten im Strich nicht mehr, gilt er nach dieser Zeit als abgesetzt */
 const STIFT_VERLOREN = 7_000;
 /** je Person zugleich zu sehen */
 const STIFTE_JE_PERSON = 8;
+/** Stifte und Ziehen: so viele Nachrichten je Person und Sekunde (gesendet werden höchstens neun), so viele neue Punkte je Nachricht */
+const STIFT_NACHRICHTEN = 20, STIFT_PUNKTE = 200;
 /** Zeichnung am Stück: Zeichen je Nachricht, Pause dazwischen, kurz warten (oft fragen mehrere), nicht öfter fragen als */
 export const ZEICHNUNG_SENDEN = { stueck: 48_000, abstand: 120, nach: 150, nochmal: 2_500 };
 const SCHRITTE_HOECHSTENS = 60;
-/** eigener Schlüssel: Der Merkzettel wird bei jedem Zug geschrieben, die Zeichnung nur, wenn sie sich ändert */
-const SPEICHER = 'fokus_spielbrett_zeichnung';
 
 export class Runde extends Kern<Brett, Aktion, RundeStand> {
   /** Fassung der Zeichnung; 0: leer */
@@ -61,13 +63,16 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
   private frueher: Feldelement[][] = [];
   private gruppe: string | null = null;
   private sendetGanz = false;
+  /** wer die jetzige Fassung schon wie oft angefordert hat */
+  private angefordert = new Map<string, { fassung: number; oft: number; zuletzt: number }>();
   private stuecke: { fassung: number; teile: (string | undefined)[] } | null = null;
   private gefragt = 0;
   /** Gast: Szene des Hosts, solange die Zeichnung dazu noch unterwegs ist */
   private neueSzene = 0;
+  private stiftTakt = eimer(STIFT_NACHRICHTEN, STIFT_NACHRICHTEN * 2);
   private bildweg: Bildweg;
 
-  constructor(adressen?: string[], bilder: Bildquelle = { holen: bildHolen, speichern: bildSpeichern, pruefen: bildPruefen }) {
+  constructor(adressen?: string[], bilder: Bildquelle = { holen: bildHolen, speichern: bildSpeichern, pruefen: bildPruefen, aufraeumen }) {
     super({
       bereich: 'spielbrett', ablage: 'fokus_spielbrett', leer: LEERES_BRETT, aktionLesen, anwenden,
       gehoertEtwas: (b, id) => b.figuren.some((f) => f.besitzer === id),
@@ -86,18 +91,27 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
     }, bilder);
   }
 
+  private ruhig: RundeStand = AUS;
+  /** der Stand ohne das, was sich beim Ziehen und Zeichnen laufend ändert: bleibt derselbe, solange sich sonst nichts tut */
+  liesRuhig = (): RundeStand => {
+    const { ruhig, stand } = this;
+    if (ruhig !== stand && (Object.keys(stand) as (keyof RundeStand)[]).some((k) => !BEWEGT.includes(k) && stand[k] !== ruhig[k])) this.ruhig = stand;
+    return this.ruhig;
+  };
   protected inhalt = (): Brett => this.stand.brett;
   protected zeige(brett: Brett): void { this.setze({ brett, gezogen: this.nurUnbewegte(this.stand.brett, brett) }); }
-  protected hostNeu(): void { this.hostMerken(); }
+  protected hostNeu(): void { /* der Kern merkt sich den Inhalt */ }
   protected zettelInhalt = (): Partial<Merkzettel> => ({ brett: this.stand.brett });
-  protected anfang = (rolle: Rolle, zettel: Merkzettel): Brett => {
-    this.frueher = []; this.gruppe = null; this.stuecke = null; this.gefragt = 0; this.fassung = 0; this.neueSzene = 0;
+  protected anfang = (rolle: Rolle, zettel: Merkzettel, ich: string): Brett => {
+    this.frueher = []; this.gruppe = null; this.stuecke = null; this.angefordert.clear(); this.stiftTakt = eimer(STIFT_NACHRICHTEN, STIFT_NACHRICHTEN * 2); this.gefragt = 0; this.fassung = 0; this.neueSzene = 0;
     this.bildweg.neu(true);
     if (rolle !== 'host') return LEERES_BRETT;
     const zeichnung = this.gespeicherte(zettel.code);
     // auch nach dem Neuladen eine andere Fassung als jede, die die anderen schon haben
     if (zeichnung.length) { this.fassung = Date.now(); this.setze({ zeichnung }); }
-    return brettLesen(zettel.brett) ?? LEERES_BRETT;
+    const brett = brettLesen(zettel.brett) ?? LEERES_BRETT;
+    // Runden aus der Zeit vor den Schlüsselpaaren: Die Figuren des Hosts gehören ihm weiter
+    return zettel.id && zettel.id !== ich ? { ...brett, figuren: brett.figuren.map((f) => (f.besitzer === zettel.id ? { ...f, besitzer: ich } : f)) } : brett;
   };
 
   protected sendeStand(): void {
@@ -120,8 +134,6 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
     this.zeigeSzene();
   }
   private zeigeSzene(): void { if (this.neueSzene && this.neueSzene !== this.stand.szene) this.setze({ szene: this.neueSzene }); }
-  /** Am selben Browser immer dieselbe Kennung: So gehören Figuren aus einer gespeicherten Datei auch am nächsten Abend noch derselben Person */
-  protected gastKennung(code: string): string { const { gast, person } = this.ablageLesen(); return gast?.code === code ? gast.id : person ?? neueKennung(); }
 
   protected beiJedemTakt(jetzt: number): void {
     const frisch = Object.entries(this.stand.gezogen).filter(([, g]) => jetzt - g.zeit <= 6_000);
@@ -226,7 +238,17 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
     this.aendereZeichnung(zeichnung, null, true);
     return true;
   }
-  protected hostMehr(n: Lose): void { if (n.t === 'zeichnung?') void this.sendeZeichnung(); else if (n.t === 'bild?') this.bildweg.gewuenscht(n.hash, n.fehlt); }
+  protected hostMehr(n: Lose, von: Mitspieler): void {
+    if (n.t === 'zeichnung?') { if (this.darfFragen(von.id)) void this.sendeZeichnung(); } else if (n.t === 'bild?') this.bildweg.gewuenscht(n.hash, n.fehlt, von.id);
+  }
+  /** Dieselbe Fassung noch einmal gibt es sofort, dann in immer größeren Abständen: Eine kleine Frage löst sonst beliebig viel Antwort aus */
+  private darfFragen(wer: string): boolean {
+    const jetzt = Date.now(), a = this.angefordert.get(wer);
+    const { oft, zuletzt } = a?.fassung === this.fassung ? a : { oft: 0, zuletzt: 0 };
+    if (oft > 1 && jetzt - zuletzt < Math.min(60_000, ZEICHNUNG_SENDEN.nochmal * 2 ** (oft - 2))) return false;
+    this.angefordert.set(wer, { fassung: this.fassung, oft: oft + 1, zuletzt: jetzt });
+    return true;
+  }
   private async sendeZeichnung(): Promise<void> {
     if (this.sendetGanz) return;
     this.sendetGanz = true;
@@ -296,7 +318,7 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
     const { [n.id]: alt, ...rest } = this.stand.stifte;
     if (alt && alt.von !== wer.id) return;
     if (n.weg === true) { if (alt) this.setze({ stifte: rest }); return; }
-    const neu = punkteLesen(n.p);
+    const neu = Array.isArray(n.p) && n.p.length > STIFT_PUNKTE * 2 ? null : punkteLesen(n.p);
     // etwas Bleibendes kündigt nur der Host an
     if (!neu || !istStrichfarbe(n.farbe) || !istStaerke(n.staerke) || !(n.art === 'geist' || (istStrichart(n.art) && wer.host))) return;
     const frei = n.art === 'geist' || n.art === 'frei', ab = frei && Number.isSafeInteger(n.ab) ? Math.max(0, n.ab as number) : 0;
@@ -318,10 +340,12 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
   }
   protected anAlle(n: Lose): void {
     const wer = this.stand.spieler.find((s) => s.id === n.von);
-    if (n.t === 'stift') { if (wer) this.stiftVon(n, wer); return; }
-    if (n.t !== 'zieh') return;
+    if (!wer || (n.t !== 'stift' && n.t !== 'zieh')) return;
+    // das Absetzen kommt immer an, sonst bliebe der Strich stehen
+    if (!this.stiftTakt(wer.id) && n.ende !== true && n.weg !== true) return;
+    if (n.t === 'stift') { this.stiftVon(n, wer); return; }
     const figur = this.stand.brett.figuren.find((f) => f.id === n.id);
-    if (!figur || !wer || !(wer.host || figur.besitzer === wer.id)) return;
+    if (!figur || !(wer.host || figur.besitzer === wer.id)) return;
     const { [figur.id]: _weg, ...rest } = this.stand.gezogen;
     const ziel: Zugziel | null = istOrt(n.ort) ? { ort: n.ort, ...(Number.isSafeInteger(n.stelle) ? { stelle: n.stelle as number } : {}) } : istKoordinate(n.x) && istKoordinate(n.y) ? { x: n.x, y: n.y } : null;
     this.setze({ gezogen: ziel ? { ...rest, [figur.id]: { ...ziel, von: wer.id, zeit: Date.now() } } : rest });
@@ -338,4 +362,7 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
 /** Die Runde dieses Tabs; läuft weiter, wenn man in FOCUS den Reiter wechselt */
 export const runde = new Runde();
 export const ablageLesen = runde.ablageLesen;
-export const useRunde = (): RundeStand => useSyncExternalStore(runde.abonniere, runde.lies, runde.lies);
+/** für alles außer dem Brett selbst: `gezogen`, `stifte`, `geschoben` und `laden` können darin veraltet sein */
+export const useRunde = (): RundeStand => useSyncExternalStore(runde.abonniere, runde.liesRuhig, runde.liesRuhig);
+/** was sich laufend bewegt, und das Brett dazu */
+export const useBewegt = (): RundeStand => useSyncExternalStore(runde.abonniere, runde.lies, runde.lies);

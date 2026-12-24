@@ -7,6 +7,7 @@ import type { Brett, Figur } from '../brett';
 import type { Ding } from '../bilder';
 import type { Feldelement } from '../zeichnung';
 import { fingerabdruck, type Bilddaten } from '../../runde/bilddatei';
+import { neuesSchluesselpaar } from '../../runde/vermittlung';
 import { FalscherSocket, Hilfsdienst, dienste } from '../../runde/__tests__/hilfsdienst';
 
 const HOST = { id: 'hostalt1', name: 'Johann', host: true }, NEU = { id: 'hostneu1', name: 'Johann', host: true };
@@ -25,8 +26,9 @@ describe('Spielbrett als Datei', () => {
     expect(fehlt).toBe(0);
     const d = dateiLesen(await datei.text());
     expect(d).toMatchObject({ name: 'Goblinhöhle', host: HOST.id, personen: [{ id: 'mira0001', name: 'Mira' }] });
-    expect(d.brett).toEqual({ figuren, zaehler: 7, verlauf: [] });
-    expect(d.zeichnung).toEqual([ding(b), wand]);
+    // Reihenfolge bleibt, gezählt wird von vorn
+    expect(d.brett).toEqual({ figuren: figuren.map((f, i) => ({ ...f, folge: i + 1 })), zaehler: 2, verlauf: [] });
+    expect(d.zeichnung).toEqual([{ ...ding(b), nr: 1 }, { ...wand, nr: 2 }]);
     const lager = new Map<string, Bilddaten>(), pruefen = vi.fn(async () => {});
     const aus = await bilderAuspacken(d, { holen: async (h) => lager.get(h) ?? null, speichern: async (x) => { lager.set(x.hash, x); }, pruefen });
     expect(aus).toEqual({ zeichnung: d.zeichnung, fehlt: 0 });
@@ -55,7 +57,7 @@ describe('Spielbrett als Datei', () => {
     const d = dateiLesen(JSON.stringify({ format: 'focus-spielbrett', version: 1, name: { a: 1 }, gespeichert: 'gestern', host: 5, personen: [null, 3, { id: 'x' }, { id: 'mira0001', name: 'Mi\u0000ra' }], bilder: { boese: 'x', __proto__: 1 }, zeichnung: [null, { art: 'bild' }, wand], figuren: [null, figur('wolf0001', 'a'.repeat(8)), figur('wolf0001', 'b'.repeat(8)), figur('wolf0002', '<script>'), figur('wolf0003', HOST.id, { x: 1e9 })] }));
     expect(d).toMatchObject({ name: 'Spielbrett', gespeichert: null, host: '' });
     expect(d.brett.figuren.map((f) => f.id)).toEqual(['wolf0001', 'wolf0003']);
-    expect(d.zeichnung).toEqual([wand]);
+    expect(d.zeichnung).toEqual([{ ...wand, nr: 1 }]);
     expect(d.bilder.size).toBe(0);
     expect(dateiname('../Höhle: „Süd“ / 2')).toBe('Spielbrett_Höhle_Süd_2.json');
   });
@@ -88,20 +90,20 @@ describe('Laden in der Runde', () => {
   it('alle sehen das geladene Brett; wer später im selben Browser kommt, bekommt seine Figur; Gäste können nicht laden', async () => {
     const b = await bilddaten(3_000, 7), host = runde([b]);
     await host.hoste('Johann');
-    const { code } = host.lies(), mira = runde();
+    const { code } = host.lies(), mira = runde(), jolanas = await neuesSchluesselpaar();
     await mira.trittBei(code, 'Mira');
     await bis(() => host.lies().spieler.length === 2);
     host.fuehreAus({ art: 'aufstellen', figuren: [{ id: 'altwolf1', symbol: 'wolf', farbe: 'rubin', name: 'Alt' }] });
     host.zeichne({ id: 'altwand1', art: 'linie', farbe: 'kreide', staerke: 2, p: [0, 0, 1, 1] });
     await bis(() => mira.lies().brett.figuren.length === 1 && mira.lies().zeichnung.length === 1);
     expect(mira.ladeBrett(brett([]), [], [])).toBe(false);
-    expect(host.ladeBrett(brett([figur('wolf0001', host.lies().ich!.id, { ort: 5 }), figur('kater001', 'jolana01')]), [ding(b), wand], [{ id: 'jolana01', name: 'Jolana' }])).toBe(true);
+    expect(host.ladeBrett(brett([figur('wolf0001', host.lies().ich!.id, { ort: 5 }), figur('kater001', jolanas.id)]), [ding(b), wand], [{ id: jolanas.id, name: 'Jolana' }])).toBe(true);
     await bis(() => mira.lies().brett.figuren.map((f) => f.id).join() === 'wolf0001,kater001' && mira.lies().zeichnung.map((e) => e.id).join() === 'truhe001,wand0001');
     await bis(() => mira.fach.has(b.hash) && mira.lies().szene === host.lies().szene && host.lies().szene > 0);
-    expect(mira.lies().spieler.find((s) => s.id === 'jolana01')).toMatchObject({ name: 'Jolana', da: false });
+    expect(mira.lies().spieler.find((s) => s.id === jolanas.id)).toMatchObject({ name: 'Jolana', da: false });
     expect(host.lies().zurueck).toBe(0);
-    // Jolana kommt mit der Kennung, die ihr Browser sich gemerkt hat
-    localStorage.setItem('fokus_spielbrett', JSON.stringify({ name: 'Jolana', person: 'jolana01' }));
+    // Jolana kommt mit dem Schlüsselpaar, das ihr Browser sich gemerkt hat
+    localStorage.setItem('fokus_spielbrett', JSON.stringify({ name: 'Jolana', schluesselpaar: jolanas.text }));
     const jolana = runde();
     await jolana.trittBei(code, 'Jolana');
     await bis(() => jolana.lies().brett.figuren.length === 2);

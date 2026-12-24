@@ -117,7 +117,9 @@ interface MarkerProps {
   gewaehlt: boolean; rand: boolean; ziehbar: boolean; beschriftung: string;
   onTaste: (e: React.KeyboardEvent, f: Figur, bereich: Bereich) => void; onZeigen: (z: Gezeigt | null) => void;
 }
-const Marker: React.FC<MarkerProps> = ({ figur, bereich, ziel, r, aufteilung, sofort, gewaehlt, rand, ziehbar, beschriftung, onTaste, onZeigen }) => {
+/** Bewegt sich einer von sechzig, zeichnet sich nur der neu; verglichen wird nach Werten, denn jeder Stand bringt neue Objekte mit */
+const gleicherMarker = (x: MarkerProps, y: MarkerProps): boolean => (Object.keys(y) as (keyof MarkerProps)[]).every((k) => (k === 'ziel' ? x.ziel.x === y.ziel.x && x.ziel.y === y.ziel.y : k === 'figur' ? (Object.keys(y.figur) as (keyof Figur)[]).every((e) => x.figur[e] === y.figur[e]) : x[k] === y[k]));
+const Marker = React.memo<MarkerProps>(({ figur, bereich, ziel, r, aufteilung, sofort, gewaehlt, rand, ziehbar, beschriftung, onTaste, onZeigen }) => {
   const ref = useRef<SVGGElement>(null);
   useGleiten(ref, ziel, sofort, aufteilung, bereich === 'rad' ? figur.ort : undefined);
   const nummer = figur.name.match(/ (\d{1,2})$/)?.[1];
@@ -138,7 +140,8 @@ const Marker: React.FC<MarkerProps> = ({ figur, bereich, ziel, r, aufteilung, so
       )}
     </g>
   );
-};
+}, gleicherMarker);
+Marker.displayName = 'Marker';
 
 /** Schild zu einem Marker: Name, Ziel oder Entfernung. Auf dem Spielfeld darüber, auf dem Rad (`ort`) zum Spielfeld hin. */
 const Schild: React.FC<{ bei: Punkt; hoehe: number; text: string; a: Aufteilung; ort?: Ort; stark?: boolean }> = ({ bei, hoehe, text, a, ort, stark }) => {
@@ -477,6 +480,10 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
     else onGehen(f.id, { x: f.x + x * 0.5, y: f.y + y * 0.5 });
   };
 
+  // immer dieselbe Funktion, sonst zeichneten sich alle Marker jedes Mal neu
+  const tasteJetzt = useRef(taste);
+  tasteJetzt.current = taste;
+  const [tasteFest] = useState(() => (...x: Parameters<typeof taste>) => tasteJetzt.current(...x));
   // Ein Zug mit der Tastatur sortiert die Marker neu; der Browser nimmt der verschobenen Figur dabei den Fokus
   useLayoutEffect(() => {
     const z = fokus.current;
@@ -593,7 +600,7 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
               {reihe.map((f) => (
                 <Marker
                   key={f.id} figur={f} bereich="karte" ziel={aufKarte(f)} r={r * 0.94} sofort={zug?.id === f.id && zug.bereich === 'karte'} gewaehlt={gewaehlt === f.id}
-                  rand={eigeneZeigen && istMeine(f)} ziehbar={darfZiehen(f)} beschriftung={`${f.name} auf dem Spielfeld${istMeine(f) ? ', deine Figur' : ''}`} onTaste={taste} onZeigen={setZeige}
+                  rand={eigeneZeigen && istMeine(f)} ziehbar={darfZiehen(f)} beschriftung={`${f.name} auf dem Spielfeld${istMeine(f) ? ', deine Figur' : ''}`} onTaste={tasteFest} onZeigen={setZeige}
                 />
               ))}
             </g>
@@ -619,7 +626,7 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
           return (
             <Marker
               key={f.id} figur={g && 'ort' in g ? { ...f, ort: g.ort } : f} bereich="rad" aufteilung={a} ziel={aufRad(f)} r={zug?.id === f.id ? a.stein : orte.get(f.id)!.r} sofort={zug?.id === f.id && zug.bereich === 'rad'} gewaehlt={gewaehlt === f.id}
-              rand={eigeneZeigen && istMeine(f)} ziehbar={darfZiehen(f)} beschriftung={`${f.name}, ${stelleText(f, f.ort).replace(' · ', ', ')}${istMeine(f) ? ', deine Figur' : ''}`} onTaste={taste} onZeigen={setZeige}
+              rand={eigeneZeigen && istMeine(f)} ziehbar={darfZiehen(f)} beschriftung={`${f.name}, ${stelleText(f, f.ort).replace(' · ', ', ')}${istMeine(f) ? ', deine Figur' : ''}`} onTaste={tasteFest} onZeigen={setZeige}
             />
           );
         })}

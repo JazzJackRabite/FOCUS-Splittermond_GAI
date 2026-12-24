@@ -1,7 +1,7 @@
 /** Kartograph: Rechte und Inhalt, Maßstab und Koordinaten, Datei und eine ganze Runde über einen Dienst im Speicher */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ZEITEN } from '../../runde/kern';
-import { FalscherSocket, Hilfsdienst, dienste } from '../../runde/__tests__/hilfsdienst';
+import { FalscherSocket, Hilfsdienst, schluesselpaarVon, dienste } from '../../runde/__tests__/hilfsdienst';
 import { FARBEN } from '../../spielbrett/symbole';
 import { bildtyp } from '../bild';
 import { ausText, dateiname } from '../datei';
@@ -354,7 +354,7 @@ describe('Kartenrunde über den Vermittlungsdienst', () => {
     const { code, ich } = host.lies();
     host.fuehreAus({ art: 'ort', ort: ort('orthost1') });
     await werk.sichern();
-    localStorage.setItem('fokus_kartograph', JSON.stringify({ host: { code, id: ich!.id, name: 'Johann', karte: karte.id } }));
+    localStorage.setItem('fokus_kartograph', JSON.stringify({ host: { code, id: ich!.id, name: 'Johann', schluesselpaar: schluesselpaarVon(host), karte: karte.id } }));
     host.trenne();
     const wieder = runde(new Werkstatt());
     await wieder.setzeFort('host');

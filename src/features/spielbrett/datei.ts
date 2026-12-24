@@ -65,16 +65,16 @@ export function dateiLesen(text: string): Brettdatei {
   if (typeof x.version !== 'number' || x.version > VERSION) throw new Dateifehler('Das Spielbrett stammt aus einer neueren Fassung von FOCUS. Lade die Seite neu und versuche es noch einmal.');
   const gelesen = brettLesen({ figuren: x.figuren, zaehler: 0, verlauf: [] });
   if (!gelesen || !Array.isArray(x.zeichnung)) throw new Dateifehler('Die Datei ist beschädigt: Figuren oder Zeichnung fehlen.');
-  // jede Kennung nur einmal, sonst ließen sich zwei Figuren nicht auseinanderhalten
-  const figuren = [...new Map(gelesen.figuren.map((f) => [f.id, f])).values()];
+  // neu durchgezählt: Mit einer riesigen Nummer aus der Datei ließe sich danach nichts mehr ziehen
+  const figuren = [...gelesen.figuren].sort((a, b) => a.folge - b.folge).map((f, i) => ({ ...f, folge: i + 1 }));
   const wann = new Date(typeof x.gespeichert === 'string' ? x.gespeichert : NaN);
   const bilder = new Map<string, string>();
   for (const [h, b] of Object.entries((x.bilder ?? {}) as Lose)) if (/^[0-9a-f]{64}$/.test(h) && typeof b === 'string') bilder.set(h, b);
   return {
     name: kurz(typeof x.name === 'string' ? x.name : '', BRETTNAME_LAENGE) || 'Spielbrett',
     gespeichert: Number.isNaN(wann.getTime()) ? null : wann,
-    brett: { figuren, zaehler: Math.max(0, ...figuren.map((f) => f.folge)), verlauf: [] },
-    zeichnung: zeichnungLesen(x.zeichnung),
+    brett: { figuren, zaehler: figuren.length, verlauf: [] },
+    zeichnung: zeichnungLesen(x.zeichnung).map((e, i) => ({ ...e, nr: i + 1 })),
     host: istId(x.host) ? x.host : '',
     personen: (Array.isArray(x.personen) ? x.personen : []).slice(0, 60).flatMap((p: Lose | null): Person[] => (istId(p?.id) && typeof p?.name === 'string' && kurz(p.name) ? [{ id: p.id, name: kurz(p.name, NAME_HOECHSTENS) }] : [])),
     bilder,
@@ -121,7 +121,7 @@ export function zuordnen(d: Brettdatei, jetzt: { brett: Brett; spieler: Mitspiel
   const neu = d.brett.figuren.map((f): Figur => { const b = zu.get(f.besitzer) ?? f.besitzer; return { ...f, besitzer: bekannt.has(b) ? b : jetzt.ich.id }; });
   const bleiben = behalten ? jetzt.brett.figuren.filter((f) => f.besitzer !== jetzt.ich.id) : [];
   const da = new Set(bleiben.map((f) => f.id));
-  const ausDatei = behalten ? neu.filter((f) => f.besitzer === jetzt.ich.id && !da.has(f.id)) : neu;
+  const ausDatei = behalten ? neu.filter((f) => f.besitzer === jetzt.ich.id && !da.has(f.id)).map((f) => ({ ...f, folge: jetzt.brett.zaehler + f.folge })) : neu;
   const figuren = [...bleiben, ...ausDatei].slice(0, FIGUREN_HOECHSTENS);
   return {
     brett: { figuren, zaehler: Math.max(0, jetzt.brett.zaehler, ...figuren.map((f) => f.folge)), verlauf: [] },

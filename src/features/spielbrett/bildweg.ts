@@ -10,7 +10,9 @@ import type { Bildangabe } from './bilder';
 
 /** Block und Takt wie gemessen für den Kartographen (kartograph/runde.ts): dichter verwirft der Ersatzdienst Nachrichten */
 export const BILDWEG = { block: 96 * 1024, abstand: 120, nachfragen: 4_000 };
-export interface Bildquelle { holen: (hash: string) => Promise<Bilddaten | null>; speichern: (b: Bilddaten) => Promise<unknown>; pruefen: (b: Bildangabe, daten: Uint8Array) => Promise<void> }
+/** so oft bekommt dieselbe Person dasselbe Bild höchstens ganz: genug für alle Fehlversuche, aber nicht endlos */
+const JE_PERSON = 6;
+export interface Bildquelle { holen: (hash: string) => Promise<Bilddaten | null>; speichern: (b: Bilddaten) => Promise<unknown>; pruefen: (b: Bildangabe, daten: Uint8Array) => Promise<void>; /** Platz schaffen, nachdem etwas dazugekommen ist */ aufraeumen?: (gebraucht: string[]) => Promise<void> }
 interface Umgebung {
   leitung: () => Leitung | null;
   /** Bilder, die auf dem Feld liegen */
@@ -27,6 +29,8 @@ export class Bildweg {
   // Host
   private wunsch = new Map<string, Set<number>>();
   private sendet = false;
+  /** Blöcke, die jemand von einem Bild schon angefordert hat */
+  private geholt = new Map<string, number>();
   // Gast
   private da = new Set<string>();
   private kommtNicht = new Set<string>();
@@ -39,17 +43,21 @@ export class Bildweg {
   /** Runde beginnt, endet oder verbindet sich neu */
   neu(ganz: boolean): void {
     this.wunsch.clear();
+    this.geholt.clear();
     this.kommtNicht.clear();
     if (this.abruf) this.abruf.zuletzt = 0;
     if (ganz) { this.lauf++; this.da.clear(); this.abruf = null; this.sucht = false; }
   }
 
   // -------------------------------------------------------------- Host
-  gewuenscht(hash: unknown, fehlt: unknown): void {
+  gewuenscht(hash: unknown, fehlt: unknown, wer = ''): void {
     const bild = this.um.gebraucht().find((b) => b.hash === hash);
     if (!bild) return;
-    const n = anzahlVon(bild), offen = this.wunsch.get(bild.hash) ?? new Set<number>();
-    const nummern = Array.isArray(fehlt) ? fehlt.filter((i): i is number => Number.isInteger(i) && i >= 0 && i < n) : Array.from({ length: n }, (_, i) => i);
+    const n = anzahlVon(bild), schon = `${wer} ${bild.hash}`, bisher = this.geholt.get(schon) ?? 0;
+    if (bisher >= n * JE_PERSON) return;
+    const offen = this.wunsch.get(bild.hash) ?? new Set<number>();
+    const nummern = Array.isArray(fehlt) ? [...new Set(fehlt)].filter((i): i is number => Number.isInteger(i) && i >= 0 && i < n) : Array.from({ length: n }, (_, i) => i);
+    this.geholt.set(schon, bisher + nummern.length);
     for (const i of nummern) offen.add(i);
     if (offen.size) this.wunsch.set(bild.hash, offen);
     void this.sende();
@@ -131,7 +139,7 @@ export class Bildweg {
     let gut = false;
     try { if ((await fingerabdruck(roh)) === a.bild.hash) { await this.quelle.pruefen(a.bild, roh); gut = true; } } catch { /* unten */ }
     if (this.abruf !== a) return;
-    if (gut) { await this.quelle.speichern({ hash: a.bild.hash, typ: a.bild.typ, daten: roh }); this.da.add(a.bild.hash); } else if (++a.fehlversuche < 3) { a.teile.fill(undefined); this.frage(); return; } else this.kommtNicht.add(a.bild.hash);
+    if (gut) { await this.quelle.speichern({ hash: a.bild.hash, typ: a.bild.typ, daten: roh }); this.da.add(a.bild.hash); void this.quelle.aufraeumen?.(this.um.gebraucht().map((b) => b.hash)); } else if (++a.fehlversuche < 3) { a.teile.fill(undefined); this.frage(); return; } else this.kommtNicht.add(a.bild.hash);
     if (this.abruf !== a) return;
     this.abruf = null;
     await this.pruefe();

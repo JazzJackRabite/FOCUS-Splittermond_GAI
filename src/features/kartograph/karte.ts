@@ -16,7 +16,7 @@ export const PUNKTE_HOECHSTENS = 1000;
 export const TEILE_HOECHSTENS = 40;
 /** Gäste füllen eine Karte nie ganz: Der Host kann immer noch etwas eintragen */
 export const GAST_HOECHSTENS = { orte: 400, wege: 150 };
-/** Punkte aller Linien zusammen. Mehr zeichnet kein Handy mehr flüssig, und gespeichert bliebe die Karte so langsam. */
+/** Punkte aller Linien zusammen. Mehr zeichnet kein Handy mehr flüssig, und gespeichert bremste die Karte jedes Mal wieder. */
 export const KARTENPUNKTE_HOECHSTENS = 20_000;
 export const NAME_LAENGE = 60;
 export const TEXT_LAENGE = 1000;

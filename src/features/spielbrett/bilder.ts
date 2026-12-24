@@ -27,9 +27,15 @@ export const BREITE_MIN = 0.1;
 export const BREITE_MAX = 200;
 /** größtes Bild in Bytes; so viel braucht bei der Übertragung rund zehn Sekunden */
 export const BYTES_HOECHSTENS = 8 * 1024 * 1024;
+/**
+ * alle verschiedenen Bilder auf dem Feld zusammen, in Bytes und Bildpunkten: Ausgepackt braucht jeder Punkt vier Bytes, und eine
+ * winzige Datei kann ausgepackt sehr viel Platz brauchen. Ohne Grenze brächte ein Host die Browser der anderen zum Absturz.
+ */
+export const FELD_HOECHSTENS = { bytes: 300 * 1024 * 1024, punkte: 600e6 };
 
 const zahl = (x: unknown, h: number): x is number => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) <= h;
-const seite = (x: unknown): x is number => Number.isInteger(x) && (x as number) > 0 && (x as number) <= 16_384;
+/** größer macht `bildAufnehmen` keine */
+const seite = (x: unknown): x is number => Number.isInteger(x) && (x as number) > 0 && (x as number) <= 8_192;
 export const klemme = (von: number, x: number, bis: number): number => Math.min(bis, Math.max(von, x));
 export const winkel = (w: number): number => Math.round((((w % 360) + 360) % 360) * 10) / 10 % 360;
 

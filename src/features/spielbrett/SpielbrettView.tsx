@@ -8,10 +8,10 @@ import { ArrowLeft, ArrowRight, Copy, Download, FolderOpen, Images, LogOut, Maxi
 import { toast } from 'react-hot-toast';
 import { Abschnittstitel, Auswahl, Eingabe, Karte, Knopf, Marke, Rollbereich, Wahlknopf } from '../../fundament';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { FELDER, FIGUREN_HOECHSTENS, NAME_HOECHSTENS, figurenAuf, namenFuer, ortName, type Figur, type Ort } from './brett';
+import { FELDER, FIGUREN_JE_GAST, NAME_HOECHSTENS, figurenAuf, namenFuer, ortName, platzFuer, type Figur, type Ort } from './brett';
 import { FigurDialog, type Figurwahl } from './FigurDialog';
 import { Brettflaeche } from './Brettflaeche';
-import { ablageLesen, runde, useRunde, type RundeStand } from './runde';
+import { ablageLesen, runde, useBewegt, useRunde, type RundeStand } from './runde';
 import { FARBEN, Figurbild, type FarbId } from './symbole';
 import { WERKZEUGE, type Zeichenwahl } from './Zeichnen';
 import { Bilderleiste, Bilderliste, Bildkarte, Sammlungsdialog, Streckendialog } from './Bildwerkzeuge';
@@ -27,6 +27,7 @@ import { Bildfehler } from '../runde/bilddatei';
 import { codeAnzeige, codeVollstaendig, neueKennung } from '../runde/vermittlung';
 import { GROSS_KLASSE, useAbstandOben, useGrossansicht, useSeiteBuendig } from '../runde/grossansicht';
 
+const VOLL = 'Mehr Bilder passen nicht aufs Feld. Nimm zuerst eines weg.';
 const ExperimentMarke = () => <Marke klein>Experimentell</Marke>;
 
 // ---------------------------------------------------------------- Startseite
@@ -124,10 +125,18 @@ const Steuerung: React.FC<{ figur: Figur; besitzer: string; /** wer sie außer d
 };
 
 // ---------------------------------------------------------------- Laufende Runde
+type BrettProps = React.ComponentProps<typeof Brettflaeche>;
+/** Nur das Brett zeichnet sich bei jeder Bewegung der anderen neu, nicht die ganze Ansicht */
+const Brett: React.FC<Omit<BrettProps, 'brett' | 'gezogen' | 'zeichnung' | 'stifte' | 'bilder'> & { bilder: Omit<BrettProps['bilder'], 'geschoben' | 'laden'> }> = ({ bilder, ...rest }) => {
+  const { brett, gezogen, zeichnung, stifte, geschoben, laden } = useBewegt();
+  return <Brettflaeche {...rest} brett={brett} gezogen={gezogen} zeichnung={zeichnung} stifte={stifte} bilder={{ ...bilder, geschoben, laden }} />;
+};
+
 const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const { brett, spieler, rolle, phase } = stand;
   const ich = stand.ich!;
   const istHost = rolle === 'host';
+  const platz = stand.ich ? platzFuer(brett, stand.ich) : 0;
   const [gewaehlt, setFigurGewaehlt] = useState<string | null>(null);
   const [bildGewaehlt, setBildGewaehlt] = useState<string | null>(null);
   // entweder eine Figur oder ein Bild
@@ -155,7 +164,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   /** ein Bild der Sammlung aufs Feld: an diese Stelle oder in die Mitte des Ausschnitts */
   const lege = (s: Stueck, p?: Punkt) => {
     const id = neueKennung(), a = ausschnitt.current;
-    if (!runde.legeBild({ id, bild: s.bild, name: s.name, x: p?.x ?? a.x, y: p?.y ?? a.y, b: s.b ?? ersteBreite(s.bild, s.boden, a), w: 0, ...(s.boden ? { boden: true as const } : {}) })) { toast.error('Mehr Bilder passen nicht aufs Feld. Nimm zuerst eines weg.'); return; }
+    if (!runde.legeBild({ id, bild: s.bild, name: s.name, x: p?.x ?? a.x, y: p?.y ?? a.y, b: s.b ?? ersteBreite(s.bild, s.boden, a), w: 0, ...(s.boden ? { boden: true as const } : {}) })) { toast.error(VOLL); return; }
     waehle({ werkzeug: 'auswahl' });
     waehleBild(id);
     void stueckSpeichern({ ...s, zuletzt: Date.now() });
@@ -188,9 +197,9 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
     // Größe und Ebene merken: Das nächste Mal liegt es gleich richtig
     void sammlungLesen().then((alle) => { const s = alle.find((x) => x.hash === d.bild.hash); if (s && (s.b !== d.b || s.boden !== !!d.boden)) void stueckSpeichern({ ...s, b: d.b, boden: !!d.boden }); });
   };
-  const verdopple = (d: Ding) => { const id = neueKennung(), { nr: _nr, art: _art, fest: _fest, ...rest } = d; if (runde.legeBild({ ...rest, id, x: d.x + 0.5, y: d.y + 0.5 })) waehleBild(id); };
+  const verdopple = (d: Ding) => { const id = neueKennung(), { nr: _nr, art: _art, fest: _fest, ...rest } = d; if (runde.legeBild({ ...rest, id, x: d.x + 0.5, y: d.y + 0.5 })) waehleBild(id); else toast.error(VOLL); };
   const entferneBild = (d: Ding) => { runde.loescheBild(d.id); waehleBild(null); };
-  useEffect(() => { void aufraeumen([...(localStorage.getItem('fokus_spielbrett_zeichnung') ?? '').matchAll(/[0-9a-f]{64}/g), ...JSON.stringify(runde.lies().zeichnung).matchAll(/[0-9a-f]{64}/g)].map((x) => x[0])); }, []);
+  useEffect(() => { void aufraeumen(runde.lies().zeichnung.flatMap((e) => (istDing(e) ? [e.bild.hash] : []))); }, []);
 
   // ---------------------------------------------------------------- Speichern und Laden (nur Host)
   const [brettname, setBrettname] = useState('Spielbrett');
@@ -271,7 +280,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
     return () => { window.removeEventListener('paste', einfuegen); window.removeEventListener('dragover', halt); window.removeEventListener('drop', halt); };
   }, [istHost]);
 
-  useEffect(() => { if (stand.hinweis) { toast.error(stand.hinweis); runde.hinweisWeg(); } }, [stand.hinweis]);
+  useEffect(() => { if (stand.hinweis) { toast.error(stand.hinweis, { duration: Math.max(4_000, stand.hinweis.length * 80) }); runde.hinweisWeg(); } }, [stand.hinweis]);
 
   const kopieren = () => {
     const klappt = navigator.clipboard?.writeText(stand.code);
@@ -300,14 +309,14 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
       {/* so breit wie die anderen Reiter; in der Großansicht wächst das Brett nur bis zum 1,65-Fachen seiner Höhe, dazu 312 px für die Spalte */}
       <div ref={rahmen} className={`flex flex-col lg:flex-row gap-3 ${gross ? 'lg:h-full lg:mx-auto lg:max-w-[calc((100vh-20px)*1.65+312px)]' : 'lg:h-[calc(100vh-var(--oben,172px)-20px)] lg:min-h-[460px] lg:max-h-[1130px]'}`}>
         <div className="lg:flex-1 min-w-0 h-[78vh] lg:h-auto">
-          <Brettflaeche
-            brett={brett} gezogen={stand.gezogen} nameVon={nameVon} gewaehlt={gewaehlt} onWaehlen={setGewaehlt} darfZiehen={darf} istMeine={(f) => f.besitzer === ich.id} eigeneZeigen={!istHost}
+          <Brett
+            nameVon={nameVon} gewaehlt={gewaehlt} onWaehlen={setGewaehlt} darfZiehen={darf} istMeine={(f) => f.besitzer === ich.id} eigeneZeigen={!istHost}
             onZug={(id, nach) => { if (!runde.fuehreAus({ art: 'zug', id, nach })) runde.zeigeZiehen(id); }}
             onOrdnen={(id, stelle) => { if (!runde.fuehreAus({ art: 'ordnen', id, stelle })) runde.zeigeZiehen(id); }}
             onTicks={(id, ticks) => runde.fuehreAus({ art: 'vor', id, ticks })}
             onGehen={(id, p) => { if (!runde.fuehreAus({ art: 'gehen', id, ...p })) runde.zeigeZiehen(id); }}
             onZiehen={(id, ziel) => runde.zeigeZiehen(id, ziel)}
-            zeichnung={stand.zeichnung} szene={stand.szene} stifte={stand.stifte}
+            szene={stand.szene}
             zeichnen={{
               ich: ich.id, wahl, istHost, bereit, zurueck: stand.zurueck, onWahl: waehle, onZurueck: () => runde.zeichnungZurueck(), onLeeren: () => runde.zeichnungLeeren(),
               onUmschalten: () => waehle({ werkzeug: wahl.werkzeug === 'auswahl' ? zuletzt.current : 'auswahl' }),
@@ -315,7 +324,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
               onRadieren: (ids, gruppe) => runde.radiere(ids, gruppe), onStift: (id, s, ab) => runde.zeigeStift(id, s, ab),
             }}
             bilder={{
-              geschoben: stand.geschoben, laden: stand.laden, darf: istHost, gewaehlt: bild?.id ?? null, onWaehlen: waehleBild, onAendern: aendereBild, onLive: (d) => runde.zeigeBild(d),
+              darf: istHost, gewaehlt: bild?.id ?? null, onWaehlen: waehleBild, onAendern: aendereBild, onLive: (d) => runde.zeigeBild(d),
               misst: misst && !!bild, onGemessen: (a, b) => { setMisst(false); setStrecke([a, b]); }, ausschnitt,
               onDateien: (d, p) => void nimmAuf(d, p), onAusSammlung: (hash, p) => void sammlungLesen().then((alle) => { const s = alle.find((x) => x.hash === hash); if (s && istHost) lege(s, p); }),
               leiste: istHost && bilderOffen ? <Bilderleiste onHochladen={() => datei.current?.click()} onLegen={(s) => lege(s)} onAlle={() => setAlleOffen(true)} onSchliessen={() => setBilderOffen(false)} /> : null,
@@ -352,7 +361,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
             )}
           </Karte>
           <div className="flex gap-2 shrink-0">
-            <Knopf art="primaer" className="flex-1" disabled={!bereit || brett.figuren.length >= FIGUREN_HOECHSTENS} onClick={() => setDialog({})}><Plus size={16} aria-hidden /> Figur aufstellen</Knopf>
+            <Knopf art="primaer" className="flex-1" disabled={!bereit || !platz} title={platz ? undefined : istHost ? 'Das Brett ist voll' : `Mehr Figuren gehen nicht. Jeder kann höchstens ${FIGUREN_JE_GAST} aufstellen.`} onClick={() => setDialog({})}><Plus size={16} aria-hidden /> Figur aufstellen</Knopf>
             {istHost && <Knopf aria-pressed={bilderOffen} art={bilderOffen ? 'sekundaer' : 'neutral'} title="Bilder auf dem Feld: Dungeons, Gegenstände" onClick={() => { if (!bilderOffen) waehle({ werkzeug: 'auswahl' }); setBilderOffen(!bilderOffen); }}><Images size={16} aria-hidden /> Bilder</Knopf>}
           </div>
           {bild && <Bildkarte
@@ -411,7 +420,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
       {speichert && <Speicherfenster name={brettname} inhalt={inhaltText(brett.figuren.length, stand.zeichnung)} onSpeichern={(n) => void speichere(n)} onSchliessen={() => setSpeichert(false)} />}
       {alleOffen && <Sammlungsdialog onHochladen={() => datei.current?.click()} onLegen={(s) => lege(s)} onSchliessen={() => setAlleOffen(false)} />}
       {strecke && bild && <Streckendialog ist={abstand(...strecke)} onSchliessen={() => setStrecke(null)} onFertig={(soll) => { aendereBild(nachStrecke(bild, ...strecke, soll)); setStrecke(null); }} />}
-      {dialog && <FigurDialog figur={dialog.figur} spieler={istHost ? spieler : undefined} frei={FIGUREN_HOECHSTENS - brett.figuren.length} farbe={farbe} onFertig={fertig} onSchliessen={() => setDialog(null)} />}
+      {dialog && <FigurDialog figur={dialog.figur} spieler={istHost ? spieler : undefined} frei={platz} farbe={farbe} onFertig={fertig} onSchliessen={() => setDialog(null)} />}
       {frage && <ConfirmDialog title={frage.title} message={frage.message} jaText={frage.jaText} onCancel={() => setFrage(null)} onConfirm={() => { const { ja } = frage; setFrage(null); ja(); }} />}
     </div>
   );

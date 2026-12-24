@@ -80,7 +80,6 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
   protected inhalt = (): Karte => this.stand.karte;
   protected zeige(karte: Karte): void { if (karte !== this.stand.karte) this.setze({ karte }); }
   protected zettelInhalt = (): Partial<Merkzettel> => ({ karte: this.stand.karte.id });
-  protected gastKennung(): string { return this.ablageLesen().person ?? neueKennung(); }
   protected beigabe(): Lose { return { karte: this.stand.karte.id }; }
   protected passt(n: Lose): boolean { return n.karte === this.stand.karte.id; }
 

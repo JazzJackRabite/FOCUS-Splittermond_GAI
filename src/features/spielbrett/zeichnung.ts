@@ -6,7 +6,7 @@
 import { KARTE_RAND } from './brett';
 import { FARBEN, istFarbe, type FarbId } from './symbole';
 import { abstand, meterText, type Punkt } from './geometrie';
-import { DINGE_HOECHSTENS, dingLesen, eckenVon, type Ding } from './bilder';
+import { DINGE_HOECHSTENS, FELD_HOECHSTENS, dingLesen, eckenVon, type Ding } from './bilder';
 
 export type Strichart = 'frei' | 'linie' | 'rechteck' | 'kreis';
 export type Werkzeug = 'auswahl' | 'geist' | 'stift' | 'linie' | 'rechteck' | 'kreis' | 'radierer';
@@ -58,19 +58,29 @@ export function strichLesen(x: unknown): Strich | null {
   if (!p || p.length < 2 || (s.art !== 'frei' && p.length !== 4)) return null;
   return { id: s.id, nr: s.nr!, art: s.art, farbe: s.farbe, staerke: s.staerke, ...(s.voll === true && s.art !== 'frei' && s.art !== 'linie' ? { voll: true as const } : {}), p };
 }
+/** Passt das Bild zu den anderen aufs Feld? Dasselbe Bild zählt nur einmal. Merkt es sich in `da`, wenn ja. */
+function bildPasst(da: Map<string, Ding>, neu: Ding): boolean {
+  if (da.has(neu.bild.hash)) return true;
+  let bytes = neu.bild.bytes, punkte = neu.bild.breite * neu.bild.hoehe;
+  for (const { bild } of da.values()) { bytes += bild.bytes; punkte += bild.breite * bild.hoehe; }
+  if (bytes > FELD_HOECHSTENS.bytes || punkte > FELD_HOECHSTENS.punkte) return false;
+  da.set(neu.bild.hash, neu);
+  return true;
+}
 /** nur Gültiges, jede Kennung einmal, in der Reihenfolge des Zeichnens */
 export function zeichnungLesen(x: unknown): Feldelement[] {
   const da = new Map<string, Feldelement>();
   let zahlen = 0, dinge = 0;
+  const bilder = new Map<string, Ding>();
   for (const roh of Array.isArray(x) ? x.slice(0, STRICHE_HOECHSTENS + DINGE_HOECHSTENS) : []) {
     const e = dingLesen(roh) ?? strichLesen(roh);
-    if (!e || da.has(e.id) || (istDing(e) ? ++dinge > DINGE_HOECHSTENS : (zahlen += e.p.length) > ZAHLEN_HOECHSTENS)) continue;
+    if (!e || da.has(e.id) || (istDing(e) ? ++dinge > DINGE_HOECHSTENS || !bildPasst(bilder, e) : (zahlen += e.p.length) > ZAHLEN_HOECHSTENS)) continue;
     da.set(e.id, e);
   }
   return [...da.values()].sort((a, b) => a.nr - b.nr);
 }
 export const passtNoch = (z: Feldelement[], neu: Feldelement): boolean => (istDing(neu)
-  ? z.filter(istDing).length < DINGE_HOECHSTENS
+  ? z.filter(istDing).length < DINGE_HOECHSTENS && bildPasst(new Map(z.filter(istDing).map((d) => [d.bild.hash, d])), neu)
   : z.filter(istStrich).length < STRICHE_HOECHSTENS && z.reduce((n, a) => n + (istDing(a) ? 0 : a.p.length), neu.p.length) <= ZAHLEN_HOECHSTENS);
 
 // ---------------------------------------------------------------- Rechnen

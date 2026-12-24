@@ -4,6 +4,9 @@ import { paket, paketleser, senden, themaUndInhalt } from '../vermittlung';
 const textAb = (b: Uint8Array, i: number): [Uint8Array, number] => { const n = (b[i] << 8) | b[i + 1]; return [b.slice(i + 2, i + 2 + n), i + 2 + n]; };
 const lesbar = (b: Uint8Array) => new TextDecoder().decode(b);
 
+/** Schlüsselpaar einer Runde, wie es im Merkzettel des Browsers steht */
+export const schluesselpaarVon = (r: object): string => (r as { schluesselpaar: { text: string } }).schluesselpaar.text;
+
 export class Hilfsdienst {
   verbindungen = new Set<FalscherSocket>();
   /** alles, was der Dienst zu sehen bekommt */

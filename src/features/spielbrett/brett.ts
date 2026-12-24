@@ -19,6 +19,9 @@ export { NAME_HOECHSTENS };
 export type { Spieler };
 /** Obergrenze, damit das Brett übersichtlich und die Nachrichten klein bleiben */
 export const FIGUREN_HOECHSTENS = 60;
+/** so viele kann ein Mitspieler höchstens aufstellen; die letzten Plätze bleiben dem Host */
+export const FIGUREN_JE_GAST = 20;
+export const PLAETZE_HOST = 10;
 const VERLAUF_HOECHSTENS = 30;
 
 /** Feldnummer, eines der beiden Felder in der Mitte oder der Vorrat neben dem Rad */
@@ -67,6 +70,12 @@ export function darf(brett: Brett, aktion: Aktion, wer: Spieler): boolean {
   return eigene && !(aktion.art === 'aendern' && aktion.besitzer !== undefined && aktion.besitzer !== wer.id);
 }
 
+/** so viele Figuren kann diese Person noch aufstellen */
+export function platzFuer(brett: Brett, wer: Spieler): number {
+  const frei = FIGUREN_HOECHSTENS - brett.figuren.length;
+  return Math.max(0, wer.host ? frei : Math.min(frei - PLAETZE_HOST, FIGUREN_JE_GAST - brett.figuren.filter((f) => f.besitzer === wer.id).length));
+}
+
 export const feldNach = (feld: number, ticks: number): number => (((feld + ticks) % FELDER) + FELDER) % FELDER;
 
 /**
@@ -101,9 +110,9 @@ export function anwenden(brett: Brett, aktion: Aktion, wer: Spieler): Brett {
   if (!darf(brett, aktion, wer)) return brett;
   if (aktion.art === 'aufstellen') {
     let zaehler = brett.zaehler;
-    const figuren = [...brett.figuren];
+    const figuren = [...brett.figuren], hoechstens = figuren.length + platzFuer(brett, wer);
     for (const n of aktion.figuren) {
-      if (figuren.length >= FIGUREN_HOECHSTENS || figuren.some((f) => f.id === n.id)) continue;
+      if (figuren.length >= hoechstens || figuren.some((f) => f.id === n.id)) continue;
       figuren.push({ ...n, besitzer: wer.id, ort: 'vorrat', folge: ++zaehler, ...freierPlatz(figuren, n.symbol) });
     }
     return figuren.length > brett.figuren.length ? { ...brett, zaehler, figuren } : brett;
@@ -212,7 +221,7 @@ export function brettLesen(x: unknown): Brett | null {
   for (const f of x.figuren.slice(0, FIGUREN_HOECHSTENS) as unknown[]) {
     const n = neueFigurLesen(f);
     const l = f as Lose;
-    if (!n || !istId(l.besitzer) || !istOrt(l.ort) || !istZahl(l.folge)) continue;
+    if (!n || !istId(l.besitzer) || !istOrt(l.ort) || !istZahl(l.folge) || figuren.some((g) => g.id === n.id)) continue;
     // Runden aus der ersten Fassung kennen noch kein Spielfeld: dann der nächste freie Platz
     const platz = istKoordinate(l.x) && istKoordinate(l.y) ? { x: l.x, y: l.y } : freierPlatz(figuren, n.symbol);
     figuren.push({ ...n, besitzer: l.besitzer, ort: l.ort, folge: l.folge, ...platz });

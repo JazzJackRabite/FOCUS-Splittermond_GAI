@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FELDER, KARTE_RAND, LEERES_BRETT, aktionLesen, anwenden, brettLesen, figurenAuf, namenFuer, type Brett, type Spieler } from '../brett';
 import { ABLAGEN, abstand, allesZeigen, amBand, aufBahn, aufteilen, ersteSicht, hinein, imRundeck, istIn, kartenStein, meterText, mitte, ortBei, plaetze, platz, steinAuf, stelleBei, vergroessern, vonBahn, zuBild, zuMeter } from '../geometrie';
 import { FARBEN, SYMBOLE } from '../symbole';
-import { codeAnzeige, codeVollstaendig, entschluesseln, neuerCode, paket, paketleser, raumAus, verschluesseln } from '../../runde/vermittlung';
+import { codeAnzeige, codeVollstaendig, entsiegeln, neuesSchluesselpaar, neuerCode, paket, paketleser, raumAus, versiegeln } from '../../runde/vermittlung';
 import { Runde, ZEITEN } from '../runde';
-import { FalscherSocket, Hilfsdienst, dienste } from '../../runde/__tests__/hilfsdienst';
+import { FalscherSocket, Hilfsdienst, schluesselpaarVon, dienste } from '../../runde/__tests__/hilfsdienst';
 
 const HOST: Spieler = { id: 'aaaaaaaa', name: 'Johann', host: true };
 const MIRA: Spieler = { id: 'bbbbbbbb', name: 'Mira', host: false };
@@ -195,10 +195,10 @@ describe('Code und Verschlüsselung', () => {
   it('nur mit demselben Code und im selben Kanal lesbar', async () => {
     const [a, b] = await Promise.all([raumAus('ABCD-2345'), raumAus('ABCD-2346')]);
     expect(a.name).not.toBe(b.name);
-    const x = await verschluesseln(a, 'alle', { t: 'stand' });
-    expect(await entschluesseln(await raumAus('abcd2345'), 'alle', x)).toEqual({ t: 'stand' });
-    expect(await entschluesseln(b, 'alle', x)).toBeNull();
-    expect(await entschluesseln(a, 'host', x)).toBeNull();
+    const ich = await neuesSchluesselpaar(), x = await versiegeln(a, 'thema', 'alle', ich, [1, 1], new Uint8Array([7, 8]));
+    expect(await entsiegeln(await raumAus('abcd2345'), 'thema', 'alle', x, new Map())).toEqual({ von: ich.id, inhalt: new Uint8Array([7, 8]) });
+    expect(await entsiegeln(b, 'thema', 'alle', x, new Map())).toBeNull();
+    expect(await entsiegeln(a, 'thema', 'host', x, new Map())).toBeNull();
   });
 
   it('Paketleser setzt Stücke zusammen und trennt mehrere Pakete', () => {
@@ -294,7 +294,7 @@ describe('Runde über den Vermittlungsdienst', () => {
     // eroeffnet() leert die Ablage; ein Zug des Hosts schreibt sie im echten Ablauf laufend fort
     const { code, ich } = host.lies();
     host.fuehreAus({ art: 'aufstellen', figuren: [{ id: 'wolf0001', symbol: 'wolf', farbe: 'rubin', name: 'Wolf' }] });
-    localStorage.setItem('fokus_spielbrett', JSON.stringify({ host: { code, id: ich!.id, name: 'Johann', brett: host.lies().brett } }));
+    localStorage.setItem('fokus_spielbrett', JSON.stringify({ host: { code, id: ich!.id, name: 'Johann', schluesselpaar: schluesselpaarVon(host), brett: host.lies().brett } }));
     host.trenne();
     await bis(() => mira.lies().phase === 'laeuft' || mira.lies().phase === 'getrennt');
     const wieder = runde();
@@ -302,6 +302,30 @@ describe('Runde über den Vermittlungsdienst', () => {
     expect(wieder.lies().brett.figuren.map((f) => f.name)).toEqual(['Wolf']);
     wieder.fuehreAus({ art: 'zug', id: 'wolf0001', nach: 31 });
     await bis(() => mira.lies().phase === 'laeuft' && ort(mira.lies().brett, 'wolf0001') === 31);
+  }, 20_000);
+
+  it('zweiter Tab im selben Browser: eigene Person; danach gehört der ersten noch, was ihr gehörte', async () => {
+    const belegt = new Set<string>();
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), {
+      locks: { request: async (name: string, _o: unknown, f: (s: object | null) => unknown) => { if (belegt.has(name)) return f(null); belegt.add(name); try { return await f({}); } finally { belegt.delete(name); } } },
+    }));
+    const host = runde();
+    await host.hoste('Johann');
+    const { code } = host.lies(), mira = runde(), zoe = runde();
+    await mira.trittBei(code, 'Mira');
+    const id = mira.lies().ich!.id;
+    await zoe.trittBei(code, 'Zoë');
+    expect(zoe.lies().ich!.id).not.toBe(id);
+    mira.verlasse(); zoe.verlasse();
+    await new Promise((r) => { setTimeout(r, 20); });
+    const wieder = runde();
+    await wieder.setzeFort('gast');
+    expect(wieder.lies().ich).toMatchObject({ id, name: 'Mira' });
+    wieder.verlasse();
+    await new Promise((r) => { setTimeout(r, 20); });
+    const nochmal = runde();
+    await nochmal.trittBei(code, 'Mira');
+    expect(nochmal.lies().ich!.id).toBe(id);
   }, 20_000);
 
   it('verlorene Nachricht: der Stand kommt gleich noch einmal', async () => {
@@ -369,7 +393,7 @@ describe('Runde über den Vermittlungsdienst', () => {
 
   it('Host schaltet das Experiment aus: die anderen merken es sofort und warten auf ihn', async () => {
     const { host, mira } = await eroeffnet();
-    localStorage.setItem('fokus_spielbrett', JSON.stringify({ host: { code: host.lies().code, id: host.lies().ich!.id, name: 'Johann', brett: host.lies().brett } }));
+    localStorage.setItem('fokus_spielbrett', JSON.stringify({ host: { code: host.lies().code, id: host.lies().ich!.id, name: 'Johann', schluesselpaar: schluesselpaarVon(host), brett: host.lies().brett } }));
     host.trenne();
     await bis(() => mira.lies().phase === 'getrennt');
     expect(mira.lies().spieler.find((s) => s.host)?.da).toBe(false);

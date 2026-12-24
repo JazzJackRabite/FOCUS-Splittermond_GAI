@@ -2884,3 +2884,31 @@ Geprüft mit einem eigenen Angreifer, der das echte Protokoll spricht, als Clien
   Orten und 200 Linien kostet rund 70 % weniger Rechenzeit.
 - **Bekannt und offen:** Wer den Code hat und das Programm umbaut, kann sich gegenüber anderen Gästen als jemand anderes oder als Host ausgeben (deren Einträge ändern,
   falsche Karte zeigen, sie aus der Runde werfen). Einträge des Hosts, Name, Maßstab und Bild bleiben geschützt. Dagegen hülfen nur unterschriebene Nachrichten.
+
+## Stand 144 (24.12.2026): Spielbrett geprüft und gegen Missbrauch gehärtet
+
+Auftrag: Host und Client „auf Herz und Nieren“ prüfen, dazu Geschwindigkeit und Sicherheit. Die Angriffe wurden mit einem umgebauten Programm wirklich ausgeführt, auf
+eigenen Runden und einem eigenen Dienst. Was gelang, ist behoben und steht als Test in `sicherheit.test.ts`. Verbindung und Kern gehören auch dem Kartographen;
+zusammengeführt mit Stand 143, dessen offene Stelle („dagegen hülfen nur unterschriebene Nachrichten“) damit geschlossen ist.
+
+- **Schlüsselpaar** (`runde/vermittlung.ts`): Bisher teilten alle nur den Schlüssel aus dem Code; damit konnte jeder am Tisch die Runde im Namen des Hosts beenden, falsche Stände
+  verschicken, Figuren anderer löschen oder jemanden aussperren. Jetzt hat jeder Browser ein Schlüsselpaar (ECDSA P-256) und unterschreibt jede Nachricht samt Raum und Kanal. Die
+  Kennung ist der Fingerabdruck des öffentlichen Schlüssels (32 Zeichen). Der geheime steht nur im Merkzettel des Browsers, nicht in der .json-Datei.
+- **Jede Nachricht gilt einmal:** Verbindung und Nummer stehen unter der Unterschrift, der Host merkt sich `bis` auch über das Neuladen. Vorher konnte jemand ohne Code
+  Mitgeschnittenes wieder einspielen und Gäste laufend aus der Runde werfen. Das ersetzt `_l`, `_n` und `an` aus Stand 143.
+- **Zwei Hosts:** Meldet sich in einer Runde ein zweiter, werden Host und Gäste gewarnt. Beim Fortsetzen gilt nur der Host von vorher.
+- **Grenzen:** 20 Figuren je Mitspieler, 10 Plätze nur für den Host; 60 Nachrichten je Person und Sekunde, 20 davon für Stifte und Ziehen; Pakete über 400 KB werden
+  übergangen; Zeichnung und Bilder gibt es für dieselbe Person nicht beliebig oft. Bilder höchstens 8192 Punkte je Seite, auf dem Feld zusammen 300 MB und 600 Millionen Punkte
+  (eine Datei von 58 KB belegte vorher 1,6 GB). Bei Mitspielern bleiben höchstens 40 nicht mehr gebrauchte Bilder liegen.
+- **Namen** ohne Steuerzeichen, umgedrehte Schreibrichtung und Zeichentürme; Dateien werden beim Laden neu durchgezählt.
+- **Geschwindigkeit:** Bewegungen anderer zeichneten die ganze Ansicht neu, mit drei Leuten in Bewegung war der Rechner des Hosts ausgelastet. Jetzt zeichnet sich nur das Brett neu
+  (`useBewegt`), nur geänderte Marker, gesammelt etwa 30-mal je Sekunde.
+- **Behoben:** Trat jemand im selben Browser mit einem zweiten Tab bei, gehörten ihm nach dem Zurückkommen seine Figuren nicht mehr.
+- Beide Bereiche haben eine neue `FASSUNG`: Wer noch die alte Seite offen hat, findet neue Runden erst nach dem Neuladen (anders als bei Stand 143). Figuren und Orte, die Mitspieler vorher angelegt haben,
+  gehören danach niemandem mehr und werden vom Host geführt.
+
+Was bleibt: Wer den Code kennt, kann mitlesen, mit dem Geiststift stören und den Dienst mit Nachrichten überschütten. Dagegen hilft: speichern, neue Runde, laden. Der öffentliche
+Dienst kann ausfallen und sieht, dass gespielt wird, aber nicht was.
+
+Geprüft mit bis zu vier Browsern: alle Funktionen, drei Dauertests mit Zufallszügen, Neuladen und Ausfällen (am Ende überall dasselbe Brett, Speicher stabil), Volllast mit 50 Figuren,
+400 Strichen, 15 Bildern und acht Leuten in Bewegung. Noch nicht: über die öffentlichen Dienste, Safari.

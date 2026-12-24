@@ -4,19 +4,29 @@
  * Inhalt übertragen wird, legen Spielbrett (spielbrett/runde.ts) und Kartograph (kartograph/runde.ts) fest.
  *
  * Der Host führt den Inhalt: Alle anderen schicken ihm Aktionen, er prüft die Rechte und verteilt das Ergebnis. Eigene
- * Aktionen zeigt der Browser sofort und gleicht sie mit dem nächsten Stand des Hosts ab. Die Rechte schützen vor Versehen,
- * nicht vor einem umgebauten Programm: Wer den Code hat, gehört zur Runde und kann sich dort als jemand anderes ausgeben.
- * Wer ihn nicht hat, kann nichts lesen und mit Mitgeschnittenem nichts ändern (vermittlung.ts, `an` und `hostLeitung` hier).
+ * Aktionen zeigt der Browser sofort und gleicht sie mit dem nächsten Stand des Hosts ab.
+ *
+ * Die Rechte halten auch gegen ein umgebautes Programm: Wer spricht, belegt die Unterschrift (Schluesselpaar in vermittlung.ts), und
+ * was er darf, entscheidet der Browser des Hosts. Wer den Code kennt, kann mitlesen, eigene Figuren aufstellen und stören, aber
+ * nicht für andere handeln. Gegen Störer hilft eine neue Runde mit neuem Code.
  */
-import { VERMITTLER, codeAnzeige, neueKennung, neuerCode, raumAus, verbinden, verschluesselungMoeglich, type Bereich, type Kanal, type Leitung, type LeitungOptionen, type Raum } from './vermittlung';
+import { VERMITTLER, schluesselpaarLesen, codeAnzeige, eimer, neuesSchluesselpaar, neuerCode, raumAus, verbinden, verschluesselungMoeglich, type Schluesselpaar, type Bereich, type Gehoert, type Kanal, type Leitung, type LeitungOptionen, type Raum } from './vermittlung';
 
 export const NAME_HOECHSTENS = 24;
-/** Steuerzeichen und solche, die die Schreibrichtung umkehren und damit fremde Beschriftungen verdrehen */
-export const ohneSteuerzeichen = (x: string): string => x.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
-export const kurz = (x: string, laenge = NAME_HOECHSTENS): string => ohneSteuerzeichen(x).replace(/\s+/g, ' ').trim().slice(0, laenge);
 /** so viele Leute an einem Tisch, den Host mitgezählt */
 export const LEUTE_HOECHSTENS = 40;
-export const istId = (x: unknown): x is string => typeof x === 'string' && /^[a-z0-9]{6,32}$/.test(x);
+/** Steuerzeichen, unsichtbare und solche, die die Schreibrichtung umkehren und damit fremde Beschriftungen verdrehen; Zeilenumbrüche bleiben */
+export const ohneSteuerzeichen = (x: string): string => x.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, '');
+/**
+ * Name, wie er angezeigt wird: einzeilig, höchstens drei Zeichen übereinander, nicht mitten in einem Zeichen abgeschnitten.
+ * Leer, wenn nichts zu sehen wäre.
+ */
+export function kurz(x: string, laenge = NAME_HOECHSTENS): string {
+  const s = ohneSteuerzeichen(x.slice(0, laenge * 20)).replace(/\s+/g, ' ').replace(/(\p{M}{3})\p{M}+/gu, '$1').trim().slice(0, laenge).replace(/[\ud800-\udbff]$/, '').trim();
+  return /[\p{L}\p{N}\p{P}\p{S}]/u.test(s) ? s : '';
+}
+/** `in {}`: Namen, die jedes Objekt schon kennt („constructor“), wären als Schlüssel eine Falle */
+export const istId = (x: unknown): x is string => typeof x === 'string' && /^[a-z0-9]{6,32}$/.test(x) && !(x in {});
 
 export interface Spieler { id: string; name: string; host: boolean }
 export interface Mitspieler extends Spieler { da: boolean }
@@ -33,14 +43,22 @@ export interface KernStand {
 
 /** Zeiten in Millisekunden; ein Tab im Hintergrund meldet sich im ungünstigsten Fall nur einmal je Minute */
 export const ZEITEN = { suche: 20_000, antwort: 5_000, vorsprung: 8_000, nachschlag: 900, takt: 1_000, standAlle: 10_000, halloAlle: 15_000, stille: 100_000, nochmal: 3_000, aufgeben: 15_000, pause: [1_000, 2_000, 4_000, 8_000, 15_000] };
+const FREMDER_HOST = 'Jemand in dieser Runde gibt sich als Host aus. An deinem Brett ändert das nichts. Beende die Runde und eröffne eine neue, dann gilt ein neuer Code.';
+const ZWEI_HOSTS = 'In dieser Runde melden sich zwei Hosts. Frag nach, wessen Runde du siehst: Einer von beiden ist nicht echt.';
+/** eine Meldung an die Ansicht höchstens so oft (Millisekunden) */
+const SAMMELN_MS = 33;
 const KEIN_DIENST = 'Der Vermittlungsdienst ist gerade nicht erreichbar. Prüfe deine Internetverbindung und versuche es noch einmal. Manche Firmen- und Schulnetze lassen die Verbindung nicht zu.';
 const EIN_DIENST_FEHLT = ' Einer der Vermittlungsdienste ist von hier aus nicht erreichbar. Läuft die Runde dort, hilft ein anderes Netz, zum Beispiel der Hotspot deines Handys.';
 export const warte = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
 
 // ---------------------------------------------------------------- Speicher (nur dieser Browser)
-/** was zum Fortsetzen nötig ist; `brett` und `karte` nur beim Host */
-export interface Merkzettel { code: string; id: string; name: string; brett?: unknown; karte?: unknown }
-export interface Ablage { name?: string; person?: string; host?: Merkzettel; gast?: Merkzettel }
+/**
+ * was zum Fortsetzen nötig ist; `schluesselpaar`: das eigene Schlüsselpaar, `gastgeber`: Kennung des Hosts, zu dem man gehört;
+ * `brett`, `karte` und `bis` (je Person die letzte bearbeitete Aktion) nur beim Host
+ */
+export interface Merkzettel { code: string; id: string; name: string; schluesselpaar?: string; gastgeber?: string; bis?: Record<string, number>; brett?: unknown; karte?: unknown }
+/** `schluesselpaar`: das eigene als Gast, für alle Runden dasselbe; `verbindung`: Nummer der letzten */
+export interface Ablage { name?: string; schluesselpaar?: string; verbindung?: number; host?: Merkzettel; gast?: Merkzettel }
 const istZettel = (x: unknown): x is Merkzettel => !!x && typeof (x as Merkzettel).code === 'string' && typeof (x as Merkzettel).id === 'string' && typeof (x as Merkzettel).name === 'string';
 
 /** Eine Kennung gehört höchstens einem Tab (auch nach „Tab duplizieren“). Ohne Web Locks gilt sie als frei. */
@@ -90,10 +108,6 @@ export abstract class Kern<Z, A, S extends KernStand> {
   private letzteAdresse: string | undefined;
   // Host
   private gesehen = new Map<string, number>();
-  /** eigene Verbindungen seit dem Öffnen der Seite: Aktionen für frühere sind Aufnahmen und gelten nicht mehr */
-  private leitungen = new Set<string>();
-  /** je Person ihre letzte Verbindung: Der Abschied einer früheren kommt oft erst, wenn sie längst wieder da ist */
-  private leitungVon = new Map<string, string>();
   /** je Person die letzte bearbeitete Aktion */
   protected bis: Record<string, number> = {};
   protected zuletztGesendet = 0;
@@ -104,9 +118,13 @@ export abstract class Kern<Z, A, S extends KernStand> {
   private offen: { nr: number; aktion: A; seit: number; gesendet: number; beigabe: Lose }[] = [];
   private nr = 0;
   protected hostId: string | null = null;
-  /** Verbindung, über die der Host gerade spricht */
-  private hostLeitung: string | null = null;
   private hostGehoert = 0;
+  // Verbindung
+  private schluesselpaar: Schluesselpaar | null = null;
+  private gehoert: Gehoert = new Map();
+  private gewarnt = false;
+  /** so oft darf jemand Neues dazukommen */
+  private neueGaeste = eimer(2, LEUTE_HOECHSTENS);
 
   protected constructor(protected art: Spielart<Z, A>, private aus: S, private adressen: string[] = VERMITTLER) { this.stand = aus; this.vomHost = art.leer; }
 
@@ -120,8 +138,8 @@ export abstract class Kern<Z, A, S extends KernStand> {
   protected abstract sendeStand(): void;
   /** Gast: der Stand des Hosts ist da (Absender geprüft) */
   protected abstract gastStand(n: Lose): void;
-  /** Inhalt, mit dem die Runde beginnt; null: nicht mehr vorhanden */
-  protected abstract anfang(rolle: Rolle, zettel: Merkzettel): Promise<Z | null> | Z | null;
+  /** Inhalt, mit dem die Runde beginnt; null: nicht mehr vorhanden. `ich`: die eigene Kennung, bei Merkzetteln vor Stand 144 eine andere als dort */
+  protected abstract anfang(rolle: Rolle, zettel: Merkzettel, ich: string): Promise<Z | null> | Z | null;
   /** was der Merkzettel des Hosts außer Code und Name enthält */
   protected abstract zettelInhalt(): Partial<Merkzettel>;
   /** übrige Nachrichten; Absender ist geprüft und nie man selbst */
@@ -135,16 +153,15 @@ export abstract class Kern<Z, A, S extends KernStand> {
   /** Zusatzangaben zu einer Aktion, die der Host mit `passt` prüft (z. B. für welche Karte sie gilt) */
   protected beigabe(): Lose { return {}; }
   protected passt(_n: Lose): boolean { return true; }
-  protected gastKennung(code: string): string { const alt = this.ablageLesen().gast; return alt?.code === code ? alt.id : neueKennung(); }
 
   abonniere = (h: () => void): (() => void) => { this.hoerer.add(h); return () => { this.hoerer.delete(h); }; };
   lies = (): S => this.stand;
-  /** Was aus dem Netz kommt, meldet sich höchstens einmal je Bild bei der Ansicht: Viele Nachrichten auf einmal zeichnen sie nicht jedes Mal neu. */
+  /** Was aus dem Netz kommt, meldet sich gesammelt bei der Ansicht: Von acht Leuten in Bewegung kommen siebzig Nachrichten je Sekunde. */
   private ausNetz = false;
   private meldung: ReturnType<typeof setTimeout> | undefined;
   protected setze(teil: Partial<S> | Partial<KernStand>): void {
     this.stand = { ...this.stand, ...teil };
-    if (this.ausNetz) { this.meldung ??= setTimeout(this.melde, 16); return; }
+    if (this.ausNetz) { this.meldung ??= setTimeout(this.melde, SAMMELN_MS); return; }
     this.melde();
   }
   private melde = (): void => { clearTimeout(this.meldung); this.meldung = undefined; this.hoerer.forEach((h) => h()); };
@@ -154,7 +171,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
   ablageLesen = (): Ablage => {
     try {
       const x = JSON.parse(localStorage.getItem(this.art.ablage) ?? '{}') as Ablage;
-      return { name: typeof x.name === 'string' ? kurz(x.name) : undefined, person: istId(x.person) ? x.person : undefined, host: istZettel(x.host) ? x.host : undefined, gast: istZettel(x.gast) ? x.gast : undefined };
+      return { name: typeof x.name === 'string' ? kurz(x.name) : undefined, schluesselpaar: typeof x.schluesselpaar === 'string' ? x.schluesselpaar : undefined, verbindung: Number.isSafeInteger(x.verbindung) ? x.verbindung : undefined, host: istZettel(x.host) ? x.host : undefined, gast: istZettel(x.gast) ? x.gast : undefined };
     } catch { return {}; }
   };
   protected ablageSchreiben(teil: Ablage): void { try { localStorage.setItem(this.art.ablage, JSON.stringify({ ...this.ablageLesen(), ...teil })); } catch { /* voll oder gesperrt: dann ohne Fortsetzen */ } }
@@ -167,23 +184,22 @@ export abstract class Kern<Z, A, S extends KernStand> {
   /** Host: Inhalt zum Fortsetzen merken */
   protected hostMerken(): void {
     const h = this.ablageLesen().host;
-    if (h && h.id === this.stand.ich?.id) this.ablageSchreiben({ host: { ...h, ...this.zettelInhalt() } });
+    if (h && h.id === this.stand.ich?.id) this.ablageSchreiben({ host: { ...h, ...this.zettelInhalt(), bis: this.bis } });
   }
 
   // -------------------------------------------------------------- Beginnen und Beenden
   async hoste(name: string, mit: Partial<Merkzettel> = {}): Promise<void> {
-    await this.starte('host', { code: neuerCode(), id: neueKennung(), name: kurz(name) || 'Spielleitung', ...mit }, false);
+    await this.starte('host', { code: neuerCode(), id: '', name: kurz(name) || 'Spielleitung', ...mit }, false);
   }
 
   async trittBei(code: string, name: string): Promise<void> {
-    const c = codeAnzeige(code);
-    await this.starte('gast', { code: c, id: this.gastKennung(c), name: kurz(name) || 'Gast' }, false);
+    await this.starte('gast', { code: codeAnzeige(code), id: '', name: kurz(name) || 'Gast', schluesselpaar: this.ablageLesen().schluesselpaar }, false);
   }
 
   /** Runde vom letzten Mal fortsetzen (Knopf auf der Startseite) */
   async setzeFort(rolle: Rolle): Promise<void> {
-    const z = this.ablageLesen()[rolle];
-    if (z) await this.starte(rolle, z, false);
+    const { schluesselpaar, [rolle]: z } = this.ablageLesen();
+    if (z) await this.starte(rolle, rolle === 'gast' ? { schluesselpaar, ...z } : z, false);
   }
 
   /** Nach dem Neuladen der Seite von selbst zurück in die Runde dieses Tabs */
@@ -199,25 +215,31 @@ export abstract class Kern<Z, A, S extends KernStand> {
     if (!verschluesselungMoeglich()) { this.setze({ hinweis: this.art.texte.unsicher }); return; }
     const lauf = ++this.lauf;
     const { code } = zettel;
-    let { id } = zettel;
     this.setze({ ...this.aus, phase: 'verbindet', rolle, code });
     const schloss = (k: string) => `fokus-${this.art.bereich}-${k}`;
-    let frei = await belegen(schloss(id));
+    let schluesselpaar = await schluesselpaarLesen(zettel.schluesselpaar) ?? await neuesSchluesselpaar();
+    let frei = await belegen(schloss(schluesselpaar.id));
     if (!frei) {
       if (lauf !== this.lauf) return;
       if (still || rolle === 'host') { this.raeumeAuf(still ? null : 'Diese Runde läuft schon in einem anderen Tab.', still); return; }
       // zweiter Tab im selben Browser: eigene Person
-      id = neueKennung();
-      frei = await belegen(schloss(id));
+      schluesselpaar = await neuesSchluesselpaar();
+      frei = await belegen(schloss(schluesselpaar.id));
     }
+    const { id } = schluesselpaar;
     const raum = await raumAus(code, this.art.bereich);
-    const beginn = await this.anfang(rolle, zettel);
+    const beginn = await this.anfang(rolle, zettel, id);
     if (lauf !== this.lauf) { frei?.(); return; }
     this.freigeben = frei;
     if (beginn === null) { this.ablageSchreiben({ [rolle]: undefined }); this.raeumeAuf('Der Inhalt dieser Runde ist in diesem Browser nicht mehr vorhanden.', true); return; }
     this.raum = raum;
     const ich: Spieler = { id, name: zettel.name, host: rolle === 'host' };
-    this.gesehen.clear(); this.leitungen.clear(); this.leitungVon.clear(); this.bis = {}; this.offen = []; this.hostId = null; this.vomHost = this.art.leer;
+    this.schluesselpaar = schluesselpaar;
+    this.gesehen.clear(); this.gehoert.clear(); this.gewarnt = false; this.offen = []; this.vomHost = this.art.leer;
+    // eine Aktion von vorhin gilt auch nach dem Neuladen kein zweites Mal
+    this.bis = Object.fromEntries(Object.entries(zettel.bis ?? {}).filter(([k, n]) => istId(k) && Number.isSafeInteger(n)));
+    // beim Fortsetzen derselbe Host wie zuvor; wer den Code neu eingibt, sucht neu
+    this.hostId = rolle === 'gast' && istId(zettel.gastgeber) ? zettel.gastgeber : null;
     // auch nach dem Neuladen größer als alles, was der Host von uns kennt
     this.nr = Date.now();
     this.letzteAdresse = undefined;
@@ -232,9 +254,13 @@ export abstract class Kern<Z, A, S extends KernStand> {
       this.raeumeAuf(rolle === 'gast' && this.dienstDa ? this.art.texte.nichtGefunden(code) + (this.dienstFehlt ? EIN_DIENST_FEHLT : '') : KEIN_DIENST, false);
       return;
     }
-    const merken: Merkzettel = { code, id, name: ich.name };
+    const merken: Merkzettel = { code, id, name: ich.name, schluesselpaar: schluesselpaar.text, ...(this.hostId ? { gastgeber: this.hostId } : {}) };
     this.tabSchreiben({ rolle, zettel: merken });
-    this.ablageSchreiben({ name: ich.name, ...(rolle === 'gast' ? { person: this.ablageLesen().person ?? id } : {}), [rolle]: rolle === 'host' ? { ...merken, ...this.zettelInhalt() } : merken });
+    if (rolle === 'host') this.ablageSchreiben({ name: ich.name, host: { ...merken, ...this.zettelInhalt(), bis: this.bis } }); else {
+      // ein zweiter Tab ist nur zu Besuch: Er überschreibt nicht, wer man in diesem Browser ist
+      const eigener = this.ablageLesen().schluesselpaar ?? schluesselpaar.text;
+      if (eigener === schluesselpaar.text) this.ablageSchreiben({ name: ich.name, schluesselpaar: eigener, gast: merken });
+    }
     if (klappt) this.setze({ phase: 'laeuft' }); else void this.verbindeErneut();
     if (klappt) this.beiVerbunden();
   }
@@ -282,10 +308,20 @@ export abstract class Kern<Z, A, S extends KernStand> {
   private optionen(rolle: Rolle, nachricht: LeitungOptionen['nachricht'], getrennt: () => void): LeitungOptionen {
     const von = this.stand.ich!.id;
     return {
-      raum: this.raum!, nachricht, getrennt, bytes: (b) => this.bytes(b),
+      raum: this.raum!, schluesselpaar: this.schluesselpaar!, verbindung: this.naechsteVerbindung(), gehoert: this.gehoert,
+      nachricht, getrennt,
+      // Bilddaten kommen immer vom Host
+      bytes: (b, wer) => { if (wer === this.hostId) this.empfange(() => this.bytes(b)); },
       empfange: rolle === 'host' ? ['host', 'alle'] : ['alle'],
       abschied: rolle === 'host' ? { kanal: 'alle', inhalt: { t: 'hostweg', von } } : { kanal: 'host', inhalt: { t: 'tschuess', von } },
     };
+  }
+
+  /** auch dann höher als die letzte, wenn jemand die Uhr zurückgestellt hat */
+  private naechsteVerbindung(): number {
+    const verbindung = Math.max(Date.now(), (this.ablageLesen().verbindung ?? 0) + 1);
+    this.ablageSchreiben({ verbindung });
+    return verbindung;
   }
 
   /**
@@ -314,7 +350,6 @@ export abstract class Kern<Z, A, S extends KernStand> {
     if (!l) return false;
     if (lauf !== this.lauf) { l.schliesse(); return false; }
     this.leitung = l;
-    this.leitungen.add(l.kennung);
     this.letzteAdresse = l.adresse;
     this.sendeStand();
     return true;
@@ -325,7 +360,6 @@ export abstract class Kern<Z, A, S extends KernStand> {
     const lauf = this.lauf, suche = ++this.suchlauf;
     const alte = this.leitung;
     this.leitung = null;
-    this.hostLeitung = null;
     this.dienstDa = false; this.dienstFehlt = false;
     alte?.schliesse();
     const leitungen: Leitung[] = [];
@@ -352,7 +386,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
         let meine: Leitung | null = null;
         verbinden(a, this.optionen('gast', (_k, x) => {
           if (!gilt() || !meine) return;
-          if (!this.leitung && !entschieden && (x as Lose)?.t === 'stand') { this.leitung = meine; this.gastEmpfaengt(x); ende(meine); } else if (meine === this.leitung) this.empfange(() => this.gastEmpfaengt(x));
+          if (!this.leitung && !entschieden && x.t === 'stand' && (!this.hostId || x.von === this.hostId)) { this.leitung = meine; this.gastEmpfaengt(x); ende(meine); } else if (meine === this.leitung) this.empfange(() => this.gastEmpfaengt(x));
         }, () => { if (gilt() && meine && meine === this.leitung) this.abgerissen(); })).then((l) => {
           if (entschieden || !gilt()) { l.schliesse(); return; }
           meine = l;
@@ -390,7 +424,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
     if (this.stand.phase !== 'laeuft') return;
     if (this.stand.rolle === 'host') {
       const spieler = this.stand.spieler.map((s) => (s.da && !s.host && jetzt - (this.gesehen.get(s.id) ?? 0) > ZEITEN.stille ? { ...s, da: false } : s));
-      if (spieler.some((s, i) => s !== this.stand.spieler[i])) { this.setze({ spieler: this.ohneFremde(spieler) }); for (const s of spieler) if (!this.stand.spieler.some((x) => x.id === s.id)) this.vergiss(s.id); this.planeStand(); } else if (jetzt - this.zuletztGesendet >= ZEITEN.standAlle) this.sendeStand();
+      if (spieler.some((s, i) => s !== this.stand.spieler[i])) { this.setze({ spieler: this.ohneFremde(spieler) }); this.planeStand(); } else if (jetzt - this.zuletztGesendet >= ZEITEN.standAlle) this.sendeStand();
       return;
     }
     if (jetzt - this.hostGehoert > ZEITEN.stille) { void this.verbindeErneut(); return; }
@@ -398,7 +432,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
     // unbestätigte Aktionen noch einmal schicken, irgendwann aufgeben
     const verloren = this.offen.filter((o) => jetzt - o.seit > ZEITEN.aufgeben);
     if (verloren.length) { this.offen = this.offen.filter((o) => !verloren.includes(o)); this.zeige(this.vorschau()); this.setze({ hinweis: this.art.texte.verloren }); }
-    for (const o of this.offen) if (jetzt - o.gesendet > ZEITEN.nochmal) { o.gesendet = jetzt; this.sendeAktion(o); }
+    for (const o of this.offen) if (jetzt - o.gesendet > ZEITEN.nochmal) { o.gesendet = jetzt; this.sendeAnHost({ ...o.beigabe, t: 'aktion', von: this.stand.ich!.id, nr: o.nr, aktion: o.aktion }); }
   }
 
   /** Handy wieder entsperrt oder Tab wieder vorn: gleich nachfragen statt auf den nächsten Takt zu warten */
@@ -408,39 +442,41 @@ export abstract class Kern<Z, A, S extends KernStand> {
   };
 
   // -------------------------------------------------------------- Host
-  private hostEmpfaengt(kanal: Kanal, x: unknown): void {
-    const n = x as Lose;
+  private hostEmpfaengt(kanal: Kanal, n: Lose): void {
     const ich = this.stand.ich;
-    if (!ich || !istId(n?.von) || n.von === ich.id) return;
+    if (!ich || !istId(n.von) || n.von === ich.id) return;
     const von = n.von;
-    if (kanal === 'alle') { this.anAlle(n); return; }
+    if (kanal === 'alle') {
+      if (n.t === 'stand' || n.t === 'ende' || n.t === 'hostweg') this.warne(FREMDER_HOST); else this.anAlle(n);
+      return;
+    }
     const kennt = this.stand.spieler.find((s) => s.id === von);
-    const leitung = typeof n._l === 'string' ? n._l : null, bisher = this.leitungVon.get(von);
+    if (kennt) this.gesehen.set(von, Date.now());
     if (n.t === 'hallo') {
-      if (!kennt && this.stand.spieler.length >= LEUTE_HOECHSTENS) return;
-      if (leitung && (!bisher || leitung > bisher)) this.leitungVon.set(von, leitung);
       const name = (typeof n.name === 'string' && kurz(n.name)) || 'Gast';
+      if (!kennt && (this.stand.spieler.length >= LEUTE_HOECHSTENS || !this.neueGaeste(''))) return;
+      if (!kennt) this.gesehen.set(von, Date.now());
       if (!kennt || !kennt.da || kennt.name !== name) this.setze({ spieler: [...this.stand.spieler.filter((s) => s.id !== von), { id: von, name, host: false, da: true }] });
       this.planeStand();
     } else if (n.t === 'tschuess') {
-      if (kennt && !(leitung && bisher && leitung !== bisher)) { this.setze({ spieler: this.ohneFremde(this.stand.spieler.map((s) => (s.id === von ? { ...s, da: false } : s))) }); this.planeStand(); }
+      if (kennt) { this.setze({ spieler: this.ohneFremde(this.stand.spieler.map((s) => (s.id === von ? { ...s, da: false } : s))) }); this.planeStand(); }
     } else if (n.t === 'aktion' && kennt && Number.isSafeInteger(n.nr)) {
-      if (typeof n.an === 'string' && !this.leitungen.has(n.an)) return;
-      const nr = n.nr as number;
-      const aktion = this.art.aktionLesen(n.aktion);
-      if (nr > (this.bis[von] ?? 0)) { this.bis[von] = nr; if (aktion && this.passt(n)) this.hostAnwenden(aktion, kennt); }
+      const aktion = this.art.aktionLesen(n.aktion), nr = n.nr as number;
+      if (nr > (this.bis[von] ?? 0)) { this.merkeBis(von, nr); if (aktion && this.passt(n)) this.hostAnwenden(aktion, kennt); }
       this.planeStand();
     } else if (kennt) this.hostMehr(n, kennt);
-    if (this.stand.spieler.some((s) => s.id === von)) this.gesehen.set(von, Date.now()); else this.vergiss(von);
   }
-  /** Wer nicht mehr am Tisch sitzt, belegt keinen Platz; `bis` bleibt für die letzten, damit eine verspätete Aktion nicht doppelt gilt */
-  private vergiss(von: string): void {
-    this.gesehen.delete(von); this.leitungVon.delete(von);
-    const alte = Object.keys(this.bis).filter((id) => !this.stand.spieler.some((s) => s.id === id));
-    for (const id of alte.slice(0, Math.max(0, alte.length - LEUTE_HOECHSTENS))) delete this.bis[id];
+  private merkeBis(von: string, nr: number): void {
+    const { [von]: _alt, ...rest } = this.bis, viele = Object.entries(rest);
+    this.bis = { ...(viele.length < LEUTE_HOECHSTENS * 3 ? rest : Object.fromEntries(viele.slice(1))), [von]: nr };
   }
+  private warne(hinweis: string): void { if (!this.gewarnt) { this.gewarnt = true; this.setze({ hinweis }); } }
   /** Wer weg ist, bleibt nur in der Liste, solange ihm etwas gehört */
-  protected ohneFremde = (liste: Mitspieler[]): Mitspieler[] => liste.filter((s) => s.da || this.art.gehoertEtwas(this.inhalt(), s.id));
+  protected ohneFremde = (liste: Mitspieler[]): Mitspieler[] => liste.filter((s) => {
+    const bleibt = s.da || this.art.gehoertEtwas(this.inhalt(), s.id);
+    if (!bleibt) this.gesehen.delete(s.id);
+    return bleibt;
+  });
 
   private hostAnwenden(aktion: A, wer: Spieler): boolean {
     const alt = this.inhalt();
@@ -448,12 +484,14 @@ export abstract class Kern<Z, A, S extends KernStand> {
     if (neu === alt) return false;
     this.zeige(neu);
     this.hostNeu(neu, aktion, wer);
+    this.hostMerken();
     return true;
   }
   protected planeStand(): void {
     if (this.standGeplant) return;
     this.standGeplant = true;
-    setTimeout(() => { this.standGeplant = false; this.sendeStand(); }, 25);
+    // gleich, aber nicht dichter als alle 100 ms: Der Ersatzdienst verwirft sonst Nachrichten
+    setTimeout(() => { this.standGeplant = false; this.sendeStand(); }, Math.max(25, this.zuletztGesendet + 100 - Date.now()));
     // die Dienste sichern die Zustellung nicht zu: jede Änderung geht kurz darauf noch einmal hinaus
     clearTimeout(this.nachschlag);
     this.nachschlag = setTimeout(() => this.beiNachschlag(), ZEITEN.nachschlag);
@@ -473,18 +511,14 @@ export abstract class Kern<Z, A, S extends KernStand> {
     this.offen = this.offen.filter((o) => o.nr > nr);
   }
 
-  private gastEmpfaengt(x: unknown): void {
-    const n = x as Lose;
+  private gastEmpfaengt(n: Lose): void {
     const ich = this.stand.ich;
-    if (!ich || !istId(n?.von) || n.von === ich.id) return;
+    if (!ich || !istId(n.von) || n.von === ich.id) return;
     if (n.t === 'stand') {
-      if (!Array.isArray(n.spieler) || (this.hostId && this.hostId !== n.von)) return;
-      const leitung = typeof n._l === 'string' ? n._l : null;
-      // Aufnahme aus einer früheren Verbindung des Hosts
-      if (leitung && this.hostLeitung && leitung < this.hostLeitung) return;
-      const spieler = (n.spieler as Lose[]).slice(0, 60).flatMap((s): Mitspieler[] => (typeof s?.id === 'string' && typeof s.name === 'string' ? [{ id: s.id, name: kurz(s.name), host: s.id === n.von, da: s.da === true }] : []));
+      if (this.hostId && this.hostId !== n.von) { this.warne(ZWEI_HOSTS); return; }
+      if (!Array.isArray(n.spieler)) return;
+      const spieler = (n.spieler as Lose[]).slice(0, LEUTE_HOECHSTENS).flatMap((s): Mitspieler[] => (istId(s?.id) && typeof s.name === 'string' ? [{ id: s.id, name: kurz(s.name) || 'Gast', host: s.id === n.von, da: s.da === true }] : []));
       this.hostId = n.von;
-      this.hostLeitung = leitung;
       this.hostGehoert = Date.now();
       this.setze({ spieler });
       // der Host kennt uns nicht (mehr): zuerst neu vorstellen
@@ -493,8 +527,6 @@ export abstract class Kern<Z, A, S extends KernStand> {
       return;
     }
     if (n.von !== this.hostId) { this.anAlle(n); return; }
-    // Der Abschied einer abgerissenen Verbindung kommt oft erst Minuten später, wenn der Host längst wieder da ist
-    if ((n.t === 'ende' || n.t === 'hostweg') && typeof n._l === 'string' && this.hostLeitung && n._l !== this.hostLeitung) return;
     if (n.t === 'ende') { this.ablageSchreiben({ gast: undefined }); this.raeumeAuf('Der Host hat die Runde beendet.', true); return; }
     if (n.t === 'hostweg' && this.stand.phase === 'laeuft') {
       this.setze({ spieler: this.stand.spieler.map((s) => (s.host ? { ...s, da: false } : s)) });
@@ -519,10 +551,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
     const o = { nr: ++this.nr, aktion, seit: Date.now(), gesendet: Date.now(), beigabe: this.beigabe() };
     this.offen.push(o);
     this.zeige(neu);
-    this.sendeAktion(o);
+    this.sendeAnHost({ ...o.beigabe, t: 'aktion', von: ich.id, nr: o.nr, aktion });
     return true;
-  }
-  private sendeAktion(o: { nr: number; aktion: A; beigabe: Lose }): void {
-    this.sendeAnHost({ ...o.beigabe, t: 'aktion', von: this.stand.ich!.id, nr: o.nr, aktion: o.aktion, ...(this.hostLeitung ? { an: this.hostLeitung } : {}) });
   }
 }

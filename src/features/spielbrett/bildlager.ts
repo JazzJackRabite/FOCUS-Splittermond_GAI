@@ -14,6 +14,10 @@ interface BildSatz extends Bilddaten { zuletzt: number }
 const DB = 'fokus-spielbrett';
 /** so viele Bilder, die weder in der Sammlung noch auf dem Feld liegen, bleiben für die nächste Runde da */
 const UEBRIGE = 40;
+/** … und so viele, wenn sie nur im Arbeitsspeicher liegen */
+const UEBRIGE_FLUECHTIG = 8;
+/** hier merkt sich der Host seine Zeichnung (runde.ts); was darin vorkommt, wird noch gebraucht */
+export const ZEICHNUNG_SPEICHER = 'fokus_spielbrett_zeichnung';
 type Fach = 'bilder' | 'sammlung';
 const fluechtig: { bilder: Map<string, BildSatz>; sammlung: Map<string, Stueck> } = { bilder: new Map(), sammlung: new Map() };
 
@@ -22,8 +26,12 @@ function oeffne(): Promise<IDBDatabase | null> {
   offen ??= new Promise((fertig) => {
     try {
       if (typeof indexedDB === 'undefined') { fertig(null); return; }
-      const r = indexedDB.open(DB, 1);
-      r.onupgradeneeded = () => { r.result.createObjectStore('bilder', { keyPath: 'hash' }); r.result.createObjectStore('sammlung', { keyPath: 'hash' }); };
+      const r = indexedDB.open(DB, 2);
+      r.onupgradeneeded = (e) => {
+        if (e.oldVersion < 1) { r.result.createObjectStore('bilder', { keyPath: 'hash' }); r.result.createObjectStore('sammlung', { keyPath: 'hash' }); }
+        // nach Alter durchsehen, ohne die Bilder selbst zu laden
+        r.transaction!.objectStore('bilder').createIndex('zuletzt', 'zuletzt');
+      };
       r.onsuccess = () => {
         r.result.onversionchange = () => { r.result.close(); offen = null; };
         r.result.onclose = () => { offen = null; };
@@ -65,15 +73,34 @@ export async function bildSpeichern(b: Bilddaten): Promise<boolean> {
   melde();
   return da;
 }
-/** Was niemand mehr braucht, geht: nicht in der Sammlung, nicht unter `gebraucht`, nicht unter den zuletzt gespeicherten */
+/**
+ * Was niemand mehr braucht, geht: nicht in der Sammlung, nicht unter `gebraucht`, nicht unter den zuletzt gespeicherten. Läuft auch
+ * bei Mitspielern nach jedem neuen Bild: Sonst könnte ein Host ihren Speicher mit immer neuen Bildern füllen.
+ */
 export async function aufraeumen(gebraucht: Iterable<string>): Promise<void> {
   const bleibt = new Set([...gebraucht, ...(await sammlungLesen()).map((s) => s.hash)]);
-  const { wert } = await anfrage<string[]>('bilder', 'readonly', (s) => s.getAllKeys());
-  const uebrig = (wert ?? []).filter((h) => !bleibt.has(h));
-  if (uebrig.length <= UEBRIGE) return;
-  const mitZeit: { h: string; zuletzt: number }[] = [];
-  for (const h of uebrig) mitZeit.push({ h, zuletzt: (await anfrage<BildSatz>('bilder', 'readonly', (s) => s.get(h))).wert?.zuletzt ?? 0 });
-  for (const { h } of mitZeit.sort((a, b) => b.zuletzt - a.zuletzt).slice(UEBRIGE)) await anfrage('bilder', 'readwrite', (s) => s.delete(h));
+  try { for (const [h] of (localStorage.getItem(ZEICHNUNG_SPEICHER) ?? '').matchAll(/[0-9a-f]{64}/g)) bleibt.add(h); } catch { /* gesperrt */ }
+  const weg = [...adressen].filter(([h, a]) => !bleibt.has(h) && typeof a === 'string');
+  for (const [h, a] of weg) { URL.revokeObjectURL(a as string); adressen.delete(h); }
+  // wird eines davon inzwischen doch gezeigt, holt es sich eine neue Adresse
+  if (weg.length) melde();
+  const lose = [...fluechtig.bilder.values()].filter((b) => !bleibt.has(b.hash)).sort((x, y) => y.zuletzt - x.zuletzt);
+  for (const b of lose.slice(UEBRIGE_FLUECHTIG)) fluechtig.bilder.delete(b.hash);
+  const db = await oeffne();
+  if (!db) return;
+  await new Promise<void>((fertig) => {
+    try {
+      const tx = db.transaction('bilder', 'readwrite'), fach = tx.objectStore('bilder'), r = fach.index('zuletzt').openKeyCursor(null, 'prev');
+      let uebrig = 0;
+      r.onsuccess = () => {
+        const z = r.result;
+        if (!z) return;
+        if (!bleibt.has(String(z.primaryKey)) && ++uebrig > UEBRIGE) fach.delete(z.primaryKey);
+        z.continue();
+      };
+      tx.oncomplete = tx.onerror = tx.onabort = () => fertig();
+    } catch { fertig(); }
+  });
 }
 
 /** Adressen für die Anzeige; `null`: gesucht und nicht da, bis ein neues Bild ankommt */

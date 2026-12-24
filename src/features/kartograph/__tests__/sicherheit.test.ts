@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LEUTE_HOECHSTENS, ZEITEN, kurz, type Spieler } from '../../runde/kern';
-import { neueKennung, paket, raumAus, senden, verbinden, verschluesseln, wiederholungen, type Leitung } from '../../runde/vermittlung';
+import { neueKennung, neuesSchluesselpaar, paket, raumAus, senden, verbinden, versiegeln, type Leitung } from '../../runde/vermittlung';
 import { FalscherSocket, Hilfsdienst, dienste } from '../../runde/__tests__/hilfsdienst';
 import { bildZuGross } from '../bild';
 import { GAST_HOECHSTENS, KARTENPUNKTE_HOECHSTENS, LEERE_KARTE, ORTE_HOECHSTENS, anwenden, platzFuer, type Karte, type Kartenbild, type Ort, type Punkt, type Weg } from '../karte';
@@ -55,12 +55,6 @@ describe('Grenzen einer Karte', () => {
     expect([{}, { bytes: 1e13 }, { breite: 20_000 }, { hoehe: 9000 }].map((x) => bildZuGross({ ...BILD, ...x }))).toEqual([false, true, true, true]);
     expect(kurz('Jo\u202ehann\u0007 \n X')).toBe('Johann X');
   });
-
-  it('Nachrichten gelten nur einmal, ältere Stände ohne Nummer weiter', () => {
-    const w = wiederholungen();
-    expect([w('host', { _l: 'a', _n: 1 }), w('host', { _l: 'a', _n: 2 }), w('host', { _l: 'a', _n: 2 }), w('host', { _l: 'a', _n: 1 }), w('alle', { _l: 'a', _n: 1 }), w('host', { _l: 'b', _n: 1 }), w('host', { t: 'x' }), w('host', { t: 'x' }), w('host', null)])
-      .toEqual([false, false, true, true, false, false, false, false, false]);
-  });
 });
 
 describe('Angriffe auf eine Runde', () => {
@@ -94,7 +88,8 @@ describe('Angriffe auf eine Runde', () => {
     return { host, mira, code };
   };
   const angreifer = async (code: string) => {
-    const id = neueKennung(), l = await verbinden('eins', { raum: await raumAus(code, 'karte'), empfange: ['alle'], abschied: { kanal: 'host', inhalt: { t: 'tschuess', von: id } }, nachricht: () => {}, getrennt: () => {} });
+    const schluesselpaar = await neuesSchluesselpaar(), { id } = schluesselpaar;
+    const l = await verbinden('eins', { raum: await raumAus(code, 'karte'), schluesselpaar, verbindung: Date.now(), gehoert: new Map(), empfange: ['alle'], abschied: { kanal: 'host', inhalt: { t: 'tschuess', von: id } }, nachricht: () => {}, getrennt: () => {} });
     fremde.push(l);
     return { id, host: (x: object) => l.sende('host', { von: id, ...x }), alle: (x: object) => l.sende('alle', { von: id, ...x }) };
   };
@@ -150,6 +145,20 @@ describe('Angriffe auf eine Runde', () => {
     await bis(() => host.lies().spieler.length === 1);
   }, 20_000);
 
+  it('mit Code: niemand gibt sich als Host oder als andere Mitspielerin aus', async () => {
+    const { host, mira, code } = await eroeffnet(), a = await angreifer(code);
+    const [hostId, miraId] = [host.lies().ich!.id, mira.lies().ich!.id];
+    mira.fuehreAus({ art: 'ort', ort: ort('miraort1') });
+    await bis(() => host.lies().karte.orte.length === 1);
+    a.alle({ t: 'ende', von: hostId });
+    a.alle({ t: 'stand', von: hostId, karte: 'falsch01', rev: Date.now(), spieler: [], bis: {}, schritte: [] });
+    a.host({ t: 'aktion', von: miraId, nr: Number.MAX_SAFE_INTEGER, karte: karte.id, aktion: { art: 'loesche', id: 'miraort1' } });
+    await warte(200);
+    expect(mira.lies()).toMatchObject({ phase: 'laeuft', karte: { id: karte.id } });
+    mira.fuehreAus({ art: 'ort', ort: ort('miraort2') });
+    await bis(() => host.lies().karte.orte.length === 2);
+  }, 20_000);
+
   it('ein mitgeschnittener Ping leuchtet kein zweites Mal', async () => {
     const { host, mira } = await eroeffnet();
     Object.assign(UEBERTRAGUNG, { zeigen: 100 });
@@ -164,16 +173,17 @@ describe('Angriffe auf eine Runde', () => {
   }, 20_000);
 
   it('Aufgehobenes und Übergroßes vom Dienst zählt nicht', async () => {
-    const raum = await raumAus('ABCD-2345', 'karte'), da: string[] = [];
-    const l = await verbinden('eins', { raum, empfange: ['alle'], abschied: { kanal: 'host', inhalt: {} }, nachricht: (_k, x) => { da.push((x as { t: string }).t); }, getrennt: () => {} });
+    const raum = await raumAus('ABCD-2345', 'karte'), da: string[] = [], jemand = await neuesSchluesselpaar();
+    let nr = 0;
+    const l = await verbinden('eins', { raum, schluesselpaar: jemand, verbindung: 1, gehoert: new Map(), empfange: ['alle'], abschied: { kanal: 'host', inhalt: {} }, nachricht: (_k, x) => { da.push((x as { t: string }).t); }, getrennt: () => {} });
     fremde.push(l);
     const [leitung] = dienste.get('eins')!.verbindungen, thema = [...leitung.themen][0];
     // der Rumpf beginnt hinter Kopf und Länge; je nach Größe ist die Länge anders lang
     const rumpf = (b: Uint8Array) => { let i = 1; while (b[i] & 128) i++; return b.slice(i + 1); };
-    const schicke = async (t: string, kopf: number, fuellung = '') => leitung.gib(paket(kopf, rumpf(senden(thema, await verschluesseln(raum, 'alle', { t, fuellung })))));
+    const schicke = async (t: string, kopf: number, fuellung = '') => leitung.gib(paket(kopf, rumpf(senden(thema, await versiegeln(raum, thema, 'alle', jemand, [2, ++nr], new TextEncoder().encode(JSON.stringify({ t, von: jemand.id, fuellung })))))));
     await schicke('normal', 0x30);
     await schicke('aufgehoben', 0x31);
-    await schicke('riesig', 0x30, 'x'.repeat(3 * 1024 * 1024));
+    await schicke('uebergross', 0x30, 'x'.repeat(3 * 1024 * 1024));
     await schicke('danach', 0x30);
     await bis(() => da.includes('danach'));
     expect(da).toEqual(['normal', 'danach']);
@@ -203,9 +213,13 @@ describe('Angriffe auf eine Runde', () => {
     const zahlen = Object.values(mira.lies().geister).reduce((n, g) => n + g.p.length, 0);
     expect(zahlen).toBeGreaterThan(0);
     expect(zahlen).toBeLessThanOrEqual(2000);
-    for (let i = 0; i < 200; i++) a.host({ von: neueKennung(), t: 'hallo', name: `Bot ${i}` });
+    // unter fremder Kennung geht nichts, also mit lauter echten
+    a.host({ von: neueKennung(), t: 'hallo', name: 'Falsch' });
+    for (let i = 0; i < LEUTE_HOECHSTENS + 10; i++) (await angreifer(code)).host({ t: 'hallo', name: `Bot ${i}` });
     await warte(400);
-    expect(host.lies().spieler).toHaveLength(LEUTE_HOECHSTENS);
+    expect(host.lies().spieler.length).toBeGreaterThan(20);
+    expect(host.lies().spieler.length).toBeLessThanOrEqual(LEUTE_HOECHSTENS);
+    expect(host.lies().spieler.some((s) => s.name === 'Falsch')).toBe(false);
     // Mira sitzt noch am Tisch und kann etwas tun
     mira.fuehreAus({ art: 'ort', ort: ort('miraort1') });
     await bis(() => host.lies().karte.orte.some((o) => o.id === 'miraort1'));
