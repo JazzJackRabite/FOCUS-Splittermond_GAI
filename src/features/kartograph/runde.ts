@@ -17,7 +17,8 @@ import { bildHolen, bildSpeichern, fingerabdruck } from './lager';
 import { werkstatt as eigene, type Werkstatt } from './werkstatt';
 
 /** „Schaut mal hier“: ein Zeichen, das für einen Augenblick bei allen erscheint */
-export interface Zeig { id: string; x: number; y: number; name: string }
+/** jemand zeigt auf eine Stelle oder pingt einen Ort (`ort`: dessen Kennung) */
+export interface Zeig { id: string; x: number; y: number; name: string; ort?: string; ich?: boolean }
 export interface KartenStand extends KernStand {
   karte: Karte;
   zeigt: Zeig[];
@@ -30,7 +31,7 @@ const AUS: KartenStand = { phase: 'aus', rolle: null, code: '', ich: null, spiel
  * Messung vom 23.12.2026, Rechner des Nutzers, 64 Blöcke zu 96 KB: HiveMQ alle 60 ms und EMQX alle 120 ms ohne Verlust.
  * Dichter als etwa 100 ms verwirft EMQX Nachrichten.
  */
-export const UEBERTRAGUNG = { block: 96 * 1024, abstand: 120, nachfragen: 4_000, textstueck: 48_000, inhaltNach: 150, inhaltNochmal: 2_500, schritteLang: 4_000, zeigen: 3_500 };
+export const UEBERTRAGUNG = { block: 96 * 1024, abstand: 120, nachfragen: 4_000, textstueck: 48_000, inhaltNach: 150, inhaltNochmal: 2_500, schritteLang: 4_000, zeigen: 4_500 };
 const KOPF = 16;
 const SCHRITTE_ZEICHEN = 60_000;
 
@@ -262,19 +263,25 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
   }
 
   // -------------------------------------------------------------- Zeigen
-  zeigeAuf(x: number, y: number): void {
+  /** Einen Ort bei allen kurz pulsieren lassen; das darf jeder bei jedem Ort */
+  pinge(id: string): void { const o = this.stand.karte.orte.find((e) => e.id === id); if (o) this.zeigeAuf(o.x, o.y, id); }
+  zeigeAuf(x: number, y: number, ort?: string): void {
     const { ich, phase, karte } = this.stand;
     if (!ich || phase !== 'laeuft') return;
-    this.leitung?.sende('alle', { t: 'zeig', von: ich.id, karte: karte.id, x: Math.round(x), y: Math.round(y) });
-    this.zeigen(x, y, 'Du');
+    this.leitung?.sende('alle', { t: 'zeig', von: ich.id, karte: karte.id, x: Math.round(x), y: Math.round(y), ort });
+    this.zeigen({ x, y, name: 'Du', ort, ich: true });
   }
   protected anAlle(n: Lose): void {
     const wer = this.stand.spieler.find((s) => s.id === n.von);
-    if (n.t === 'zeig' && wer && n.karte === this.stand.karte.id && typeof n.x === 'number' && typeof n.y === 'number' && Number.isFinite(n.x) && Number.isFinite(n.y)) this.zeigen(n.x, n.y, wer.name);
+    if (n.t === 'zeig' && wer && n.karte === this.stand.karte.id && typeof n.x === 'number' && typeof n.y === 'number' && Number.isFinite(n.x) && Number.isFinite(n.y)) {
+      const o = this.stand.karte.orte.find((e) => e.id === n.ort);
+      this.zeigen({ x: o?.x ?? n.x, y: o?.y ?? n.y, name: wer.name, ort: o?.id });
+    }
   }
-  private zeigen(x: number, y: number, name: string): void {
-    const z: Zeig = { id: neueKennung(), x, y, name };
-    this.setze({ zeigt: [...this.stand.zeigt.slice(-9), z] });
+  private zeigen(neu: Omit<Zeig, 'id'>): void {
+    const z: Zeig = { id: neueKennung(), ...neu };
+    // derselbe Ort noch einmal: von vorn statt doppelt
+    this.setze({ zeigt: [...this.stand.zeigt.filter((e) => !z.ort || e.ort !== z.ort).slice(-9), z] });
     setTimeout(() => { if (this.stand.zeigt.includes(z)) this.setze({ zeigt: this.stand.zeigt.filter((e) => e !== z) }); }, UEBERTRAGUNG.zeigen);
   }
 }

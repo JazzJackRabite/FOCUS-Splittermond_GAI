@@ -73,6 +73,29 @@ export function gitter(m: Massstab, bild: Kartenbild, aufloesung: number, sicht:
   return out;
 }
 
+/**
+ * Platz für das Infofenster [links, oben] in der Kartenfläche, damit beim Anwählen die Karte stehen bleibt: über der Stelle, sonst
+ * darunter oder daneben, und möglichst nicht auf den Punkten in `meiden`. Rechts oben stehen die Knöpfe, unten Maßstab und Koordinaten.
+ */
+export function fensterplatz({ flaeche: [B, H], fenster: [b, h], bei: [x, y], luft, meiden = [] }: {
+  flaeche: readonly number[]; fenster: readonly number[]; bei: readonly number[]; luft: { oben: number; unten: number; seite: number }; meiden?: readonly (readonly number[])[];
+}): [number, number] {
+  const RAND = 8, KNOEPFE = { breite: 60, hoehe: 160 }, unterkante = H - 38;
+  const in_ = (v: number, von: number, bis: number) => Math.max(von, Math.min(v, bis));
+  const rechts = (oben: number) => B - b - (oben < KNOEPFE.hoehe ? KNOEPFE.breite : RAND);
+  const spalte = (oben: number): [number, number] => [in_(x - b / 2, RAND, rechts(oben)), oben];
+  const zeile = in_(y - luft.oben / 2 - h / 2, RAND, unterkante - h);
+  const ueber = spalte(y - luft.oben - h), unter = spalte(y + luft.unten);
+  const passende = ([
+    [ueber, ueber[1] >= RAND], [unter, unter[1] + h <= unterkante],
+    [[x + luft.seite, zeile], x + luft.seite <= rechts(zeile)], [[x - luft.seite - b, zeile], x - luft.seite - b >= RAND && x - luft.seite - b <= rechts(zeile)],
+  ] as [[number, number], boolean][]).filter(([, passt]) => passt).map(([platz]) => platz);
+  const verdeckt = ([l, o]: [number, number]) => meiden.filter(([p, q]) => p > l - 8 && p < l + b + 8 && q > o - 8 && q < o + h + 8).length;
+  if (passende.length) return passende.reduce((bester, k) => (verdeckt(k) < verdeckt(bester) ? k : bester));
+  // nirgends genug Platz (kleines Handy): ganz in die Fläche, auf der Seite mit mehr Raum
+  return spalte(in_(y > H / 2 ? ueber[1] : unter[1], RAND, unterkante - h));
+}
+
 /** Zahl aus einer Eingabe mit Komma oder Punkt; Tausenderpunkte wie „1.250“ gelten als Tausender */
 export function zahlLesen(x: string): number | null {
   let t = x.replace(/[\s\u00a0\u202f]/g, '');

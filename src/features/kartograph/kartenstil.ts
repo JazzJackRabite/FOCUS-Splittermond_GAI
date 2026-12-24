@@ -3,6 +3,7 @@ import type { FeatureLike } from 'ol/Feature';
 import Feature from 'ol/Feature';
 import LineString from 'ol/geom/LineString';
 import MultiLineString from 'ol/geom/MultiLineString';
+import MultiPoint from 'ol/geom/MultiPoint';
 import Point from 'ol/geom/Point';
 import CircleStyle from 'ol/style/Circle';
 import Fill from 'ol/style/Fill';
@@ -29,7 +30,7 @@ export interface Stilgeber {
   ecke: Style;
 }
 
-export function stilgeber(w: Farbwerte, lies: () => { auswahl: string | null; namen: boolean; massstab: Massstab | null }): Stilgeber {
+export function stilgeber(w: Farbwerte, lies: () => { auswahl: string | null; griffe: boolean; namen: boolean; massstab: Massstab | null }): Stilgeber {
   const beschriftung = (text: string, mehr: Partial<ConstructorParameters<typeof Text>[0]> = {}) => new Text({
     text, font: `13px ${SCHRIFT}`, fill: new Fill({ color: w.schrift }), stroke: new Stroke({ color: w.seite, width: 4 }), overflow: true, declutterMode: 'declutter', ...mehr,
   });
@@ -69,6 +70,7 @@ export function stilgeber(w: Farbwerte, lies: () => { auswahl: string | null; na
     }
     return out;
   };
+  const griff = new CircleStyle({ radius: 6, fill: new Fill({ color: w.schrift }), stroke: new Stroke({ color: w.seite, width: 2.5 }), declutterMode: 'none' });
   const teileVon = (f: FeatureLike): XY[][] => {
     const g = f.getGeometry();
     return g instanceof MultiLineString ? g.getCoordinates() : g instanceof LineString ? [g.getCoordinates()] : [];
@@ -92,10 +94,12 @@ export function stilgeber(w: Farbwerte, lies: () => { auswahl: string | null; na
     weg(f, aufloesung) {
       const d = f.get('daten') as Weg | undefined;
       if (!d) return [];
-      const { auswahl, namen } = lies(), gewaehlt = auswahl === d.id;
+      const { auswahl, griffe, namen } = lies(), gewaehlt = auswahl === d.id;
       const teile = teileVon(f);
       const out = linie(d, teile, aufloesung);
       if (gewaehlt) out.unshift(new Style({ stroke: new Stroke({ color: w.gold, width: Math.max(...striche(d.signatur, d.staerke).map((s) => s.breite)) + 7, lineCap: 'round', lineJoin: 'round' }) }));
+      // Punkte, an denen man die gewählte Linie ziehen kann
+      if (gewaehlt && griffe) out.push(new Style({ geometry: new MultiPoint(teile.flat()), image: griff }));
       if (namen || gewaehlt) {
         const laengster = teile.reduce((a, b) => (laenge(b) > laenge(a) ? b : a), teile[0] ?? []);
         if (laengster.length > 1) out.push(new Style({ geometry: new Point(mitte(laengster)), text: beschriftung(d.name, { offsetY: -14, font: `italic 12px ${SCHRIFT}` }) }));

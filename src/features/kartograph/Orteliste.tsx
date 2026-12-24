@@ -1,6 +1,6 @@
 /** Kartograph: Liste der Orte und Linien neben der Karte – suchen, hinspringen, ändern, löschen */
 import React, { useMemo, useState } from 'react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, PencilRuler, Radar, Trash2 } from 'lucide-react';
 import { Eingabe, Karte as Flaeche, Knopf, Rollbereich, Wahlknopf } from '../../fundament';
 import { gesamtlaenge, strecke } from './geometrie';
 import type { Karte, Ort, Weg } from './karte';
@@ -10,7 +10,7 @@ import { Nadel, zeichenName } from './zeichen';
 type Art = 'ort' | 'weg';
 const nachName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'de', { numeric: true });
 
-const Zeile: React.FC<{ bild: React.ReactNode; name: string; unten: string; gewaehlt: boolean; darf: boolean; onWaehlen: () => void; onAendern: () => void; onLoeschen: () => void }> = ({ bild, name, unten, gewaehlt, darf, onWaehlen, onAendern, onLoeschen }) => (
+const Zeile: React.FC<{ bild: React.ReactNode; name: string; unten: string; gewaehlt: boolean; darf: boolean; onWaehlen: () => void; onAendern: () => void; onLoeschen: () => void; mehr?: React.ReactNode }> = ({ bild, name, unten, gewaehlt, darf, onWaehlen, onAendern, onLoeschen, mehr }) => (
   <li className="flex flex-col gap-1">
     <Wahlknopf gewaehlt={gewaehlt} onClick={onWaehlen} className="flex-row! items-center gap-2.5 py-1.5 w-full">
       {bild}
@@ -22,6 +22,7 @@ const Zeile: React.FC<{ bild: React.ReactNode; name: string; unten: string; gewa
         <Knopf eng className="flex-1 text-xs" onClick={onLoeschen} aria-label={`${name} löschen`}><Trash2 size={14} aria-hidden /> Löschen</Knopf>
       </div>
     )}
+    {gewaehlt && mehr}
   </li>
 );
 
@@ -32,7 +33,11 @@ export const Orteliste = React.memo<{
   onWaehlen: (art: Art, id: string) => void;
   onAendern: (e: Ort | Weg) => void;
   onLoeschen: (e: Ort | Weg) => void;
-}>(({ karte, auswahl, darf, onWaehlen, onAendern, onLoeschen }) => {
+  /** Punkte der gewählten Linie bearbeiten */
+  onPunkte: () => void;
+  /** nur in einer Runde: Ort bei allen pulsieren lassen */
+  onPing?: (id: string) => void;
+}>(({ karte, auswahl, darf, onWaehlen, onAendern, onLoeschen, onPunkte, onPing }) => {
   const [wahl, setArt] = useState<Art>('ort');
   const [suche, setSuche] = useState('');
   // was auf der Karte angeklickt wurde, ist auch in der Liste zu sehen
@@ -68,6 +73,9 @@ export const Orteliste = React.memo<{
                 bild={'teile' in e ? <Linienprobe stil={{ ...e, staerke: 'duenn' }} breite={60} hoehe={24} /> : <Nadel zeichen={e.zeichen} farbe={e.farbe} groesse={34} />}
                 unten={['teile' in e && karte.massstab ? strecke(gesamtlaenge(e.teile), karte.massstab) : '', e.beschreibung.split('\n')[0], von(e)].filter(Boolean).join(' · ')}
                 onWaehlen={() => onWaehlen(wahl, e.id)} onAendern={() => onAendern(e)} onLoeschen={() => onLoeschen(e)}
+                mehr={'teile' in e
+                  ? darf(e) && <Knopf eng className="text-xs" onClick={onPunkte} aria-label={`Punkte von ${e.name} bearbeiten`}><PencilRuler size={14} aria-hidden /> Punkte bearbeiten</Knopf>
+                  : onPing && <Knopf eng className="text-xs" onClick={() => onPing(e.id)} aria-label={`${e.name} pingen`} title="Der Ort pulsiert kurz bei allen in der Runde"><Radar size={14} aria-hidden /> Pingen</Knopf>}
               />
             ))}
           </ul>

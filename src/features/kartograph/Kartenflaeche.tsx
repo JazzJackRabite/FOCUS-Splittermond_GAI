@@ -6,13 +6,14 @@
  */
 import React, { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Maximize, ZoomIn, ZoomOut } from 'lucide-react';
+import { Maximize, Radar, ZoomIn, ZoomOut } from 'lucide-react';
 import Collection from 'ol/Collection';
 import Feature from 'ol/Feature';
 import OlKarte from 'ol/Map';
 import type MapBrowserEvent from 'ol/MapBrowserEvent';
 import Overlay, { type Positioning } from 'ol/Overlay';
 import View from 'ol/View';
+import type { EventsKey } from 'ol/events';
 import { unByKey } from 'ol/Observable';
 import LineString from 'ol/geom/LineString';
 import MultiLineString from 'ol/geom/MultiLineString';
@@ -29,19 +30,19 @@ import Projection from 'ol/proj/Projection';
 import Static from 'ol/source/ImageStatic';
 import VectorSource from 'ol/source/Vector';
 import { Knopf } from '../../fundament';
-import { gitter as gitterlinien, koordinaten, leiste } from './geometrie';
-import { gerundet, type Karte, type Kartenbild, type Linienstil, type Massstab, type Punkt } from './karte';
-import { gitterlinie, stilgeber } from './kartenstil';
+import { fensterplatz, gitter as gitterlinien, koordinaten, laenge, leiste } from './geometrie';
+import { gerundet, type Karte, type Kartenbild, type Linienstil, type Massstab, type Ort, type Punkt, type Weg } from './karte';
+import { gitterlinie, mitte, stilgeber } from './kartenstil';
 import type { Zeig } from './runde';
 import { zeigerFuer } from './zeiger';
-import { farbwerte } from './zeichen';
+import { Nadel, farbwerte } from './zeichen';
 
 export type Werkzeug = 'hand' | 'marker' | 'messen' | 'weg' | 'zeigen' | 'massstab' | 'bearbeiten';
 export interface Auswahl { art: 'ort' | 'weg'; id: string; /** angeklickte Stelle einer Linie */ bei?: Punkt }
 
 export interface Flaechengriff {
-  /** Karte auf diese Stelle schieben und bei Bedarf näher heran */
-  zeige: (p: Punkt[]) => void;
+  /** Liegt das außerhalb des Ausschnitts, die Karte dorthin schieben, sonst nichts bewegen; zurück kommt die Stelle für das Infofenster */
+  zeige: (e: Ort | Weg) => Punkt | undefined;
   /** laufende Zeichnung: letzten Punkt zurücknehmen, abschließen, verwerfen */
   zurueck: () => void;
   abschliessen: () => void;
@@ -69,6 +70,8 @@ interface Props {
   onAuswahl: (a: Auswahl | null) => void;
   onOrt: (p: Punkt) => void;
   onVerschoben: (id: string, p: Punkt) => void;
+  /** Punkt der gewählten Linie verschoben, jetzt bei `bei`; false: ging nicht */
+  onPunkte: (id: string, teile: Punkt[][], bei: Punkt) => boolean;
   onLinie: (punkte: Punkt[]) => void;
   /** Punkte während des Zeichnens, einschließlich der Stelle unter dem Zeiger */
   onEntwurf: (punkte: Punkt[] | null) => void;
@@ -86,24 +89,60 @@ const ohneDoppelte = (p: Punkt[]): Punkt[] => p.filter((q, i) => i === 0 || q[0]
  * Erst nach dem Klick des Browsers: Am Handy trifft er sonst den Dialog, der sich unter dem Finger gerade geöffnet hat
  */
 const nachKlick = (f: () => void) => { setTimeout(f, 80); };
+/** So nah am Punkt einer Linie greift man ihn */
+const ECKE = 11;
+/** [Teil, Punkt] der Linie, der dieser Stelle am nächsten liegt */
+const eckeBei = (map: OlKarte, f: Feature, pixel: number[], hoechstens: number): [number, number] | null => {
+  let ecke: [number, number] | null = null, nah = hoechstens;
+  (f.getGeometry() as MultiLineString).getCoordinates().forEach((t, i) => t.forEach((q, k) => {
+    const [x, y] = map.getPixelFromCoordinate(q), a = Math.hypot(x - pixel[0], y - pixel[1]);
+    if (a <= nah) { nah = a; ecke = [i, k]; }
+  }));
+  return ecke;
+};
 const zeichnet = (w: Werkzeug) => w === 'messen' || w === 'weg';
 
 /** React-Inhalt an einer Stelle der Karte */
-const Auflage: React.FC<{ map: OlKarte; bei: Punkt; lage: Positioning; versatz?: number[]; insBild?: boolean; durchlaessig?: boolean; children: React.ReactNode }> = ({ map, bei, lage, versatz, insBild, durchlaessig, children }) => {
+const Auflage: React.FC<{ map: OlKarte; bei: Punkt; lage: Positioning; children: React.ReactNode }> = ({ map, bei, lage, children }) => {
   const [el] = useState(() => document.createElement('div'));
-  const [auflage] = useState(() => new Overlay({ element: el, positioning: lage, offset: versatz, stopEvent: !durchlaessig }));
+  const [auflage] = useState(() => new Overlay({ element: el, positioning: lage, stopEvent: false }));
   useLayoutEffect(() => { map.addOverlay(auflage); return () => { map.removeOverlay(auflage); }; }, [map, auflage]);
   const [x, y] = bei;
-  // erst nach dem Zeichnen: Zum Hereinrücken muss die Größe feststehen
-  useEffect(() => {
-    auflage.setPosition([x, y]);
-    if (!insBild) return;
-    const hinein = () => auflage.panIntoView({ animation: { duration: 220 }, margin: 14 });
-    // fährt die Karte gerade zu dieser Stelle, erst danach
-    if (!map.getView().getAnimating()) { hinein(); return; }
-    const k = map.once('moveend', hinein);
-    return () => unByKey(k);
-  }, [map, auflage, x, y, insBild]);
+  useEffect(() => { auflage.setPosition([x, y]); }, [auflage, x, y]);
+  return createPortal(children, el);
+};
+
+/** Infofenster des Gewählten. Es sucht sich einen Platz in der Fläche; die Karte bleibt beim Anwählen stehen. */
+const Infofenster: React.FC<{ map: OlKarte; bei: Punkt; nadel: boolean; meiden: Punkt[]; children: React.ReactNode }> = ({ map, bei, nadel, meiden, children }) => {
+  const [el] = useState(() => document.createElement('div'));
+  const [auflage] = useState(() => new Overlay({ element: el, positioning: 'top-left' }));
+  const punkte = useRef(meiden);
+  punkte.current = meiden;
+  useLayoutEffect(() => { map.addOverlay(auflage); return () => { map.removeOverlay(auflage); }; }, [map, auflage]);
+  const [x, y] = bei;
+  useLayoutEffect(() => {
+    let wartet: EventsKey | null = null;
+    const setze = () => {
+      wartet = null;
+      auflage.setPosition([x, y]);
+      const flaeche = map.getSize(), stelle = map.getPixelFromCoordinate([x, y]);
+      if (!flaeche || !stelle) { wartet = map.once('postrender', setze) as EventsKey; return; }
+      const [links, oben] = fensterplatz({
+        flaeche, fenster: [el.offsetWidth, el.offsetHeight], bei: stelle, meiden: punkte.current.map((q) => map.getPixelFromCoordinate(q)),
+        luft: nadel ? { oben: 58, unten: 30, seite: 32 } : { oben: 14, unten: 14, seite: 16 },
+      });
+      auflage.setOffset([links - stelle[0], oben - stelle[1]]);
+      el.style.visibility = '';
+    };
+    const spaeter = (wann: 'moveend' | 'postrender') => { if (!wartet) wartet = map.once(wann, setze) as EventsKey; };
+    // fährt die Karte gerade dorthin, erst nach der Ankunft zeigen
+    if (map.getView().getAnimating()) { el.style.visibility = 'hidden'; spaeter('moveend'); } else setze();
+    // anderer Inhalt oder andere Fenstergröße: neuer Platz
+    const b = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => { if (!wartet) setze(); });
+    b?.observe(el);
+    const groesse = map.on('change:size', () => spaeter('postrender'));
+    return () => { b?.disconnect(); unByKey(groesse); if (wartet) unByKey(wartet); };
+  }, [map, auflage, el, x, y, nadel]);
   return createPortal(children, el);
 };
 
@@ -145,7 +184,7 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
   const p = useRef(props);
   p.current = props;
   const farben = useMemo(farbwerte, []);
-  const stile = useMemo(() => stilgeber(farben, () => ({ auswahl: p.current.auswahl?.id ?? null, namen: p.current.namen, massstab: p.current.karte.massstab })), [farben]);
+  const stile = useMemo(() => stilgeber(farben, () => ({ auswahl: p.current.auswahl?.id ?? null, griffe: p.current.darfVerschieben, namen: p.current.namen, massstab: p.current.karte.massstab })), [farben]);
   const [map, setMap] = useState<OlKarte | null>(null);
   const [zieht, setZieht] = useState(false);
   const quellen = useMemo(() => ({ orte: new VectorSource(), wege: new VectorSource(), messung: new VectorSource(), massstab: new VectorSource(), gitter: new VectorSource() }), []);
@@ -200,7 +239,7 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
     gleiche(quellen.orte, karte.orte, (f, o) => f.setGeometry(new Point([o.x, o.y])));
     gleiche(quellen.wege, karte.wege, (f, w) => f.setGeometry(new MultiLineString(w.teile)));
   }, [karte.orte, karte.wege, quellen]);
-  useEffect(() => { ebenen.orte.changed(); ebenen.wege.changed(); }, [auswahl?.id, namen, ebenen]);
+  useEffect(() => { ebenen.orte.changed(); ebenen.wege.changed(); }, [auswahl?.id, darfVerschieben, namen, ebenen]);
   useEffect(() => { ebenen.messung.changed(); }, [karte.massstab, ebenen]);
   useEffect(() => { if (!messung) quellen.messung.clear(); }, [messung, quellen]);
   useEffect(() => { quellen.massstab.clear(); if (massstabslinie) quellen.massstab.addFeature(new Feature(new LineString(massstabslinie))); }, [massstabslinie, quellen]);
@@ -250,9 +289,12 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
       const ueber = map.on('pointermove', (e: MapBrowserEvent) => {
         if (e.dragging) { el.style.cursor = 'grabbing'; return; }
         const f = treffer(e.pixel);
-        el.style.cursor = !f ? zeiger : f.getId() === p.current.auswahl?.id && p.current.darfVerschieben && quellen.orte.hasFeature(f) ? 'move' : 'pointer';
+        const meins = f && f.getId() === p.current.auswahl?.id && p.current.darfVerschieben;
+        el.style.cursor = !f ? zeiger : meins && (quellen.orte.hasFeature(f) || eckeBei(map, f, e.pixel, ECKE)) ? 'move' : 'pointer';
       });
-      abbau.push(() => unByKey([klick, ueber]));
+      // zweimal auf einen Eintrag geklickt heißt anwählen, nicht hineinzoomen
+      const doppelt = map.on('dblclick', (e: MapBrowserEvent) => { if (treffer(e.pixel)) e.stopPropagation(); });
+      abbau.push(() => unByKey([klick, ueber, doppelt]));
     } else if (werkzeug === 'marker' || werkzeug === 'zeigen') {
       const klick = map.on('click', (e: MapBrowserEvent) => {
         const [x, y] = e.coordinate;
@@ -337,16 +379,72 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
     return () => { map.removeInteraction(t); setZieht(false); };
   }, [map, gewaehlterOrt, bild, quellen]);
 
+  // ---------------------------------------------------------------- Punkte der gewählten Linie verschieben
+  const gewaehlteLinie = auswahl?.art === 'weg' && werkzeug === 'hand' && darfVerschieben ? auswahl.id : null;
+  useEffect(() => {
+    const f = gewaehlteLinie && (quellen.wege.getFeatureById(gewaehlteLinie) as Feature | null);
+    if (!map || !f) return;
+    let teile: Punkt[][] = [], ecken: [number, number][] = [], versatz = [0, 0], jetzt: Punkt | null = null;
+    const zuruecksetzen = () => { const w = f.get('daten') as Weg | undefined; if (w) f.setGeometry(new MultiLineString(w.teile)); };
+    const griff = new PointerInteraction({
+      handleDownEvent: (e) => {
+        const o = e.originalEvent as PointerEvent;
+        if (o.button !== 0 || o.isPrimary === false) return false;
+        const ecke = eckeBei(map, f, e.pixel, o.pointerType === 'touch' ? 2 * ECKE : ECKE);
+        if (!ecke) return false;
+        teile = (f.getGeometry() as MultiLineString).getCoordinates() as Punkt[][];
+        const [x, y] = teile[ecke[0]][ecke[1]];
+        // Teile, die sich genau hier treffen, bleiben beisammen
+        ecken = teile.flatMap((t, i) => t.flatMap((q, k) => (q[0] === x && q[1] === y ? [[i, k] as [number, number]] : [])));
+        versatz = [x - e.coordinate[0], y - e.coordinate[1]];
+        jetzt = null;
+        bearbeitet.current = f;
+        return true;
+      },
+      handleDragEvent: (e) => {
+        if (!jetzt) setZieht(true);
+        const q = jetzt = gerundet([e.coordinate[0] + versatz[0], e.coordinate[1] + versatz[1]], bild);
+        ecken.forEach(([i, k]) => { teile[i][k] = q; });
+        (f.getGeometry() as MultiLineString).setCoordinates(teile);
+      },
+      handleUpEvent: () => {
+        bearbeitet.current = null;
+        const neu = teile.map(ohneDoppelte);
+        if (!jetzt || neu.some((t) => t.length < 2) || !p.current.onPunkte(gewaehlteLinie, neu, jetzt)) zuruecksetzen();
+        setZieht(false);
+        return false;
+      },
+    });
+    map.addInteraction(griff);
+    return () => { map.removeInteraction(griff); if (bearbeitet.current === f) { bearbeitet.current = null; zuruecksetzen(); } setZieht(false); };
+  }, [map, gewaehlteLinie, bild, quellen]);
+
+  // ---------------------------------------------------------------- Wer auf etwas außerhalb des Ausschnitts zeigt, wird genannt
+  const [fern, setFern] = useState<string[]>([]);
+  useEffect(() => {
+    if (!map || !zeigt.length) { setFern((a) => (a.length ? [] : a)); return; }
+    const neu = () => { const g = map.getSize(); if (!g) return; const [l, u, r, o] = map.getView().calculateExtent(g); setFern(zeigt.filter((z) => !z.ich && (z.x < l || z.x > r || z.y < u || z.y > o)).map((z) => z.id)); };
+    neu();
+    const k = map.on('moveend', neu);
+    return () => unByKey(k);
+  }, [map, zeigt]);
+
+  const zeigePunkt = (bei: Punkt) => { const v = map?.getView(); v?.cancelAnimations(); v?.animate({ center: bei, duration: 350 }); };
   useImperativeHandle(ref, () => ({
-    zeige: (punkte) => {
-      if (!map || !punkte.length) return;
-      const v = map.getView();
-      v.cancelAnimations();
-      const x = punkte.map((q) => q[0]), y = punkte.map((q) => q[1]);
-      const rahmen = [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)];
-      // Orte: hinschieben und höchstens so nah heran, dass die Umgebung zu sehen bleibt
-      if (punkte.length === 1) v.animate({ center: punkte[0], resolution: Math.min(v.getResolution() ?? 1, Math.max(bild.breite, bild.hoehe) / 1400), duration: 350 });
-      else v.fit(rahmen, { padding: [90, 60, 60, 60], duration: 350, minResolution: 0.5 });
+    zeige: (e) => {
+      const g = map?.getSize();
+      if (!map || !g) return undefined;
+      const v = map.getView(), a = v.getResolution() ?? 1, [l, u, r, o] = v.calculateExtent(g);
+      const zuSehen = ([x, y]: readonly number[]) => x >= l + 24 * a && x <= r - 24 * a && y >= u + 24 * a && y <= o - 50 * a;
+      if ('teile' in e) {
+        const m = gerundet(mitte(e.teile.reduce((x, y) => (laenge(y) > laenge(x) ? y : x))), bild);
+        const nah = gerundet(new MultiLineString(e.teile).getClosestPoint(v.getCenter() ?? m), bild);
+        const da = [m, nah].find(zuSehen);
+        if (!da) zeigePunkt(m);
+        return da ?? m;
+      }
+      if (!zuSehen([e.x, e.y])) zeigePunkt([e.x, e.y]);
+      return [e.x, e.y];
     },
     zurueck: () => zeichnung.current?.removeLastPoint(),
     abschliessen: () => { zeichnung.current?.finishDrawing(); },
@@ -373,16 +471,41 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
         <Knopf nurSymbol aria-label="Ganze Karte" title="Ganze Karte" onClick={() => { const v = map?.getView(); v?.cancelAnimations(); v?.fit([0, 0, bild.breite, bild.hoehe], { padding: [6, 6, 6, 6], duration: 250 }); }}><Maximize size={17} aria-hidden /></Knopf>
       </div>
       {map && <Fusszeile map={map} bild={bild} massstab={karte.massstab} />}
-      {map && popup && popupBei && !zieht && <Auflage key={`${auswahl?.id}`} map={map} bei={popupBei} lage="bottom-center" versatz={[0, auswahl?.art === 'ort' ? -56 : -12]} insBild>{popup}</Auflage>}
-      {map && zeigt.map((z) => (
-        <Auflage key={z.id} map={map} bei={[z.x, z.y]} lage="center-center" durchlaessig>
+      {map && popup && popupBei && !zieht && (
+        <Infofenster key={`${auswahl?.id}`} map={map} bei={popupBei} nadel={auswahl?.art === 'ort'} meiden={gewaehlteLinie ? karte.wege.find((w) => w.id === gewaehlteLinie)?.teile.flat() ?? [] : []}>{popup}</Infofenster>
+      )}
+      {map && zeigt.map((z) => {
+        const o = z.ort && karte.orte.find((e) => e.id === z.ort);
+        return o ? (
+          <Auflage key={z.id} map={map} bei={[o.x, o.y]} lage="bottom-center">
+            <div className="relative pointer-events-none" role="status" data-testid="ping">
+              {/* so groß wie die Nadel auf der Karte (kartenstil.ts), die Spitze genau auf dem Ort */}
+              <span className="absolute left-1/2 top-[18px] w-14 h-14 -translate-x-1/2 -translate-y-1/2" aria-hidden="true">
+                <span className="absolute inset-0 rounded-full border-4 border-gold animate-ping motion-reduce:animate-none" />
+                <span className="absolute inset-0 rounded-full border-4 border-gold animate-ping [animation-delay:500ms] motion-reduce:hidden" />
+              </span>
+              <span className="block origin-bottom animate-[nadelpuls_0.9s_ease-in-out_infinite] motion-reduce:animate-none"><Nadel zeichen={o.zeichen} farbe={o.farbe} groesse={auswahl?.id === o.id ? 54 : 47} /></span>
+              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-5 text-xs whitespace-nowrap bg-seite text-schrift rounded-knopf px-2 py-0.5">{z.name}<span className="sr-only">: {o.name}</span></span>
+            </div>
+          </Auflage>
+        ) : (
+        <Auflage key={z.id} map={map} bei={[z.x, z.y]} lage="center-center">
           <div className="relative flex items-center justify-center w-16 h-16 pointer-events-none" role="status">
             <span className="absolute inset-0 rounded-full border-4 border-gold animate-ping motion-reduce:animate-none" />
             <span className="w-5 h-5 rounded-full bg-gold border-2 border-seite" />
             <span className="absolute top-full text-xs whitespace-nowrap bg-seite text-schrift rounded-knopf px-2 py-0.5">{z.name}</span>
           </div>
         </Auflage>
-      ))}
+        );
+      })}
+      {fern.length > 0 && (
+        <div className="absolute inset-x-2 bottom-12 z-10 flex flex-col items-center gap-1.5 pointer-events-none">
+          {zeigt.filter((z) => fern.includes(z.id)).map((z) => {
+            const o = karte.orte.find((e) => e.id === z.ort);
+            return <Knopf key={z.id} eng art="primaer" className="pointer-events-auto max-w-full shadow-2xl" onClick={() => zeigePunkt([z.x, z.y])}><Radar size={15} aria-hidden /><span className="truncate">{o ? `${z.name} pingt „${o.name}“` : `${z.name} zeigt dir etwas`} · hinspringen</span></Knopf>;
+          })}
+        </div>
+      )}
       {children}
     </div>
   );

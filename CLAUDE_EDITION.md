@@ -2625,3 +2625,19 @@ Anlass: Stand 117 und 119 unter focus-splittermond.ai.studio nachgeprüft (alle 
 **Geprüft:** 48 zufällige Spielabende mit acht Helden (je rund 70 Schritte, danach alles zurückgenommen: jedes Mal der Stand vom Anfang), 14 Runden
 Steigern mit Rücknahme, 12 zufällige Erschaffungen, alle Fenster bei 360×640 und 667×375, Spielbrett mit drei und Kartograph mit zwei Teilnehmern
 über einen lokalen Vermittlungsdienst (Rechte, Übergabe, Neuladen aller Seiten, Ende). Tests: `verlauf.test.tsx`, `kopfRueckgaengig.test.tsx`, `stand117.test.tsx`.
+
+## Stand 123 (24.12.2026): Kartograph – ruhige Karte beim Anwählen, Linienpunkte ziehen, Orte pingen
+
+- **Die Karte springt beim Anwählen nicht mehr.** Bisher rückte sie, bis das Infofenster hineinpasste; aus der Liste kamen Zentrieren und
+  Hineinzoomen dazu (gemessen bis 1.200 Bildpunkte Versatz). Jetzt sucht sich das Fenster den Platz (`fensterplatz` in `geometrie.ts`): über
+  der Stelle, sonst darunter oder daneben, möglichst nicht auf den Punkten der Linie. Nur wer in der Liste etwas außerhalb des Ausschnitts
+  wählt, wird dorthin geschoben, ohne Zoom. Doppelklick auf einen Eintrag vergrößert nicht mehr.
+- **Linienpunkte:** An der gewählten eigenen Linie sind alle Punkte zu sehen und lassen sich direkt ziehen, mit Maus und Finger. Treffen sich
+  dort Teile einer Linie, bleiben sie beisammen. Einfügen und Entfernen heißt jetzt „Punkte bearbeiten“ (vorher „Punkte“) und steht auch in
+  der Liste; die Punkte sind dabei durchgehend sichtbar.
+- **Pingen:** Knopf am Ort (Infofenster und Liste), nur in einer Runde. Der Ort pulsiert 4,5 Sekunden bei allen, mit dem Namen dessen, der
+  pingt. Das darf jeder bei jedem Ort. Liegt er bei jemandem außerhalb des Ausschnitts, erscheint „… pingt „Burg“ · hinspringen“; von selbst
+  bewegt sich die Karte nicht. Gilt ebenso für „Den anderen etwas zeigen“.
+
+Geprüft im Browser: zwölf Fälle Anwählen (Karte und Liste, Mitte und Ränder) mit 0 Bildpunkten Versatz; Ziehen mit Maus und Finger; Runde mit
+Host, Gast und Handy über einen eigenen Vermittler. Tests: `kartograph.test.ts` (Fensterplatz, Pingen).

@@ -5,7 +5,7 @@ import { FalscherSocket, Hilfsdienst, dienste } from '../../runde/__tests__/hilf
 import { FARBEN } from '../../spielbrett/symbole';
 import { bildtyp } from '../bild';
 import { ausText, dateiname } from '../datei';
-import { entfernung, gesamtlaenge, gitter, glatt, glattAuf, koordinaten, leiste, massstabAus, reisedauer, strecke, zahlLesen } from '../geometrie';
+import { entfernung, fensterplatz, gesamtlaenge, gitter, glatt, glattAuf, koordinaten, leiste, massstabAus, reisedauer, strecke, zahlLesen } from '../geometrie';
 import { ALLEIN, LEERE_KARTE, PUNKTE_HOECHSTENS, SIGNATUREN, aktionLesen, anwenden, karteLesen, wegLesen, type Karte, type Kartenbild, type Ort, type Weg } from '../karte';
 import { bildHolen, bildSpeichern, fingerabdruck, karteHolen, karteSpeichern, kartenliste } from '../lager';
 import { striche } from '../linien';
@@ -113,6 +113,22 @@ describe('Maßstab, Entfernungen, Koordinaten', () => {
     expect(g.find((l) => l.text === '100' && l.achse === 'o')).toMatchObject({ von: [200, 0], bis: [200, 500] });
   });
   it('Zahlen, wie man sie tippt', () => expect(['100', '2,5', '2.5', '1.250', '1.250,5', '1 000', 'abc', '', '1,2,3'].map(zahlLesen)).toEqual([100, 2.5, 2.5, 1250, 1250.5, 1000, null, null, null]));
+  it('Infofenster passt überall hinein, ohne dass die Karte sich bewegt, und verdeckt weder Stelle noch Linienpunkte', () => {
+    const luft = { oben: 58, unten: 30, seite: 32 };
+    for (const flaeche of [[1000, 650], [348, 480]]) for (const fenster of [[256, 150], [256, 220]]) {
+      for (let x = 0; x <= flaeche[0]; x += 29) for (let y = 0; y <= flaeche[1]; y += 31) {
+        const [l, o] = fensterplatz({ flaeche, fenster, bei: [x, y], luft });
+        expect(l >= 8 && o >= 8 && l + fenster[0] <= flaeche[0] - 8 && o + fenster[1] <= flaeche[1] - 38, `${flaeche} ${fenster} ${x},${y} → ${l},${o}`).toBe(true);
+        // die Knöpfe rechts oben bleiben frei
+        expect(l + fenster[0] <= flaeche[0] - 60 || o >= 160).toBe(true);
+        if (flaeche[0] === 1000) expect(x > l && x < l + fenster[0] && y > o && y < o + fenster[1]).toBe(false);
+      }
+    }
+    // über der Stelle; liegen dort Punkte der Linie, lieber darunter
+    const frage = { flaeche: [1000, 650], fenster: [256, 200], bei: [500, 320], luft };
+    expect(fensterplatz(frage)[1]).toBe(320 - 58 - 200);
+    expect(fensterplatz({ ...frage, meiden: [[480, 150]] })[1]).toBe(350);
+  });
   it('Reisezeit auf halbe Tage', () => {
     expect(reisedauer(312, 25)).toBe('etwa 12,5 Tage');
     expect(reisedauer(25, 25)).toBe('etwa ein Tag');
@@ -277,6 +293,23 @@ describe('Kartenrunde über den Vermittlungsdienst', () => {
     await bis(() => tarek.lies().zeigt.length === 1 && host.lies().zeigt.length === 1);
     expect(tarek.lies().zeigt[0]).toMatchObject({ x: 500, y: 400, name: 'Mira' });
     await bis(() => tarek.lies().zeigt.length === 0);
+  }, 20_000);
+
+  it('Pingen: jeder kann jeden Ort bei allen pulsieren lassen, auch einen fremden', async () => {
+    Object.assign(UEBERTRAGUNG, { zeigen: 300 });
+    const { host, mira, tarek } = await eroeffnet();
+    host.fuehreAus({ art: 'ort', ort: ort('burg0001', { name: 'Burg', x: 321.4, y: 87.6 }) });
+    await bis(() => [mira, tarek].every((r) => r.lies().karte.orte.length === 1));
+    mira.pinge('burg0001');
+    await bis(() => tarek.lies().zeigt.length === 1 && host.lies().zeigt.length === 1);
+    // genau auf dem Ort, nicht auf gerundeten Koordinaten
+    expect(tarek.lies().zeigt[0]).toMatchObject({ ort: 'burg0001', x: 321.4, y: 87.6, name: 'Mira' });
+    expect(mira.lies().zeigt[0]).toMatchObject({ ort: 'burg0001', ich: true });
+    mira.pinge('burg0001');
+    expect(mira.lies().zeigt).toHaveLength(1);
+    mira.pinge('gibtsnicht');
+    expect(mira.lies().zeigt).toHaveLength(1);
+    await bis(() => [host, mira, tarek].every((r) => r.lies().zeigt.length === 0));
   }, 20_000);
 
   it('Code des Spielbretts öffnet keine Kartenrunde', async () => {
