@@ -13,7 +13,7 @@ import { ALLEIN, ORTE_HOECHSTENS, PUNKTE_HOECHSTENS, TEILE_HOECHSTENS, WEGE_HOEC
 import { Kartenflaeche, type Auswahl, type Flaechengriff, type Werkzeug } from './Kartenflaeche';
 import { mitte } from './kartenstil';
 import { Orteliste } from './Orteliste';
-import { letzteReise, reiseErgebnis } from './reise';
+import { letzteReise } from './reise';
 import { Reisezeit } from './Reisezeit';
 import { kartenrunde, type KartenStand } from './runde';
 import { werkstatt } from './werkstatt';
@@ -160,7 +160,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
       {gewaehlt.beschreibung && <p className="m-0 text-xs leading-relaxed whitespace-pre-line break-words max-h-40 overflow-y-auto">{gewaehlt.beschreibung}</p>}
       {'teile' in gewaehlt ? massstab && <>
         <p className="m-0 text-xs text-leise">Länge: <span className="text-schrift">{strecke(gesamtlaenge(gewaehlt.teile), massstab)}</span>{gewaehlt.teile.length > 1 ? ` in ${gewaehlt.teile.length} Teilen` : ''}</p>
-        {darf(gewaehlt) && reiseErgebnis(1, letzteReise()) && (
+        {darf(gewaehlt) && (
           <Wahlknopf gewaehlt={!!gewaehlt.reise} mittig className="text-xs flex-row! items-center gap-2" title="Strecken und Reisezeit dauerhaft an der Linie zeigen" onClick={() => { const { reise, ...ohne } = gewaehlt; tu({ art: 'weg', weg: reise ? ohne : { ...ohne, reise: letzteReise() } }); }}><Footprints size={14} aria-hidden /> Reisemodus</Wahlknopf>
         )}
         {/* im Reisemodus wählt man die Reiseart an der Linie; wer sie nicht ändern darf, sieht das Ergebnis */}

@@ -28,7 +28,7 @@ import Projection from 'ol/proj/Projection';
 import Static from 'ol/source/ImageStatic';
 import VectorSource from 'ol/source/Vector';
 import { Knopf } from '../../fundament';
-import { FANG, fensterplatz, gefangen, gitter as gitterlinien, knotenBei, koordinaten, laenge, leiste, ohnePunkt, stelleAuf, strecke } from './geometrie';
+import { FANG, abstand, fensterplatz, gefangen, gitter as gitterlinien, knotenBei, koordinaten, laenge, leiste, ohnePunkt, stelleAuf, strecke } from './geometrie';
 import { gerundet, type Karte, type Kartenbild, type Linienstil, type Massstab, type Ort, type Punkt, type Weg } from './karte';
 import { gitterlinie, mitte, stilgeber } from './kartenstil';
 import { reiseErgebnis } from './reise';
@@ -104,10 +104,16 @@ const eckeBei = (map: OlKarte, f: Feature, pixel: number[], hoechstens: number):
 const grob = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 const zeichnet = (w: Werkzeug) => w === 'messen' || w === 'weg';
 
+/**
+ * Hülle für React-Inhalt auf der Karte. Element und Auflage entstehen zusammen: Im Entwicklungsmodus ruft React den Anfangswert zweimal
+ * auf, und eine zweite Auflage mit demselben Element nähme es der ersten weg – das Fenster wäre leer (so in der Vorschau von AI Studio).
+ */
+const useAuflage = (optionen: { positioning: Positioning; stopEvent?: boolean }) =>
+  useState(() => { const el = document.createElement('div'); return { el, auflage: new Overlay({ element: el, ...optionen }) }; })[0];
+
 /** React-Inhalt an einer Stelle der Karte */
-const Auflage: React.FC<{ map: OlKarte; bei: Punkt; lage: Positioning; children: React.ReactNode }> = ({ map, bei, lage, children }) => {
-  const [el] = useState(() => document.createElement('div'));
-  const [auflage] = useState(() => new Overlay({ element: el, positioning: lage, stopEvent: false }));
+export const Auflage: React.FC<{ map: OlKarte; bei: Punkt; lage: Positioning; children: React.ReactNode }> = ({ map, bei, lage, children }) => {
+  const { el, auflage } = useAuflage({ positioning: lage, stopEvent: false });
   useLayoutEffect(() => { map.addOverlay(auflage); return () => { map.removeOverlay(auflage); }; }, [map, auflage]);
   const [x, y] = bei;
   useEffect(() => { auflage.setPosition([x, y]); }, [auflage, x, y]);
@@ -116,8 +122,7 @@ const Auflage: React.FC<{ map: OlKarte; bei: Punkt; lage: Positioning; children:
 
 /** Infofenster des Gewählten. Es sucht sich einen Platz in der Fläche; die Karte bleibt beim Anwählen stehen. */
 const Infofenster: React.FC<{ map: OlKarte; bei: Punkt; nadel: boolean; meiden: Punkt[]; children: React.ReactNode }> = ({ map, bei, nadel, meiden, children }) => {
-  const [el] = useState(() => document.createElement('div'));
-  const [auflage] = useState(() => new Overlay({ element: el, positioning: 'top-left' }));
+  const { el, auflage } = useAuflage({ positioning: 'top-left' });
   const punkte = useRef(meiden);
   punkte.current = meiden;
   useLayoutEffect(() => { map.addOverlay(auflage); return () => { map.removeOverlay(auflage); }; }, [map, auflage]);
@@ -211,12 +216,24 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
     return e;
   }, [quellen, stile]);
   const zeichnung = useRef<Draw | null>(null);
-  /** Rastet hier ein Linienpunkt an einem Ort ein? Der Ort leuchtet dann auf. null: nein */
-  const fange = useMemo(() => (m: OlKarte, pixel: readonly number[] | null): Punkt | null => {
-    const o = pixel && gefangen(pixel, p.current.karte.orte.map((e) => ({ id: e.id, p: [e.x, e.y] as Punkt, stelle: m.getPixelFromCoordinate([e.x, e.y]) })));
+  /** Ring um den Linienpunkt, an dem gerade etwas einrastet */
+  const ring = useMemo(() => (q: Punkt | null) => {
+    const da = quellen.fang.getFeatures()[0]?.getGeometry() as Point | undefined, alt = da?.getCoordinates();
+    if (q?.[0] !== alt?.[0] || q?.[1] !== alt?.[1]) { quellen.fang.clear(); if (q) quellen.fang.addFeature(new Feature(new Point(q))); }
+  }, [quellen]);
+  /**
+   * Rastet hier ein Linienpunkt an einem Ort oder am Punkt einer anderen Linie ein? Der nächste gewinnt und leuchtet auf. null: nein.
+   * `eigene`: die Linie, die gerade bearbeitet wird; an sich selbst rastet sie nicht ein.
+   */
+  const fange = useMemo(() => (m: OlKarte, pixel: readonly number[] | null, eigene = ''): Punkt | null => {
+    const { orte, wege } = p.current.karte;
+    let o = pixel && gefangen(pixel, orte.map((e) => ({ id: e.id, p: [e.x, e.y] as Punkt, stelle: m.getPixelFromCoordinate([e.x, e.y]) })));
+    let q = pixel && knotenBei(wege.filter((w) => w.id !== eigene), m.getCoordinateFromPixel([...pixel]), FANG * (m.getView().getResolution() ?? 1));
+    if (o && q) { const bis = (z: Punkt) => abstand(m.getPixelFromCoordinate(z), pixel!); if (bis(q) < bis(o.p)) o = null; else q = null; }
     if (fang.current !== (o?.id ?? null)) { fang.current = o?.id ?? null; ebenen.orte.changed(); }
-    return o ? o.p : null;
-  }, [ebenen]);
+    ring(q);
+    return o ? o.p : q;
+  }, [ebenen, ring]);
   const bearbeitet = useRef<Feature | null>(null);
   /** Der letzte Druck galt einem Punkt der gewählten Linie; der Klick danach wählt nichts an und nichts ab */
   const gegriffen = useRef(false);
@@ -224,10 +241,9 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
   /** Umgekehrt: Rastet ein Ort hier an einem Linienpunkt ein? Dort erscheint dann ein Ring. null: nein */
   const fangeOrt = useMemo(() => (m: OlKarte, stelle: readonly number[] | null): Punkt | null => {
     const q = stelle && knotenBei(p.current.karte.wege, stelle, FANG * (m.getView().getResolution() ?? 1));
-    const da = quellen.fang.getFeatures()[0]?.getGeometry() as Point | undefined, alt = da?.getCoordinates();
-    if (q?.[0] !== alt?.[0] || q?.[1] !== alt?.[1]) { quellen.fang.clear(); if (q) quellen.fang.addFeature(new Feature(new Point(q))); }
+    ring(q);
     return q;
-  }, [quellen]);
+  }, [ring]);
 
   // ---------------------------------------------------------------- Karte anlegen (einmal je Bild)
   useEffect(() => {
@@ -486,7 +502,7 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
           setZieht(true);
         }
         const frei = [e.coordinate[0] + versatz[0], e.coordinate[1] + versatz[1]];
-        const q = jetzt = fange(map, map.getPixelFromCoordinate(frei)) ?? gerundet(frei, bild);
+        const q = jetzt = fange(map, map.getPixelFromCoordinate(frei), gewaehlteLinie) ?? gerundet(frei, bild);
         ecken.forEach(([i, k]) => { teile[i][k] = q; });
         (f.getGeometry() as MultiLineString).setCoordinates(teile);
         zeichne(q);

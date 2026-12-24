@@ -11,7 +11,7 @@ export const abstand = (a: readonly number[], b: readonly number[]): number => M
 export const laenge = (punkte: readonly (readonly number[])[]): number => punkte.slice(1).reduce((s, p, i) => s + abstand(punkte[i], p), 0);
 export const gesamtlaenge = (teile: readonly (readonly (readonly number[])[])[]): number => teile.reduce((s, t) => s + laenge(t), 0);
 
-/** So nah an einem Ort (Bildschirmpunkte) rastet ein Linienpunkt ein */
+/** So nah (Bildschirmpunkte) rasten Linienpunkte und Orte aneinander ein */
 export const FANG = 10;
 /** Kopf der Nadel auf der Karte: so weit über der Spitze, so groß (kartenstil.ts) */
 const NADELKOPF = { hoehe: 28, radius: 18 };
@@ -30,7 +30,7 @@ export function gefangen<T extends { stelle: readonly number[] }>([x, y]: readon
   return bester;
 }
 
-/** Linienpunkt, an dem ein Ort hier einrastet: der nächste, höchstens so weit weg */
+/** Linienpunkt, an dem ein Ort oder der Punkt einer anderen Linie hier einrastet: der nächste, höchstens so weit weg */
 export function knotenBei(wege: readonly { teile: readonly (readonly Punkt[])[] }[], [x, y]: readonly number[], hoechstens: number): Punkt | null {
   let bester: Punkt | null = null, nah = hoechstens;
   for (const w of wege) for (const t of w.teile) for (const q of t) { const a = Math.hypot(q[0] - x, q[1] - y); if (a <= nah) { nah = a; bester = q; } }

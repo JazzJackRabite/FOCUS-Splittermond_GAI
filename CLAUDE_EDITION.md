@@ -2772,3 +2772,13 @@ Sekunde beim Ziehen. Noch nicht: über die öffentlichen Dienste. Tests: `zeichn
 
 Geprüft im Browser: Reisemodus an und aus, Wahl der Reiseart, Abzweig, Ort am Ende, Datei speichern und importieren, Runde mit Gast (fremde Linie nur lesen,
 eigene umschalten), Neuladen, Handy; Bearbeiten mit Zittern und mit Fingern. Noch nicht: über die öffentlichen Dienste.
+
+## Stand 133 (24.12.2026): Kartograph – Infofenster in der Vorschau von AI Studio, Linien rasten aneinander ein
+
+- **In der Vorschau von AI Studio fehlten Infofenster (samt Reisemodus), Zeigen und Pingen.** Dort läuft der Entwicklungsmodus, und React ruft Anfangswerte
+  zweimal auf. So entstanden zwei Auflagen für ein Element, und der Inhalt hing in der falschen. Element und Auflage entstehen jetzt zusammen (`useAuflage`).
+  Die veröffentlichte Fassung war nicht betroffen. Dass das Zeigen „bei mir“ nicht leuchtete, kam auch daher, nicht nur vom Zittern (Stand 130).
+  Bedienprüfungen im Browser laufen künftig auch gegen `vite`, nicht nur gegen den Bau. Test: `auflage.test.tsx` (StrictMode).
+- **Linienpunkte rasten an den Punkten anderer Linien ein** (Wunsch), beim Verschieben, Zeichnen und Messen, bis 10 Bildschirmpunkte, mit Ring. Liegt dort
+  auch ein Ort, gewinnt der nähere von beiden. An sich selbst rastet eine Linie nicht ein.
+- Der Knopf „Reisemodus“ steht auch ohne geladenes Regelpaket bereit; dann zeigt er nur die Strecken.
