@@ -2883,4 +2883,4 @@ Geprüft mit einem eigenen Angreifer, der das echte Protokoll spricht, als Clien
 - **Tempo:** Was aus dem Netz kommt, zeichnet die Ansicht höchstens einmal je Bild neu; in der Liste nur die geänderte Zeile. Eine Änderung auf einer Karte mit 500
   Orten und 200 Linien kostet rund 70 % weniger Rechenzeit.
 - **Bekannt und offen:** Wer den Code hat und das Programm umbaut, kann sich gegenüber anderen Gästen als jemand anderes oder als Host ausgeben (deren Einträge ändern,
-  falsche Karte zeigen, sie aus der Runde werfen). Die Karte des Hosts bleibt davon unberührt. Dagegen hülfen nur unterschriebene Nachrichten.
+  falsche Karte zeigen, sie aus der Runde werfen). Einträge des Hosts, Name, Maßstab und Bild bleiben geschützt. Dagegen hülfen nur unterschriebene Nachrichten.
