@@ -540,7 +540,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           </div>
 
           {/* Auswahlliste für alle Splittermond-Zustände */}
-          <div className="flex items-center gap-1.5 pt-1.5 border-t border-rahmen">
+          <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-rahmen">
             <select
               value={selectedMinimalCondition}
               onChange={(e) => setSelectedMinimalCondition(e.target.value)}

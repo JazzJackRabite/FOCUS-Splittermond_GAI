@@ -87,12 +87,12 @@ const QuickSpellCard: React.FC<QuickSpellCardProps> = ({ spell, session }) => {
       className="w-full flex-wrap justify-between gap-y-1 py-1.5 text-sm group"
       title={`${spell.name} (Grad ${spell.grade}) zaubern`}
     >
-      <span className="flex items-center gap-1.5 min-w-0 flex-1 basis-[180px]">
+      <span className="flex flex-wrap items-center gap-x-1.5 min-w-0 flex-1 basis-[180px]">
         <Wand2 size={14} className="text-gold shrink-0" />
         <span className="break-words min-w-0 group-hover:text-gold-hell">{spell.name}</span>
         <span className="text-[11px] text-leise shrink-0">(Grad {spell.grade})</span>
       </span>
-      <span className="shrink-0 ml-auto flex items-center gap-1.5">
+      <span className="min-w-0 ml-auto flex flex-wrap justify-end items-center gap-1.5">
         <ZauberTickMarke spell={spell} />
         <span className="contents" onClick={(e) => e.stopPropagation()}>
         <SourceBadge
@@ -998,7 +998,7 @@ export const CombatMagicTab: React.FC = () => {
           </div>
 
           {/* ── MAGIESCHULEN ── */}
-          <div className="bg-flaeche rounded-karte border border-rahmen p-5">
+          <div className="bg-flaeche rounded-karte border border-rahmen p-3.5 sm:p-5">
             <h3 className="font-bold text-[17px] fantasy-font text-gold-hell mb-3.5 flex items-center gap-2">
               <Sparkles size={20} className="text-gold" />
               Magieschulen
@@ -1072,7 +1072,7 @@ export const CombatMagicTab: React.FC = () => {
                                     {s.name} <span className="text-leise font-medium text-[11px]">(G{s.grade})</span>
                                   </span>
                                 </div>
-                                <div className="shrink-0 ml-auto flex items-center gap-1.5">
+                                <div className="min-w-0 ml-auto flex flex-wrap justify-end items-center gap-1.5">
                                   <ZauberTickMarke spell={s} />
                                   <span className="contents" onClick={(e) => e.stopPropagation()}>
                                   <SourceBadge

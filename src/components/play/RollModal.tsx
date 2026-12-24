@@ -714,9 +714,11 @@ export const RollModal: React.FC<RollModalProps> = ({
         )}
 
         {/* Roll button */}
-        <Knopf art="primaer" onClick={handleRoll} disabled={isRolling} className={`w-full text-base shrink-0 ${result ? '' : 'sticky bottom-0 z-10 shadow-2xl'}`}>
-          <DiceIcon size={20} stroke="currentColor" /> Würfeln!
-        </Knopf>
+        <div className={`shrink-0 ${result ? '' : 'sticky -bottom-5 z-10 -mx-5 px-5 py-3 bg-flaeche border-t border-rahmen'}`}>
+          <Knopf art="primaer" onClick={handleRoll} disabled={isRolling} className="w-full text-base">
+            <DiceIcon size={20} stroke="currentColor" /> Würfeln!
+          </Knopf>
+        </div>
 
         {/* Dice rolling animation */}
         {isRolling && <WuerfelRollen anzahl={diceCount} />}

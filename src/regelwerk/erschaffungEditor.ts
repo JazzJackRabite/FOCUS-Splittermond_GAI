@@ -69,8 +69,9 @@ export function kulturBeigaben(k: Katalog, modulId: string): { sprachen: { name:
 
 /** Werte, die das Modul mit dieser Wahl einträgt; fehlend = Gruppen ohne gültige Wahl. */
 export function modulWerte(k: Katalog, modulId: string, wahl: ModulWahl = {}): { werte: ModulAngewendet; fehlend: string[] } {
-  const g = modulGruppen(k, modulId)!;
+  const g = modulGruppen(k, modulId);
   const werte: ModulAngewendet = { fertigkeiten: {}, ressourcen: {} };
+  if (!g) return { werte, fehlend: ['Modul (Grimoire nicht geladen)'] };
   const fehlend: string[] = [];
   for (const [feld, ziel] of [['fertigkeiten', werte.fertigkeiten], ['ressourcen', werte.ressourcen]] as const) {
     const gew: Record<number, string | undefined> = {};
@@ -125,7 +126,11 @@ function maxFluss(n: number, kap: number[][], s: number, t: number): number[][] 
   }
 }
 
-export interface EditorPruefung { befunde: ErschaffungsBefund[]; hinweise: string[]; verteilung: Record<string, Record<string, number>> }
+export interface EditorPruefung {
+  befunde: ErschaffungsBefund[]; hinweise: string[]; verteilung: Record<string, Record<string, number>>;
+  /** gewähltes Modul steckt in einem Grimoire, das hier nicht geladen ist: keine Prüfung möglich */
+  ausgesetzt?: boolean;
+}
 
 /** Bauplan für pruefeErschaffung() aus dem Editor-Charakter. */
 export function bauAusEditor(k: Katalog, state: CharacterState): { bau: Bau; hinweise: string[]; verteilung: Record<string, Record<string, number>> } {
@@ -332,6 +337,9 @@ export function pruefTextLesbar(t: string, gewaehlteMeisterschaften = 0): string
 /** Regelprüfung der Erschaffung für den Editor; null ohne Katalog oder bei unbekannter Rasse. */
 export function pruefeErschaffungImEditor(state: CharacterState, k: Katalog | null = aktiverKatalog()): EditorPruefung | null {
   if (!k || !RASSE_ID[state.race] || !k.get(RASSE_ID[state.race])) return null;
+  if ([state.erschaffung?.kultur, state.erschaffung?.abstammung].some((m) => m?.modul && !k.get(m.modul))) {
+    return { befunde: [], hinweise: ['Die Regelprüfung ruht: Ein gewähltes Modul steht in einem Grimoire, das hier nicht geladen ist.'], verteilung: {}, ausgesetzt: true };
+  }
   const { bau, hinweise, verteilung } = bauAusEditor(k, state);
   const { befunde } = pruefeErschaffung(k, bau);
   // Texte des Prüfkerns (gleich mit der Referenz) für die Anzeige: Namen statt IDs, großer Anfang, gewählte Meisterschaften

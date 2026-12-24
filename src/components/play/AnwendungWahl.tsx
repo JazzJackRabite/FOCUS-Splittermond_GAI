@@ -154,7 +154,7 @@ export const AnwendungWahl: React.FC<{
                 ))}
               </div>
               {p.je_weiterem_tag !== undefined && (
-                <label className="flex items-center gap-2 text-leise">
+                <label className="flex flex-wrap items-center gap-2 text-leise">
                   Gewaltmarschtag
                   <input type="number" min={1} value={tag} data-testid="anwendung-tag" className={feld}
                     onChange={(e) => { const n = Math.max(1, parseInt(e.target.value, 10) || 1); setTag(n); const s = zonenSchwierigkeit(p, gewZone, n); if (s !== null) setSchwierigkeit(s); }} />
@@ -239,7 +239,7 @@ export const AnwendungWahl: React.FC<{
         </div>
       )}
       {stufen.length > 0 && (
-        <label className="flex items-center gap-2 text-xs text-leise" title={`Einstellung des Gegenübers (${einstellungQuelle()}); bestimmt oder modifiziert häufig, aber nicht immer die Probe`}>
+        <label className="flex flex-wrap items-center gap-2 text-xs text-leise" title={`Einstellung des Gegenübers (${einstellungQuelle()}); bestimmt oder modifiziert häufig, aber nicht immer die Probe`}>
           Einstellung des Gegenübers
           <select value={einstellung} onChange={(e) => setEinstellung(e.target.value)} data-testid="einstellung"
             className="bg-flaeche border border-rahmen rounded-knopf px-2 py-0.5 text-schrift">

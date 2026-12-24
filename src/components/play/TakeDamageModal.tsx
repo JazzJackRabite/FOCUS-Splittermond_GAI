@@ -308,7 +308,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
             <label className="block text-xs font-bold text-gold uppercase tracking-wider">
               2. Schadenstyp (GRW S. 172–173)
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 max-[359px]:grid-cols-1 gap-2">
               {/* Echter Schaden */}
               <Wahlknopf gewaehlt={damageKind === 'consumed'} ton="gefahr" onClick={() => setDamageKind('consumed')}>
                 <div className="flex items-center justify-between mb-0.5">
@@ -362,7 +362,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
 
           {/* 3. Schadensreduktion (SR / Panzerung) */}
           <div className="bg-seite border border-rahmen rounded-knopf p-3 sm:p-3.5 space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <label className="text-xs font-bold text-gold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="checkbox"
@@ -389,7 +389,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
             </div>
 
             {applySR && (
-              <div className="text-[11px] text-leise flex items-center justify-between bg-seite px-2.5 py-1.5 rounded-knopf border border-rahmen">
+              <div className="text-[11px] text-leise flex flex-wrap items-center justify-between gap-x-2 bg-seite px-2.5 py-1.5 rounded-knopf border border-rahmen">
                 <span>
                   {begleiter ? 'SR' : 'Basis-SR des Helden'}: <strong className="text-schrift">{derivedSR}</strong>
                 </span>
@@ -403,7 +403,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
           {!begleiter && (<>
           {/* 4. Splitterpunkt: Schadensminderung (Wert aus dem Paket) */}
           {splitter && <div className="bg-seite border border-rahmen rounded-knopf p-3 sm:p-3.5 space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <label
                 className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${
                   currentSplitterPoints > 0 ? 'text-gold cursor-pointer' : 'text-leise cursor-not-allowed'
@@ -616,7 +616,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
         </form>
 
         {/* Footer Actions */}
-        <div className="px-4 sm:px-5 py-3 border-t border-rahmen bg-seite flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-5 py-3 border-t border-rahmen bg-seite flex flex-wrap items-center justify-between gap-x-3 gap-y-2 shrink-0">
           <Knopf
             onClick={onClose}
             className="text-xs"

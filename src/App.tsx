@@ -28,6 +28,7 @@ import { ReliktAbgleich } from './components/relikte/ReliktKarte';
 import { SpielbrettView } from './features/spielbrett/SpielbrettView';
 import { runde } from './features/spielbrett/runde';
 import { useExperiment } from './fundament/experimente';
+import { Bereichsgrenze } from './app/Bereichsgrenze';
 
 import type { ConfirmDialogState } from './hooks/useModals';
 import type { AppMode } from './types';
@@ -177,7 +178,7 @@ const App: React.FC = () => {
   useEffect(() => {
     // Der Kartograph wird nur geladen, wenn dieser Tab in einer Kartenrunde ist: dann dorthin zurück oder sie trennen
     try { if (!sessionStorage.getItem('fokus_kartograph_tab')) return; } catch { return; }
-    void import('./features/kartograph/runde').then(({ kartenrunde }) => { if (mitKartograph) void kartenrunde.nimmWiederAuf(); else kartenrunde.trenne(); });
+    void import('./features/kartograph/runde').then(({ kartenrunde }) => { if (mitKartograph) void kartenrunde.nimmWiederAuf(); else kartenrunde.trenne(); }).catch(() => { /* ohne Netz nicht geladen: Der Kartograph meldet es beim Öffnen */ });
   }, [mitKartograph]);
 
   const handleTabClick = (targetMode: AppMode) => {
@@ -376,8 +377,10 @@ const App: React.FC = () => {
 
           {/* MAIN CONTENT */}
           <main>
-          {brettOffen ? <SpielbrettView /> : karteOffen ? (
+          {brettOffen ? <Bereichsgrenze titel="Das Spielbrett"><SpielbrettView /></Bereichsgrenze> : karteOffen ? (
+            <Bereichsgrenze titel="Der Kartograph">
             <React.Suspense fallback={<p className="m-0 p-6 text-center text-sm text-leise" role="status">Kartograph wird geladen …</p>}><KartographView /></React.Suspense>
+            </Bereichsgrenze>
           ) : <>
             {(mode === 'creation' || mode === 'xp') && <CreationView />}
             {mode === 'play' && <PlayView />}

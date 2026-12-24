@@ -130,7 +130,7 @@ export const FocusRegenModal: React.FC<FocusRegenModalProps> = ({
           {/* 1. Art der Erholung */}
           <div className="bg-seite border border-rahmen rounded-knopf p-3 sm:p-3.5 space-y-2">
             <label className="block text-xs font-bold text-schrift uppercase tracking-wider">1. Art der Erholung</label>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 max-[359px]:grid-cols-1 gap-1.5">
               <Wahlknopf gewaehlt={methode === 'verschnaufpause'} ton="erholung" onClick={() => setMethode('verschnaufpause')}>
                 <div className="font-bold text-xs flex items-center justify-between">
                   <span>Verschnaufpause</span>

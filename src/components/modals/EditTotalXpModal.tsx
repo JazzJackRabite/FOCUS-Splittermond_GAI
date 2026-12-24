@@ -61,7 +61,7 @@ export const EditTotalXpModal: React.FC<EditTotalXpModalProps> = ({
             <label className="block text-xs font-bold text-schrift uppercase tracking-wide">
               Neue Gesamt-EP festlegen
             </label>
-            <div className="flex items-center justify-center gap-2">
+            <div className="flex items-center justify-center gap-1 sm:gap-2">
               <Knopf
                 onClick={() => adjustBy(-10)}
                 className="px-2.5 py-1.5 rounded-knopf bg-flaeche hover:bg-rahmen border border-rahmen text-xs font-bold text-schrift transition cursor-pointer"
@@ -84,7 +84,7 @@ export const EditTotalXpModal: React.FC<EditTotalXpModalProps> = ({
                   const val = parseInt(e.target.value, 10);
                   setNewTotal(isNaN(val) ? 0 : Math.max(0, val));
                 }}
-                className="w-28 text-center text-2xl font-bold bg-flaeche text-schrift border border-gold rounded-knopf py-1 focus:outline-none focus:ring-2 focus:ring-rahmen"
+                className="w-28 min-w-0 text-center text-2xl font-bold bg-flaeche text-schrift border border-gold rounded-knopf py-1 focus:outline-none focus:ring-2 focus:ring-rahmen"
                 autoFocus
               />
               <Knopf nurSymbol

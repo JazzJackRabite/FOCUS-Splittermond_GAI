@@ -2657,3 +2657,29 @@ Ergebnis ist beides zusammen: Das Brett nutzt weiter die ganze Breite, die Felde
 
 Übertragen werden weiterhin nur Feldnummern und Meter; gespeicherte Runden und Mitspieler mit Stand 118 bis 123 passen dazu.
 Geprüft mit zwei Browsern zugleich (390 bis 2560 Pixel breit): Ziehen auf 17 Felder rundum, Umordnen, Rechte, Ablagen, Ecken. Tests: `spielbrett.test.ts`.
+
+## Stand 125 (24.12.2026): Start ohne Netz vollständig, fehlende Grimoires in der Erschaffung, schmale Handys
+
+Anlass: Stand 122 unter focus-splittermond.ai.studio nachgeprüft (alle Behebungen bestätigt), danach eine weitere Testrunde mit neuen Prüfungen.
+
+**Behoben: Abstürze**
+- Ein Held in der Erschaffung, dessen Kultur- oder Abstammungsmodul in einem hier **nicht geladenen Grimoire** steht, zeigte nur noch die Fehlerseite.
+  Jetzt steht dort ein Hinweis, eingetragene Werte bleiben und lassen sich austragen, die Regelprüfung der Erschaffung ruht (`ausgesetzt`).
+- Ließ sich der **Kartograph** nicht nachladen (ohne Netz), zeigte der ganze Editor die Fehlerseite, auch nach „Neu laden“. Die Experimente stehen jetzt in
+  einer `Bereichsgrenze` (`src/app/Bereichsgrenze.tsx`): Fehler dort lassen Kopfzeile und Reiter in Ruhe.
+
+**Behoben: Start ohne Netz**
+- PDF, Kartograph und ein Teil der Schriften fehlten ohne Netz, wenn sie vorher nie gebraucht wurden. Der Bau schreibt jetzt `dateien.json`
+  (`vite.config.ts`), der Service Worker holt damit alle Teile.
+- Dateien unter `assets/` kommen gleich aus dem Zwischenspeicher (Prüfsumme im Namen, sie ändern sich nie). So findet ein noch offenes Fenster seine Teile auch
+  nach einer neuen Veröffentlichung. Fehlerseiten werden nicht mehr unter dem Namen eines Skripts gespeichert, alte Fassungen nach 14 Tagen weggeräumt.
+- Fehlt der PDF-Teil doch einmal, sagt die Meldung, was zu tun ist.
+
+**Behoben: schmale Handys**
+- Die bisherigen Breitentests maßen nur den Seitenrand. Gegen den Rand der Karten und Fenster gemessen ragten bei 320 Pixel rund 30 Stellen heraus, bei der
+  erweiterten Probe auch auf üblichen Handys („Anlegen“ bei 410 Pixel). Zeilen brechen jetzt um; Auswahlfelder sind zentral begrenzt (`src/index.css`).
+- Geldbeutel: vierstellige Beträge waren abgeschnitten. Der feste Knopf „Würfeln!“ hat eine eigene Fußzeile, darunter schaut nichts mehr hervor.
+
+**Geprüft:** 708 beschädigte Charakterdateien (jedes Feld einzeln verändert), 17 Testhelden ohne Grimoires in Erschaffung und Spiel mit jedem Knopf, jeder Knopf und
+jedes Fenster bei 320, 360 und 390 Pixel gegen Karten- und Fensterrand, Spielbrett und Kartograph ebenso in fünf Größen, voller Browserspeicher, Start ohne Netz in Chrome.
+Tests: `bereichsgrenze.test.tsx`, `stand117.test.tsx`.

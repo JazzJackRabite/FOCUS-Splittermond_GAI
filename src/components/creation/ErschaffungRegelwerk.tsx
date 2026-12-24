@@ -72,12 +72,19 @@ const ModulAuswahl: React.FC<{ art: Art; k: Katalog }> = ({ art, k }) => {
         onChange={e => setze(e.target.value ? { modul: e.target.value } : null)}
         className="w-full border border-rahmen rounded-knopf px-2 py-1 text-sm bg-flaeche text-schrift disabled:bg-erhoeht">
         <option value="">Frei verteilen</option>
+        {zustand?.modul && !g && <option value={zustand.modul}>Modul aus einem nicht geladenen Grimoire</option>}
         {module.map(m => {
           const buch = m.quelle.paket !== 'grw' ? k.pakete[m.quelle.paket]?.kuerzel ?? m.quelle.paket : '';
           return <option key={m.id} value={m.id}>{m.name}{buch && buch !== m.name ? ` (${buch})` : ''}</option>;
         })}
       </select>
       {!zustand?.modul && <p className="text-xs text-leise">{freieErschaffungText(k, art)}</p>}
+      {zustand?.modul && !g && (
+        <div className="text-xs text-schrift bg-erhoeht border border-dashed border-rahmen rounded-knopf p-2 space-y-2" role="note" data-testid={`modul-fehlt-${art}`}>
+          <p className="m-0">Dieses Modul steht in einem Grimoire, das hier nicht geladen ist. Lade es im Menü unter „Regelpakete“.{eingetragen ? ' Die eingetragenen Werte bleiben erhalten.' : ''}</p>
+          {eingetragen && <Knopf onClick={() => dispatch({ type: 'ERSCHAFFUNG_MODUL_AUSTRAGEN', payload: { art } })}>Werte wieder austragen</Knopf>}
+        </div>
+      )}
       {g && (
         <div className="text-xs text-schrift bg-erhoeht border border-dashed border-rahmen rounded-knopf p-2 space-y-1">
           <ul className="list-disc list-inside space-y-0.5">
@@ -152,7 +159,7 @@ export const ErschaffungRegelwerk: React.FC = () => {
       </div>
       <div className="mt-4 border-t border-rahmen pt-3" aria-live="polite">
         <h4 className="font-bold text-sm text-gold-hell mb-2">Regelprüfung der Erschaffung (GRW S. 22–30)</h4>
-        {pruefung && fehler.length === 0 && sl.length === 0 && (
+        {pruefung && !pruefung.ausgesetzt && fehler.length === 0 && sl.length === 0 && (
           <p className="text-sm text-schrift flex items-center gap-2"><CheckCircle2 size={16} /> Alle Schritte stimmen.</p>
         )}
         <ul className="space-y-1 text-xs">

@@ -1,3 +1,4 @@
+import { istLadefehler } from '../app/Bereichsgrenze';
 import { toast } from 'react-hot-toast';
 import { clearLocalStorage } from './useLocalStorage';
 import { validateCharacterImport } from '../utils/importValidation';
@@ -97,7 +98,7 @@ export function useFileHandlers({ state, calc, dispatch, setConfirmDialog }: Fil
       });
       toast.success('PDF erfolgreich erstellt!');
     } catch (err) {
-      toast.error('Fehler beim Erstellen der PDF-Datei.');
+      toast.error(istLadefehler(err) ? 'Der PDF-Teil des Editors ist noch nicht geladen. Bitte die Seite mit Netz neu laden.' : 'Fehler beim Erstellen der PDF-Datei.');
     }
   };
 

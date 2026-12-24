@@ -145,4 +145,17 @@ describe('Kultur-Modul und die Punktgrenzen der Erschaffung (GRW S. 22–24)', (
     expect(ctx.state.erschaffung?.kultur?.angewendet).toBeUndefined();
   });
   it('mit genug freien Punkten geht es', () => { expect(bereit({})).toBe(15); expect(ctx.state.erschaffung?.kultur?.angewendet).toBeTruthy(); });
+  it('Modul aus einem nicht geladenen Grimoire: Hinweis statt Absturz, Werte lassen sich austragen', () => {
+    render(<Seite />);
+    const angewendet = { fertigkeiten: { Heimlichkeit: 2 }, ressourcen: {} };
+    act(() => ctx.dispatch({ type: 'LOAD_STATE', payload: { ...DEFAULT_STATE, mode: 'creation', skillsBase: { Heimlichkeit: 5 }, erschaffung: { kultur: { modul: 'fremd:kultur:x', wahl: {}, angewendet } } } } as never));
+    expect(screen.getByTestId('modul-fehlt-kultur').textContent).toMatch(/nicht geladen.*Regelpakete.*bleiben erhalten/);
+    expect(screen.getByText(/Die Regelprüfung ruht/)).toBeTruthy();
+    expect(screen.queryByText('Alle Schritte stimmen.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Werte wieder austragen' }));
+    expect(ctx.state.skillsBase.Heimlichkeit).toBe(3);
+    fireEvent.change(screen.getByRole('combobox', { name: /^Kultur/ }), { target: { value: '' } });
+    expect(ctx.state.erschaffung?.kultur ?? null).toBeNull();
+    expect(screen.queryByTestId('modul-fehlt-kultur')).toBeNull();
+  });
 });

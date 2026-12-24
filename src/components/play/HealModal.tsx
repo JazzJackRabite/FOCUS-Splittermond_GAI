@@ -245,7 +245,7 @@ export const HealModal: React.FC<HealModalProps> = ({
           {/* Current Health Overview */}
           <div className="bg-seite border border-unverletzt rounded-knopf p-2.5 sm:p-3 text-xs flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold text-schrift">Aktueller Schaden:</span>
-            <div className="flex items-center gap-2 tabular-nums text-xs">
+            <div className="flex flex-wrap items-center gap-2 tabular-nums text-xs">
               <span className="px-2 py-0.5 rounded-knopf bg-schaden-grund border border-schaden text-schrift" title="Echter Schaden">
                 Echt: <strong>{consumedCount}</strong>
               </span>
@@ -550,7 +550,7 @@ export const HealModal: React.FC<HealModalProps> = ({
 
           {/* 5. Wundstufen-Vorschau (GRW S. 172) */}
           <div className="bg-seite border border-rahmen rounded-knopf p-3 space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs">
               <span className="text-leise font-semibold">Wundstufen-Verbesserung:</span>
               <div className="flex items-center gap-1.5 font-bold">
                 <span className="text-schrift">{woundPreview.curName}</span>

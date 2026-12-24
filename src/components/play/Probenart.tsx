@@ -132,7 +132,7 @@ export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit,
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <label className="text-xs text-leise">Benötigte FP</label>
               <input type="number" min={1} value={ziel} onChange={(e) => setZiel(e.target.value)} data-testid="erweitert-ziel"
                 className="w-16 bg-flaeche border border-rahmen rounded-knopf px-2 py-0.5 text-schrift" />

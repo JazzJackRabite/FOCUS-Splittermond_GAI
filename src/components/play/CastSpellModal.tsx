@@ -841,8 +841,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                   <span className="p-1.5 bg-erhoeht text-schrift rounded-knopf border border-rahmen">
                     <Sword className="w-4 h-4 text-schrift" />
                   </span>
-                  <div>
-                    <h4 className="font-bold text-sm text-gold-hell flex items-center gap-1.5">
+                  <div className="min-w-0">
+                    <h4 className="font-bold text-sm text-gold-hell flex flex-wrap items-center gap-1.5">
                       <span>Ziel-{equipmentTargetCheck.targetCategory} im Inventar auswählen</span>
                       <span className="text-[11px] bg-erhoeht text-schrift font-semibold px-2 py-0.5 rounded-knopf border border-rahmen">
                         Ziel: {spell.target || equipmentTargetCheck.targetCategory}
@@ -963,7 +963,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
           {/* STEP 1: Difficulty & Target Selection */}
           {isFixedDifficulty ? (
             <div className="bg-flaeche rounded-karte border border-rahmen p-5 space-y-2.5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="font-bold text-sm text-schrift flex items-center gap-1.5">
                     <Target className="w-4 h-4 text-schaden" /> Schwierigkeit des Zaubers
@@ -1154,7 +1154,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                 {/* Wurfart-Auswahl wie im normalen Proben-Fenster */}
                 <div>
                   <label className="block text-xs uppercase text-leise font-bold mb-1.5">Wurfart</label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {([
                       { key: 'standard', label: 'Standard' },
                       { key: 'safe', label: 'Sicherheit' },
@@ -1181,7 +1181,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
 
                 {/* Dice rolling animation */}
                 {isRolling && (
-                  <div className="flex justify-center gap-4 py-3">
+                  <div className="flex flex-wrap justify-center gap-4 py-3">
                     {Array.from({ length: rollType === 'risk' ? 4 : 2 }).map((_, i) => (
                       <div key={i} className="dice-roll">
                         <DiceIcon size={48} />
@@ -1199,7 +1199,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                     {manualInputOpen ? 'Würfeleingabe schließen' : 'Am Tisch mit echten Würfeln gewürfelt? Hier eintragen'}
                   </Knopf>
                   {manualInputOpen && (
-                    <div className="flex items-center gap-2 mt-2 bg-erhoeht p-2.5 rounded-knopf border border-rahmen">
+                    <div className="flex flex-wrap items-center gap-2 mt-2 bg-erhoeht p-2.5 rounded-knopf border border-rahmen">
                       <span className="text-xs text-leise">Reines 2W10-Ergebnis (2–20):</span>
                       <input
                         type="number"
@@ -1224,7 +1224,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
               </div>
             ) : isRolling ? (
               /* Dice rolling animation during rerolls */
-              <div className="flex justify-center items-center py-8 gap-4 bg-erhoeht rounded-karte border border-rahmen">
+              <div className="flex flex-wrap justify-center items-center py-8 gap-4 bg-erhoeht rounded-karte border border-rahmen">
                 {Array.from({ length: rollType === 'risk' ? 4 : 2 }).map((_, i) => (
                   <div key={i} className="dice-roll">
                     <DiceIcon size={48} />
@@ -1858,7 +1858,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                         placeholder="Beschreibung der Verstärkung (z. B. '+1 Ziel', 'Verdoppelt Barriere')..."
                         className="w-full text-xs px-2.5 py-1.5 border border-rahmen rounded-knopf bg-flaeche"
                       />
-                      <div className="flex items-center gap-2 text-xs text-leise">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-leise">
                         <span>Zusätzlicher Fokusaufwand (falls verlangt):</span>
                         <input
                           type="number"

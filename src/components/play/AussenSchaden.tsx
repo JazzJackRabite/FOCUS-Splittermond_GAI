@@ -301,7 +301,7 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
             <h4 className="font-bold">Ersticken, Ertrinken</h4>
             <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={taetig} onChange={(e) => setTaetig(e.target.checked)} /> körperlich tätig oder gewürgt</label>
             <div data-testid="ersticken-dauer">Luft anhalten: {Math.floor((kon * q.ersticken.sekunden_je_kon) / (taetig ? q.ersticken.taetigkeit_teiler : 1))} Sekunden, danach je {q.ersticken.probe_alle_sekunden} Sekunden eine {fName(q.ersticken.fertigkeit)}-Probe.</div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span>Probe {erstickenProbe}: gegen {q.ersticken.schwierigkeit + (erstickenProbe - 1) * q.ersticken.steigerung}</span>
               <Knopf eng className="text-xs" onClick={() => setErstickenProbe((n) => n + 1)}>nächste Probe</Knopf>
               <Knopf eng className="text-xs" onClick={() => setErstickenProbe(1)}>zurück</Knopf>
@@ -311,7 +311,7 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
           <section className="space-y-1">
             <h4 className="font-bold">Überanstrengung</h4>
             <div>Schwerste Arbeit ohne Folgen: {Math.max(q.ueberanstrengung.mindestens, q.ueberanstrengung.stunden_je_kon * kon * konUeber.faktor)} Stunden{konUeber.quellen.length ? ` (${konUeber.quellen.join(', ')}: KON verdoppelt)` : ''}.</div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span>Weitere Stunde {stunde}</span>
               <Knopf eng className="text-xs" onClick={() => { setStunde((n) => n + 1); setUeberProbe(null); }}>nächste Stunde</Knopf>
               <Knopf eng className="text-xs" onClick={() => { setStunde(1); setUeberProbe(null); }}>zurück</Knopf>
@@ -332,7 +332,7 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
           <section className="space-y-1">
             <h4 className="font-bold">Verhungern, Verdursten</h4>
             <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={eingeschraenkt} onChange={(e) => setEingeschraenkt(e.target.checked)} /> nur stark eingeschränkte Zufuhr</label>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span>Überlebt {kon * q.verhungern.tage_je_kon * (eingeschraenkt ? q.verhungern.eingeschraenkt_faktor : 1)} Tage</span>
               <Knopf eng art="gefahr" className="text-xs" onClick={() => folge(q.verhungern.folge, 'Verhungern')}>{zText([q.verhungern.folge])}</Knopf>
             </div>

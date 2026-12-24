@@ -9,3 +9,8 @@
 
 /* Handy quer: wenig Höhe, breiter als „sm“ */
 @custom-variant flach (@media (max-height: 500px));
+
+/* Auswahlfelder richten sich sonst nach ihrem längsten Eintrag und ragen auf schmalen Handys aus dem Fenster */
+@layer base {
+  select { min-width: 0; max-width: 100%; }
+}

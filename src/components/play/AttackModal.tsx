@@ -170,12 +170,12 @@ const WIDERSTAND_TEXT: Record<'VTD' | 'KW' | 'GW', string> = { VTD: 'Verteidigun
 
 /** Zähler (−/+) für Erfolgsgrade und Lage, mindestens 44 Pixel hohe Knöpfe */
 const EgZaehler: React.FC<{ titel: string; text: string; wert: number; setze: (f: (v: number) => number) => void; mehrMoeglich: boolean; testid: string; einheit?: string }> = ({ titel, text, wert, setze, mehrMoeglich, testid, einheit = 'EG' }) => (
-  <div className="bg-seite p-2.5 rounded-knopf border border-rahmen flex items-center justify-between gap-2" data-testid={testid}>
-    <div>
+  <div className="bg-seite p-2.5 rounded-knopf border border-rahmen flex flex-wrap items-center justify-between gap-2" data-testid={testid}>
+    <div className="min-w-0 flex-1 basis-32">
       <span className="font-bold text-schrift block">{titel}</span>
       <span className="text-[11px] text-leise">{text}</span>
     </div>
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-1.5 shrink-0">
       <Knopf nurSymbol aria-label={`${titel}: ein ${einheit} weniger`} disabled={wert <= 0} onClick={() => setze((v) => Math.max(0, v - 1))}>−</Knopf>
       <span className="w-6 text-center tabular-nums font-bold text-schrift" data-testid={`${testid}-wert`}>{wert}</span>
       <Knopf nurSymbol aria-label={`${titel}: ein ${einheit} mehr`} disabled={!mehrMoeglich} onClick={() => setze((v) => (mehrMoeglich ? v + 1 : v))}>+</Knopf>
@@ -932,7 +932,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 {!nahkampf && lage.deckung && (
                   <div className="bg-seite p-2.5 rounded-knopf border border-rahmen" title={lage.quellen.fern}>
                     <span className="font-bold text-schrift block mb-1">Deckung des Ziels</span>
-                    <div className="flex gap-1" role="group" aria-label="Deckung des Ziels">
+                    <div className="flex flex-wrap gap-1" role="group" aria-label="Deckung des Ziels">
                       {(['keine', 'leicht', 'schwer'] as const).map((d) => (
                         <Knopf key={d} art={deckung === d ? 'primaer' : 'neutral'} aria-pressed={deckung === d} onClick={() => setDeckung(d)} data-testid={`deckung-${d}`}>
                           {d === 'keine' ? 'Keine' : `${d === 'leicht' ? 'Leicht' : 'Schwer'} (+${lage.deckung![d]} EG)`}
@@ -1194,7 +1194,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
 
             {/* Manual table dice input */}
             {manualInputOpen && (
-              <form onSubmit={handleManualRollSubmit} className="flex items-center gap-2 bg-seite p-2 rounded-knopf border border-erschoepft">
+              <form onSubmit={handleManualRollSubmit} className="flex flex-wrap items-center gap-2 bg-seite p-2 rounded-knopf border border-erschoepft">
                 <span className="text-xs text-schrift">Würfelsumme (2W10):</span>
                 <input
                   type="number" aria-label="Ergebnis der Würfel am Tisch"

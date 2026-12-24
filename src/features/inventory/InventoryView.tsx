@@ -332,7 +332,8 @@ export const InventoryView: React.FC = () => {
                   value={wert}
                   onFocus={(e) => e.target.select()}
                   onChange={(e) => handleSetMoney(m.feld, parseInt(e.target.value, 10) || 0)}
-                  className="w-8 text-center tabular-nums font-bold text-sm bg-transparent text-schrift focus:outline-none p-0"
+                  className="min-w-8 text-center tabular-nums font-bold text-sm bg-transparent text-schrift focus:outline-none p-0"
+                  style={{ width: `calc(${String(wert).length}ch + 1rem)` }}
                   aria-label={m.titel}
                 />
                 <Knopf nurSymbol onClick={(e) => handleModifyMoney(m.feld, e.shiftKey ? 10 : 1)}

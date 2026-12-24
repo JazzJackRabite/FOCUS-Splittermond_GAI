@@ -12,9 +12,13 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)
       .then(() => navigator.serviceWorker.ready)
-      .then((reg) => {
-        const adressen = [location.href.split('#')[0], ...performance.getEntriesByType('resource').map((x) => x.name)];
-        reg.active?.postMessage({ art: 'speichern', adressen });
+      .then(async (reg) => {
+        // dateien.json (vite.config.ts) nennt auch die Teile, die erst bei Bedarf geladen werden: PDF, Kartograph, Schriften
+        const alle: unknown = await fetch(`${import.meta.env.BASE_URL}dateien.json`, { cache: 'no-cache' })
+          .then((r) => (r.ok ? r.json() : [])).catch(() => []);
+        const dateien = (Array.isArray(alle) ? alle : []).map((x) => new URL(String(x), new URL(import.meta.env.BASE_URL, location.href)).href);
+        const adressen = [location.href.split('#')[0], ...performance.getEntriesByType('resource').map((x) => x.name), ...dateien];
+        reg.active?.postMessage({ art: 'speichern', adressen, dateien });
       })
       .catch(() => {});
   });

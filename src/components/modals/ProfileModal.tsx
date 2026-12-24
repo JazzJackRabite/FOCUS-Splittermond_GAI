@@ -1,3 +1,4 @@
+import { istLadefehler } from '../../app/Bereichsgrenze';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Reiter, useEscape } from '../../fundament';
 import React, { useId, useState } from 'react';
 import { User, Plus, Copy, Trash2, Check, Sparkles, X, Upload, Download, BookOpenText } from 'lucide-react';
@@ -134,7 +135,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
       toast.success(`PDF für „${(sourceData.name as string) || 'Held'}“ generiert!`);
     } catch (err) {
       console.error(err);
-      toast.error('Fehler beim Generieren des PDFs.');
+      toast.error(istLadefehler(err) ? 'Der PDF-Teil des Editors ist noch nicht geladen. Bitte die Seite mit Netz neu laden.' : 'Fehler beim Generieren des PDFs.');
     }
   };
 

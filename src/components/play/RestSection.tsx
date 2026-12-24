@@ -415,9 +415,9 @@ export const RestSection: React.FC<RestSectionProps> = ({
                       </div>
 
                       {!vpHealAllStun && (
-                        <div className="flex items-center justify-between pt-1 border-t border-rahmen">
+                        <div className="flex items-center justify-between gap-2 pt-1 border-t border-rahmen">
                           <span className="text-xs text-leise">Maximal zu heilende LP:</span>
-                          <div className="flex items-center rounded-knopf border border-rahmen bg-erhoeht overflow-hidden h-7">
+                          <div className="flex items-center rounded-knopf border border-rahmen bg-erhoeht overflow-hidden shrink-0 h-9">
                             <Knopf
                               onClick={() => setVpStunAmount((prev) => Math.max(0, prev - 1))}
                               className="w-7 h-full"
@@ -468,9 +468,9 @@ export const RestSection: React.FC<RestSectionProps> = ({
                       </div>
 
                       {!vpHealAllFocus && (
-                        <div className="flex items-center justify-between pt-1 border-t border-rahmen">
+                        <div className="flex items-center justify-between gap-2 pt-1 border-t border-rahmen">
                           <span className="text-xs text-leise">Maximal zu heilender FO:</span>
-                          <div className="flex items-center rounded-knopf border border-rahmen bg-erhoeht overflow-hidden h-7">
+                          <div className="flex items-center rounded-knopf border border-rahmen bg-erhoeht overflow-hidden shrink-0 h-9">
                             <Knopf
                               onClick={() => setVpFocusAmount((prev) => Math.max(0, prev - 1))}
                               className="w-7 h-full"
@@ -506,7 +506,7 @@ export const RestSection: React.FC<RestSectionProps> = ({
                     <div className="bg-flaeche rounded-knopf border border-rahmen p-3 space-y-2.5">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-schrift text-xs">Erschöpfung abbauen:</span>
-                        <div className="flex items-center rounded-knopf border border-rahmen bg-erhoeht overflow-hidden h-7">
+                        <div className="flex items-center rounded-knopf border border-rahmen bg-erhoeht overflow-hidden shrink-0 h-9">
                           <Knopf
                             onClick={() => setVpExhaustReduction((prev) => Math.max(0, prev - 1))}
                             className="w-7 h-full"

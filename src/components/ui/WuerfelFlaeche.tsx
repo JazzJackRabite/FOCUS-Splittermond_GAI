@@ -31,7 +31,7 @@ export const WuerfelFlaeche: React.FC<{ value: number; dimmed?: boolean }> = ({ 
   );
 };
 
-export const WuerfelRollen: React.FC<{ anzahl: number; className?: string }> = ({ anzahl, className = 'flex justify-center gap-4 mb-4' }) => (
+export const WuerfelRollen: React.FC<{ anzahl: number; className?: string }> = ({ anzahl, className = 'flex flex-wrap justify-center gap-4 mb-4' }) => (
   <div className={className} data-testid="wuerfel-rollen">
     {Array.from({ length: anzahl }).map((_, i) => (
       <div key={i} className="dice-roll">
