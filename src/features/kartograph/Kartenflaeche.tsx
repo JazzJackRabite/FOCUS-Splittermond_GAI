@@ -17,6 +17,7 @@ import { unByKey } from 'ol/Observable';
 import LineString from 'ol/geom/LineString';
 import MultiLineString from 'ol/geom/MultiLineString';
 import Point from 'ol/geom/Point';
+import { noModifierKeys, primaryAction } from 'ol/events/condition';
 import DoubleClickZoom from 'ol/interaction/DoubleClickZoom';
 import Draw from 'ol/interaction/Draw';
 import Interaction from 'ol/interaction/Interaction';
@@ -37,7 +38,7 @@ import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
 import { zeigerFuer } from './zeiger';
 import { Nadel, farbwerte } from './zeichen';
 
-export type Werkzeug = 'hand' | 'marker' | 'messen' | 'weg' | 'zeigen' | 'massstab';
+export type Werkzeug = 'hand' | 'marker' | 'messen' | 'weg' | 'massstab';
 export interface Auswahl { art: 'ort' | 'weg'; id: string; /** angeklickte Stelle einer Linie */ bei?: Punkt }
 
 export interface Flaechengriff {
@@ -75,7 +76,8 @@ interface Props {
   onEntwurf: (punkte: Punkt[] | null) => void;
   onMessung: (punkte: Punkt[] | null) => void;
   onMassstab: (a: Punkt, b: Punkt) => void;
-  onZeigen: (p: Punkt) => void;
+  /** Rechtsklick oder langer Druck mit dem Finger: auf diese Stelle oder diesen Ort zeigen */
+  onPing: (p: Punkt, ort?: string) => void;
   popup: React.ReactNode;
   popupBei: Punkt | null;
   children?: React.ReactNode;
@@ -237,6 +239,8 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
   const bearbeitet = useRef<Feature | null>(null);
   /** Der letzte Druck galt einem Punkt der gewählten Linie; der Klick danach wählt nichts an und nichts ab */
   const gegriffen = useRef(false);
+  /** Der Finger hat gerade durch langes Drücken gepingt; das Loslassen wählt nichts an und nichts ab */
+  const gepingt = useRef(false);
 
   /** Umgekehrt: Rastet ein Ort hier an einem Linienpunkt ein? Dort erscheint dann ein Ring. null: nein */
   const fangeOrt = useMemo(() => (m: OlKarte, stelle: readonly number[] | null): Punkt | null => {
@@ -325,7 +329,7 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
 
     if (werkzeug === 'hand') {
       const klick = map.on('click', (e: MapBrowserEvent) => {
-        if (gegriffen.current) return;
+        if (gegriffen.current || gepingt.current) return;
         const f = treffer(e.pixel);
         if (!f) { p.current.onAuswahl(null); return; }
         const id = String(f.getId());
@@ -341,16 +345,17 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
       // zweimal auf einen Eintrag geklickt heißt anwählen, nicht hineinzoomen
       const doppelt = map.on('dblclick', (e: MapBrowserEvent) => { if (gegriffen.current || treffer(e.pixel)) e.stopPropagation(); });
       abbau.push(() => unByKey([klick, ueber, doppelt]));
-    } else if (werkzeug === 'marker' || werkzeug === 'zeigen') {
+    } else if (werkzeug === 'marker') {
       const klick = map.on('click', (e: MapBrowserEvent) => {
         const [x, y] = e.coordinate;
         if (x < 0 || y < 0 || x > bild.breite || y > bild.hoehe) return;
-        if (werkzeug === 'marker') { const q = fangeOrt(map, [x, y]) ?? gerundet([x, y], bild); nachKlick(() => p.current.onOrt(q)); } else p.current.onZeigen(gerundet([x, y], bild));
+        const q = fangeOrt(map, [x, y]) ?? gerundet([x, y], bild);
+        nachKlick(() => p.current.onOrt(q));
       });
-      const ueber = map.on('pointermove', (e: MapBrowserEvent) => { if (werkzeug === 'marker' && !e.dragging) fangeOrt(map, e.coordinate); });
+      const ueber = map.on('pointermove', (e: MapBrowserEvent) => { if (!e.dragging) fangeOrt(map, e.coordinate); });
       abbau.push(() => { unByKey([klick, ueber]); fangeOrt(map, null); });
     } else if (zeichnet(werkzeug)) {
-      const d = new Draw({ type: 'LineString', stopClick: true, style: werkzeug === 'messen' ? stile.messung : (f, a) => stile.entwurf(p.current.stil)(f, a), ...(werkzeug === 'messen' ? { source: quellen.messung } : {}) });
+      const d = new Draw({ type: 'LineString', stopClick: true, /* die rechte Taste pingt */ condition: (e) => noModifierKeys(e) && primaryAction(e), style: werkzeug === 'messen' ? stile.messung : (f, a) => stile.entwurf(p.current.stil)(f, a), ...(werkzeug === 'messen' ? { source: quellen.messung } : {}) });
       zeichnung.current = d;
       const lies = (g: LineString) => ohneDoppelte(g.getCoordinates().map((q) => gerundet(q, bild)));
       d.on('drawstart', (e) => {
@@ -403,6 +408,43 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
     }
     return () => { abbau.forEach((x) => x()); el.style.cursor = ''; };
   }, [map, werkzeug, bild, ebenen, quellen, stile, farben, fange, fangeOrt]);
+
+  // ---------------------------------------------------------------- Pingen: Rechtsklick mit jedem Werkzeug, am Finger langes Drücken
+  useEffect(() => {
+    if (!map) return;
+    const el = map.getViewport()!;
+    let finger = false, uhr = 0, start = [0, 0];
+    const imFenster = (e: Event) => !!(e.target as Element).closest('.ol-overlaycontainer-stopevent');
+    const pinge = (e: { clientX: number; clientY: number }) => {
+      const pixel = map.getEventPixel(e as MouseEvent), ort = map.getFeaturesAtPixel(pixel, { hitTolerance: TREFFER, layerFilter: (l) => l === ebenen.orte })[0] as Feature | undefined;
+      const [x, y] = map.getCoordinateFromPixel(pixel);
+      if (ort) p.current.onPing((ort.getGeometry() as Point).getCoordinates() as Punkt, String(ort.getId()));
+      else if (x >= 0 && y >= 0 && x <= bild.breite && y <= bild.hoehe) p.current.onPing(gerundet([x, y], bild));
+    };
+    const halt = () => { window.clearTimeout(uhr); uhr = 0; };
+    const runter = (e: PointerEvent) => {
+      halt();
+      finger = e.pointerType === 'touch';
+      gepingt.current = false;
+      if (!finger || !e.isPrimary || werkzeug !== 'hand' || imFenster(e)) return;
+      start = [e.clientX, e.clientY];
+      // wer einen Linienpunkt festhält, will ihn verschieben
+      uhr = window.setTimeout(() => { if (!gegriffen.current) { gepingt.current = true; pinge({ clientX: start[0], clientY: start[1] }); } }, 550);
+    };
+    const bewegt = (e: PointerEvent) => { if (uhr && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 10) halt(); };
+    // das Menü des Browsers bleibt zu; am Finger meldet es sich nur bei manchen, dort zählt die Uhr
+    const menue = (e: MouseEvent) => { if (imFenster(e)) return; e.preventDefault(); if (!finger) pinge(e); };
+    el.addEventListener('pointerdown', runter);
+    el.addEventListener('pointermove', bewegt);
+    el.addEventListener('contextmenu', menue);
+    window.addEventListener('pointerup', halt);
+    window.addEventListener('pointercancel', halt);
+    return () => {
+      halt();
+      el.removeEventListener('pointerdown', runter); el.removeEventListener('pointermove', bewegt); el.removeEventListener('contextmenu', menue);
+      window.removeEventListener('pointerup', halt); window.removeEventListener('pointercancel', halt);
+    };
+  }, [map, werkzeug, bild, ebenen]);
 
   // ---------------------------------------------------------------- Gewählten Marker verschieben
   const gewaehlterOrt = auswahl?.art === 'ort' && werkzeug === 'hand' && darfVerschieben ? auswahl.id : null;

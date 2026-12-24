@@ -2797,3 +2797,9 @@ Geprüft im Browser gegen `vite` und den Bau: ausblenden, anwählen, neu laden, 
 
 - Kopfzeile und Info-Fenster zeigen **1.3** (Wunsch). Die Nummer steht nur noch einmal, in `src/version.ts`; `package.json` zieht mit (1.3.0, vorher 0.6.0).
   Test: `version.test.ts`.
+
+## Stand 136 (24.12.2026): Kartograph – Pingen per Rechtsklick
+
+- **Rechtsklick auf die Karte pingt** (Wunsch), mit jedem Werkzeug, auch mitten im Zeichnen: auf einer Nadel den Ort, sonst die Stelle. Mit dem Finger geht es
+  durch langes Drücken (550 ms). Das Werkzeug „Den anderen etwas zeigen“ entfällt. Ohne Runde sieht man den Ping nur selbst.
+- Ein Hinweis darauf steht in „Karte teilen“ und unter „Am Tisch“.

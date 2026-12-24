@@ -38,7 +38,6 @@ const WERKZEUGE: { id: Werkzeug; name: string; symbol: React.ReactNode; hinweis:
   { id: 'marker', name: 'Marker setzen', symbol: <MapPin size={19} aria-hidden />, hinweis: 'Klick auf die Stelle, an der der Marker stehen soll.' },
   { id: 'messen', name: 'Strecke messen', symbol: <Waypoints size={19} aria-hidden />, hinweis: 'Klick die Punkte der Strecke nacheinander an, Doppelklick beendet.' },
   { id: 'weg', name: 'Linie zeichnen', symbol: <Route size={19} aria-hidden />, hinweis: 'Klick die Punkte der Linie nacheinander an, Doppelklick beendet.' },
-  { id: 'zeigen', name: 'Den anderen etwas zeigen', symbol: <Radar size={19} aria-hidden />, hinweis: 'Klick auf eine Stelle: Bei allen leuchtet sie kurz auf.' },
 ];
 
 export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde: KartenStand; dauerhaft: boolean; onZurueck: () => void; onLaden: () => void }> = ({ karte, adresse, runde, dauerhaft, onZurueck, onLaden }) => {
@@ -246,7 +245,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
 
       <div ref={rahmen} className={`grid gap-2.5 sm:gap-3 lg:grid-cols-[44px_272px_minmax(0,1fr)] ${gross ? 'lg:flex-1 lg:min-h-[420px]' : `lg:h-[calc(100dvh-var(--oben,228px)-20px)] lg:min-h-[460px] ${niedrig}`}`}>
         <div role="toolbar" aria-label="Werkzeuge" className="flex flex-wrap lg:flex-col lg:content-start gap-1.5 min-h-0">
-          {WERKZEUGE.filter((w) => w.id !== 'zeigen' || inRunde).map((w) => (
+          {WERKZEUGE.map((w) => (
             <Wahlknopf key={w.id} gewaehlt={werkzeug === w.id && !teilVon} mittig aria-label={w.name} title={w.name} disabled={!bereit && w.id !== 'hand' && w.id !== 'messen'} className={werkzeugKlasse} onClick={() => { setTeilVon(null); setWerkzeug(werkzeug === w.id ? 'hand' : w.id); }}>{w.symbol}</Wahlknopf>
           ))}
           {darfKarte && <>
@@ -267,6 +266,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
               <ul className="m-0 p-0 list-none flex flex-wrap gap-1.5">
                 {runde.spieler.map((s) => <li key={s.id}><Marke klein ton={s.da ? 'unverletzt' : 'neutral'}>{s.name}{s.host ? ' · Host' : ''}{s.id === runde.ich?.id ? ' · du' : ''}{s.da ? '' : ' · weg'}</Marke></li>)}
               </ul>
+              <p className="m-0 text-xs text-leise leading-relaxed">Ein Rechtsklick auf die Karte pingt die Stelle bei allen, mit dem Finger ein langer Druck.</p>
               {istHost && runde.spieler.length === 1 && <p className="m-0 text-xs text-leise leading-relaxed">Gib den Code weiter: Einstellungen → Allgemein → Experimentelle Inhalte → Kartograph, dann auf die Weltkugel und unter „Beitreten“ eintragen.</p>}
             </Flaeche>
           )}
@@ -277,7 +277,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
             <Kartenflaeche
               ref={flaeche} karte={zuSehen} bild={bild} adresse={adresse} werkzeug={werkzeug} stil={stil} auswahl={auswahl} darfVerschieben={!!gewaehlt && darf(gewaehlt)}
               namen={ansicht.namen} gitter={ansicht.gitter} zeigt={runde.zeigt} messung={messung} massstabslinie={offen?.art === 'massstab' ? offen.linie : null}
-              onAuswahl={setAuswahl} onEntwurf={setEntwurf} onMessung={setMessung} onLinie={linieFertig} onZeigen={(p) => kartenrunde.zeigeAuf(...p)}
+              onAuswahl={setAuswahl} onEntwurf={setEntwurf} onMessung={setMessung} onLinie={linieFertig} onPing={([x, y], ort) => kartenrunde.zeigeAuf(x, y, ort)}
               onOrt={([x, y]) => { if (!voll) setOffen({ art: 'ort', ort: { name: '', beschreibung: '', zeichen: ansicht.zeichen, farbe: ansicht.farbe, x, y } }); }}
               onVerschoben={(id, [x, y]) => { const o = karte.orte.find((e) => e.id === id); if (o) tu({ art: 'ort', ort: { ...o, x, y } }); }}
               onPunkte={(id, teile) => {

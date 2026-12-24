@@ -267,6 +267,8 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
   pinge(id: string): void { const o = this.stand.karte.orte.find((e) => e.id === id); if (o) this.zeigeAuf(o.x, o.y, id); }
   zeigeAuf(x: number, y: number, ort?: string): void {
     const { ich, phase, karte } = this.stand;
+    // ohne Runde sieht man es nur selbst
+    if (phase === 'aus') { this.zeigen({ x, y, name: 'Du', ort, ich: true }); return; }
     if (!ich || phase !== 'laeuft') return;
     this.leitung?.sende('alle', { t: 'zeig', von: ich.id, karte: karte.id, x: Math.round(x), y: Math.round(y), ort });
     this.zeigen({ x, y, name: 'Du', ort, ich: true });
