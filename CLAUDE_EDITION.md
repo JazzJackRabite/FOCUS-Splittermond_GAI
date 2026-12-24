@@ -2782,3 +2782,13 @@ eigene umschalten), Neuladen, Handy; Bearbeiten mit Zittern und mit Fingern. Noc
 - **Linienpunkte rasten an den Punkten anderer Linien ein** (Wunsch), beim Verschieben, Zeichnen und Messen, bis 10 Bildschirmpunkte, mit Ring. Liegt dort
   auch ein Ort, gewinnt der nähere von beiden. An sich selbst rastet eine Linie nicht ein.
 - Der Knopf „Reisemodus“ steht auch ohne geladenes Regelpaket bereit; dann zeigt er nur die Strecken.
+
+## Stand 134 (24.12.2026): Kartograph – Orte und Linien ausblenden, drei Signaturen weniger
+
+- **Auge in der Liste** (Wunsch): blendet jeden Ort und jede Linie einzeln aus und wieder ein, „Alle einblenden“ holt alles zurück. Das gilt nur für die eigene
+  Ansicht und wird je Karte im Browser gemerkt (`sichtbar.ts`); die anderen in der Runde und die gespeicherte Datei behalten alles. Ausgeblendetes lässt sich nicht
+  anklicken, und nichts rastet daran ein. Wer es in der Liste anwählt oder angepingt bekommt, sieht es so lange.
+- **Strichpunkt, Doppellinie und Querstriche entfallen** (Wunsch). Vorhandene Linien bleiben: Strichpunkt wird gestrichelt, die beiden anderen durchgezogen,
+  auch beim Import älterer Dateien.
+
+Geprüft im Browser gegen `vite` und den Bau: ausblenden, anwählen, neu laden, Runde mit Gast, Ping auf einen ausgeblendeten Ort, alte Datei, Handy.

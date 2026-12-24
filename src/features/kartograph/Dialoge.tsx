@@ -94,7 +94,7 @@ export const WegDialog: React.FC<{ weg: Wegwahl; teile: Punkt[][]; neu: boolean;
       <Farbwahl farbe={w.farbe} onFarbe={(farbe) => setW({ ...w, farbe })} />
       <fieldset className="m-0 p-0 border-0 min-w-0">
         <legend className="text-xs text-leise mb-1.5">Signatur</legend>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-3 gap-1.5">
           {SIGNATUREN.map((s) => (
             <Wahlknopf key={s.id} gewaehlt={w.signatur === s.id} mittig onClick={() => setW({ ...w, signatur: s.id })} className="flex-col! gap-1">
               <Linienprobe stil={{ ...w, signatur: s.id }} breite={110} hoehe={30} /><span className="text-[11px]">{s.name}</span>

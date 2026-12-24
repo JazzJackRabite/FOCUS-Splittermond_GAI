@@ -33,8 +33,9 @@ export interface Ort { id: string; name: string; beschreibung: string; zeichen: 
 
 export const SIGNATUREN = [
   { id: 'linie', name: 'Durchgezogen' }, { id: 'gestrichelt', name: 'Gestrichelt' }, { id: 'gepunktet', name: 'Gepunktet' },
-  { id: 'strichpunkt', name: 'Strichpunkt' }, { id: 'doppellinie', name: 'Doppellinie' }, { id: 'querstriche', name: 'Querstriche' },
 ] as const;
+/** gab es bis Stand 133; vorhandene Linien bleiben und bekommen die ähnlichste Signatur */
+const FRUEHERE_SIGNATUR = new Map<unknown, Signatur>([['strichpunkt', 'gestrichelt'], ['doppellinie', 'linie'], ['querstriche', 'linie']]);
 export const PFEILE = [{ id: 'ohne', name: 'Ohne Pfeil' }, { id: 'ende', name: 'Pfeil am Ende' }, { id: 'beide', name: 'Pfeil an beiden Enden' }] as const;
 export const STAERKEN = [{ id: 'duenn', name: 'Dünn', breite: 2 }, { id: 'mittel', name: 'Mittel', breite: 3.5 }, { id: 'dick', name: 'Dick', breite: 6 }] as const;
 export type Signatur = (typeof SIGNATUREN)[number]['id'];
@@ -133,7 +134,7 @@ export function ortLesen(x: unknown): Ort | null {
 
 export function wegLesen(x: unknown): Weg | null {
   if (!istObjekt(x) || !istId(x.id) || !istFarbe(x.farbe) || !Array.isArray(x.teile)) return null;
-  const signatur = auswahl(SIGNATUREN, x.signatur), pfeil = auswahl(PFEILE, x.pfeil), staerke = auswahl(STAERKEN, x.staerke);
+  const signatur = auswahl(SIGNATUREN, x.signatur) ?? FRUEHERE_SIGNATUR.get(x.signatur), pfeil = auswahl(PFEILE, x.pfeil), staerke = auswahl(STAERKEN, x.staerke);
   const name = typeof x.name === 'string' ? kurz(x.name, NAME_LAENGE) : '';
   if (!signatur || !pfeil || !staerke || !name) return null;
   const teile = x.teile.slice(0, TEILE_HOECHSTENS).flatMap((t): Punkt[][] => {

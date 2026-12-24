@@ -15,15 +15,6 @@ export function striche(signatur: Signatur, staerke: Staerke): Strich[] {
     case 'linie': return doppelt();
     case 'gestrichelt': return doppelt([b * 2 + 5, b * 2 + 6]);
     case 'gepunktet': return doppelt([0.1, b * 2 + 3]);
-    case 'strichpunkt': return doppelt([b * 2 + 7, b * 2 + 4, 0.1, b * 2 + 4]);
-    case 'doppellinie': return [{ rand: true, breite: b * 1.8 + 6.6, rund: true }, { rand: false, breite: b * 1.8 + 4, rund: true }, { rand: true, breite: b * 1.1, rund: true }];
-    case 'querstriche': {
-      const kern = Math.max(1.6, b * 0.6), dick = b * 0.4 + 1.4, periode = b * 1.5 + 9;
-      return [
-        { rand: true, breite: kern + KONTUR, rund: true }, { rand: true, breite: b + 10 + KONTUR, folge: [dick + 2, periode - dick - 2], versatz: 1, rund: false },
-        { rand: false, breite: kern, rund: true }, { rand: false, breite: b + 10, folge: [dick, periode - dick], rund: false },
-      ];
-    }
   }
 }
 /** Länge der Pfeilspitze */

@@ -12,6 +12,7 @@ import { striche } from '../linien';
 import { reiseErgebnis } from '../reise';
 import { Kartenrunde, UEBERTRAGUNG } from '../runde';
 import { reiseregeln } from '../../../regelwerk/reisen';
+import { sichtbar, verborgeneLesen, verborgeneMerken } from '../sichtbar';
 import { Werkstatt } from '../werkstatt';
 import { ZEICHEN } from '../zeichen';
 
@@ -82,6 +83,28 @@ describe('Karte: Inhalt und Rechte', () => {
     expect(anwenden(k, { art: 'weg', weg: weg('weg00001') }, HOST).wege[0]).not.toHaveProperty('reise');
     for (const reise of ['ja', null, { reisender: 5, zone: '' }, { reisender: 'Wanderer' }]) expect(wegLesen({ ...w, reise })).toEqual(weg('weg00001'));
     expect(wegLesen({ ...w, reise: { reisender: 'x'.repeat(500), zone: '' } })!.reise!.reisender).toHaveLength(80);
+  });
+
+  it('Linien mit einer entfallenen Signatur bleiben erhalten', () => {
+    const neu = (signatur: string) => wegLesen({ ...weg('weg00001'), signatur })?.signatur;
+    expect(['linie', 'gestrichelt', 'gepunktet', 'strichpunkt', 'doppellinie', 'querstriche', 'toString', 5].map((x) => neu(x as string))).toEqual(['linie', 'gestrichelt', 'gepunktet', 'gestrichelt', 'linie', 'linie', undefined, undefined]);
+  });
+
+  it('Ausgeblendetes: je Karte gemerkt, Angewähltes ist trotzdem zu sehen, ohne Ausgeblendetes bleibt es dieselbe Karte', () => {
+    localStorage.clear();
+    const k = { ...LEER, orte: [ort('ort00001'), ort('ort00002')], wege: [weg('weg00001')] };
+    verborgeneMerken(k.id, new Set(['ort00001', 'weg00001']));
+    verborgeneMerken('karte002', new Set(['ort00002']));
+    const zu = verborgeneLesen(k.id);
+    expect([...zu]).toEqual(['ort00001', 'weg00001']);
+    expect(sichtbar(k, zu, [])).toMatchObject({ orte: [{ id: 'ort00002' }], wege: [] });
+    expect(sichtbar(k, zu, ['weg00001', null]).wege).toHaveLength(1);
+    expect(sichtbar(k, verborgeneLesen('karte003'), [])).toBe(k);
+    verborgeneMerken(k.id, new Set());
+    expect(verborgeneLesen(k.id).size).toBe(0);
+    expect([...verborgeneLesen('karte002')]).toEqual(['ort00002']);
+    localStorage.setItem('fokus_kartograph_verborgen', '{"kaputt":');
+    expect(verborgeneLesen(k.id).size).toBe(0);
   });
 
   it('Daten von außen: Unbekanntes und Kaputtes fällt heraus', () => {

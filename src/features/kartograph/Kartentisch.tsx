@@ -15,6 +15,7 @@ import { mitte } from './kartenstil';
 import { Orteliste } from './Orteliste';
 import { letzteReise } from './reise';
 import { Reisezeit } from './Reisezeit';
+import { sichtbar, useVerborgene } from './sichtbar';
 import { kartenrunde, type KartenStand } from './runde';
 import { werkstatt } from './werkstatt';
 import type { ZeichenId } from './zeichen';
@@ -80,6 +81,11 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
   const zurHand = () => setWerkzeug('hand');
 
   const gewaehlt = auswahl && eintrag(karte, auswahl.id);
+  const { verborgen, umschalten, einblenden } = useVerborgene(karte);
+  const gepingt = runde.zeigt.map((z) => z.ort).join();
+  /** Ausgeblendetes zeigt sich, solange es angewählt ist, einen Abzweig bekommt oder jemand darauf pingt */
+  const zuSehen = useMemo(() => sichtbar(karte, verborgen, [auswahl?.id, teilVon, ...gepingt.split(',')]), [karte, verborgen, auswahl?.id, teilVon, gepingt]);
+  const auge = useCallback((id: string) => { umschalten(id); if (!verborgen.has(id)) setAuswahl((a) => (a?.id === id ? null : a)); }, [umschalten, verborgen]);
   // was jemand anderes gelöscht hat, ist nicht mehr gewählt
   useEffect(() => { if (auswahl && !gewaehlt) setAuswahl(null); }, [auswahl, gewaehlt]);
   useEffect(() => { if (runde.hinweis && inRunde) { toast.error(runde.hinweis); kartenrunde.hinweisWeg(); } }, [runde.hinweis, inRunde]);
@@ -254,7 +260,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
         </div>
 
         <div className="order-3 lg:order-none flex flex-col gap-2.5 sm:gap-3 min-h-0">
-          <Orteliste karte={karte} auswahl={auswahl?.id ?? null} darf={darf} onWaehlen={ausListe} onAendern={aendern} onLoeschen={loeschen} onPing={inRunde && bereit ? pinge : undefined} />
+          <Orteliste karte={karte} auswahl={auswahl?.id ?? null} darf={darf} onWaehlen={ausListe} onAendern={aendern} onLoeschen={loeschen} onPing={inRunde && bereit ? pinge : undefined} verborgen={verborgen} onAuge={auge} onEinblenden={einblenden} />
           {inRunde && (
             <Flaeche className="p-3! flex flex-col gap-2 shrink-0">
               <Abschnittstitel als="h3" className="text-sm!">Am Tisch</Abschnittstitel>
@@ -269,7 +275,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
         <div className="relative h-[62vh] min-h-[340px] lg:h-auto lg:min-h-0">
           {adresse ? (
             <Kartenflaeche
-              ref={flaeche} karte={karte} bild={bild} adresse={adresse} werkzeug={werkzeug} stil={stil} auswahl={auswahl} darfVerschieben={!!gewaehlt && darf(gewaehlt)}
+              ref={flaeche} karte={zuSehen} bild={bild} adresse={adresse} werkzeug={werkzeug} stil={stil} auswahl={auswahl} darfVerschieben={!!gewaehlt && darf(gewaehlt)}
               namen={ansicht.namen} gitter={ansicht.gitter} zeigt={runde.zeigt} messung={messung} massstabslinie={offen?.art === 'massstab' ? offen.linie : null}
               onAuswahl={setAuswahl} onEntwurf={setEntwurf} onMessung={setMessung} onLinie={linieFertig} onZeigen={(p) => kartenrunde.zeigeAuf(...p)}
               onOrt={([x, y]) => { if (!voll) setOffen({ art: 'ort', ort: { name: '', beschreibung: '', zeichen: ansicht.zeichen, farbe: ansicht.farbe, x, y } }); }}
