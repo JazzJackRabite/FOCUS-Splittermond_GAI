@@ -2711,3 +2711,16 @@ Anlass: Auf sehr breiten Bildschirmen (Rückmeldung mit Bild, 2497 Pixel) wurde 
 - `useSeiteBuendig` (nichts rollt neben dem Brett) ist von `useVolleBreite` getrennt; der Kartograph nutzt weiter die ganze Breite.
 
 Gemessen in sechs Fenstergrößen von 1280 × 720 bis 3440 × 1300: gleiche Breite und Lage wie der Reiter „Charakter“, nichts rollt.
+
+## Stand 129 (24.12.2026): Kartograph – Linienpunkte per Doppelklick löschen, Einrasten an Orten
+
+- **Doppelklick auf einen Linienpunkt löscht ihn** (Maus und Finger, 450 ms; OpenLayers ließe nur 250). Ein Teil, von dem nur ein Punkt bliebe,
+  fällt ganz weg, so lässt sich auch ein Abzweig entfernen. Zwei Punkte bleiben mindestens. Ein Doppelklick auf ein + setzt nur den Punkt.
+- **Einrasten:** Beim Zeichnen springt der Linienpunkt genau auf einen gesetzten Ort, sobald der Zeiger auf 10 Bildschirmpunkte an dessen
+  Spitze herankommt oder auf der Nadel steht (`gefangen` in `geometrie.ts`); der Ort bekommt einen goldenen Ring. Gilt auch beim Messen und
+  beim Ziehen von Linienpunkten und +. Der Punkt bleibt danach frei: Verschiebt jemand den Ort, wandert die Linie nicht mit.
+- Das Infofenster verdeckte manchmal Linienpunkte und fing die Klicks ab. Findet es neben der Linie keinen Platz, weicht es in eine Ecke aus;
+  bei Touchbedienung hält es mehr Abstand.
+
+Geprüft im Browser mit Maus und Finger: Löschen, Einrasten bis 9 Punkte Abstand, kein Einrasten ab 14, Messen, Ziehen, Punkte bearbeiten.
+Tests: `kartograph.test.ts`.

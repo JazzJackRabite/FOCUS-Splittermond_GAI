@@ -30,7 +30,7 @@ export interface Stilgeber {
   ecke: Style;
 }
 
-export function stilgeber(w: Farbwerte, lies: () => { auswahl: string | null; griffe: boolean; namen: boolean; massstab: Massstab | null }): Stilgeber {
+export function stilgeber(w: Farbwerte, lies: () => { auswahl: string | null; griffe: boolean; /** Ort, an dem der Linienpunkt gerade einrastet */ fang: string | null; namen: boolean; massstab: Massstab | null }): Stilgeber {
   const beschriftung = (text: string, mehr: Partial<ConstructorParameters<typeof Text>[0]> = {}) => new Text({
     text, font: `13px ${SCHRIFT}`, fill: new Fill({ color: w.schrift }), stroke: new Stroke({ color: w.seite, width: 4 }), overflow: true, declutterMode: 'declutter', ...mehr,
   });
@@ -70,6 +70,9 @@ export function stilgeber(w: Farbwerte, lies: () => { auswahl: string | null; gr
     }
     return out;
   };
+  const fangring = [
+    new CircleStyle({ radius: 11, stroke: new Stroke({ color: w.seite, width: 6 }), declutterMode: 'none' }), new CircleStyle({ radius: 11, stroke: new Stroke({ color: w.gold, width: 3 }), declutterMode: 'none' }),
+  ];
   const griff = new CircleStyle({ radius: 6, fill: new Fill({ color: w.schrift }), stroke: new Stroke({ color: w.seite, width: 2.5 }), declutterMode: 'none' });
   // + in der Mitte jedes Abschnitts: fügt dort einen Punkt ein
   const plus = [
@@ -89,11 +92,12 @@ export function stilgeber(w: Farbwerte, lies: () => { auswahl: string | null; gr
     ort(f) {
       const o = f.get('daten') as Ort | undefined;
       if (!o) return [];
-      const { auswahl, namen } = lies(), gewaehlt = auswahl === o.id;
+      const { auswahl, fang, namen } = lies(), gewaehlt = auswahl === o.id;
       // was weiter südlich steht, liegt davor; das Gewählte immer oben
       const z = gewaehlt ? 1e7 : 1e6 - o.y;
       const out = [new Style({ image: nadel(o, gewaehlt), zIndex: z })];
-      if (namen || gewaehlt) out.push(new Style({ text: beschriftung(o.name, { offsetY: gewaehlt ? 17 : 16 }), zIndex: z }));
+      if (fang === o.id) out.push(...fangring.map((image) => new Style({ image, zIndex: 1e7 })));
+      if (namen || gewaehlt || fang === o.id) out.push(new Style({ text: beschriftung(o.name, { offsetY: fang === o.id ? 24 : gewaehlt ? 17 : 16 }), zIndex: z }));
       return out;
     },
     weg(f, aufloesung) {

@@ -17,6 +17,29 @@ export const PLUS_AB = 46;
 export const zwischenpunkte = (teile: readonly (readonly (readonly number[])[])[], aufloesung: number): { teil: number; vor: number; bei: Punkt }[] =>
   teile.flatMap((t, teil) => t.slice(1).flatMap((q, i) => (abstand(t[i], q) / aufloesung < PLUS_AB ? [] : [{ teil, vor: i + 1, bei: [(t[i][0] + q[0]) / 2, (t[i][1] + q[1]) / 2] as Punkt }])));
 
+/** So nah an einem Ort (Bildschirmpunkte) rastet ein Linienpunkt ein */
+export const FANG = 10;
+/** Kopf der Nadel auf der Karte: so weit über der Spitze, so groß (kartenstil.ts) */
+const NADELKOPF = { hoehe: 28, radius: 18 };
+/**
+ * Ort, an dem ein Linienpunkt hier einrastet: bis FANG an die Spitze der Nadel heran oder auf der Nadel selbst. Stellen in
+ * Bildschirmpunkten, y nach unten; bei mehreren gewinnt der nächste.
+ */
+export function gefangen<T extends { stelle: readonly number[] }>([x, y]: readonly number[], orte: readonly T[]): T | null {
+  let bester: T | null = null, nah = Infinity;
+  for (const o of orte) {
+    const [ox, oy] = o.stelle, a = Math.hypot(x - ox, y - Math.min(oy, Math.max(oy - NADELKOPF.hoehe, y)));
+    const trifft = a <= FANG || Math.hypot(x - ox, y - (oy - NADELKOPF.hoehe)) <= NADELKOPF.radius;
+    const spitze = Math.hypot(x - ox, y - oy);
+    if (trifft && spitze < nah) { bester = o; nah = spitze; }
+  }
+  return bester;
+}
+
+/** Linie ohne den Punkt an dieser Stelle; ein Teil, von dem nur ein Punkt bliebe, fällt ganz weg. Leer: Die Linie wäre keine mehr. */
+export const ohnePunkt = (teile: readonly (readonly Punkt[])[], [x, y]: readonly number[]): Punkt[][] =>
+  teile.map((t) => t.filter((q) => q[0] !== x || q[1] !== y)).filter((t) => t.length > 1);
+
 const zahl = (x: number, stellen: number, fest = false) => x.toLocaleString('de-DE', { maximumFractionDigits: stellen, minimumFractionDigits: fest ? stellen : 0 });
 /** so viele Nachkommastellen, wie die Größe hergibt */
 const stellenFuer = (x: number) => (x >= 100 ? 0 : x >= 10 ? 1 : 2);
@@ -81,10 +104,10 @@ export function gitter(m: Massstab, bild: Kartenbild, aufloesung: number, sicht:
 
 /**
  * Platz für das Infofenster [links, oben] in der Kartenfläche, damit beim Anwählen die Karte stehen bleibt: über der Stelle, sonst
- * darunter oder daneben, und möglichst nicht auf den Punkten in `meiden`. Rechts oben stehen die Knöpfe, unten Maßstab und Koordinaten.
+ * darunter oder daneben, und möglichst nicht auf den Punkten in `meiden`; geht das dort nicht, in einer Ecke. Rechts oben stehen die Knöpfe, unten Maßstab und Koordinaten.
  */
-export function fensterplatz({ flaeche: [B, H], fenster: [b, h], bei: [x, y], luft, meiden = [] }: {
-  flaeche: readonly number[]; fenster: readonly number[]; bei: readonly number[]; luft: { oben: number; unten: number; seite: number }; meiden?: readonly (readonly number[])[];
+export function fensterplatz({ flaeche: [B, H], fenster: [b, h], bei: [x, y], luft, meiden = [], frei = 8 }: {
+  flaeche: readonly number[]; fenster: readonly number[]; bei: readonly number[]; luft: { oben: number; unten: number; seite: number }; meiden?: readonly (readonly number[])[]; /** Abstand zu den Punkten in `meiden` */ frei?: number;
 }): [number, number] {
   const RAND = 8, KNOEPFE = { breite: 60, hoehe: 160 }, unterkante = H - 38;
   const in_ = (v: number, von: number, bis: number) => Math.max(von, Math.min(v, bis));
@@ -96,8 +119,12 @@ export function fensterplatz({ flaeche: [B, H], fenster: [b, h], bei: [x, y], lu
     [ueber, ueber[1] >= RAND], [unter, unter[1] + h <= unterkante],
     [[x + luft.seite, zeile], x + luft.seite <= rechts(zeile)], [[x - luft.seite - b, zeile], x - luft.seite - b >= RAND && x - luft.seite - b <= rechts(zeile)],
   ] as [[number, number], boolean][]).filter(([, passt]) => passt).map(([platz]) => platz);
-  const verdeckt = ([l, o]: [number, number]) => meiden.filter(([p, q]) => p > l - 8 && p < l + b + 8 && q > o - 8 && q < o + h + 8).length;
-  if (passende.length) return passende.reduce((bester, k) => (verdeckt(k) < verdeckt(bester) ? k : bester));
+  const verdeckt = ([l, o]: [number, number]) => meiden.filter(([p, q]) => p > l - frei && p < l + b + frei && q > o - frei && q < o + h + frei).length;
+  const weniger = (bester: [number, number], k: [number, number]) => (verdeckt(k) < verdeckt(bester) ? k : bester);
+  const nah = ([l, o]: [number, number]) => Math.hypot(l + b / 2 - x, o + h / 2 - y);
+  const ecken = ([[RAND, RAND], [rechts(RAND), RAND], [RAND, unterkante - h], [rechts(unterkante - h), unterkante - h]] as [number, number][])
+    .filter(([l, o]) => l >= RAND && o >= RAND).sort((p, q) => nah(p) - nah(q));
+  if (passende.length) { const bester = passende.reduce(weniger); return verdeckt(bester) ? ecken.reduce(weniger, bester) : bester; }
   // nirgends genug Platz (kleines Handy): ganz in die Fläche, auf der Seite mit mehr Raum
   return spalte(in_(y > H / 2 ? ueber[1] : unter[1], RAND, unterkante - h));
 }

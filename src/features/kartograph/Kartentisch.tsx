@@ -171,7 +171,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
         <Reisezeit km={gesamtlaenge(gewaehlt.teile) * massstab.kmJePixel} knapp />
       </> : <p className="m-0 text-[11px] text-leise tabular-nums">{koordinaten([gewaehlt.x, gewaehlt.y], massstab)}</p>}
       {gewaehlt.von && <p className="m-0 text-[11px] text-leise">Eingetragen von {gewaehlt.von.name}</p>}
-      {'teile' in gewaehlt && darf(gewaehlt) && <p className="m-0 text-[11px] text-leise max-sm:hidden">Auf der Karte: Punkte ziehen verschiebt sie, ein + fügt einen ein.</p>}
+      {'teile' in gewaehlt && darf(gewaehlt) && <p className="m-0 text-[11px] text-leise max-sm:hidden">Auf der Karte: Punkte ziehen verschiebt sie, ein + fügt einen ein, Doppelklick löscht.</p>}
       {inRunde && !('teile' in gewaehlt) && <Knopf eng className="text-xs" disabled={!bereit} title="Der Ort pulsiert kurz bei allen in der Runde" onClick={() => pinge(gewaehlt.id)}><Radar size={14} aria-hidden /> Pingen</Knopf>}
       {darf(gewaehlt) && (
         <div className="flex flex-wrap gap-1.5">
@@ -282,6 +282,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
               onVerschoben={(id, [x, y]) => { const o = karte.orte.find((e) => e.id === id); if (o) tu({ art: 'ort', ort: { ...o, x, y } }); }}
               onPunkte={(id, teile, bei) => {
                 const w = karte.wege.find((e) => e.id === id);
+                if (!teile.length) { toast.error('Eine Linie braucht mindestens zwei Punkte. Die ganze Linie entfernst du mit „Löschen“.'); return false; }
                 if (punktzahl(teile) > PUNKTE_HOECHSTENS) { toast.error(`Eine Linie kann höchstens ${PUNKTE_HOECHSTENS} Punkte haben.`); return false; }
                 if (!w || !tu({ art: 'weg', weg: { ...w, teile } })) return false;
                 if (bei) setAuswahl({ art: 'weg', id, bei });
