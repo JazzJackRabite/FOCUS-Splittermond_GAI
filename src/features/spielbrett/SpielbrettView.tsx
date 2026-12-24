@@ -4,7 +4,7 @@
  * Vollständig getrennt vom Helden: liest und ändert nichts am Charakter.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Copy, Images, LogOut, Maximize2, Minimize2, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Copy, Download, FolderOpen, Images, LogOut, Maximize2, Minimize2, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Abschnittstitel, Auswahl, Eingabe, Karte, Knopf, Marke, Rollbereich, Wahlknopf } from '../../fundament';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -16,8 +16,11 @@ import { FARBEN, Figurbild, type FarbId } from './symbole';
 import { WERKZEUGE, type Zeichenwahl } from './Zeichnen';
 import { Bilderleiste, Bilderliste, Bildkarte, Sammlungsdialog, Streckendialog } from './Bildwerkzeuge';
 import { ersteBreite, nachStrecke, type Ding } from './bilder';
-import { bildAufnehmen } from './bildaufnahme';
-import { aufraeumen, bildSpeichern, sammlungLesen, stueckSpeichern, type Stueck } from './bildlager';
+import { bildAufnehmen, bildPruefen, vorschauVon } from './bildaufnahme';
+import { alsDatei, bilderAuspacken, bilderVon, dateiOeffnen, dateiname, Dateifehler, zuordnen, type Brettdatei } from './datei';
+import { Ladefenster, Speicherfenster, inhaltText } from './Dateifenster';
+import { herunterladen } from '../../utils/herunterladen';
+import { aufraeumen, bildHolen, bildSpeichern, sammlungLesen, stueckSpeichern, type Stueck } from './bildlager';
 import { abstand, type Punkt } from './geometrie';
 import { istDing } from './zeichnung';
 import { Bildfehler } from '../runde/bilddatei';
@@ -157,8 +160,11 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
     waehleBild(id);
     void stueckSpeichern({ ...s, zuletzt: Date.now() });
   };
-  const nimmAuf = async (dateien: File[], p?: Punkt) => {
-    if (!istHost) { toast.error('Bilder legt nur der Host.'); return; }
+  const nimmAuf = async (alle: File[], p?: Punkt) => {
+    if (!istHost) { toast.error('Bilder und gespeicherte Bretter legt nur der Host.'); return; }
+    const brettDatei = alle.find((f) => /\.json$/i.test(f.name)), dateien = alle.filter((f) => !/\.json$/i.test(f.name));
+    if (brettDatei) void oeffne(brettDatei);
+    if (!dateien.length) return;
     const schon = await sammlungLesen(), neu: Stueck[] = [];
     const meldung = toast.loading(dateien.length > 1 ? `${dateien.length} Bilder werden vorbereitet …` : 'Bild wird vorbereitet …');
     for (const f of dateien) {
@@ -185,6 +191,39 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const verdopple = (d: Ding) => { const id = neueKennung(), { nr: _nr, art: _art, fest: _fest, ...rest } = d; if (runde.legeBild({ ...rest, id, x: d.x + 0.5, y: d.y + 0.5 })) waehleBild(id); };
   const entferneBild = (d: Ding) => { runde.loescheBild(d.id); waehleBild(null); };
   useEffect(() => { void aufraeumen([...(localStorage.getItem('fokus_spielbrett_zeichnung') ?? '').matchAll(/[0-9a-f]{64}/g), ...JSON.stringify(runde.lies().zeichnung).matchAll(/[0-9a-f]{64}/g)].map((x) => x[0])); }, []);
+
+  // ---------------------------------------------------------------- Speichern und Laden (nur Host)
+  const [brettname, setBrettname] = useState('Spielbrett');
+  const [speichert, setSpeichert] = useState(false);
+  const [geoeffnet, setGeoeffnet] = useState<Brettdatei | null>(null);
+  const brettwahl = useRef<HTMLInputElement>(null);
+  const belegt = brett.figuren.length > 0 || stand.zeichnung.length > 0;
+  const speichere = async (name: string) => {
+    setSpeichert(false); setBrettname(name);
+    const { datei: inhalt, fehlt } = await alsDatei(name, { brett, zeichnung: stand.zeichnung, spieler, ich }, bildHolen);
+    herunterladen(dateiname(name), inhalt);
+    if (fehlt) toast.error(fehlt === 1 ? 'Ein Bild ist in diesem Browser nicht mehr da und fehlt in der Datei.' : `${fehlt} Bilder sind in diesem Browser nicht mehr da und fehlen in der Datei.`); else toast.success(`„${name}“ ist gespeichert.`);
+  };
+  const oeffne = async (f: File) => { try { setGeoeffnet(await dateiOeffnen(f)); } catch (e) { toast.error(e instanceof Dateifehler ? e.message : 'Die Datei ließ sich nicht lesen.'); } };
+  const lade = async (d: Brettdatei, behalten: boolean) => {
+    setGeoeffnet(null);
+    const meldung = toast.loading('Spielbrett wird geladen …');
+    const { zeichnung, fehlt } = await bilderAuspacken(d, { holen: bildHolen, speichern: bildSpeichern, pruefen: bildPruefen });
+    // jetzt erst zuordnen: In der Zwischenzeit kann sich am Tisch etwas geändert haben
+    const jetzt = runde.lies();
+    const { brett: neu, personen } = jetzt.ich ? zuordnen(d, { brett: jetzt.brett, spieler: jetzt.spieler, ich: jetzt.ich }, behalten) : { brett: null, personen: [] };
+    toast.dismiss(meldung);
+    if (!neu || !runde.ladeBrett(neu, zeichnung, personen)) return;
+    waehle({ werkzeug: 'auswahl' }); setGewaehlt(null); setBrettname(d.name);
+    if (fehlt) toast.error(fehlt === 1 ? 'Ein Bild fehlt in der Datei oder ist beschädigt.' : `${fehlt} Bilder fehlen in der Datei oder sind beschädigt.`); else toast.success(`„${d.name}“ ist geladen.`);
+    const schon = new Set((await sammlungLesen()).map((s) => s.hash)), gelegt = zeichnung.filter(istDing);
+    for (const b of bilderVon(zeichnung)) {
+      const da = schon.has(b.hash) ? null : await bildHolen(b.hash), ding = gelegt.find((x) => x.bild.hash === b.hash);
+      if (da && ding) await stueckSpeichern({ hash: b.hash, bild: b, name: ding.name, b: ding.b, boden: !!ding.boden, vorschau: await vorschauVon(da).catch(() => ''), zuletzt: Date.now() });
+    }
+  };
+  const mitFiguren = spieler.filter((s) => !s.host && brett.figuren.some((f) => f.besitzer === s.id)).map((s) => s.name);
+
   const bereit = istHost || phase === 'laeuft';
   const darf = (f: Figur) => bereit && (istHost || f.besitzer === ich.id);
   const nameVon = (id: string) => (id === ich.id ? 'du' : spieler.find((s) => s.id === id)?.name ?? 'niemand in der Runde');
@@ -251,7 +290,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const namenOder = (w: Figurwahl, alt: Figur) => w.name.trim() || namenFuer({ ...brett, figuren: brett.figuren.filter((f) => f.id !== alt.id) }, '', w.symbol, 1)[0];
 
   const verlassen = () => setFrage(istHost
-    ? { title: 'Runde beenden?', message: 'Das Brett mit Zeichnung und Bildern verschwindet bei allen und wird gelöscht; deine Bildersammlung bleibt. Willst du nur Pause machen, schließ einfach die Seite: Die Runde lässt sich später unter „Hosten“ fortsetzen.', jaText: 'Runde beenden', ja: () => runde.verlasse() }
+    ? { title: 'Runde beenden?', message: 'Das Brett mit Zeichnung und Bildern verschwindet bei allen und wird gelöscht; deine Bildersammlung bleibt. Willst du es behalten, speichere es vorher. Für eine Pause schließ einfach die Seite: Die Runde lässt sich später unter „Hosten“ fortsetzen.', jaText: 'Runde beenden', ja: () => runde.verlasse() }
     : { title: 'Runde verlassen?', message: 'Deine Figuren bleiben stehen, der Host kann sie weiter bewegen. Trittst du in diesem Browser wieder bei, gehören sie weiter dir.', jaText: 'Verlassen', ja: () => runde.verlasse() });
 
   const reihen = ([...(Array.from({ length: FELDER }, (_, n) => n) as Ort[]), 'abwarten', 'bereithalten', 'vorrat'] as Ort[]).flatMap((o) => figurenAuf(brett, o));
@@ -268,7 +307,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
             onTicks={(id, ticks) => runde.fuehreAus({ art: 'vor', id, ticks })}
             onGehen={(id, p) => { if (!runde.fuehreAus({ art: 'gehen', id, ...p })) runde.zeigeZiehen(id); }}
             onZiehen={(id, ziel) => runde.zeigeZiehen(id, ziel)}
-            zeichnung={stand.zeichnung} stifte={stand.stifte}
+            zeichnung={stand.zeichnung} szene={stand.szene} stifte={stand.stifte}
             zeichnen={{
               ich: ich.id, wahl, istHost, bereit, zurueck: stand.zurueck, onWahl: waehle, onZurueck: () => runde.zeichnungZurueck(), onLeeren: () => runde.zeichnungLeeren(),
               onUmschalten: () => waehle({ werkzeug: wahl.werkzeug === 'auswahl' ? zuletzt.current : 'auswahl' }),
@@ -305,6 +344,12 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
               <Knopf eng className="flex-1" aria-pressed={gross} onClick={groesseWechseln}>{gross ? <Minimize2 size={15} aria-hidden /> : <Maximize2 size={15} aria-hidden />} {gross ? 'Normalansicht' : 'Großansicht'}</Knopf>
               <Knopf eng className="flex-1" title={istHost ? 'Runde beenden' : 'Runde verlassen'} onClick={verlassen}><LogOut size={15} aria-hidden /> {istHost ? 'Beenden' : 'Verlassen'}</Knopf>
             </div>
+            {istHost && (
+              <div className="flex gap-2">
+                <Knopf eng className="flex-1" disabled={!belegt} title="Das ganze Spielbrett als .json-Datei speichern" onClick={() => setSpeichert(true)}><Download size={15} aria-hidden /> Speichern</Knopf>
+                <Knopf eng className="flex-1" title="Ein gespeichertes Spielbrett (.json) laden" onClick={() => brettwahl.current?.click()}><FolderOpen size={15} aria-hidden /> Laden</Knopf>
+              </div>
+            )}
           </Karte>
           <div className="flex gap-2 shrink-0">
             <Knopf art="primaer" className="flex-1" disabled={!bereit || brett.figuren.length >= FIGUREN_HOECHSTENS} onClick={() => setDialog({})}><Plus size={16} aria-hidden /> Figur aufstellen</Knopf>
@@ -361,6 +406,9 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
       </div>
 
       <input ref={datei} type="file" accept="image/*" multiple className="hidden" aria-label="Bilddateien" onChange={(e) => { const d = [...(e.target.files ?? [])]; e.target.value = ''; if (d.length) void nimmAuf(d); }} />
+      <input ref={brettwahl} type="file" accept=".json,application/json" className="hidden" aria-label="Spielbrettdatei" onChange={(e) => { const f = e.target.files?.[0]; if (f) void oeffne(f); e.target.value = ''; }} />
+      {geoeffnet && !speichert && <Ladefenster d={geoeffnet} belegt={belegt} mitFiguren={mitFiguren} onLaden={(behalten) => void lade(geoeffnet, behalten)} onSpeichern={() => setSpeichert(true)} onSchliessen={() => setGeoeffnet(null)} />}
+      {speichert && <Speicherfenster name={brettname} inhalt={inhaltText(brett.figuren.length, stand.zeichnung)} onSpeichern={(n) => void speichere(n)} onSchliessen={() => setSpeichert(false)} />}
       {alleOffen && <Sammlungsdialog onHochladen={() => datei.current?.click()} onLegen={(s) => lege(s)} onSchliessen={() => setAlleOffen(false)} />}
       {strecke && bild && <Streckendialog ist={abstand(...strecke)} onSchliessen={() => setStrecke(null)} onFertig={(soll) => { aendereBild(nachStrecke(bild, ...strecke, soll)); setStrecke(null); }} />}
       {dialog && <FigurDialog figur={dialog.figur} spieler={istHost ? spieler : undefined} frei={FIGUREN_HOECHSTENS - brett.figuren.length} farbe={farbe} onFertig={fertig} onSchliessen={() => setDialog(null)} />}

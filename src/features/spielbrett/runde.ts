@@ -15,6 +15,7 @@ import { Kern, ZEITEN, istId, warte, type KernStand, type Lose, type Merkzettel,
 import { PUNKTE_HOECHSTENS, cm, istStaerke, istStrichart, istStrichfarbe, istDing, istStrich, passtNoch, punkteLesen, strichLesen, zeichnungLesen, type Feldelement, type Staerke, type Strich, type Strichart, type Strichfarbe } from './zeichnung';
 import { dingLesen, winkel, type Ding } from './bilder';
 import { bildHolen, bildSpeichern } from './bildlager';
+import { neueKennung } from '../runde/vermittlung';
 import { bildPruefen } from './bildaufnahme';
 import { Bildweg, type Bildquelle } from './bildweg';
 export { ZEITEN };
@@ -33,11 +34,13 @@ export interface RundeStand extends KernStand {
   geschoben: Record<string, Lage>;
   /** Bilder, die noch unterwegs sind: Anteil 0 bis 1, −1: kommt nicht */
   laden: Record<string, number>;
+  /** zählt hoch, wenn der Host ein gespeichertes Brett geladen hat: Dann zeigt jeder wieder alles */
+  szene: number;
   /** Host: so viele Schritte an der Zeichnung lassen sich zurücknehmen */
   zurueck: number;
 }
 const LEER: Feldelement[] = [];
-const AUS: RundeStand = { phase: 'aus', rolle: null, code: '', ich: null, brett: LEERES_BRETT, spieler: [], gezogen: {}, zeichnung: LEER, stifte: {}, geschoben: {}, laden: {}, zurueck: 0, hinweis: null };
+const AUS: RundeStand = { phase: 'aus', rolle: null, code: '', ich: null, brett: LEERES_BRETT, spieler: [], gezogen: {}, zeichnung: LEER, stifte: {}, geschoben: {}, laden: {}, szene: 0, zurueck: 0, hinweis: null };
 
 /** Geiststift: so lange bleibt ein Strich nach dem Absetzen stehen, dann blendet er aus (Millisekunden) */
 export const GEIST = { bleibt: 2_500, ausblenden: 1_200 };
@@ -60,6 +63,8 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
   private sendetGanz = false;
   private stuecke: { fassung: number; teile: (string | undefined)[] } | null = null;
   private gefragt = 0;
+  /** Gast: Szene des Hosts, solange die Zeichnung dazu noch unterwegs ist */
+  private neueSzene = 0;
   private bildweg: Bildweg;
 
   constructor(adressen?: string[], bilder: Bildquelle = { holen: bildHolen, speichern: bildSpeichern, pruefen: bildPruefen }) {
@@ -86,7 +91,7 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
   protected hostNeu(): void { this.hostMerken(); }
   protected zettelInhalt = (): Partial<Merkzettel> => ({ brett: this.stand.brett });
   protected anfang = (rolle: Rolle, zettel: Merkzettel): Brett => {
-    this.frueher = []; this.gruppe = null; this.stuecke = null; this.gefragt = 0; this.fassung = 0;
+    this.frueher = []; this.gruppe = null; this.stuecke = null; this.gefragt = 0; this.fassung = 0; this.neueSzene = 0;
     this.bildweg.neu(true);
     if (rolle !== 'host') return LEERES_BRETT;
     const zeichnung = this.gespeicherte(zettel.code);
@@ -98,7 +103,7 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
   protected sendeStand(): void {
     if (this.stand.rolle !== 'host' || !this.leitung) return;
     this.zuletztGesendet = Date.now();
-    this.leitung.sende('alle', { t: 'stand', von: this.stand.ich!.id, brett: this.stand.brett, spieler: this.stand.spieler, bis: this.bis, z: this.fassung });
+    this.leitung.sende('alle', { t: 'stand', von: this.stand.ich!.id, brett: this.stand.brett, spieler: this.stand.spieler, bis: this.bis, z: this.fassung, szene: this.stand.szene });
   }
   protected gastStand(n: Lose): void {
     const brett = brettLesen(n.brett);
@@ -107,9 +112,16 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
     this.vomHost = brett;
     this.zeige(this.vorschau());
     const fassung = Number.isSafeInteger(n.z) ? (n.z as number) : 0;
-    if (fassung === this.fassung) return;
-    if (fassung) this.frageZeichnung(); else { this.fassung = 0; this.stuecke = null; this.setze({ zeichnung: LEER, geschoben: {}, laden: {} }); }
+    if (Number.isSafeInteger(n.szene)) this.neueSzene = n.szene as number;
+    if (fassung !== this.fassung) {
+      if (fassung) { this.frageZeichnung(); return; }
+      this.fassung = 0; this.stuecke = null; this.setze({ zeichnung: LEER, geschoben: {}, laden: {} });
+    }
+    this.zeigeSzene();
   }
+  private zeigeSzene(): void { if (this.neueSzene && this.neueSzene !== this.stand.szene) this.setze({ szene: this.neueSzene }); }
+  /** Am selben Browser immer dieselbe Kennung: So gehören Figuren aus einer gespeicherten Datei auch am nächsten Abend noch derselben Person */
+  protected gastKennung(code: string): string { const { gast, person } = this.ablageLesen(); return gast?.code === code ? gast.id : person ?? neueKennung(); }
 
   protected beiJedemTakt(jetzt: number): void {
     const frisch = Object.entries(this.stand.gezogen).filter(([, g]) => jetzt - g.zeit <= 6_000);
@@ -199,6 +211,21 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
     if (this.istHost()) try { localStorage.removeItem(SPEICHER); } catch { /* egal */ }
     super.verlasse();
   }
+  /** Host: gespeichertes Brett (datei.ts) an die Stelle des jetzigen setzen, für alle. `personen`: Besitzer, die noch nicht da sind */
+  ladeBrett(brett: Brett, zeichnung: Feldelement[], personen: { id: string; name: string }[]): boolean {
+    if (!this.istHost()) return false;
+    const { spieler } = this.stand;
+    this.zeige(brett);
+    this.setze({
+      spieler: this.ohneFremde([...spieler, ...personen.filter((p) => !spieler.some((s) => s.id === p.id)).map((p) => ({ ...p, host: false, da: false }))]),
+      szene: Math.max(Date.now(), this.stand.szene + 1), stifte: {}, gezogen: {},
+    });
+    this.hostMerken();
+    // Zurücknehmen beginnt neu: Es brächte die alte Zeichnung zurück, aber nicht die alten Figuren
+    this.frueher = [];
+    this.aendereZeichnung(zeichnung, null, true);
+    return true;
+  }
   protected hostMehr(n: Lose): void { if (n.t === 'zeichnung?') void this.sendeZeichnung(); else if (n.t === 'bild?') this.bildweg.gewuenscht(n.hash, n.fehlt); }
   private async sendeZeichnung(): Promise<void> {
     if (this.sendetGanz) return;
@@ -250,6 +277,7 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
     // was fertig ist, wird nicht mehr als laufender Stift gezeigt
     const fertig = new Set(zeichnung.map((s) => s.id));
     this.setze({ zeichnung, stifte: Object.fromEntries(Object.entries(this.stand.stifte).filter(([id]) => !fertig.has(id))), geschoben: {} });
+    this.zeigeSzene();
     void this.bildweg.pruefe();
   }
 

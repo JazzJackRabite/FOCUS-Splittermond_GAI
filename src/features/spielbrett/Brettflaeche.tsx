@@ -43,6 +43,8 @@ interface BrettflaecheProps {
   onZiehen: (id: string, ziel?: Zugziel) => void;
   /** Striche und Bilder, unterste zuerst */
   zeichnung: Feldelement[];
+  /** ändert sich, wenn ein gespeichertes Brett geladen wurde: dann alles zeigen */
+  szene: number;
   /** laufende Stifte der anderen und eigene Geiststriche, die gerade verblassen */
   stifte: Record<string, Stift>;
   zeichnen: {
@@ -209,7 +211,7 @@ type Geste =
 /** was gerade gezogen wird: auf dem Rad in Bildpunkten, auf dem Spielfeld in Metern */
 interface Zug { id: string; bereich: Bereich; p: Punkt }
 
-export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, nameVon, gewaehlt, onWaehlen, darfZiehen, istMeine, eigeneZeigen, onZug, onOrdnen, onTicks, onGehen, onZiehen, zeichnung, stifte, zeichnen, bilder }) => {
+export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, nameVon, gewaehlt, onWaehlen, darfZiehen, istMeine, eigeneZeigen, onZug, onOrdnen, onTicks, onGehen, onZiehen, zeichnung, szene, stifte, zeichnen, bilder }) => {
   const kasten = useRef<HTMLDivElement>(null), svg = useRef<SVGSVGElement>(null);
   const { b, h } = useGroesse(kasten);
   const a = useMemo(() => aufteilen(b, h), [b, h]);
@@ -481,6 +483,9 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
     if (!z || document.activeElement !== document.body) return;
     svg.current?.querySelector<SVGGElement>(`[data-figur="${z.id}"][data-bereich="${z.bereich}"]`)?.focus({ preventScroll: true });
   });
+
+  const zuletztGezeigt = useRef(szene);
+  useEffect(() => { if (szene === zuletztGezeigt.current) return; zuletztGezeigt.current = szene; setSicht(allesZeigen(a.karte, [...brett.figuren, ...ecken(zeichnung)])); }, [szene]);
 
   // ---------------------------------------------------------------- Ebenen
   const elemente = useMemo(() => zeichnung.map((e): Feldelement => {

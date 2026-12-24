@@ -41,6 +41,10 @@ export async function fingerabdruck(daten: Uint8Array): Promise<string> {
   return [...new Uint8Array(await crypto.subtle.digest('SHA-256', daten as BufferSource))].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** für gespeicherte Dateien: Bilder als Text */
+export const zuBase64 = (b: Uint8Array): string => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+export const ausBase64 = (s: string): Uint8Array => { const r = atob(s); const b = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return b; };
+
 // ---------------------------------------------------------------- Übertragung in Blöcken
 const zahl32 = (b: Uint8Array, i: number) => ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0;
 const alsZahl32 = (n: number) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];

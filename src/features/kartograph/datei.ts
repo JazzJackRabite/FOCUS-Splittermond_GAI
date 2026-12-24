@@ -2,14 +2,12 @@
 import { bildPruefen, Bildfehler, type FertigesBild } from './bild';
 import { karteLesen, type Karte } from './karte';
 import { fingerabdruck, type Bilddaten } from './lager';
+import { ausBase64, zuBase64 } from '../runde/bilddatei';
 
 const FORMAT = 'focus-karte';
 const VERSION = 1;
 
 export class Dateifehler extends Error {}
-
-const zuBase64 = (b: Uint8Array): string => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
-const ausBase64 = (s: string): Uint8Array => { const r = atob(s); const b = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return b; };
 
 export const alsText = (karte: Karte, bild: Bilddaten | null): string =>
   JSON.stringify({ format: FORMAT, version: VERSION, gespeichert: new Date().toISOString(), karte, bild: bild && karte.bild ? { typ: karte.bild.typ, base64: zuBase64(bild.daten) } : null });

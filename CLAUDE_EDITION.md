@@ -2845,3 +2845,15 @@ Geprüft im Browser mit zwei Leuten und am Handy, gegen `vite` und den Bau. Noch
 - Im Menü unter „Info“ stand „Offizielles Regelsystem“ neben dem Namen des Verlags. Jetzt: „Inoffizielles Fanprojekt auf Grundlage des Splittermond-Grundregelwerks
   (Uhrwerk Verlag)“ (Wunsch).
 - Zwei Kommentare im Kartographen umformuliert: Ein Alltagswort darin ist zugleich ein Eintragsname (Grundsatz 3).
+
+## Stand 141 (24.12.2026): Spielbrett speichern und laden
+
+- **Nur der Host** (Wunsch): „Speichern“ und „Laden“ in der Karte mit dem Code; laden geht auch, indem man die Datei aufs Feld zieht. Eine .json-Datei enthält alles, was auf
+  dem Brett ist: Rad, Spielfeld, Zeichnung und Bilder samt Bilddaten (`datei.ts`, Format `focus-spielbrett`, Fassung 1, höchstens 400 MB).
+- **Laden ersetzt das Brett bei allen**; vorher wird gefragt, mit „Jetziges Brett erst speichern“. „Figuren der Mitspieler behalten“ (voreingestellt, sobald jemand am Tisch
+  sitzt) lässt deren Figuren stehen und nimmt aus der Datei nur die des Hosts.
+- **Wem gehört was:** Figuren des damaligen Hosts bekommt der jetzige. Mitspieler werden an der Kennung ihres Browsers erkannt, sonst am Namen; wer noch fehlt, bekommt seine
+  Figuren beim Beitreten. Deshalb ist die Kennung eines Gastes jetzt für alle Runden dieselbe (`gastKennung`).
+- Bilder aus der Datei werden einzeln geprüft (Größe, Fingerabdruck, lesbar) und kommen in die Sammlung. Nach dem Laden zeigen alle Browser das ganze Feld (`szene`).
+
+Geprüft mit drei Browsern, auch auf einem anderen Rechner in einer neuen Runde und gegen `vite`. Tests: `datei.test.ts`.

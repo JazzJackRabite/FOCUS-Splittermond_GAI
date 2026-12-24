@@ -58,6 +58,15 @@ export async function bildAufnehmen(datei: Blob): Promise<Aufgenommen> {
   } finally { URL.revokeObjectURL(adresse); }
 }
 
+/** kleines Bild für die Sammlung, aus schon geprüften Bilddaten */
+export async function vorschauVon({ typ, daten: roh }: Bilddaten): Promise<string> {
+  const adresse = URL.createObjectURL(new Blob([roh as BlobPart], { type: typ }));
+  try {
+    const i = await bildLaden(adresse), f = Math.min(1, VORSCHAU / Math.max(i.naturalWidth, i.naturalHeight));
+    return gezeichnet(i, Math.max(1, Math.round(i.naturalWidth * f)), Math.max(1, Math.round(i.naturalHeight * f))).toDataURL('image/webp', 0.85);
+  } finally { URL.revokeObjectURL(adresse); }
+}
+
 /** Bilddaten aus der Runde: Typ aus dem Inhalt und Maße vom Browser müssen zur Angabe passen */
 export async function bildPruefen(b: Bildangabe, daten: Uint8Array): Promise<void> {
   if (bildtyp(daten) !== b.typ) throw new Bildfehler('Das Bild ist beschädigt.');

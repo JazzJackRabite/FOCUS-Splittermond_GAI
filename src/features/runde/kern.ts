@@ -407,7 +407,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
     } else if (kennt) this.hostMehr(n, kennt);
   }
   /** Wer weg ist, bleibt nur in der Liste, solange ihm etwas gehört */
-  private ohneFremde = (liste: Mitspieler[]): Mitspieler[] => liste.filter((s) => s.da || this.art.gehoertEtwas(this.inhalt(), s.id));
+  protected ohneFremde = (liste: Mitspieler[]): Mitspieler[] => liste.filter((s) => s.da || this.art.gehoertEtwas(this.inhalt(), s.id));
 
   private hostAnwenden(aktion: A, wer: Spieler): boolean {
     const alt = this.inhalt();
