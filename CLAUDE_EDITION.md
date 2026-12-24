@@ -2683,3 +2683,9 @@ Anlass: Stand 122 unter focus-splittermond.ai.studio nachgeprüft (alle Behebung
 **Geprüft:** 708 beschädigte Charakterdateien (jedes Feld einzeln verändert), 17 Testhelden ohne Grimoires in Erschaffung und Spiel mit jedem Knopf, jeder Knopf und
 jedes Fenster bei 320, 360 und 390 Pixel gegen Karten- und Fensterrand, Spielbrett und Kartograph ebenso in fünf Größen, voller Browserspeicher, Start ohne Netz in Chrome.
 Tests: `bereichsgrenze.test.tsx`, `stand117.test.tsx`.
+
+## Stand 126 (24.12.2026): Spielbrett – Stelle auf dem Feld beim Darüberfahren
+
+Fährt die Maus über eine Figur, nennt das Schild neben dem Namen auch Feld und Stelle in der Reihenfolge („Wolf 2 · Feld 12 · 2. von 3“, 1 ist ganz innen,
+also zuerst dran), auf dem Rad, in den Ablagen und auf dem Spielfeld, jeweils am Marker unter der Maus. Allein auf dem Feld steht nur das Feld. Die gewählte
+Figur zeigt ohne Maus weiter nur ihren Namen. Bildschirmleser bekommen dieselbe Angabe. Tests: `spielbrett/__tests__/brettflaeche.test.tsx`.

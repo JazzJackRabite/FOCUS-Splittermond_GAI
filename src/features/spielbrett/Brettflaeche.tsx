@@ -68,10 +68,13 @@ function useGleiten(ref: React.RefObject<SVGGElement | null>, ziel: Punkt, sofor
   }, [ref, ziel.x, ziel.y, sofort, aufteilung, feld]);
 }
 
+/** Marker unter dem Mauszeiger */
+interface Gezeigt { id: string; bereich: Bereich }
+
 interface MarkerProps {
   figur: Figur; bereich: Bereich; ziel: Punkt; r: number; aufteilung?: Aufteilung; sofort: boolean;
   gewaehlt: boolean; rand: boolean; ziehbar: boolean; beschriftung: string;
-  onTaste: (e: React.KeyboardEvent, f: Figur, bereich: Bereich) => void; onZeigen: (id: string | null) => void;
+  onTaste: (e: React.KeyboardEvent, f: Figur, bereich: Bereich) => void; onZeigen: (z: Gezeigt | null) => void;
 }
 const Marker: React.FC<MarkerProps> = ({ figur, bereich, ziel, r, aufteilung, sofort, gewaehlt, rand, ziehbar, beschriftung, onTaste, onZeigen }) => {
   const ref = useRef<SVGGElement>(null);
@@ -82,7 +85,7 @@ const Marker: React.FC<MarkerProps> = ({ figur, bereich, ziel, r, aufteilung, so
     <g
       ref={ref} data-figur={figur.id} data-bereich={bereich} role="button" tabIndex={0} aria-pressed={gewaehlt} aria-label={beschriftung}
       className={`group outline-none touch-none ${ziehbar ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
-      onKeyDown={(e) => onTaste(e, figur, bereich)} onPointerEnter={() => onZeigen(figur.id)} onPointerLeave={() => onZeigen(null)}
+      onKeyDown={(e) => onTaste(e, figur, bereich)} onPointerEnter={() => onZeigen({ id: figur.id, bereich })} onPointerLeave={() => onZeigen(null)}
     >
       <circle r={r * 1.15} fill="transparent" />
       <circle r={r * 1.13} fill="none" strokeWidth={r * (gewaehlt ? 0.16 : 0.09)} className={gewaehlt ? 'stroke-gold-hell' : `group-focus-visible:stroke-gold-hell ${rand ? 'stroke-schrift' : 'stroke-transparent'}`} />
@@ -160,7 +163,7 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
   const [gewollt, setSicht] = useState<Sicht | null>(null);
   const sicht = gewollt ?? ersteSicht(a.karte);
   const [zug, setZug] = useState<Zug | null>(null);
-  const [zeige, setZeige] = useState<string | null>(null);
+  const [zeige, setZeige] = useState<Gezeigt | null>(null);
   const zeiger = useRef(new Map<number, Punkt>());
   const geste = useRef<Geste | null>(null);
   const fokus = useRef<{ id: string; bereich: Bereich } | null>(null);
@@ -332,21 +335,26 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
   const folge = new Map(vorschau.map((f) => [f.id, f.folge]));
   const radReihe = [...brett.figuren].sort((x, y) => (zug?.id === x.id ? 1 : zug?.id === y.id ? -1 : folge.get(y.id)! - folge.get(x.id)!));
   const rk = r * sicht.s;
-  const zielText = (f: Figur): string => {
-    if (radZiel === null) return 'zurück';
-    const da = figurenAuf({ ...brett, figuren: vorschau }, radZiel);
-    return `${ortName(radZiel)}${da.length > 1 ? ` · ${da.findIndex((x) => x.id === f.id) + 1}. von ${da.length}` : ''}`;
+  /** Feld und Stelle in der Reihenfolge, 1 = ganz innen, also zuerst dran: „Feld 12 · 2. von 3“ */
+  const stelleText = (f: Figur, ort: Ort): string => {
+    const da = figurenAuf({ ...brett, figuren: vorschau }, ort), n = da.findIndex((x) => x.id === f.id) + 1;
+    // allein auf dem Feld, oder gerade über ein anderes Feld gezogen: ohne Stelle
+    return `${ortName(ort)}${da.length > 1 && n ? ` · ${n}. von ${da.length}` : ''}`;
   };
-  const schilder = brett.figuren.flatMap((f) => {
+  // das Schild unter dem Mauszeiger liegt obenauf
+  const mitSchild = zeige ? [...brett.figuren].sort((x, y) => Number(x.id === zeige.id) - Number(y.id === zeige.id)) : brett.figuren;
+  const schilder = mitSchild.flatMap((f) => {
     const g = fremd(f), weg = wege.find((w) => w.f.id === f.id);
     if (weg) return [<Schild key={`${f.id}k`} bei={weg.nach} hoehe={rk} a={a} stark text={meterText(weg.weite) + (weg.wer ? ` · ${nameVon(weg.wer)}` : '')} />];
-    if (zug?.id === f.id) return [<Schild key={`${f.id}r`} bei={zug.p} hoehe={a.stein} a={a} ort={radZiel ?? undefined} stark text={zielText(f)} />];
+    if (zug?.id === f.id) return [<Schild key={`${f.id}r`} bei={zug.p} hoehe={a.stein} a={a} ort={radZiel ?? undefined} stark text={radZiel === null ? 'zurück' : stelleText(f, radZiel)} />];
     if (g && 'ort' in g) return [<Schild key={`${f.id}r`} bei={aufRad(f)} hoehe={a.stein} a={a} ort={g.ort} text={`${f.name} · ${nameVon(g.von)}`} />];
-    if (zeige !== f.id && gewaehlt !== f.id) return [];
+    if (zeige?.id !== f.id && gewaehlt !== f.id) return [];
     const p = zuBild(k, sicht, f);
+    // beim Darüberfahren dazu die Stelle auf dem Rad, an dem Marker, auf dem die Maus steht
+    const text = (bereich: Bereich) => (zeige?.id === f.id && zeige.bereich === bereich ? `${f.name} · ${stelleText(f, f.ort)}` : f.name);
     return [
-      <Schild key={`${f.id}r`} bei={orte.get(f.id)!} hoehe={a.stein} a={a} ort={f.ort} text={f.name} />,
-      ...(imRundeck(p, k) ? [<Schild key={`${f.id}k`} bei={p} hoehe={rk} a={a} text={f.name} />] : []),
+      <Schild key={`${f.id}r`} bei={orte.get(f.id)!} hoehe={a.stein} a={a} ort={f.ort} text={text('rad')} />,
+      ...(imRundeck(p, k) ? [<Schild key={`${f.id}k`} bei={p} hoehe={rk} a={a} text={text('karte')} />] : []),
     ];
   });
   const strich = massstab(sicht.s);
@@ -402,7 +410,7 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
           return (
             <Marker
               key={f.id} figur={g && 'ort' in g ? { ...f, ort: g.ort } : f} bereich="rad" aufteilung={a} ziel={aufRad(f)} r={zug?.id === f.id ? a.stein : orte.get(f.id)!.r} sofort={zug?.id === f.id && zug.bereich === 'rad'} gewaehlt={gewaehlt === f.id}
-              rand={eigeneZeigen && istMeine(f)} ziehbar={darfZiehen(f)} beschriftung={`${f.name}, ${ortName(f.ort)}${istMeine(f) ? ', deine Figur' : ''}`} onTaste={taste} onZeigen={setZeige}
+              rand={eigeneZeigen && istMeine(f)} ziehbar={darfZiehen(f)} beschriftung={`${f.name}, ${stelleText(f, f.ort).replace(' · ', ', ')}${istMeine(f) ? ', deine Figur' : ''}`} onTaste={taste} onZeigen={setZeige}
             />
           );
         })}
