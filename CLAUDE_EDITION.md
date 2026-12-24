@@ -2857,3 +2857,10 @@ Geprüft im Browser mit zwei Leuten und am Handy, gegen `vite` und den Bau. Noch
 - Bilder aus der Datei werden einzeln geprüft (Größe, Fingerabdruck, lesbar) und kommen in die Sammlung. Nach dem Laden zeigen alle Browser das ganze Feld (`szene`).
 
 Geprüft mit drei Browsern, auch auf einem anderen Rechner in einer neuen Runde und gegen `vite`. Tests: `datei.test.ts`.
+
+## Stand 142 (24.12.2026): Neue Projektseite auf GitHub
+
+- `README.md` neu geschrieben (Wunsch): was FOCUS heute kann, entwickelt mit Google AI Studio und Claude, gedacht für das Hosting in Google AI Studio. Der alte Text
+  nannte Dinge, die es nicht mehr gab (helles Design, frühere Ordner, Version 0.3). Bilder in `docs/readme/`: aus dem Editor nur mit dem Grundregelwerk,
+  Titelbild, Landkarte und Waldlichtung selbst erzeugt.
+- `metadata.json` stand noch auf „FOKUS 1.2“, jetzt „FOCUS 1.3“; `version.test.ts` prüft es mit.
