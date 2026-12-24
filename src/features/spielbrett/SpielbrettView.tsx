@@ -3,7 +3,7 @@
  * Gebaut für den Rechner: Das Brett ist so breit wie die anderen Reiter und füllt das Fenster in der Höhe, daneben eine Spalte mit eigener Rolle.
  * Vollständig getrennt vom Helden: liest und ändert nichts am Charakter.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Copy, LogOut, Maximize2, Minimize2, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Abschnittstitel, Auswahl, Eingabe, Karte, Knopf, Marke, Rollbereich, Wahlknopf } from '../../fundament';
@@ -13,6 +13,7 @@ import { FigurDialog, type Figurwahl } from './FigurDialog';
 import { Brettflaeche } from './Brettflaeche';
 import { ablageLesen, runde, useRunde, type RundeStand } from './runde';
 import { FARBEN, Figurbild, type FarbId } from './symbole';
+import { WERKZEUGE, type Zeichenwahl } from './Zeichnen';
 import { codeAnzeige, codeVollstaendig, neueKennung } from '../runde/vermittlung';
 import { GROSS_KLASSE, useAbstandOben, useGrossansicht, useSeiteBuendig } from '../runde/grossansicht';
 
@@ -64,7 +65,7 @@ const Start: React.FC<{ stand: RundeStand }> = ({ stand }) => {
       )}
       {ohneName && !laeuft && <p className="m-0 text-xs text-leise">Trag zuerst deinen Namen ein, damit die anderen dich erkennen.</p>}
       <p className="m-0 text-xs text-leise leading-relaxed">
-        FOCUS verbindet euch über einen öffentlichen Vermittlungsdienst im Internet. Übertragen werden nur Brett, Figuren und Namen am Tisch, verschlüsselt mit eurem Code; der Dienst kann
+        FOCUS verbindet euch über einen öffentlichen Vermittlungsdienst im Internet. Übertragen werden nur Brett, Figuren, Zeichnung und Namen am Tisch, verschlüsselt mit eurem Code; der Dienst kann
         sie nicht lesen. Deine Helden bleiben in diesem Browser.
       </p>
     </div>
@@ -122,6 +123,10 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const [frage, setFrage] = useState<{ title: string; message: string; jaText: string; ja: () => void } | null>(null);
   // jede Person beginnt mit einer anderen Farbe
   const [farbe, setFarbe] = useState<FarbId>(() => FARBEN[Math.max(0, spieler.findIndex((s) => s.id === ich.id)) % FARBEN.length].id);
+  const [wahl, setWahl] = useState<Zeichenwahl>({ werkzeug: 'auswahl', farbe: istHost ? 'kreide' : farbe, staerke: 2, voll: false });
+  /** Werkzeug, mit dem der Zeichenknopf weitermacht */
+  const zuletzt = useRef<Zeichenwahl['werkzeug']>(istHost ? 'stift' : 'geist');
+  const waehle = (w: Partial<Zeichenwahl>) => { if (w.werkzeug && w.werkzeug !== 'auswahl') zuletzt.current = w.werkzeug; setWahl((x) => ({ ...x, ...w })); };
   const figur = brett.figuren.find((f) => f.id === gewaehlt) ?? null;
   const bereit = istHost || phase === 'laeuft';
   const darf = (f: Figur) => bereit && (istHost || f.besitzer === ich.id);
@@ -130,6 +135,20 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const [gross, groesseWechseln] = useGrossansicht('fokus_spielbrett_gross');
   const rahmen = useAbstandOben(gross);
   useSeiteBuendig();
+
+  // Tasten wie in Zeichenprogrammen; nicht, solange jemand tippt oder ein Fenster offen ist
+  useEffect(() => {
+    const taste = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || (e.target as Element | null)?.closest?.('input, select, textarea, [contenteditable]') || document.querySelector('[role=dialog], [role=alertdialog]')) return;
+      const malt = wahl.werkzeug !== 'auswahl';
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && malt && istHost) { e.preventDefault(); runde.zeichnungZurueck(); return; }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const w = WERKZEUGE.find((x) => x.taste === e.key.toUpperCase());
+      if (e.key === 'Escape' || e.key.toUpperCase() === 'V') { if (malt) waehle({ werkzeug: 'auswahl' }); } else if (w && (istHost || w.id === 'geist')) { e.preventDefault(); waehle({ werkzeug: w.id }); }
+    };
+    window.addEventListener('keydown', taste);
+    return () => window.removeEventListener('keydown', taste);
+  }, [wahl.werkzeug, istHost]);
 
   useEffect(() => { if (stand.hinweis) { toast.error(stand.hinweis); runde.hinweisWeg(); } }, [stand.hinweis]);
 
@@ -150,7 +169,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const namenOder = (w: Figurwahl, alt: Figur) => w.name.trim() || namenFuer({ ...brett, figuren: brett.figuren.filter((f) => f.id !== alt.id) }, '', w.symbol, 1)[0];
 
   const verlassen = () => setFrage(istHost
-    ? { title: 'Runde beenden?', message: 'Das Brett verschwindet bei allen und wird gelöscht. Willst du nur Pause machen, schließ einfach die Seite: Die Runde lässt sich später unter „Hosten“ fortsetzen.', jaText: 'Runde beenden', ja: () => runde.verlasse() }
+    ? { title: 'Runde beenden?', message: 'Das Brett mit der Zeichnung verschwindet bei allen und wird gelöscht. Willst du nur Pause machen, schließ einfach die Seite: Die Runde lässt sich später unter „Hosten“ fortsetzen.', jaText: 'Runde beenden', ja: () => runde.verlasse() }
     : { title: 'Runde verlassen?', message: 'Deine Figuren bleiben stehen, der Host kann sie weiter bewegen. Trittst du in diesem Browser wieder bei, gehören sie weiter dir.', jaText: 'Verlassen', ja: () => runde.verlasse() });
 
   const reihen = ([...(Array.from({ length: FELDER }, (_, n) => n) as Ort[]), 'abwarten', 'bereithalten', 'vorrat'] as Ort[]).flatMap((o) => figurenAuf(brett, o));
@@ -167,6 +186,13 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
             onTicks={(id, ticks) => runde.fuehreAus({ art: 'vor', id, ticks })}
             onGehen={(id, p) => { if (!runde.fuehreAus({ art: 'gehen', id, ...p })) runde.zeigeZiehen(id); }}
             onZiehen={(id, ziel) => runde.zeigeZiehen(id, ziel)}
+            zeichnung={stand.zeichnung} stifte={stand.stifte}
+            zeichnen={{
+              ich: ich.id, wahl, istHost, bereit, zurueck: stand.zurueck, onWahl: waehle, onZurueck: () => runde.zeichnungZurueck(), onLeeren: () => runde.zeichnungLeeren(),
+              onUmschalten: () => waehle({ werkzeug: wahl.werkzeug === 'auswahl' ? zuletzt.current : 'auswahl' }),
+              onStrich: (s) => { if (!runde.zeichne(s)) { runde.zeigeStift(s.id, null); toast.error('Die Zeichnung ist voll. Lösche zuerst etwas.'); } },
+              onRadieren: (ids, gruppe) => runde.radiere(ids, gruppe), onStift: (id, s, ab) => runde.zeigeStift(id, s, ab),
+            }}
           />
         </div>
 

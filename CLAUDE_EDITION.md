@@ -2736,3 +2736,21 @@ Tests: `kartograph.test.ts`.
   aus Versehen.
 
 Geprüft im Browser: 16 Doppelklicks mit 0 bis 4 Punkten Zittern und 60 bis 330 ms Pause in beiden Modi, Einfügen, Einrasten, Finger.
+
+## Stand 131 (24.12.2026): Spielbrett – Zeichnen auf dem Spielfeld
+
+**Entscheidungen des Nutzers:** Bleibendes zeichnet nur der Host. Alle anderen haben allein den Geiststift, der von selbst verblasst. Als Nächstes folgen Bilder
+(nur der Host legt sie; Ebenen Boden, Gegenstände und Zeichnung, Figuren; Größe in Metern; Sammlung im Browser).
+
+- **Werkzeuge** (`Zeichnen.tsx`): Geiststift, Stift, Linie, Rechteck, Kreis, Radierer (löscht ganze Striche), dazu Farbe (die fünf der Figuren und Kreide), Strichstärke,
+  Füllung, Zurücknehmen und Alles löschen. Die Leiste öffnet der Knopf neben dem Zoom und liegt dann über den Ablagen, so verdeckt sie weder Spielfeld noch Rad.
+  Tasten G, S, L, R, K, E, Strg+Z, Esc oder V beendet. Umschalt: 45°-Schritte, Quadrat, Kreis in halben Metern.
+- **Maße** stehen beim Zeichnen daneben, für alle sichtbar: Länge, Breite × Höhe, Radius. Alles steht in Metern (`zeichnung.ts`) und liegt unter den Figuren.
+- **Geiststift:** live für alle, mit Namen; bleibt nach dem Absetzen 2,5 Sekunden stehen und verblasst dann. Jederzeit auch mit gedrückter rechter Maustaste.
+- **Übertragung** (`runde.ts`): Der Stand nennt nur die Fassung der Zeichnung. Änderungen gehen einzeln hinaus; wer eine andere Fassung hat, holt sich das Ganze.
+  Es gibt nur die Richtung vom Host zu den anderen: Was Gäste an bleibenden Strichen schicken, wird nicht gelesen. Ältere Stände in derselben Runde sehen keine
+  Zeichnung, spielen sonst aber mit.
+- **Speicher:** beim Host unter `fokus_spielbrett_zeichnung`, getrennt vom Merkzettel, gelöscht mit der Runde. Höchstens 600 Striche oder 40.000 Zahlen (rund 250 KB).
+
+Geprüft mit drei Browsern zugleich: Rechte, später Dazukommende, Neuladen des Hosts, Radieren und Zurücknehmen; mit 400 Strichen (223 KB) weiter 60 Bilder je
+Sekunde beim Ziehen. Noch nicht: über die öffentlichen Dienste. Tests: `zeichnung.test.ts`, `brettflaeche.test.tsx`.

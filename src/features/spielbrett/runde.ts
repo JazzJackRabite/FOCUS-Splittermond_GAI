@@ -3,11 +3,16 @@
  * Hier: Jeder Stand enthält das ganze Brett; eine verlorene Nachricht holt deshalb die nächste nach. Dazu die Bewegung beim
  * Ziehen, die alle live sehen.
  *
+ * Die Zeichnung (zeichnung.ts) wäre dafür zu groß: Der Host schickt jede Änderung einzeln und nennt im Stand nur die Fassung.
+ * Wer eine andere hat, holt sich das Ganze. Ändern kann sie nur der Host; was Gäste schicken, wird gar nicht erst gelesen.
+ * Stifte zeigen allen live, was gerade gezeichnet wird; der Geiststift hinterlässt sonst nichts.
+ *
  * Für später (Kampf & Magie, Spielen): `runde.fuehreAus({ art: 'vor', id, ticks })` rückt eine Figur um Ticks weiter.
  */
 import { useSyncExternalStore } from 'react';
 import { LEERES_BRETT, aktionLesen, anwenden, brettLesen, istKoordinate, istOrt, meter, type Aktion, type Brett, type Ort } from './brett';
-import { Kern, ZEITEN, type KernStand, type Lose, type Merkzettel, type Rolle } from '../runde/kern';
+import { Kern, ZEITEN, istId, warte, type KernStand, type Lose, type Merkzettel, type Mitspieler, type Rolle } from '../runde/kern';
+import { PUNKTE_HOECHSTENS, cm, istStaerke, istStrichart, istStrichfarbe, passtNoch, punkteLesen, strichLesen, zeichnungLesen, type Staerke, type Strich, type Strichart, type Strichfarbe } from './zeichnung';
 
 export { ZEITEN };
 export type { Mitspieler } from '../runde/kern';
@@ -15,10 +20,39 @@ export type { Mitspieler } from '../runde/kern';
 export type Zugziel = { x: number; y: number } | { ort: Ort; /** auf dem eigenen Feld: neue Stelle in der Reihenfolge */ stelle?: number };
 /** Figur, die gerade jemand anderes zieht */
 export type Gezogen = Zugziel & { von: string; zeit: number };
-export interface RundeStand extends KernStand { brett: Brett; gezogen: Record<string, Gezogen> }
-const AUS: RundeStand = { phase: 'aus', rolle: null, code: '', ich: null, brett: LEERES_BRETT, spieler: [], gezogen: {}, hinweis: null };
+/** Was gerade jemand zeichnet; `ende`: abgesetzt, der Geiststift blendet dann aus */
+export interface Stift { von: string; art: Strichart | 'geist'; farbe: Strichfarbe; staerke: Staerke; voll?: true; p: number[]; zeit: number; ende?: true }
+export interface RundeStand extends KernStand {
+  brett: Brett; gezogen: Record<string, Gezogen>;
+  zeichnung: Strich[]; stifte: Record<string, Stift>;
+  /** Host: so viele Schritte an der Zeichnung lassen sich zurücknehmen */
+  zurueck: number;
+}
+const LEER: Strich[] = [];
+const AUS: RundeStand = { phase: 'aus', rolle: null, code: '', ich: null, brett: LEERES_BRETT, spieler: [], gezogen: {}, zeichnung: LEER, stifte: {}, zurueck: 0, hinweis: null };
+
+/** Geiststift: so lange bleibt ein Strich nach dem Absetzen stehen, dann blendet er aus (Millisekunden) */
+export const GEIST = { bleibt: 2_500, ausblenden: 1_200 };
+/** Meldet sich jemand mitten im Strich nicht mehr, gilt er nach dieser Zeit als abgesetzt */
+const STIFT_VERLOREN = 7_000;
+/** je Person zugleich zu sehen */
+const STIFTE_JE_PERSON = 8;
+/** Zeichnung am Stück: Zeichen je Nachricht, Pause dazwischen, kurz warten (oft fragen mehrere), nicht öfter fragen als */
+export const ZEICHNUNG_SENDEN = { stueck: 48_000, abstand: 120, nach: 150, nochmal: 2_500 };
+const SCHRITTE_HOECHSTENS = 60;
+/** eigener Schlüssel: Der Merkzettel wird bei jedem Zug geschrieben, die Zeichnung nur, wenn sie sich ändert */
+const SPEICHER = 'fokus_spielbrett_zeichnung';
 
 export class Runde extends Kern<Brett, Aktion, RundeStand> {
+  /** Fassung der Zeichnung; 0: leer */
+  private fassung = 0;
+  /** Host: frühere Zeichnungen zum Zurücknehmen */
+  private frueher: Strich[][] = [];
+  private gruppe: string | null = null;
+  private sendetGanz = false;
+  private stuecke: { fassung: number; teile: (string | undefined)[] } | null = null;
+  private gefragt = 0;
+
   constructor(adressen?: string[]) {
     super({
       bereich: 'spielbrett', ablage: 'fokus_spielbrett', leer: LEERES_BRETT, aktionLesen, anwenden,
@@ -35,12 +69,19 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
   protected zeige(brett: Brett): void { this.setze({ brett, gezogen: this.nurUnbewegte(this.stand.brett, brett) }); }
   protected hostNeu(): void { this.hostMerken(); }
   protected zettelInhalt = (): Partial<Merkzettel> => ({ brett: this.stand.brett });
-  protected anfang = (rolle: Rolle, zettel: Merkzettel): Brett => (rolle === 'host' ? brettLesen(zettel.brett) : null) ?? LEERES_BRETT;
+  protected anfang = (rolle: Rolle, zettel: Merkzettel): Brett => {
+    this.frueher = []; this.gruppe = null; this.stuecke = null; this.gefragt = 0; this.fassung = 0;
+    if (rolle !== 'host') return LEERES_BRETT;
+    const zeichnung = this.gespeicherte(zettel.code);
+    // auch nach dem Neuladen eine andere Fassung als jede, die die anderen schon haben
+    if (zeichnung.length) { this.fassung = Date.now(); this.setze({ zeichnung }); }
+    return brettLesen(zettel.brett) ?? LEERES_BRETT;
+  };
 
   protected sendeStand(): void {
     if (this.stand.rolle !== 'host' || !this.leitung) return;
     this.zuletztGesendet = Date.now();
-    this.leitung.sende('alle', { t: 'stand', von: this.stand.ich!.id, brett: this.stand.brett, spieler: this.stand.spieler, bis: this.bis });
+    this.leitung.sende('alle', { t: 'stand', von: this.stand.ich!.id, brett: this.stand.brett, spieler: this.stand.spieler, bis: this.bis, z: this.fassung });
   }
   protected gastStand(n: Lose): void {
     const brett = brettLesen(n.brett);
@@ -48,13 +89,143 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
     this.bestaetigt(n);
     this.vomHost = brett;
     this.zeige(this.vorschau());
+    const fassung = Number.isSafeInteger(n.z) ? (n.z as number) : 0;
+    if (fassung === this.fassung) return;
+    if (fassung) this.frageZeichnung(); else { this.fassung = 0; this.stuecke = null; this.setze({ zeichnung: LEER }); }
   }
 
   protected beiJedemTakt(jetzt: number): void {
     const frisch = Object.entries(this.stand.gezogen).filter(([, g]) => jetzt - g.zeit <= 6_000);
     if (frisch.length < Object.keys(this.stand.gezogen).length) this.setze({ gezogen: Object.fromEntries(frisch) });
+    const alle = Object.entries(this.stand.stifte);
+    const da = alle.flatMap(([id, s]): [string, Stift][] => (s.ende ? (jetzt - s.zeit > GEIST.bleibt + GEIST.ausblenden + 500 ? [] : [[id, s]]) : jetzt - s.zeit <= STIFT_VERLOREN ? [[id, s]] : s.art === 'geist' ? [[id, { ...s, ende: true, zeit: jetzt }]] : []));
+    if (da.length < alle.length || da.some(([, s], i) => s !== alle[i][1])) this.setze({ stifte: Object.fromEntries(da) });
   }
-  protected beiGetrennt(): void { this.setze({ gezogen: {} }); }
+  protected beiGetrennt(): void { this.setze({ gezogen: {}, stifte: {} }); }
+
+  // -------------------------------------------------------------- Zeichnung: Host
+  private gespeicherte(code: string): Strich[] {
+    try {
+      const x = JSON.parse(localStorage.getItem(SPEICHER) ?? 'null') as { code?: unknown; striche?: unknown } | null;
+      if (x?.code === code) return zeichnungLesen(x.striche);
+      // gehört zu einer Runde, die es nicht mehr gibt
+      localStorage.removeItem(SPEICHER);
+    } catch { /* gesperrt oder beschädigt: leer beginnen */ }
+    return LEER;
+  }
+  /** `gruppe`: mehrere Änderungen in einem Zug (Radierer) lassen sich zusammen zurücknehmen */
+  private aendereZeichnung(neu: Strich[], gruppe: string | null = null, zurueck = false): void {
+    const { ich, code, zeichnung: alt } = this.stand;
+    if (!ich) return;
+    if (!zurueck && (!gruppe || gruppe !== this.gruppe)) this.frueher = [...this.frueher, alt].slice(-SCHRITTE_HOECHSTENS);
+    this.gruppe = gruppe;
+    const vor = this.fassung, da = new Set(alt.map((s) => s.id)), bleibt = new Set(neu.map((s) => s.id));
+    this.fassung = Math.max(vor + 1, Date.now());
+    this.setze({ zeichnung: neu, zurueck: this.frueher.length });
+    try { if (neu.length) localStorage.setItem(SPEICHER, JSON.stringify({ code, striche: neu })); else localStorage.removeItem(SPEICHER); } catch { /* voll oder gesperrt: dann nur bis zum Neuladen */ }
+    const plus = neu.filter((s) => !da.has(s.id)), weg = alt.filter((s) => !bleibt.has(s.id)).map((s) => s.id);
+    // zu viel auf einmal (alles Gelöschte zurückgeholt): Dann holen es sich die anderen in Stücken
+    if (plus.reduce((n, s) => n + s.p.length, 0) < 5_000) this.leitung?.sende('alle', { t: 'strich', von: ich.id, vor, fassung: this.fassung, plus, weg });
+    this.planeStand();
+  }
+  private istHost = (): boolean => this.stand.rolle === 'host' && !!this.stand.ich;
+  /** false: kein Platz mehr oder nicht erlaubt */
+  zeichne(s: Omit<Strich, 'nr'>): boolean {
+    const z = this.stand.zeichnung, neu = strichLesen({ ...s, nr: (z.at(-1)?.nr ?? 0) + 1 });
+    if (!this.istHost() || !neu || !passtNoch(z, neu)) return false;
+    this.aendereZeichnung([...z, neu]);
+    return true;
+  }
+  radiere(ids: string[], gruppe: string): void {
+    const z = this.stand.zeichnung, neu = z.filter((s) => !ids.includes(s.id));
+    if (this.istHost() && neu.length < z.length) this.aendereZeichnung(neu, gruppe);
+  }
+  zeichnungLeeren(): void { if (this.istHost() && this.stand.zeichnung.length) this.aendereZeichnung(LEER); }
+  zeichnungZurueck(): void {
+    const alt = this.frueher.at(-1);
+    if (!this.istHost() || !alt) return;
+    this.frueher = this.frueher.slice(0, -1);
+    this.aendereZeichnung(alt, null, true);
+  }
+  verlasse(): void {
+    if (this.istHost()) try { localStorage.removeItem(SPEICHER); } catch { /* egal */ }
+    super.verlasse();
+  }
+  protected hostMehr(n: Lose): void { if (n.t === 'zeichnung?') void this.sendeZeichnung(); }
+  private async sendeZeichnung(): Promise<void> {
+    if (this.sendetGanz) return;
+    this.sendetGanz = true;
+    const { lauf } = this;
+    await warte(ZEICHNUNG_SENDEN.nach);
+    const { fassung } = this, text = JSON.stringify(this.stand.zeichnung), n = Math.max(1, Math.ceil(text.length / ZEICHNUNG_SENDEN.stueck));
+    // ändert sich inzwischen etwas, ist diese Fassung überholt: Wer sie bekäme, müsste gleich noch einmal fragen
+    for (let i = 0; i < n && lauf === this.lauf && this.leitung && fassung === this.fassung; i++) {
+      if (i) await warte(ZEICHNUNG_SENDEN.abstand);
+      this.leitung?.sende('alle', { t: 'zeichnung', von: this.stand.ich?.id, fassung, i, n, s: text.slice(i * ZEICHNUNG_SENDEN.stueck, (i + 1) * ZEICHNUNG_SENDEN.stueck) });
+    }
+    this.sendetGanz = false;
+  }
+
+  // -------------------------------------------------------------- Zeichnung: Gast
+  private frageZeichnung(): void {
+    if (Date.now() - this.gefragt < ZEICHNUNG_SENDEN.nochmal) return;
+    this.gefragt = Date.now();
+    this.sendeAnHost({ t: 'zeichnung?', von: this.stand.ich!.id });
+  }
+  /** kommt nur an, wenn der Host der Absender ist */
+  protected gastMehr(n: Lose): void {
+    if (!Number.isSafeInteger(n.fassung)) return;
+    const fassung = n.fassung as number;
+    if (n.t === 'strich') {
+      if (n.vor !== this.fassung || !Array.isArray(n.plus) || !Array.isArray(n.weg)) return;
+      const weg = new Set<unknown>(n.weg);
+      this.uebernimm(fassung, zeichnungLesen([...this.stand.zeichnung.filter((s) => !weg.has(s.id)), ...n.plus]));
+    } else if (n.t === 'zeichnung') {
+      const { i, n: anzahl, s } = n as { i: number; n: number; s: unknown };
+      if (typeof s !== 'string' || !Number.isInteger(i) || !Number.isInteger(anzahl) || anzahl < 1 || anzahl > 40 || i < 0 || i >= anzahl || fassung === this.fassung) return;
+      if (this.stuecke?.fassung !== fassung || this.stuecke.teile.length !== anzahl) this.stuecke = { fassung, teile: Array.from({ length: anzahl }) };
+      this.stuecke.teile[i] = s;
+      if (this.stuecke.teile.some((t) => t === undefined)) return;
+      try { this.uebernimm(fassung, zeichnungLesen(JSON.parse(this.stuecke.teile.join('')))); } catch { /* beschädigt: der nächste Stand fragt neu */ }
+      this.stuecke = null;
+    }
+  }
+  private uebernimm(fassung: number, zeichnung: Strich[]): void {
+    this.fassung = fassung; this.gefragt = 0;
+    // was fertig ist, wird nicht mehr als laufender Stift gezeigt
+    const fertig = new Set(zeichnung.map((s) => s.id));
+    this.setze({ zeichnung, stifte: Object.fromEntries(Object.entries(this.stand.stifte).filter(([id]) => !fertig.has(id))) });
+  }
+
+  // -------------------------------------------------------------- Stifte: live für alle
+  /** Zwischenstand senden: bei Freihand nur die Punkte ab `ab`, sonst die ganze Form. `null`: abgebrochen */
+  zeigeStift(id: string, s: Omit<Stift, 'von' | 'zeit'> | null, ab = 0): void {
+    const { ich, phase } = this.stand;
+    if (!ich) return;
+    // der eigene Geiststift bleibt nach dem Absetzen auch hier noch stehen
+    if (s?.art === 'geist' && s.ende) this.setze({ stifte: { ...this.stand.stifte, [id]: { ...s, von: ich.id, zeit: Date.now() } } });
+    if (phase !== 'laeuft') return;
+    this.leitung?.sende('alle', { t: 'stift', von: ich.id, id, ...(s ? { ...s, ab, p: s.p.slice(ab).map(cm) } : { weg: true }) });
+  }
+  private stiftVon(n: Lose, wer: Mitspieler): void {
+    if (!istId(n.id)) return;
+    const { [n.id]: alt, ...rest } = this.stand.stifte;
+    if (alt && alt.von !== wer.id) return;
+    if (n.weg === true) { if (alt) this.setze({ stifte: rest }); return; }
+    const neu = punkteLesen(n.p);
+    // etwas Bleibendes kündigt nur der Host an
+    if (!neu || !istStrichfarbe(n.farbe) || !istStaerke(n.staerke) || !(n.art === 'geist' || (istStrichart(n.art) && wer.host))) return;
+    const frei = n.art === 'geist' || n.art === 'frei', ab = frei && Number.isSafeInteger(n.ab) ? Math.max(0, n.ab as number) : 0;
+    const p = [...(alt?.p ?? []).slice(0, ab), ...neu].slice(0, PUNKTE_HOECHSTENS * 2);
+    const andere = Object.entries(rest), eigene = andere.filter(([, s]) => s.von === wer.id).sort(([, x], [, y]) => x.zeit - y.zeit);
+    const zuViel = new Set(eigene.slice(0, Math.max(0, eigene.length - STIFTE_JE_PERSON + 1)).map(([id]) => id));
+    this.setze({
+      stifte: {
+        ...Object.fromEntries(andere.filter(([id]) => !zuViel.has(id))),
+        [n.id]: { von: wer.id, art: n.art, farbe: n.farbe, staerke: n.staerke, ...(n.voll === true ? { voll: true as const } : {}), p, zeit: Date.now(), ...(n.ende === true ? { ende: true as const } : {}) },
+      },
+    });
+  }
 
   /** Zwischenstand beim Ziehen, damit alle die Bewegung sehen; ohne Ziel: abgebrochen */
   zeigeZiehen(id: string, ziel?: Zugziel): void {
@@ -62,9 +233,10 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
     this.leitung?.sende('alle', { t: 'zieh', von: this.stand.ich.id, id, ...(!ziel ? {} : 'ort' in ziel ? ziel : { x: meter(ziel.x), y: meter(ziel.y) }) });
   }
   protected anAlle(n: Lose): void {
+    const wer = this.stand.spieler.find((s) => s.id === n.von);
+    if (n.t === 'stift') { if (wer) this.stiftVon(n, wer); return; }
     if (n.t !== 'zieh') return;
     const figur = this.stand.brett.figuren.find((f) => f.id === n.id);
-    const wer = this.stand.spieler.find((s) => s.id === n.von);
     if (!figur || !wer || !(wer.host || figur.besitzer === wer.id)) return;
     const { [figur.id]: _weg, ...rest } = this.stand.gezogen;
     const ziel: Zugziel | null = istOrt(n.ort) ? { ort: n.ort, ...(Number.isSafeInteger(n.stelle) ? { stelle: n.stelle as number } : {}) } : istKoordinate(n.x) && istKoordinate(n.y) ? { x: n.x, y: n.y } : null;

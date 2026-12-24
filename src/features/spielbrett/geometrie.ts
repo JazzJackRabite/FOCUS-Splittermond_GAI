@@ -42,7 +42,7 @@ export interface Aufteilung {
   ablagen: Record<Ablage, Rechteck>;
   /** Platz für den Namen der Ablage: links daneben, bei wenig Breite darüber */
   ablageTitel: 'links' | 'oben';
-  /** Platz für die Knöpfe zum Vergrößern: rechts neben den Ablagen; bei wenig Breite im Spielfeld */
+  /** Platz für die Knöpfe zum Zeichnen und Vergrößern: rechts neben den Ablagen; bei wenig Breite im Spielfeld */
   knoepfe: Punkt | null;
   /** Halbmesser der Marker auf dem Rad (in vollen Feldern kleiner, siehe `steinAuf`) */
   stein: number;
@@ -139,7 +139,7 @@ export function aufteilen(breite: number, hoehe: number): Aufteilung {
     const { innen, ...mitte } = aufBahn(bahn, n, 0), { x, y } = aufBahn(bahn, n, -tiefe / 2 + 2 + zahlStreifen / 2);
     return { pfad: feldPfad(bahn, n), mitte, innen, zahl: { x, y } };
   });
-  const luft = 6, y = radHoehe + 8, knopfBreite = ablageTitel === 'links' ? 3 * 44 + 2 * 6 + 8 : 0, frei = b - 2 * 8 - knopfBreite;
+  const luft = 6, y = radHoehe + 8, knopfBreite = ablageTitel === 'links' ? 4 * 44 + 3 * 6 + 8 : 0, frei = b - 2 * 8 - knopfBreite;
   const anteil = [0.4, 0.3, 0.3];
   const ablagen = {} as Record<Ablage, Rechteck>;
   let x = 0;
