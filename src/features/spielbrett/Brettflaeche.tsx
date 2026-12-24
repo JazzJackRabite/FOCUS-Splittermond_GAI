@@ -11,7 +11,7 @@ import { Scan, ZoomIn, ZoomOut } from 'lucide-react';
 import { Knopf } from '../../fundament';
 import { einreihen, figurenAuf, ortName, type Brett, type Figur, type Ort } from './brett';
 import {
-  ABLAGEN, HEX, HEX_PFAD, abstand, allesZeigen, amBand, aufteilen, ersteSicht, istIn, kartenStein, massstab, meterText, nummerPlatz, ortBei, plaetze, schildBei, stelleBei,
+  ABLAGEN, HEX, HEX_PFAD, abstand, allesZeigen, amBand, aufteilen, ersteSicht, hinein, imRundeck, kartenStein, massstab, meterText, nummerPlatz, ortBei, plaetze, schildBei, stelleBei,
   vergroessern, zuBild, zuMeter, SICHT_MAX, SICHT_MIN, type Aufteilung, type Punkt, type Sicht,
 } from './geometrie';
 import { Figurscheibe } from './symbole';
@@ -113,12 +113,10 @@ const Schild: React.FC<{ bei: Punkt; hoehe: number; text: string; a: Aufteilung;
 /** Felder des Rads und Ablagen; ändert sich nur mit der Aufteilung oder dem Ziel beim Ziehen */
 const Rad = React.memo<{ a: Aufteilung; ziel: Ort | null }>(({ a, ziel }) => (
   <g>
-    {a.felder.map((f, n) => (
-      <rect
-        key={n} x={f.x + 1.5} y={f.y + 1.5} width={f.b - 3} height={f.h - 3} rx={6} strokeWidth={ziel === n ? 2.5 : 1}
-        className={`${ziel === n ? 'fill-rahmen stroke-gold-hell' : n % 5 ? 'fill-flaeche stroke-rahmen' : 'fill-rahmen stroke-leise'}`}
-      />
-    ))}
+    {a.felder.map((f, n) => <path key={n} d={f.pfad} strokeWidth={1.5} strokeLinejoin="round" className={`stroke-seite ${n % 2 ? 'fill-flaeche' : 'fill-erhoeht'}`} />)}
+    <rect x={a.aussen.x} y={a.aussen.y} width={a.aussen.b} height={a.aussen.h} rx={a.aussen.r} fill="none" strokeWidth={2} className="stroke-rahmen" />
+    {typeof ziel === 'number' && <path d={a.felder[ziel].pfad} strokeWidth={2.5} strokeLinejoin="round" className="fill-rahmen stroke-gold-hell" />}
+    {a.felder.map((f, n) => <text key={n} x={f.zahl.x} y={f.zahl.y} textAnchor="middle" dominantBaseline="central" fontSize={n % 5 ? a.schrift : a.schrift * 1.28} className={`font-titel font-bold pointer-events-none ${n === 0 ? 'fill-gold-hell' : n % 5 ? 'fill-leise' : 'fill-schrift'}`} aria-hidden="true">{n}</text>)}
     {ABLAGEN.map((s) => {
       const r = a.ablagen[s], oben = a.ablageTitel === 'oben';
       return (
@@ -131,20 +129,6 @@ const Rad = React.memo<{ a: Aufteilung; ziel: Ort | null }>(({ a, ziel }) => (
   </g>
 ));
 Rad.displayName = 'Rad';
-
-/** Zahlen über den Markern, damit sie auch auf besetzten Feldern zu lesen sind */
-const Zahlen = React.memo<{ a: Aufteilung; /** volle Felder (Nummern, durch Komma getrennt): Zahl kräftiger */ voll: string }>(({ a, voll }) => {
-  const kraeftig = new Set(voll.split(',').map(Number));
-  const fs = Math.min(17, Math.max(10, Math.min(a.felder[0].b, a.felder[0].h) * 0.22));
-  return (
-    <g className="pointer-events-none" aria-hidden="true">
-      {a.felder.map((f, n) => (
-        <text key={n} x={f.x + 6} y={f.y + 4 + fs} fontSize={n % 5 ? fs : fs * 1.2} strokeWidth={3} strokeLinejoin="round" style={{ paintOrder: 'stroke' }} className={`font-titel font-bold ${kraeftig.has(n) && voll ? 'fill-schrift stroke-seite' : n % 5 ? 'fill-leise stroke-flaeche' : `${n ? 'fill-schrift' : 'fill-gold-hell'} stroke-rahmen`}`}>{n}</text>
-      ))}
-    </g>
-  );
-});
-Zahlen.displayName = 'Zahlen';
 
 /** Größe des umgebenden Kastens in Bildpunkten */
 function useGroesse(ref: React.RefObject<HTMLElement | null>): { b: number; h: number } {
@@ -201,11 +185,11 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
     if (!el) return;
     const rad = (e: WheelEvent) => {
       const { a: jetzt, sicht: s } = aktuell.current, p = punkt(e);
-      if (!istIn(p, jetzt.karte)) return;
+      if (!imRundeck(p, jetzt.karte)) return;
       e.preventDefault();
       setSicht(vergroessern(jetzt.karte, s, Math.exp(-Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode === 1 ? 33 : 1))) * 0.0018), p));
     };
-    const finger = (e: TouchEvent) => { if (istIn(punkt(e.touches[0]), aktuell.current.a.karte) || (e.target as Element).closest?.('[data-figur]')) e.preventDefault(); };
+    const finger = (e: TouchEvent) => { if (imRundeck(punkt(e.touches[0]), aktuell.current.a.karte) || (e.target as Element).closest?.('[data-figur]')) e.preventDefault(); };
     el.addEventListener('wheel', rad, { passive: false });
     el.addEventListener('touchstart', finger, { passive: false });
     return () => { el.removeEventListener('wheel', rad); el.removeEventListener('touchstart', finger); };
@@ -243,7 +227,7 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
       const [x, y] = (el.getAttribute('transform')?.match(/-?[\d.]+/g) ?? ['0', '0']).map(Number);
       const q = bereich === 'karte' ? zuMeter(a.karte, sicht, p) : p;
       geste.current = { art: 'marker', bereich, id: el.dataset.figur!, start: p, griff: { x: x - q.x, y: y - q.y }, bewegt: false };
-    } else geste.current = { art: 'flaeche', start: p, sicht: istIn(p, a.karte) ? sicht : null, bewegt: false };
+    } else geste.current = { art: 'flaeche', start: p, sicht: imRundeck(p, a.karte) ? sicht : null, bewegt: false };
     // sonst gingen Bewegungen außerhalb des Bretts verloren
     try { svg.current?.setPointerCapture(e.pointerId); } catch { /* Zeiger schon wieder weg */ }
   };
@@ -274,8 +258,9 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
     g.bewegt = true;
     let ziel: Punkt;
     if (g.bereich === 'karte') {
-      const k = a.karte, q = zuMeter(k, sicht, { x: Math.min(k.x + k.b, Math.max(k.x, p.x)), y: Math.min(k.y + k.h, Math.max(k.y, p.y)) });
-      ziel = { x: q.x + g.griff.x, y: q.y + g.griff.y };
+      // die Mitte des Markers bleibt im Spielfeld, auch in den runden Ecken
+      const q = zuMeter(a.karte, sicht, p);
+      ziel = zuMeter(a.karte, sicht, hinein(zuBild(a.karte, sicht, { x: q.x + g.griff.x, y: q.y + g.griff.y }), a.karte));
     } else ziel = { x: Math.min(a.b, Math.max(0, p.x + g.griff.x)), y: Math.min(a.h, Math.max(0, p.y + g.griff.y)) };
     const neu: Zug = { id: g.id, bereich: g.bereich, p: ziel };
     setZug(neu);
@@ -346,9 +331,6 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
   // im Stapel liegt obenauf, wer zuerst dran ist
   const folge = new Map(vorschau.map((f) => [f.id, f.folge]));
   const radReihe = [...brett.figuren].sort((x, y) => (zug?.id === x.id ? 1 : zug?.id === y.id ? -1 : folge.get(y.id)! - folge.get(x.id)!));
-  const jeFeld = new Map<Ort, number>();
-  for (const f of vorschau) jeFeld.set(f.ort, (jeFeld.get(f.ort) ?? 0) + 1);
-  const voll = [...jeFeld].filter(([ort, n]) => typeof ort === 'number' && n > 2).map(([ort]) => ort).join(',');
   const rk = r * sicht.s;
   const zielText = (f: Figur): string => {
     if (radZiel === null) return 'zurück';
@@ -364,10 +346,12 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
     const p = zuBild(k, sicht, f);
     return [
       <Schild key={`${f.id}r`} bei={orte.get(f.id)!} hoehe={a.stein} a={a} ort={f.ort} text={f.name} />,
-      ...(istIn(p, k) ? [<Schild key={`${f.id}k`} bei={p} hoehe={rk} a={a} text={f.name} />] : []),
+      ...(imRundeck(p, k) ? [<Schild key={`${f.id}k`} bei={p} hoehe={rk} a={a} text={f.name} />] : []),
     ];
   });
   const strich = massstab(sicht.s);
+  // der Maßstab beginnt dort, wo die runde Ecke Platz lässt
+  const ecke = k.r - Math.sqrt(k.r ** 2 - Math.max(0, k.r - 14) ** 2);
 
   return (
     <div ref={kasten} className="relative w-full h-full min-h-[420px]">
@@ -380,15 +364,15 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
           <pattern id="spielbrett-hex" patternUnits="userSpaceOnUse" width={HEX.breite} height={HEX.hoehe} patternTransform={`translate(${o.x} ${o.y}) scale(${sicht.s})`}>
             <path d={HEX_PFAD} fill="none" className="stroke-rahmen" strokeWidth={1.1 / sicht.s} />
           </pattern>
-          <clipPath id="spielbrett-feld"><rect x={k.x} y={k.y} width={k.b} height={k.h} rx={10} /></clipPath>
+          <clipPath id="spielbrett-feld"><rect x={k.x} y={k.y} width={k.b} height={k.h} rx={k.r} /></clipPath>
         </defs>
         <Rad a={a} ziel={radZiel} />
 
         {/* Spielfeld */}
         <g role="group" aria-label="Spielfeld">
-          <rect x={k.x} y={k.y} width={k.b} height={k.h} rx={10} className="fill-seite cursor-move" />
+          <rect x={k.x} y={k.y} width={k.b} height={k.h} rx={k.r} className="fill-seite cursor-move" />
           {/* weit herausgezoomt wären die Sechsecke nur noch ein Grauschleier */}
-          <rect x={k.x} y={k.y} width={k.b} height={k.h} rx={10} fill="url(#spielbrett-hex)" opacity={Math.min(1, Math.max(0, (sicht.s - 7) / 9))} className="pointer-events-none" />
+          <rect x={k.x} y={k.y} width={k.b} height={k.h} rx={k.r} fill="url(#spielbrett-hex)" opacity={Math.min(1, Math.max(0, (sicht.s - 7) / 9))} className="pointer-events-none" />
           <g clipPath="url(#spielbrett-feld)">
             {wege.map(({ f, von, nach }) => (
               <g key={f.id} className="pointer-events-none">
@@ -405,8 +389,8 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
               ))}
             </g>
           </g>
-          <rect x={k.x} y={k.y} width={k.b} height={k.h} rx={10} fill="none" strokeWidth={1.5} className="stroke-rahmen pointer-events-none" />
-          <g transform={`translate(${k.x + 14} ${k.y + k.h - 14})`} className="pointer-events-none" aria-hidden="true">
+          <rect x={k.x} y={k.y} width={k.b} height={k.h} rx={k.r} fill="none" strokeWidth={1.5} className="stroke-rahmen pointer-events-none" />
+          <g transform={`translate(${k.x + 14 + ecke} ${k.y + k.h - 14})`} className="pointer-events-none" aria-hidden="true">
             <path d={`M0 -7V0H${strich * sicht.s}V-7`} fill="none" strokeWidth={1.5} className="stroke-schrift" />
             <text x={(strich * sicht.s) / 2} y={-7} textAnchor="middle" fontSize={12} strokeWidth={4} style={{ paintOrder: 'stroke' }} className="fill-schrift stroke-seite">{strich} m</text>
           </g>
@@ -422,10 +406,9 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
             />
           );
         })}
-        <Zahlen a={a} voll={voll} />
         {schilder}
       </svg>
-      <div className={`absolute flex gap-1.5 ${a.knoepfe ? '' : 'flex-col'}`} style={a.knoepfe ? { left: a.knoepfe.x, top: a.knoepfe.y } : { right: a.b - k.x - k.b + 8, top: k.y + 8 }}>
+      <div className={`absolute flex gap-1.5 ${a.knoepfe ? '' : '-translate-x-1/2'}`} style={a.knoepfe ? { left: a.knoepfe.x, top: a.knoepfe.y } : { left: a.b / 2, top: k.y + 6 }}>
         <Knopf nurSymbol aria-label="Vergrößern" title="Vergrößern (Mausrad)" disabled={sicht.s >= SICHT_MAX} onClick={() => setSicht(vergroessern(k, sicht, 1.4, { x: k.x + k.b / 2, y: k.y + k.h / 2 }))}><ZoomIn size={18} aria-hidden /></Knopf>
         <Knopf nurSymbol aria-label="Verkleinern" title="Verkleinern (Mausrad)" disabled={sicht.s <= SICHT_MIN} onClick={() => setSicht(vergroessern(k, sicht, 1 / 1.4, { x: k.x + k.b / 2, y: k.y + k.h / 2 }))}><ZoomOut size={18} aria-hidden /></Knopf>
         <Knopf nurSymbol aria-label="Alle Figuren zeigen" title="Alle Figuren zeigen" onClick={() => setSicht(allesZeigen(k, brett.figuren))}><Scan size={18} aria-hidden /></Knopf>

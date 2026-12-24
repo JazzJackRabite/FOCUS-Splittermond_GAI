@@ -2641,3 +2641,19 @@ Steigern mit Rücknahme, 12 zufällige Erschaffungen, alle Fenster bei 360×640 
 
 Geprüft im Browser: zwölf Fälle Anwählen (Karte und Liste, Mitte und Ränder) mit 0 Bildpunkten Versatz; Ziehen mit Maus und Finger; Runde mit
 Host, Gast und Handy über einen eigenen Vermittler. Tests: `kartograph.test.ts` (Fensterplatz, Pingen).
+
+## Stand 124 (24.12.2026): Spielbrett – Rad der Zeit als eckige Bahn mit sehr runden Ecken
+
+Anlass: Rückmeldung „Figuren auf dem Rad zu groß, Felder zu klein“, die schmalen langen Felder der runden Fassung (Stand 116) gefielen besser.
+Ergebnis ist beides zusammen: Das Brett nutzt weiter die ganze Breite, die Felder sehen aus wie auf dem runden Rad.
+
+- **Bahn** (`geometrie.ts`): Rechteck mit großen Eckbögen (Halbmesser 35 % der kürzeren Seite), 50 gleich breite Felder, etwa doppelt so lang wie
+  breit, abwechselnd hell und dunkel. Feld 0 liegt oben in der Mitte (vorher links oben), 25 unten. `aufBahn` rechnet Weg und Abstand in einen
+  Punkt um, `vonBahn` zurück; darauf beruhen Zeichnung, Ziehen und das Gleiten der Marker um die Bögen.
+- **Figuren** auf dem Rad gut ein Fünftel kleiner (Fenster 1440 × 860: 29 statt 37 Bildpunkte, 1920 × 1080: 38 statt 49), die Felder dabei länger. Die Zahl steht am inneren Ende und bleibt frei. Wer zuerst
+  kommt, steht an der Zahl, weitere dahinter nach außen; ab vier werden sie kleiner und stehen zu zweit nebeneinander.
+- **Spielfeld** mit passend runden Ecken: Figuren lassen sich nicht hinter eine Ecke ziehen, „Alle Figuren zeigen“ berücksichtigt sie.
+- In schmalen Fenstern liegen die Zoom-Knöpfe oben in der Mitte des Spielfelds statt über den Figuren.
+
+Übertragen werden weiterhin nur Feldnummern und Meter; gespeicherte Runden und Mitspieler mit Stand 118 bis 123 passen dazu.
+Geprüft mit zwei Browsern zugleich (390 bis 2560 Pixel breit): Ziehen auf 17 Felder rundum, Umordnen, Rechte, Ablagen, Ecken. Tests: `spielbrett.test.ts`.

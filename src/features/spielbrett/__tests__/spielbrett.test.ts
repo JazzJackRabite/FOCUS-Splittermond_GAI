@@ -1,7 +1,7 @@
 /** Spielbrett: Rechte und Züge, Orte der Zeichnung, Verschlüsselung und eine ganze Runde über einen Dienst im Speicher */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FELDER, KARTE_RAND, LEERES_BRETT, aktionLesen, anwenden, brettLesen, figurenAuf, namenFuer, type Brett, type Spieler } from '../brett';
-import { ABLAGEN, abstand, allesZeigen, amBand, aufteilen, ersteSicht, istIn, kartenStein, meterText, mitte, ortBei, plaetze, platz, stelleBei, vergroessern, zuBild, zuMeter } from '../geometrie';
+import { ABLAGEN, abstand, allesZeigen, amBand, aufBahn, aufteilen, ersteSicht, hinein, imRundeck, istIn, kartenStein, meterText, mitte, ortBei, plaetze, platz, steinAuf, stelleBei, vergroessern, vonBahn, zuBild, zuMeter } from '../geometrie';
 import { FARBEN, SYMBOLE } from '../symbole';
 import { codeAnzeige, codeVollstaendig, entschluesseln, neuerCode, paket, paketleser, raumAus, verschluesseln } from '../../runde/vermittlung';
 import { Runde, ZEITEN } from '../runde';
@@ -47,9 +47,9 @@ describe('Brett: Züge und Rechte', () => {
     let b = anwenden(brett, { art: 'zug', id: 'figur3', nach: 12 }, HOST);
     b = anwenden(b, { art: 'zug', id: 'figur1', nach: 12 }, MIRA);
     expect(figurenAuf(b, 12).map((f) => f.id)).toEqual(['figur3', 'figur1']);
-    // Feld 12 liegt oben: innen ist unten
+    // Feld 12 liegt rechts: innen ist links
     const p = plaetze(aufteilen(1100, 700), b);
-    expect(p.get('figur3')!.y).toBeGreaterThan(p.get('figur1')!.y);
+    expect(p.get('figur3')!.x).toBeLessThan(p.get('figur1')!.x);
   });
 
   it('Reihenfolge auf einem Feld ändern: nur dort, nur mit eigenen Figuren, im Verlauf vermerkt', () => {
@@ -117,26 +117,56 @@ describe('Brett: Züge und Rechte', () => {
 
 describe('Zeichnung', () => {
   const orte = [...Array.from({ length: FELDER }, (_, i) => i), ...ABLAGEN];
-  it.each([[1100, 620], [1500, 780], [1900, 1000], [2300, 700], [700, 900], [370, 640]])('bei %i × %i liegt jeder Platz auf seinem Feld und wird dort wiedererkannt', (b, h) => {
+  it.each([[1044, 669], [1100, 620], [1500, 780], [1900, 1000], [2300, 700], [700, 900], [370, 640]])('bei %i × %i liegt jeder Platz auf seinem Feld und wird dort wiedererkannt', (b, h) => {
     const a = aufteilen(b, h);
     expect(a.felder).toHaveLength(FELDER);
-    // in jeder Ecke ein Fünferfeld
-    for (const [n, f] of a.felder.entries()) if ((f.x < 1 || f.x + f.b > b - 1) && (f.y < 1 || Math.abs(f.y + f.h - (a.ablagen.vorrat.y - 8)) < 1)) expect(n % 5).toBe(0);
-    for (const o of orte) for (const anzahl of [1, 2, 3, 6, 30]) for (let n = 0; n < anzahl; n++) {
-      const p = platz(a, o, n, anzahl);
-      expect(istIn(p, typeof o === 'number' ? a.felder[o] : a.ablagen[o]), `${o} ${n}/${anzahl}`).toBe(true);
-      expect(ortBei(a, p), `${o} ${n}/${anzahl}`).toBe(o);
+    // Feld 0 oben, 25 unten in der Mitte; schmal und lang, die Marker deutlich schmaler als das Feld
+    expect(a.felder[0].mitte.x).toBeCloseTo(b / 2);
+    expect(a.felder[25].mitte.x).toBeCloseTo(b / 2);
+    expect(a.felder[25].mitte.y).toBeGreaterThan(a.felder[0].mitte.y);
+    expect(a.bahn.tiefe / a.bahn.feld).toBeGreaterThan(b / h > 3 ? 1.4 : 1.9);
+    expect((2 * a.stein) / a.bahn.feld).toBeLessThan(0.7);
+    for (const o of orte) for (const anzahl of [1, 2, 3, 4, 6, 30]) for (let n = 0; n < anzahl; n++) {
+      const p = platz(a, o, n, anzahl), wo = `${o} ${n}/${anzahl}`;
+      if (typeof o !== 'number') expect(istIn(p, a.ablagen[o]), wo).toBe(true);
+      else {
+        // der ganze Marker bleibt zwischen den Rändern der Bahn, die Zahl innen bleibt frei
+        const { quer } = vonBahn(a.bahn, p)!, r = steinAuf(a, o, anzahl);
+        expect(quer - r, wo).toBeGreaterThanOrEqual(-a.bahn.tiefe / 2 + a.zahlStreifen - 0.1);
+        expect(quer + r, wo).toBeLessThanOrEqual(a.bahn.tiefe / 2);
+      }
+      expect(ortBei(a, p), wo).toBe(o);
       if (anzahl <= 6) expect(stelleBei(a, o, anzahl, p)).toBe(n);
     }
     expect(ortBei(a, mitte(a.karte))).toBeNull();
-    // das Spielfeld bekommt den größten Teil der Fläche
-    if (b > 1000) expect((a.karte.b * a.karte.h) / (b * h)).toBeGreaterThan(0.55);
+    if (b > 1000) expect((a.karte.b * a.karte.h) / (b * h)).toBeGreaterThan(0.4);
   });
 
-  it('auf dem Rad geht es am Band entlang, über Feld 0 hinweg auf dem kürzeren Weg', () => {
-    const a = aufteilen(1100, 700), m = (n: number) => mitte(a.felder[n]);
-    expect(amBand(a, 48, 2, m(48), m(2), 0.5)).toEqual(m(0));
-    expect(amBand(a, 2, 48, m(2), m(48), 1)).toEqual(m(48));
+  it('Bahn: gleich breite Felder, hin und zurück gerechnet derselbe Ort', () => {
+    const { bahn } = aufteilen(1100, 700);
+    for (let weg = 0; weg < FELDER; weg += 0.37) for (const quer of [-30, 0, 41]) {
+      const da = vonBahn(bahn, aufBahn(bahn, weg, quer))!;
+      expect(Math.min(Math.abs(da.weg - weg), FELDER - Math.abs(da.weg - weg)), `${weg}`).toBeLessThan(1e-6);
+      expect(da.quer).toBeCloseTo(quer);
+    }
+    const weiten = Array.from({ length: FELDER }, (_, n) => abstand(aufBahn(bahn, n, 0), aufBahn(bahn, n + 1, 0)));
+    expect(Math.max(...weiten) - Math.min(...weiten)).toBeLessThan(1);
+  });
+
+  it('auf dem Rad geht es an der Bahn entlang, über Feld 0 hinweg auf dem kürzeren Weg', () => {
+    const a = aufteilen(1100, 700), m = (n: number) => a.felder[n].mitte;
+    const gleich = (p: { x: number; y: number }, q: { x: number; y: number }) => expect(abstand(p, q)).toBeLessThan(0.01);
+    gleich(amBand(a, 48, 2, m(48), m(2), 0.5), m(0));
+    gleich(amBand(a, 2, 48, m(2), m(48), 1), m(48));
+    gleich(amBand(a, 5, 15, m(5), m(15), 0.5), m(10));
+  });
+
+  it('Spielfeld mit runden Ecken: nichts lässt sich dahinter ablegen, „alle zeigen“ zeigt alle', () => {
+    const k = aufteilen(1100, 700).karte;
+    expect(imRundeck({ x: k.x + 2, y: k.y + 2 }, k)).toBe(false);
+    expect(imRundeck(hinein({ x: k.x - 50, y: k.y - 50 }, k), k)).toBe(true);
+    const punkte = [{ x: -12, y: -5 }, { x: 12, y: -5 }, { x: 12, y: 5 }, { x: -12, y: 5 }], s = allesZeigen(k, punkte);
+    for (const p of punkte) expect(imRundeck(zuBild(k, s, p), k)).toBe(true);
   });
 
   it('Spielfeld: Meter und Bildpunkte passen zusammen, Vergrößern hält den Ort unter dem Zeiger', () => {
