@@ -7,7 +7,6 @@ const BILD: Partial<Record<Werkzeug, string>> = {
   messen: '<circle cx="4" cy="15" r="2.5"/><circle cx="16" cy="4" r="2.5"/><path d="M6 13L14 6" stroke-dasharray="3 2"/>',
   marker: '<path d="M10 19c-1.5-3.5-7-6.5-7-11.5a7 7 0 0 1 14 0c0 5-5.5 8-7 11.5z"/><path d="M10 4.5v6M7 7.5h6" stroke-width="1.8"/>',
   weg: '<path d="M2 18l1.2-5L14 2.2l3.8 3.8L7 16.8z"/><path d="M11.5 4.7l3.8 3.8" stroke-width="1.6"/>',
-  bearbeiten: '<path d="M3 3l13 5.2-5.5 2L8.3 16z"/>',
   zeigen: '<circle cx="10" cy="10" r="3"/><circle cx="10" cy="10" r="8"/>',
 };
 

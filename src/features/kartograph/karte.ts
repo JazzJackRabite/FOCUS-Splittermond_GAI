@@ -41,8 +41,10 @@ export type Signatur = (typeof SIGNATUREN)[number]['id'];
 export type Pfeil = (typeof PFEILE)[number]['id'];
 export type Staerke = (typeof STAERKEN)[number]['id'];
 export interface Linienstil { farbe: FarbId; signatur: Signatur; pfeil: Pfeil; staerke: Staerke }
-/** Linie aus einem oder mehreren Teilen (z. B. Weg mit Abzweig), jeder Teil mit beliebig vielen Knicken */
-export interface Weg extends Linienstil { id: string; name: string; beschreibung: string; teile: Punkt[][]; von?: Urheber }
+/** wer unterwegs ist und durch welche Zone (Namen aus dem Regelpaket; leer: Vorgabe) */
+export interface Reise { reisender: string; zone: string }
+/** Linie aus einem oder mehreren Teilen (z. B. Weg mit Abzweig), jeder Teil mit beliebig vielen Knicken. Mit `reise`: Reisemodus, Strecken und Reisezeit stehen dauerhaft an der Linie. */
+export interface Weg extends Linienstil { id: string; name: string; beschreibung: string; teile: Punkt[][]; reise?: Reise; von?: Urheber }
 
 export interface Karte { id: string; name: string; bild: Kartenbild | null; massstab: Massstab | null; orte: Ort[]; wege: Weg[] }
 export const LEERE_KARTE: Karte = { id: '', name: '', bild: null, massstab: null, orte: [], wege: [] };
@@ -120,6 +122,8 @@ const auswahl = <T extends string>(liste: readonly { id: T }[], x: unknown): T |
 export const textKuerzen = (x: string): string => x.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, TEXT_LAENGE);
 const urheber = (x: unknown): { von?: Urheber } => (istObjekt(x) && istId(x.id) && typeof x.name === 'string' ? { von: { id: x.id, name: kurz(x.name) } } : {});
 
+const reiseLesen = (x: unknown): { reise?: Reise } => (istObjekt(x) && typeof x.reisender === 'string' && typeof x.zone === 'string' ? { reise: { reisender: kurz(x.reisender, 80), zone: kurz(x.zone, 80) } } : {});
+
 export function ortLesen(x: unknown): Ort | null {
   if (!istObjekt(x) || !istId(x.id) || !istZeichen(x.zeichen) || !istFarbe(x.farbe) || !istZahl(x.x) || !istZahl(x.y)) return null;
   const name = typeof x.name === 'string' ? kurz(x.name, NAME_LAENGE) : '';
@@ -137,7 +141,7 @@ export function wegLesen(x: unknown): Weg | null {
     return punkte.length > 1 ? [punkte] : [];
   });
   if (!teile.length || punktzahl(teile) > PUNKTE_HOECHSTENS) return null;
-  return { id: x.id, name, beschreibung: typeof x.beschreibung === 'string' ? textKuerzen(x.beschreibung) : '', farbe: x.farbe, signatur, pfeil, staerke, teile, ...urheber(x.von) };
+  return { id: x.id, name, beschreibung: typeof x.beschreibung === 'string' ? textKuerzen(x.beschreibung) : '', farbe: x.farbe, signatur, pfeil, staerke, teile, ...reiseLesen(x.reise), ...urheber(x.von) };
 }
 
 export function massstabLesen(x: unknown): Massstab | null {

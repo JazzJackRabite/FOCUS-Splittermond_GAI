@@ -7,7 +7,6 @@
 import React, { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Maximize, Radar, ZoomIn, ZoomOut } from 'lucide-react';
-import Collection from 'ol/Collection';
 import Feature from 'ol/Feature';
 import OlKarte from 'ol/Map';
 import type MapBrowserEvent from 'ol/MapBrowserEvent';
@@ -21,9 +20,7 @@ import Point from 'ol/geom/Point';
 import DoubleClickZoom from 'ol/interaction/DoubleClickZoom';
 import Draw from 'ol/interaction/Draw';
 import Interaction from 'ol/interaction/Interaction';
-import Modify from 'ol/interaction/Modify';
 import PointerInteraction from 'ol/interaction/Pointer';
-import Translate from 'ol/interaction/Translate';
 import { defaults as grundbedienung } from 'ol/interaction/defaults';
 import ImageLayer from 'ol/layer/Image';
 import VectorLayer from 'ol/layer/Vector';
@@ -31,14 +28,16 @@ import Projection from 'ol/proj/Projection';
 import Static from 'ol/source/ImageStatic';
 import VectorSource from 'ol/source/Vector';
 import { Knopf } from '../../fundament';
-import { fensterplatz, gefangen, gitter as gitterlinien, koordinaten, laenge, leiste, ohnePunkt } from './geometrie';
+import { FANG, fensterplatz, gefangen, gitter as gitterlinien, knotenBei, koordinaten, laenge, leiste, ohnePunkt, stelleAuf, strecke } from './geometrie';
 import { gerundet, type Karte, type Kartenbild, type Linienstil, type Massstab, type Ort, type Punkt, type Weg } from './karte';
 import { gitterlinie, mitte, stilgeber } from './kartenstil';
+import { reiseErgebnis } from './reise';
 import type { Zeig } from './runde';
+import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
 import { zeigerFuer } from './zeiger';
 import { Nadel, farbwerte } from './zeichen';
 
-export type Werkzeug = 'hand' | 'marker' | 'messen' | 'weg' | 'zeigen' | 'massstab' | 'bearbeiten';
+export type Werkzeug = 'hand' | 'marker' | 'messen' | 'weg' | 'zeigen' | 'massstab';
 export interface Auswahl { art: 'ort' | 'weg'; id: string; /** angeklickte Stelle einer Linie */ bei?: Punkt }
 
 export interface Flaechengriff {
@@ -48,8 +47,6 @@ export interface Flaechengriff {
   zurueck: () => void;
   abschliessen: () => void;
   verwerfen: () => void;
-  /** Stand der bearbeiteten Linie */
-  bearbeitet: () => Punkt[][] | null;
 }
 
 interface Props {
@@ -71,8 +68,8 @@ interface Props {
   onAuswahl: (a: Auswahl | null) => void;
   onOrt: (p: Punkt) => void;
   onVerschoben: (id: string, p: Punkt) => void;
-  /** Punkt der gewählten Linie verschoben, jetzt bei `bei`, oder (ohne `bei`) gelöscht; keine Teile: Es bliebe keine Linie übrig. false: ging nicht */
-  onPunkte: (id: string, teile: Punkt[][], bei?: Punkt) => boolean;
+  /** Punkte der gewählten Linie geändert; keine Teile: Es bliebe keine Linie übrig. false: ging nicht */
+  onPunkte: (id: string, teile: Punkt[][]) => boolean;
   onLinie: (punkte: Punkt[]) => void;
   /** Punkte während des Zeichnens, einschließlich der Stelle unter dem Zeiger */
   onEntwurf: (punkte: Punkt[] | null) => void;
@@ -189,12 +186,19 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
   const p = useRef(props);
   p.current = props;
   const farben = useMemo(farbwerte, []);
+  /** für die Reisezeiten an den Linien: das Regelpaket kann nach der Karte fertig werden */
+  const { katalog } = useRegelwerk();
+  /** Stelle der gewählten Linie unter dem Zeiger */
+  const griffBei = useRef<Punkt | null>(null);
   /** Ort, an dem der Linienpunkt unter dem Zeiger gerade einrastet */
   const fang = useRef<string | null>(null);
-  const stile = useMemo(() => stilgeber(farben, () => ({ auswahl: p.current.auswahl?.id ?? null, griffe: p.current.darfVerschieben, fang: fang.current, namen: p.current.namen, massstab: p.current.karte.massstab })), [farben]);
+  const stile = useMemo(() => stilgeber(farben, () => ({ auswahl: p.current.auswahl?.id ?? null, griffe: p.current.darfVerschieben, griffBei: griffBei.current, fang: fang.current, namen: p.current.namen, massstab: p.current.karte.massstab,
+    amOrt: ([x, y]) => p.current.karte.orte.some((o) => o.x === x && o.y === y),
+    reisetext: (w, l) => { const m = p.current.karte.massstab!, r = w.reise && reiseErgebnis(l * m.kmJePixel, w.reise); return [strecke(l, m), r?.dauer].filter(Boolean).join(' · '); },
+  })), [farben]);
   const [map, setMap] = useState<OlKarte | null>(null);
   const [zieht, setZieht] = useState(false);
-  const quellen = useMemo(() => ({ orte: new VectorSource(), wege: new VectorSource(), messung: new VectorSource(), massstab: new VectorSource(), gitter: new VectorSource() }), []);
+  const quellen = useMemo(() => ({ orte: new VectorSource(), wege: new VectorSource(), messung: new VectorSource(), massstab: new VectorSource(), gitter: new VectorSource(), fang: new VectorSource() }), []);
   const ebenen = useMemo(() => {
     const e = {
       gitter: new VectorLayer({ source: quellen.gitter, style: stile.gitter, visible: false, updateWhileInteracting: true }),
@@ -202,6 +206,7 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
       messung: new VectorLayer({ source: quellen.messung, style: stile.messung, declutter: 'messung' }),
       orte: new VectorLayer({ source: quellen.orte, style: stile.ort, declutter: 'namen', updateWhileInteracting: true, updateWhileAnimating: true }),
       massstab: new VectorLayer({ source: quellen.massstab, style: stile.massstab }),
+      fang: new VectorLayer({ source: quellen.fang, style: stile.fang, updateWhileInteracting: true }),
     };
     return e;
   }, [quellen, stile]);
@@ -215,6 +220,14 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
   const bearbeitet = useRef<Feature | null>(null);
   /** Der letzte Druck galt einem Punkt der gewählten Linie; der Klick danach wählt nichts an und nichts ab */
   const gegriffen = useRef(false);
+
+  /** Umgekehrt: Rastet ein Ort hier an einem Linienpunkt ein? Dort erscheint dann ein Ring. null: nein */
+  const fangeOrt = useMemo(() => (m: OlKarte, stelle: readonly number[] | null): Punkt | null => {
+    const q = stelle && knotenBei(p.current.karte.wege, stelle, FANG * (m.getView().getResolution() ?? 1));
+    const da = quellen.fang.getFeatures()[0]?.getGeometry() as Point | undefined, alt = da?.getCoordinates();
+    if (q?.[0] !== alt?.[0] || q?.[1] !== alt?.[1]) { quellen.fang.clear(); if (q) quellen.fang.addFeature(new Feature(new Point(q))); }
+    return q;
+  }, [quellen]);
 
   // ---------------------------------------------------------------- Karte anlegen (einmal je Bild)
   useEffect(() => {
@@ -256,7 +269,7 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
     gleiche(quellen.wege, karte.wege, (f, w) => f.setGeometry(new MultiLineString(w.teile)));
   }, [karte.orte, karte.wege, quellen]);
   useEffect(() => { ebenen.orte.changed(); ebenen.wege.changed(); }, [auswahl?.id, darfVerschieben, namen, ebenen]);
-  useEffect(() => { ebenen.messung.changed(); }, [karte.massstab, ebenen]);
+  useEffect(() => { ebenen.messung.changed(); ebenen.wege.changed(); }, [karte.massstab, karte.orte, katalog, ebenen]);
   useEffect(() => { if (!messung) quellen.messung.clear(); }, [messung, quellen]);
   useEffect(() => { quellen.massstab.clear(); if (massstabslinie) quellen.massstab.addFeature(new Feature(new LineString(massstabslinie))); }, [massstabslinie, quellen]);
 
@@ -316,10 +329,10 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
       const klick = map.on('click', (e: MapBrowserEvent) => {
         const [x, y] = e.coordinate;
         if (x < 0 || y < 0 || x > bild.breite || y > bild.hoehe) return;
-        const q = gerundet([x, y], bild);
-        if (werkzeug === 'marker') nachKlick(() => p.current.onOrt(q)); else p.current.onZeigen(q);
+        if (werkzeug === 'marker') { const q = fangeOrt(map, [x, y]) ?? gerundet([x, y], bild); nachKlick(() => p.current.onOrt(q)); } else p.current.onZeigen(gerundet([x, y], bild));
       });
-      abbau.push(() => unByKey(klick));
+      const ueber = map.on('pointermove', (e: MapBrowserEvent) => { if (werkzeug === 'marker' && !e.dragging) fangeOrt(map, e.coordinate); });
+      abbau.push(() => { unByKey([klick, ueber]); fangeOrt(map, null); });
     } else if (zeichnet(werkzeug)) {
       const d = new Draw({ type: 'LineString', stopClick: true, style: werkzeug === 'messen' ? stile.messung : (f, a) => stile.entwurf(p.current.stil)(f, a), ...(werkzeug === 'messen' ? { source: quellen.messung } : {}) });
       zeichnung.current = d;
@@ -371,77 +384,93 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
           return false;
         },
       }));
-    } else if (werkzeug === 'bearbeiten') {
-      const f = p.current.auswahl && (quellen.wege.getFeatureById(p.current.auswahl.id) as Feature | null);
-      if (f) {
-        bearbeitet.current = f;
-        // fügt nur Punkte ein, wo man an der Linie drückt; Verschieben und Löschen übernimmt der Griff weiter unten
-        abbau.push(() => fange(map, null));
-        const umbau = new Modify({ features: new Collection([f]), pixelTolerance: 12, style: stile.ecke, deleteCondition: () => false });
-        let imZug = false;
-        umbau.on('modifystart', () => { imZug = true; });
-        umbau.on('modifyend', () => { imZug = false; fange(map, null); });
-        dazu(umbau);
-        // nur beim Ziehen einrasten: Ein Klick soll den Punkt treffen, auf dem der Zeiger steht
-        dazu(new Interaction({
-          handleEvent: (e) => {
-            const q = imZug && e.type === 'pointerdrag' ? fange(map, e.pixel) : null;
-            if (q) { e.coordinate = q; e.pixel = map.getPixelFromCoordinate(q); }
-            return true;
-          },
-        }));
-        abbau.push(() => {
-          bearbeitet.current = null;
-          const w = f.get('daten') as { teile: Punkt[][] } | undefined;
-          if (w) f.setGeometry(new MultiLineString(w.teile));
-        });
-      }
     }
     return () => { abbau.forEach((x) => x()); el.style.cursor = ''; };
-  }, [map, werkzeug, bild, ebenen, quellen, stile, farben, fange]);
+  }, [map, werkzeug, bild, ebenen, quellen, stile, farben, fange, fangeOrt]);
 
   // ---------------------------------------------------------------- Gewählten Marker verschieben
   const gewaehlterOrt = auswahl?.art === 'ort' && werkzeug === 'hand' && darfVerschieben ? auswahl.id : null;
   useEffect(() => {
     const f = gewaehlterOrt && (quellen.orte.getFeatureById(gewaehlterOrt) as Feature | null);
     if (!map || !f) return;
-    const t = new Translate({ features: new Collection([f]), hitTolerance: TREFFER });
-    t.on('translatestart', () => setZieht(true));
-    t.on('translateend', () => {
-      setZieht(false);
-      const q = gerundet((f.getGeometry() as Point).getCoordinates(), bild);
-      const alt = f.get('daten') as { x: number; y: number };
-      if (q[0] === alt.x && q[1] === alt.y) return;
-      f.setGeometry(new Point(q));
-      p.current.onVerschoben(gewaehlterOrt, q);
+    let versatz = [0, 0], start: number[] = [0, 0], spiel = 0, jetzt: Punkt | null = null;
+    const griff = new PointerInteraction({
+      handleDownEvent: (e) => {
+        const o = e.originalEvent as PointerEvent;
+        if (o.button !== 0 || o.isPrimary === false) return false;
+        if (!map.getFeaturesAtPixel(e.pixel, { hitTolerance: TREFFER, layerFilter: (l) => l === ebenen.orte }).some((x) => x === f)) return false;
+        const [x, y] = (f.getGeometry() as Point).getCoordinates();
+        versatz = [x - e.coordinate[0], y - e.coordinate[1]];
+        start = e.pixel;
+        spiel = o.pointerType === 'touch' ? 10 : 4;
+        jetzt = null;
+        return true;
+      },
+      handleDragEvent: (e) => {
+        if (!jetzt) {
+          if (Math.hypot(e.pixel[0] - start[0], e.pixel[1] - start[1]) <= spiel) return;
+          setZieht(true);
+          bearbeitet.current = f;
+        }
+        const frei = [e.coordinate[0] + versatz[0], e.coordinate[1] + versatz[1]];
+        jetzt = fangeOrt(map, frei) ?? gerundet(frei, bild);
+        f.setGeometry(new Point(jetzt));
+      },
+      handleUpEvent: () => {
+        const q = jetzt, alt = f.get('daten') as Ort;
+        bearbeitet.current = null;
+        fangeOrt(map, null);
+        setZieht(false);
+        if (q && (q[0] !== alt.x || q[1] !== alt.y)) p.current.onVerschoben(gewaehlterOrt, q);
+        return false;
+      },
     });
-    map.addInteraction(t);
-    return () => { map.removeInteraction(t); setZieht(false); };
-  }, [map, gewaehlterOrt, bild, quellen]);
+    map.addInteraction(griff);
+    return () => {
+      map.removeInteraction(griff); fangeOrt(map, null); setZieht(false);
+      if (bearbeitet.current === f) { bearbeitet.current = null; const o = f.get('daten') as Ort | undefined; if (o) f.setGeometry(new Point([o.x, o.y])); }
+    };
+  }, [map, gewaehlterOrt, bild, quellen, ebenen, fangeOrt]);
 
-  // ---------------------------------------------------------------- Punkte der gewählten Linie verschieben und löschen
-  const gewaehlteLinie = auswahl?.art === 'weg' && (werkzeug === 'hand' || werkzeug === 'bearbeiten') && darfVerschieben ? auswahl.id : null;
-  // „Punkte bearbeiten“: gespeichert wird erst mit „Übernehmen“
-  const entwurf = werkzeug === 'bearbeiten';
+  // ---------------------------------------------------------------- Gewählte Linie bearbeiten: Punkte einfügen, verschieben, löschen
+  const gewaehlteLinie = auswahl?.art === 'weg' && werkzeug === 'hand' && darfVerschieben ? auswahl.id : null;
   useEffect(() => {
     const f = gewaehlteLinie && (quellen.wege.getFeatureById(gewaehlteLinie) as Feature | null);
     if (!map || !f) return;
+    const seit = performance.now();
     let teile: Punkt[][] = [], ecken: [number, number][] = [], versatz = [0, 0], jetzt: Punkt | null = null, start: number[] = [0, 0], spiel = 0;
+    /** hier entsteht ein neuer Punkt, sobald losgelassen oder gezogen wird */
+    let neu: { teil: number; vor: number; bei: Punkt } | null = null;
     /** letzter Klick auf einen Punkt; der zweite kurz darauf löscht ihn */
     let klick = { zeit: 0, x: NaN, y: NaN };
-    const setze = (t: Punkt[][]) => f.setGeometry(new MultiLineString(t));
-    const zuruecksetzen = () => { const w = f.get('daten') as Weg | undefined; if (w) setze(w.teile); };
+    const linie = () => (f.getGeometry() as MultiLineString).getCoordinates() as Punkt[][];
+    const zuruecksetzen = () => { const w = f.get('daten') as Weg | undefined; if (w) f.setGeometry(new MultiLineString(w.teile)); };
+    const zeichne = (q: Punkt | null) => { if (q?.[0] === griffBei.current?.[0] && q?.[1] === griffBei.current?.[1]) return; griffBei.current = q; ebenen.wege.changed(); };
+    /** worauf man hier an der Linie greift: ein Punkt oder eine Stelle dazwischen; eine Nadel auf der Linie geht vor */
+    const greife = (pixel: number[], koordinate: number[], finger: boolean): { ecke?: [number, number]; neu?: NonNullable<typeof neu> } => {
+      const ecke = eckeBei(map, f, pixel, finger ? 2 * ECKE : ECKE);
+      if (ecke) return { ecke };
+      if (map.hasFeatureAtPixel(pixel, { layerFilter: (l) => l === ebenen.orte })) return {};
+      return { neu: stelleAuf(linie(), koordinate, (finger ? 14 : 8) * (map.getView().getResolution() ?? 1)) ?? undefined };
+    };
+    const einfuegen = (n: NonNullable<typeof neu>) => { teile[n.teil].splice(n.vor, 0, gerundet(n.bei, bild)); };
     const griff = new PointerInteraction({
+      handleMoveEvent: (e) => {
+        if ((e.originalEvent as PointerEvent).pointerType === 'touch') return;
+        const g = greife(e.pixel, e.coordinate, false);
+        zeichne(g.ecke ? linie()[g.ecke[0]][g.ecke[1]] : g.neu?.bei ?? null);
+      },
       handleDownEvent: (e) => {
         gegriffen.current = false;
         const o = e.originalEvent as PointerEvent;
         if (o.button !== 0 || o.isPrimary === false) return false;
-        const finger = o.pointerType === 'touch', ecke = eckeBei(map, f, e.pixel, finger ? 2 * ECKE : ECKE);
-        if (!ecke) return false;
-        teile = (f.getGeometry() as MultiLineString).getCoordinates() as Punkt[][];
-        const [x, y] = teile[ecke[0]][ecke[1]];
+        const finger = o.pointerType === 'touch', g = greife(e.pixel, e.coordinate, finger);
+        if (!g.ecke && !g.neu) return false;
+        teile = linie();
+        neu = g.neu ?? null;
+        const [x, y] = g.ecke ? teile[g.ecke[0]][g.ecke[1]] : neu!.bei;
         // Teile, die sich genau hier treffen, bleiben beisammen
-        ecken = teile.flatMap((t, i) => t.flatMap((q, k) => (q[0] === x && q[1] === y ? [[i, k] as [number, number]] : [])));
+        ecken = neu ? [[neu.teil, neu.vor]] : teile.flatMap((t, i) => t.flatMap((q, k) => (q[0] === x && q[1] === y ? [[i, k] as [number, number]] : [])));
         versatz = [x - e.coordinate[0], y - e.coordinate[1]];
         jetzt = null;
         start = e.pixel;
@@ -451,37 +480,47 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
         return true;
       },
       handleDragEvent: (e) => {
-        if (!jetzt && Math.hypot(e.pixel[0] - start[0], e.pixel[1] - start[1]) <= spiel) return;
-        if (!jetzt && !entwurf) setZieht(true);
+        if (!jetzt) {
+          if (Math.hypot(e.pixel[0] - start[0], e.pixel[1] - start[1]) <= spiel) return;
+          if (neu) einfuegen(neu);
+          setZieht(true);
+        }
         const frei = [e.coordinate[0] + versatz[0], e.coordinate[1] + versatz[1]];
         const q = jetzt = fange(map, map.getPixelFromCoordinate(frei)) ?? gerundet(frei, bild);
         ecken.forEach(([i, k]) => { teile[i][k] = q; });
         (f.getGeometry() as MultiLineString).setCoordinates(teile);
+        zeichne(q);
       },
       handleUpEvent: () => {
         fange(map, null);
-        if (!entwurf) bearbeitet.current = null;
+        bearbeitet.current = null;
+        const letzter = klick, zeit = performance.now();
+        klick = { zeit: 0, x: NaN, y: NaN };
         if (jetzt) {
-          klick = { zeit: 0, x: NaN, y: NaN };
-          if (entwurf) return false;
-          const neu = teile.map(ohneDoppelte);
-          if (neu.some((t) => t.length < 2) || !p.current.onPunkte(gewaehlteLinie, neu, jetzt)) zuruecksetzen();
+          const fertig = teile.map(ohneDoppelte);
+          if (fertig.some((t) => t.length < 2) || !p.current.onPunkte(gewaehlteLinie, fertig)) zuruecksetzen();
           setZieht(false);
           return false;
         }
-        const zeit = performance.now(), [x, y] = teile[ecken[0][0]][ecken[0][1]];
         // was jemand anderes inzwischen an der Linie geändert hat, gilt
-        if (!entwurf) zuruecksetzen();
-        if (zeit - klick.zeit >= DOPPELKLICK_MS || klick.x !== x || klick.y !== y) { klick = { zeit, x, y }; return false; }
-        klick = { zeit: 0, x: NaN, y: NaN };
-        const rest = ohnePunkt(teile, [x, y]);
-        if (entwurf && rest.length) setze(rest); else p.current.onPunkte(gewaehlteLinie, rest);
+        zuruecksetzen();
+        if (neu) {
+          // der zweite Klick des Doppelklicks, der die Linie eben erst angewählt hat, fügt nichts ein
+          if (zeit - seit > DOPPELKLICK_MS) { einfuegen(neu); p.current.onPunkte(gewaehlteLinie, teile); }
+          return false;
+        }
+        const [x, y] = teile[ecken[0][0]][ecken[0][1]];
+        if (zeit - letzter.zeit < DOPPELKLICK_MS && letzter.x === x && letzter.y === y) p.current.onPunkte(gewaehlteLinie, ohnePunkt(teile, [x, y]));
+        else klick = { zeit, x, y };
+        zeichne(null);
         return false;
       },
     });
+    const weg = () => zeichne(null), el = map.getViewport()!;
+    el.addEventListener('pointerleave', weg);
     map.addInteraction(griff);
-    return () => { map.removeInteraction(griff); fange(map, null); gegriffen.current = false; if (!entwurf && bearbeitet.current === f) { bearbeitet.current = null; zuruecksetzen(); } setZieht(false); };
-  }, [map, gewaehlteLinie, entwurf, bild, quellen, fange]);
+    return () => { el.removeEventListener('pointerleave', weg); map.removeInteraction(griff); weg(); fange(map, null); gegriffen.current = false; if (bearbeitet.current === f) { bearbeitet.current = null; zuruecksetzen(); } setZieht(false); };
+  }, [map, gewaehlteLinie, bild, quellen, ebenen, fange]);
 
   // ---------------------------------------------------------------- Wer auf etwas außerhalb des Ausschnitts zeigt, wird genannt
   const [fern, setFern] = useState<string[]>([]);
@@ -516,10 +555,6 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
     zurueck: () => zeichnung.current?.removeLastPoint(),
     abschliessen: () => { zeichnung.current?.finishDrawing(); },
     verwerfen: () => zeichnung.current?.abortDrawing(),
-    bearbeitet: () => {
-      const g = bearbeitet.current?.getGeometry();
-      return g instanceof MultiLineString ? g.getCoordinates().map((t) => ohneDoppelte(t.map((q) => gerundet(q, bild)))).filter((t) => t.length > 1) : null;
-    },
   }), [map, bild]);
 
   // laufende Fahrten (auch das Ausrollen nach dem Schieben) zuerst anhalten, sonst wirken beide zugleich
@@ -558,8 +593,9 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
         ) : (
         <Auflage key={z.id} map={map} bei={[z.x, z.y]} lage="center-center">
           <div className="relative flex items-center justify-center w-16 h-16 pointer-events-none" role="status">
-            <span className="absolute inset-0 rounded-full border-4 border-gold animate-ping motion-reduce:animate-none" />
-            <span className="w-5 h-5 rounded-full bg-gold border-2 border-seite" />
+            <span className="absolute inset-0 rounded-full border-[6px] border-gold animate-ping motion-reduce:animate-none" />
+            <span className="absolute inset-0 rounded-full border-[6px] border-gold animate-ping [animation-delay:500ms] motion-reduce:hidden" />
+            <span className="w-6 h-6 rounded-full bg-gold border-2 border-seite animate-[nadelpuls_0.9s_ease-in-out_infinite] motion-reduce:animate-none" />
             <span className="absolute top-full text-xs whitespace-nowrap bg-seite text-schrift rounded-knopf px-2 py-0.5">{z.name}</span>
           </div>
         </Auflage>

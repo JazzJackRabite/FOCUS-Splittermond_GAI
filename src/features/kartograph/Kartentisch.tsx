@@ -1,6 +1,6 @@
 /** Kartograph: geöffnete Karte mit Werkzeugen, Orteliste und – in einer Runde – den Leuten am Tisch */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, FileUp, Grid3x3, Hand, ImageUp, LogOut, Map as MapSymbol, MapPin, Maximize2, Minimize2, Pencil, PencilRuler, Radar, Route, Ruler, Share2, Tag, Trash2, Undo2, Waypoints, X } from 'lucide-react';
+import { Check, Copy, Download, FileUp, Footprints, Grid3x3, Hand, ImageUp, LogOut, Map as MapSymbol, MapPin, Maximize2, Minimize2, Pencil, Radar, Route, Ruler, Share2, Tag, Trash2, Undo2, Waypoints, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Abschnittstitel, Karte as Flaeche, Knopf, Marke, Wahlknopf } from '../../fundament';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -9,10 +9,11 @@ import { neueKennung } from '../runde/vermittlung';
 import type { FarbId } from '../spielbrett/symbole';
 import { BildDialog, MassstabDialog, NameDialog, OrtDialog, TeilenDialog, WegDialog, type Ortwahl, type Wegwahl } from './Dialoge';
 import { gesamtlaenge, koordinaten, laenge, strecke } from './geometrie';
-import { ALLEIN, ORTE_HOECHSTENS, PUNKTE_HOECHSTENS, TEILE_HOECHSTENS, WEGE_HOECHSTENS, eintrag, gehoert, punktzahl, type Aktion, type Karte, type Linienstil, type Ort, type Punkt, type Weg } from './karte';
+import { ALLEIN, ORTE_HOECHSTENS, PUNKTE_HOECHSTENS, TEILE_HOECHSTENS, WEGE_HOECHSTENS, eintrag, gehoert, punktzahl, type Aktion, type Karte, type Linienstil, type Ort, type Punkt, type Reise, type Weg } from './karte';
 import { Kartenflaeche, type Auswahl, type Flaechengriff, type Werkzeug } from './Kartenflaeche';
 import { mitte } from './kartenstil';
 import { Orteliste } from './Orteliste';
+import { letzteReise, reiseErgebnis } from './reise';
 import { Reisezeit } from './Reisezeit';
 import { kartenrunde, type KartenStand } from './runde';
 import { werkstatt } from './werkstatt';
@@ -20,7 +21,7 @@ import type { ZeichenId } from './zeichen';
 
 type Offen =
   | { art: 'ort'; ort: Ortwahl; id?: string }
-  | { art: 'weg'; weg: Wegwahl; teile: Punkt[][]; id?: string }
+  | { art: 'weg'; weg: Wegwahl; teile: Punkt[][]; id?: string; reise?: Reise }
   | { art: 'massstab'; linie: [Punkt, Punkt] }
   | { art: 'bild' } | { art: 'name' } | { art: 'teilen' }
   | { art: 'frage'; title: string; message: string; jaText: string; ja: () => void };
@@ -74,13 +75,13 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
     setWerkzeugRoh(w);
     if (w !== 'weg') setTeilVon(null);
     if (w !== 'messen') setMessung(null);
-    if (w !== 'hand' && w !== 'bearbeiten') setAuswahl(null);
+    if (w !== 'hand') setAuswahl(null);
   };
   const zurHand = () => setWerkzeug('hand');
 
   const gewaehlt = auswahl && eintrag(karte, auswahl.id);
   // was jemand anderes gelöscht hat, ist nicht mehr gewählt
-  useEffect(() => { if (auswahl && !gewaehlt) { setAuswahl(null); setWerkzeugRoh((w) => (w === 'bearbeiten' ? 'hand' : w)); } }, [auswahl, gewaehlt]);
+  useEffect(() => { if (auswahl && !gewaehlt) setAuswahl(null); }, [auswahl, gewaehlt]);
   useEffect(() => { if (runde.hinweis && inRunde) { toast.error(runde.hinweis); kartenrunde.hinweisWeg(); } }, [runde.hinweis, inRunde]);
   // Verbindung weg: angefangene Werkzeuge ablegen, sonst geht die Eingabe ins Leere
   useEffect(() => { if (!bereit) { setWerkzeugRoh('hand'); setTeilVon(null); } }, [bereit]);
@@ -119,20 +120,12 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
     merke({ zeichen: o.zeichen, farbe: o.farbe });
     if (tu({ art: 'ort', ort })) { zurHand(); setAuswahl({ art: 'ort', id: ort.id }); }
   };
-  const wegSpeichern = (w: Wegwahl, teile: Punkt[][], id?: string) => {
+  const wegSpeichern = (w: Wegwahl, teile: Punkt[][], id?: string, reise?: Reise) => {
     const alt = id ? karte.wege.find((x) => x.id === id) : undefined;
-    const weg: Weg = { ...(alt ?? { teile }), ...w, id: id ?? neueKennung() };
+    const weg: Weg = { ...(alt ?? { teile, ...(reise ? { reise } : {}) }), ...w, id: id ?? neueKennung() };
     setOffen(null);
     merke({ stil: { farbe: w.farbe, signatur: w.signatur, pfeil: w.pfeil, staerke: w.staerke } });
     if (tu({ art: 'weg', weg })) { zurHand(); setAuswahl({ art: 'weg', id: weg.id }); }
-  };
-  const punkteFertig = () => {
-    const teile = flaeche.current?.bearbeitet();
-    if (gewaehlt && 'teile' in gewaehlt && teile?.length) {
-      if (punktzahl(teile) > PUNKTE_HOECHSTENS) { toast.error(`Eine Linie kann höchstens ${PUNKTE_HOECHSTENS} Punkte haben.`); return; }
-      if (JSON.stringify(teile) !== JSON.stringify(gewaehlt.teile)) tu({ art: 'weg', weg: { ...gewaehlt, teile } });
-    }
-    zurHand();
   };
   const aendern = useCallback((e: Ort | Weg) => setOffen('teile' in e
     ? { art: 'weg', id: e.id, teile: e.teile, weg: { name: e.name, beschreibung: e.beschreibung, farbe: e.farbe, signatur: e.signatur, pfeil: e.pfeil, staerke: e.staerke } }
@@ -147,7 +140,6 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
     setAuswahl({ art, id, ...(art === 'weg' ? { bei } : {}) });
   }, [karte]);
   const pinge = useCallback((id: string) => kartenrunde.pinge(id), []);
-  const punkteBearbeiten = useCallback(() => setWerkzeugRoh('bearbeiten'), []);
 
   // ---------------------------------------------------------------- Popup
   const popupBei: Punkt | null = useMemo(() => {
@@ -157,10 +149,10 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
     const [x, y] = mitte(gewaehlt.teile.reduce((a, b) => (laenge(b) > laenge(a) ? b : a)));
     return [x, y];
   }, [gewaehlt, werkzeug, auswahl?.bei]);
-  // Linien haben vier Knöpfe: am Handy nur die Symbole in einer Reihe, sonst verdeckt das Fenster die Punkte, die man ziehen will
+  // Linien haben drei Knöpfe: am Handy nur die Symbole, sonst verdeckt das Fenster die Punkte, die man ziehen will
   const knopftext = gewaehlt && 'teile' in gewaehlt ? 'max-sm:sr-only' : '';
   const popup = gewaehlt && (
-    <div className={`w-64 ${'teile' in gewaehlt ? 'sm:w-72' : ''} max-w-[72vw] bg-flaeche text-schrift border border-gold rounded-karte shadow-2xl p-3 flex flex-col gap-2`} role="region" aria-label={gewaehlt.name} data-testid="popup">
+    <div className={`w-64 ${'teile' in gewaehlt ? 'sm:w-80' : ''} max-w-[72vw] bg-flaeche text-schrift border border-gold rounded-karte shadow-2xl p-3 flex flex-col gap-2`} role="region" aria-label={gewaehlt.name} data-testid="popup">
       <div className="flex items-start gap-2">
         <div className="flex-1 min-w-0 pt-1.5"><h3 className="m-0 font-titel font-bold text-[15px] leading-snug text-gold-hell break-words">{gewaehlt.name}</h3></div>
         <Knopf nurSymbol aria-label="Schließen" title="Schließen" onClick={() => setAuswahl(null)}><X size={16} aria-hidden /></Knopf>
@@ -168,17 +160,20 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
       {gewaehlt.beschreibung && <p className="m-0 text-xs leading-relaxed whitespace-pre-line break-words max-h-40 overflow-y-auto">{gewaehlt.beschreibung}</p>}
       {'teile' in gewaehlt ? massstab && <>
         <p className="m-0 text-xs text-leise">Länge: <span className="text-schrift">{strecke(gesamtlaenge(gewaehlt.teile), massstab)}</span>{gewaehlt.teile.length > 1 ? ` in ${gewaehlt.teile.length} Teilen` : ''}</p>
-        <Reisezeit km={gesamtlaenge(gewaehlt.teile) * massstab.kmJePixel} knapp />
+        {darf(gewaehlt) && reiseErgebnis(1, letzteReise()) && (
+          <Wahlknopf gewaehlt={!!gewaehlt.reise} mittig className="text-xs flex-row! items-center gap-2" title="Strecken und Reisezeit dauerhaft an der Linie zeigen" onClick={() => { const { reise, ...ohne } = gewaehlt; tu({ art: 'weg', weg: reise ? ohne : { ...ohne, reise: letzteReise() } }); }}><Footprints size={14} aria-hidden /> Reisemodus</Wahlknopf>
+        )}
+        {/* im Reisemodus wählt man die Reiseart an der Linie; wer sie nicht ändern darf, sieht das Ergebnis */}
+        <Reisezeit km={gesamtlaenge(gewaehlt.teile) * massstab.kmJePixel} knapp={!gewaehlt.reise || !darf(gewaehlt)} reise={gewaehlt.reise} onReise={(reise) => tu({ art: 'weg', weg: { ...gewaehlt, reise } })} />
       </> : <p className="m-0 text-[11px] text-leise tabular-nums">{koordinaten([gewaehlt.x, gewaehlt.y], massstab)}</p>}
       {gewaehlt.von && <p className="m-0 text-[11px] text-leise">Eingetragen von {gewaehlt.von.name}</p>}
-      {'teile' in gewaehlt && darf(gewaehlt) && <p className="m-0 text-[11px] text-leise max-sm:hidden">Punkte ziehen verschiebt sie, Doppelklick löscht. Neue fügst du unter „Punkte bearbeiten“ ein.</p>}
+      {'teile' in gewaehlt && darf(gewaehlt) && <p className="m-0 text-[11px] text-leise max-sm:hidden">An der Linie ziehen oder klicken fügt einen Punkt ein, Punkte ziehen verschiebt sie, Doppelklick löscht.</p>}
       {inRunde && !('teile' in gewaehlt) && <Knopf eng className="text-xs" disabled={!bereit} title="Der Ort pulsiert kurz bei allen in der Runde" onClick={() => pinge(gewaehlt.id)}><Radar size={14} aria-hidden /> Pingen</Knopf>}
       {darf(gewaehlt) && (
         <div className="flex flex-wrap gap-1.5">
           <Knopf eng className="flex-1 text-xs" onClick={() => aendern(gewaehlt)}><Pencil size={14} aria-hidden /> <span className={knopftext}>Ändern</span></Knopf>
           <Knopf eng className="flex-1 text-xs" onClick={() => loeschen(gewaehlt)}><Trash2 size={14} aria-hidden /> <span className={knopftext}>Löschen</span></Knopf>
           {'teile' in gewaehlt && <>
-            <Knopf eng className="flex-1 text-xs whitespace-nowrap" title="Punkte verschieben, einfügen und entfernen" onClick={punkteBearbeiten}><PencilRuler size={14} aria-hidden /> <span className={knopftext}>Punkte bearbeiten</span></Knopf>
             <Knopf eng className="flex-1 text-xs whitespace-nowrap" title="Weiteren Teil zeichnen, z. B. einen Abzweig" onClick={() => { const { id } = gewaehlt; setWerkzeug('weg'); setTeilVon(id); }}><Route size={14} aria-hidden /> <span className={knopftext}>Abzweig</span></Knopf>
           </>}
         </div>
@@ -203,8 +198,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
   const punkte = entwurf ?? messung;
   const km = massstab && punkte && punkte.length > 1 ? laenge(punkte) * massstab.kmJePixel : null;
   const hinweis = werkzeug === 'massstab' ? 'Zieh mit gedrückter Maustaste eine waagerechte Linie, am besten genau entlang der Maßstabsleiste auf der Karte.'
-    : werkzeug === 'bearbeiten' ? 'Klicken oder Ziehen an der Linie fügt einen Punkt ein. Ziehen an einem Punkt verschiebt ihn, Doppelklick löscht ihn.'
-      : teilVon ? 'Zeichne den weiteren Teil. Er gehört dann zur selben Linie.' : WERKZEUGE.find((w) => w.id === werkzeug)!.hinweis;
+    : teilVon ? 'Zeichne den weiteren Teil. Er gehört dann zur selben Linie.' : WERKZEUGE.find((w) => w.id === werkzeug)!.hinweis;
   const voll = (werkzeug === 'marker' && karte.orte.length >= ORTE_HOECHSTENS) || (werkzeug === 'weg' && !teilVon && karte.wege.length >= WEGE_HOECHSTENS);
   const werkzeugKlasse = 'w-11 p-0!';
   // niedrige Fenster (kleine Laptops): Platz für eine zweite Spalte Werkzeuge, damit die Karte ganz hineinpasst; der Host hat zwei mehr
@@ -234,7 +228,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
         <div className="ml-auto flex flex-wrap gap-1.5 sm:gap-2">
           {!istGast && <>
             <Knopf eng className="max-sm:w-11" title="Karte als .json-Datei speichern" onClick={() => void werkstatt.speichernUnter(karte)}><Download size={16} aria-hidden /><span className="max-sm:sr-only">Speichern</span></Knopf>
-            <Knopf eng className="max-sm:w-11" title="Karte aus einer .json-Datei laden" onClick={onLaden}><FileUp size={16} aria-hidden /><span className="max-sm:sr-only">Laden</span></Knopf>
+            <Knopf eng className="max-sm:w-11" title="Karte aus einer .json-Datei importieren" onClick={onLaden}><FileUp size={16} aria-hidden /><span className="max-sm:sr-only">Importieren</span></Knopf>
           </>}
           <Knopf nurSymbol aria-pressed={gross} aria-label="Großansicht" title={gross ? 'Verkleinern' : 'Großansicht: ohne Kopfzeile und Reiter'} onClick={groesseWechseln}>{gross ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />}</Knopf>
           {inRunde
@@ -260,7 +254,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
         </div>
 
         <div className="order-3 lg:order-none flex flex-col gap-2.5 sm:gap-3 min-h-0">
-          <Orteliste karte={karte} auswahl={auswahl?.id ?? null} darf={darf} onWaehlen={ausListe} onAendern={aendern} onLoeschen={loeschen} onPunkte={punkteBearbeiten} onPing={inRunde && bereit ? pinge : undefined} />
+          <Orteliste karte={karte} auswahl={auswahl?.id ?? null} darf={darf} onWaehlen={ausListe} onAendern={aendern} onLoeschen={loeschen} onPing={inRunde && bereit ? pinge : undefined} />
           {inRunde && (
             <Flaeche className="p-3! flex flex-col gap-2 shrink-0">
               <Abschnittstitel als="h3" className="text-sm!">Am Tisch</Abschnittstitel>
@@ -280,12 +274,13 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
               onAuswahl={setAuswahl} onEntwurf={setEntwurf} onMessung={setMessung} onLinie={linieFertig} onZeigen={(p) => kartenrunde.zeigeAuf(...p)}
               onOrt={([x, y]) => { if (!voll) setOffen({ art: 'ort', ort: { name: '', beschreibung: '', zeichen: ansicht.zeichen, farbe: ansicht.farbe, x, y } }); }}
               onVerschoben={(id, [x, y]) => { const o = karte.orte.find((e) => e.id === id); if (o) tu({ art: 'ort', ort: { ...o, x, y } }); }}
-              onPunkte={(id, teile, bei) => {
+              onPunkte={(id, teile) => {
                 const w = karte.wege.find((e) => e.id === id);
                 if (!teile.length) { toast.error('Eine Linie braucht mindestens zwei Punkte. Die ganze Linie entfernst du mit „Löschen“.'); return false; }
                 if (punktzahl(teile) > PUNKTE_HOECHSTENS) { toast.error(`Eine Linie kann höchstens ${PUNKTE_HOECHSTENS} Punkte haben.`); return false; }
                 if (!w || !tu({ art: 'weg', weg: { ...w, teile } })) return false;
-                if (bei) setAuswahl({ art: 'weg', id, bei });
+                // das Infofenster bleibt beim Bearbeiten, wo es ist, statt der Mitte der Linie zu folgen
+                if (popupBei && !auswahl?.bei) setAuswahl({ art: 'weg', id, bei: popupBei });
                 return true;
               }}
               onMassstab={(a, b) => { if (b[0] - a[0] < 5) toast.error('Die Linie ist zu kurz. Zieh sie mit gedrückter Maustaste nach rechts oder links.'); else setOffen({ art: 'massstab', linie: [a, b] }); }}
@@ -305,9 +300,8 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
                         <Knopf eng className="max-sm:w-11" title="Letzten Punkt zurücknehmen" onClick={() => flaeche.current?.zurueck()}><Undo2 size={15} aria-hidden /><span className="max-sm:sr-only">Punkt zurück</span></Knopf>
                       </>}
                       {!massstab && !entwurf && darfKarte && (werkzeug === 'hand' || werkzeug === 'messen') && <Knopf eng art="sekundaer" onClick={() => setWerkzeug('massstab')}><Ruler size={15} aria-hidden /> Maßstab einstellen</Knopf>}
-                      {messung && !entwurf && bereit && <Knopf eng onClick={() => { const p = messung; setMessung(null); setTeilVon(null); setOffen({ art: 'weg', teile: [p], weg: { ...ansicht.stil, name: '', beschreibung: '' } }); }}><Route size={15} aria-hidden /> Als Linie eintragen</Knopf>}
-                      {werkzeug === 'bearbeiten' && <Knopf eng art="sekundaer" onClick={punkteFertig}><Check size={15} aria-hidden /> Übernehmen</Knopf>}
-                      {werkzeug !== 'hand' && <Knopf eng className="max-sm:w-11" title={werkzeug === 'bearbeiten' ? 'Änderungen verwerfen' : 'Werkzeug weglegen'} onClick={zurHand}><X size={15} aria-hidden /><span className="max-sm:sr-only">{werkzeug === 'bearbeiten' ? 'Verwerfen' : 'Beenden'}</span></Knopf>}
+                      {messung && !entwurf && bereit && <Knopf eng onClick={() => { const p = messung; setMessung(null); setTeilVon(null); setOffen({ art: 'weg', teile: [p], weg: { ...ansicht.stil, name: '', beschreibung: '' }, reise: letzteReise() }); }}><Route size={15} aria-hidden /> Als Linie eintragen</Knopf>}
+                      {werkzeug !== 'hand' && <Knopf eng className="max-sm:w-11" title="Werkzeug weglegen" onClick={zurHand}><X size={15} aria-hidden /><span className="max-sm:sr-only">Beenden</span></Knopf>}
                     </div>
                   </div>
                 </div>
@@ -328,7 +322,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
       </div>
 
       {offen?.art === 'ort' && <OrtDialog ort={offen.ort} neu={!offen.id} bild={bild} massstab={massstab} onFertig={(o) => ortSpeichern(o, offen.id)} onSchliessen={() => setOffen(null)} />}
-      {offen?.art === 'weg' && <WegDialog weg={offen.weg} teile={offen.teile} neu={!offen.id} massstab={massstab} onFertig={(w) => wegSpeichern(w, offen.teile, offen.id)} onSchliessen={() => setOffen(null)} />}
+      {offen?.art === 'weg' && <WegDialog weg={offen.weg} teile={offen.teile} neu={!offen.id} massstab={massstab} onFertig={(w) => wegSpeichern(w, offen.teile, offen.id, offen.reise)} onSchliessen={() => setOffen(null)} />}
       {offen?.art === 'massstab' && <MassstabDialog linie={offen.linie} karte={karte} onFertig={(m) => { setOffen(null); if (tu({ art: 'massstab', massstab: m })) { zurHand(); toast.success('Maßstab eingestellt'); } }} onSchliessen={() => setOffen(null)} />}
       {offen?.art === 'bild' && <BildDialog karte={karte} onSchliessen={() => setOffen(null)} onFertig={async (_n, b) => { await werkstatt.bildAblegen(karte, b); tu({ art: 'bild', bild: b.bild }); setOffen(null); }} />}
       {offen?.art === 'name' && <NameDialog name={karte.name} onSchliessen={() => setOffen(null)} onFertig={(name) => { setOffen(null); if (name !== karte.name) tu({ art: 'name', name }); }} />}

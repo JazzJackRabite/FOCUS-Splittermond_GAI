@@ -2754,3 +2754,21 @@ Geprüft im Browser: 16 Doppelklicks mit 0 bis 4 Punkten Zittern und 60 bis 330 
 
 Geprüft mit drei Browsern zugleich: Rechte, später Dazukommende, Neuladen des Hosts, Radieren und Zurücknehmen; mit 400 Strichen (223 KB) weiter 60 Bilder je
 Sekunde beim Ziehen. Noch nicht: über die öffentlichen Dienste. Tests: `zeichnung.test.ts`, `brettflaeche.test.tsx`.
+
+## Stand 132 (24.12.2026): Kartograph – Reisemodus für Linien, Bearbeiten ohne eigenen Modus
+
+- **Reisemodus** (Wunsch): Im Fenster einer Linie zeigt der Knopf „Reisemodus“ dauerhaft, was sonst nur das Messen zeigt: die Länge jedes Abschnitts, am
+  Ende Gesamtstrecke und Reisezeit, bei Abzweigen an jedem Ende einzeln. „Unterwegs als“ und Zone wählt man dort je Linie. Beides steht an der Linie
+  (`Weg.reise`), also auch in der Datei und bei allen in der Runde. Wer eine Messung als Linie einträgt, bekommt sie gleich im Reisemodus. Braucht einen
+  Maßstab. Ist es eng, fällt das überdeckte Schild weg, bis man hineinzoomt. Ältere Stände in derselben Runde lassen die Angabe weg.
+- **„Punkte bearbeiten“ entfällt** (Wunsch): Eine angewählte Linie lässt sich sofort bearbeiten. Klick auf die Linie oder Ziehen daran fügt einen Punkt ein,
+  Punkte ziehen verschiebt sie, Doppelklick löscht. In den ersten 500 ms nach dem Anwählen fügt ein Klick nichts ein, sonst entstünde beim
+  Doppelklick auf eine Linie ein Punkt.
+- **Orte rasten an Linienpunkten ein** (Wunsch), beim Setzen und beim Verschieben, bis 10 Bildschirmpunkte.
+- **Zeigen leuchtet auch beim Zeigenden:** Bis Stand 129 ging der Klick schon bei 2 Punkten Zittern verloren (siehe Stand 130). Jetzt pulsiert die Stelle
+  außerdem deutlicher, mit zwei Ringen wie beim Pingen.
+- **Knöpfe umbenannt** (Wunsch): „Neue Karte“ statt „Karte hochladen“, „Karte importieren“ statt „Karte laden (.json)“, an der offenen Karte „Importieren“
+  statt „Laden“.
+
+Geprüft im Browser: Reisemodus an und aus, Wahl der Reiseart, Abzweig, Ort am Ende, Datei speichern und importieren, Runde mit Gast (fremde Linie nur lesen,
+eigene umschalten), Neuladen, Handy; Bearbeiten mit Zittern und mit Fingern. Noch nicht: über die öffentlichen Dienste.

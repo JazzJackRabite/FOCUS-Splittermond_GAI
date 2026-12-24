@@ -89,14 +89,14 @@ describe('Experimentelle Inhalte', () => {
     const vorher = held();
     const kugel = screen.getByRole('button', { name: 'Splittermond Kartograph' });
     fireEvent.click(kugel);
-    expect(await screen.findByRole('button', { name: 'Karte hochladen' }, { timeout: 20_000 })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Neue Karte' }, { timeout: 20_000 })).toBeTruthy();
     expect(screen.getByLabelText('Code der Karte')).toBeTruthy();
     expect(kugel.getAttribute('aria-pressed')).toBe('true');
     expect(within(screen.getByRole('tablist', { name: 'Bereiche' })).queryByRole('tab', { selected: true })).toBeNull();
     expect((screen.getByRole('button', { name: 'Rückgängig' }) as HTMLButtonElement).disabled).toBe(true);
     // nochmals drücken oder ein Reiter führt zurück zum Helden
     fireEvent.click(kugel);
-    expect(screen.queryByRole('button', { name: 'Karte hochladen' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Neue Karte' })).toBeNull();
     expect(screen.getByRole('tab', { name: 'Charakter' }).getAttribute('aria-selected')).toBe('true');
     expect(held()).toBe(vorher);
     expect(socket).not.toHaveBeenCalled();

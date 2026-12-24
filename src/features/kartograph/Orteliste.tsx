@@ -1,9 +1,11 @@
 /** Kartograph: Liste der Orte und Linien neben der Karte – suchen, hinspringen, ändern, löschen */
 import React, { useMemo, useState } from 'react';
-import { Pencil, PencilRuler, Radar, Trash2 } from 'lucide-react';
+import { Pencil, Radar, Trash2 } from 'lucide-react';
 import { Eingabe, Karte as Flaeche, Knopf, Rollbereich, Wahlknopf } from '../../fundament';
 import { gesamtlaenge, strecke } from './geometrie';
+import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
 import type { Karte, Ort, Weg } from './karte';
+import { reiseErgebnis } from './reise';
 import { Linienprobe } from './linien';
 import { Nadel, zeichenName } from './zeichen';
 
@@ -33,11 +35,10 @@ export const Orteliste = React.memo<{
   onWaehlen: (art: Art, id: string) => void;
   onAendern: (e: Ort | Weg) => void;
   onLoeschen: (e: Ort | Weg) => void;
-  /** Punkte der gewählten Linie bearbeiten */
-  onPunkte: () => void;
   /** nur in einer Runde: Ort bei allen pulsieren lassen */
   onPing?: (id: string) => void;
-}>(({ karte, auswahl, darf, onWaehlen, onAendern, onLoeschen, onPunkte, onPing }) => {
+}>(({ karte, auswahl, darf, onWaehlen, onAendern, onLoeschen, onPing }) => {
+  useRegelwerk(); // Reisezeiten, sobald das Regelpaket da ist
   const [wahl, setArt] = useState<Art>('ort');
   const [suche, setSuche] = useState('');
   // was auf der Karte angeklickt wurde, ist auch in der Liste zu sehen
@@ -71,11 +72,9 @@ export const Orteliste = React.memo<{
               <Zeile
                 key={e.id} name={e.name} gewaehlt={auswahl === e.id} darf={darf(e)}
                 bild={'teile' in e ? <Linienprobe stil={{ ...e, staerke: 'duenn' }} breite={60} hoehe={24} /> : <Nadel zeichen={e.zeichen} farbe={e.farbe} groesse={34} />}
-                unten={['teile' in e && karte.massstab ? strecke(gesamtlaenge(e.teile), karte.massstab) : '', e.beschreibung.split('\n')[0], von(e)].filter(Boolean).join(' · ')}
+                unten={['teile' in e && karte.massstab ? strecke(gesamtlaenge(e.teile), karte.massstab) : '', 'teile' in e && karte.massstab && e.reise ? reiseErgebnis(gesamtlaenge(e.teile) * karte.massstab.kmJePixel, e.reise)?.dauer ?? '' : '', e.beschreibung.split('\n')[0], von(e)].filter(Boolean).join(' · ')}
                 onWaehlen={() => onWaehlen(wahl, e.id)} onAendern={() => onAendern(e)} onLoeschen={() => onLoeschen(e)}
-                mehr={'teile' in e
-                  ? darf(e) && <Knopf eng className="text-xs" onClick={onPunkte} aria-label={`Punkte von ${e.name} bearbeiten`}><PencilRuler size={14} aria-hidden /> Punkte bearbeiten</Knopf>
-                  : onPing && <Knopf eng className="text-xs" onClick={() => onPing(e.id)} aria-label={`${e.name} pingen`} title="Der Ort pulsiert kurz bei allen in der Runde"><Radar size={14} aria-hidden /> Pingen</Knopf>}
+                mehr={!('teile' in e) && onPing && <Knopf eng className="text-xs" onClick={() => onPing(e.id)} aria-label={`${e.name} pingen`} title="Der Ort pulsiert kurz bei allen in der Runde"><Radar size={14} aria-hidden /> Pingen</Knopf>}
               />
             ))}
           </ul>

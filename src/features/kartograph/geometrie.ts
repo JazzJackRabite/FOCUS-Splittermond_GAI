@@ -30,6 +30,24 @@ export function gefangen<T extends { stelle: readonly number[] }>([x, y]: readon
   return bester;
 }
 
+/** Linienpunkt, an dem ein Ort hier einrastet: der nächste, höchstens so weit weg */
+export function knotenBei(wege: readonly { teile: readonly (readonly Punkt[])[] }[], [x, y]: readonly number[], hoechstens: number): Punkt | null {
+  let bester: Punkt | null = null, nah = hoechstens;
+  for (const w of wege) for (const t of w.teile) for (const q of t) { const a = Math.hypot(q[0] - x, q[1] - y); if (a <= nah) { nah = a; bester = q; } }
+  return bester;
+}
+
+/** Stelle auf der Linie, die hier am nächsten liegt, höchstens so weit weg; ein neuer Punkt käme im Teil `teil` vor den Punkt `vor` */
+export function stelleAuf(teile: readonly (readonly (readonly number[])[])[], [x, y]: readonly number[], hoechstens: number): { teil: number; vor: number; bei: Punkt } | null {
+  let beste: ReturnType<typeof stelleAuf> = null, nah = hoechstens;
+  teile.forEach((t, teil) => t.slice(1).forEach((q, i) => {
+    const p = t[i], dx = q[0] - p[0], dy = q[1] - p[1], w = Math.min(1, Math.max(0, ((x - p[0]) * dx + (y - p[1]) * dy) / (dx * dx + dy * dy || 1)));
+    const bei: Punkt = [p[0] + w * dx, p[1] + w * dy], a = abstand(bei, [x, y]);
+    if (a <= nah) { nah = a; beste = { teil, vor: i + 1, bei }; }
+  }));
+  return beste;
+}
+
 /** Linie ohne den Punkt an dieser Stelle; ein Teil, von dem nur ein Punkt bliebe, fällt ganz weg. Leer: Die Linie wäre keine mehr. */
 export const ohnePunkt = (teile: readonly (readonly Punkt[])[], [x, y]: readonly number[]): Punkt[][] =>
   teile.map((t) => t.filter((q) => q[0] !== x || q[1] !== y)).filter((t) => t.length > 1);

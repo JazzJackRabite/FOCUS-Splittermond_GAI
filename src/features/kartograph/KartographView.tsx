@@ -4,7 +4,7 @@
  * Runde (runde.ts). Diese Datei wird samt OpenLayers erst geladen, wenn jemand den Kartographen öffnet.
  */
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { FileUp, ImageUp, Trash2 } from 'lucide-react';
+import { FileUp, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Abschnittstitel, Eingabe, Karte as Flaeche, Knopf, Marke, Wahlknopf } from '../../fundament';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -63,11 +63,11 @@ const Start: React.FC<{ liste: Kartenkarte[] | null; runde: KartenStand; onOeffn
       <Flaeche className="flex flex-col gap-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <Abschnittstitel als="h3" className="mr-auto">Deine Karten</Abschnittstitel>
-          <Knopf onClick={onLaden}><FileUp size={16} aria-hidden /> Karte laden (.json)</Knopf>
-          <Knopf art="primaer" onClick={onNeu}><ImageUp size={16} aria-hidden /> Karte hochladen</Knopf>
+          <Knopf title="Gespeicherte Karte aus einer .json-Datei" onClick={onLaden}><FileUp size={16} aria-hidden /> Karte importieren</Knopf>
+          <Knopf art="primaer" title="Neue Karte aus einem Bild anlegen" onClick={onNeu}><Plus size={16} aria-hidden /> Neue Karte</Knopf>
         </div>
         {liste === null ? <p className="m-0 text-sm text-leise" role="status">Karten werden gelesen …</p> : liste.length === 0 ? (
-          <p className="m-0 text-sm text-leise leading-relaxed">Noch keine Karte. Geeignet ist jedes Bild als PNG, JPG oder WebP, am besten eines mit Maßstabsleiste.</p>
+          <p className="m-0 text-sm text-leise leading-relaxed">Noch keine Karte. Eine neue Karte beginnt mit einem Bild als PNG, JPG oder WebP, am besten mit Maßstabsleiste.</p>
         ) : (
           <ul className="m-0 p-0 list-none grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 gap-3" aria-label="Deine Karten">
             {liste.map((k) => (
@@ -141,7 +141,7 @@ export const KartographView: React.FC = () => {
     try {
       const vorher = offen;
       const k = await werkstatt.laden(await f.text());
-      toast.success(`„${k.name}“ geladen`);
+      toast.success(`„${k.name}“ importiert`);
       if (istHost) { if (vorher) await werkstatt.oeffne(vorher.id); else werkstatt.schliesse(); setWechsel(k); }
       void werkstatt.listeLaden();
     } catch (e) { toast.error(e instanceof Dateifehler ? e.message : 'Die Datei ließ sich nicht laden.'); }

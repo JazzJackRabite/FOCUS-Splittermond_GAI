@@ -165,7 +165,7 @@ export const BildDialog: React.FC<{ karte?: Karte; onFertig: (name: string, b: F
   const verzerrt = b && karte?.bild && Math.abs(b.bild.breite / b.bild.hoehe / (karte.bild.breite / karte.bild.hoehe) - 1) > 0.01;
   return (
     <Dialog
-      titel={karte ? 'Kartenbild austauschen' : 'Karte hochladen'} onSchliessen={onSchliessen}
+      titel={karte ? 'Kartenbild austauschen' : 'Neue Karte'} onSchliessen={onSchliessen}
       untertitel={karte ? 'Für dieselbe Karte in besserer Auflösung. Orte, Linien und Maßstab wandern mit.' : 'Das Bild bleibt in diesem Browser.'}
       fuss={<><Knopf onClick={onSchliessen}>Abbrechen</Knopf><Knopf art="primaer" disabled={!b || laeuft} onClick={() => void fertig()}>{karte ? 'Austauschen' : 'Karte anlegen'}</Knopf></>}
     >

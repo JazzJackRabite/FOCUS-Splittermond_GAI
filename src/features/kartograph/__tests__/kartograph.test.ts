@@ -5,11 +5,13 @@ import { FalscherSocket, Hilfsdienst, dienste } from '../../runde/__tests__/hilf
 import { FARBEN } from '../../spielbrett/symbole';
 import { bildtyp } from '../bild';
 import { ausText, dateiname } from '../datei';
-import { FANG, entfernung, fensterplatz, gefangen, gesamtlaenge, gitter, glatt, glattAuf, koordinaten, leiste, massstabAus, ohnePunkt, reisedauer, strecke, zahlLesen } from '../geometrie';
+import { FANG, entfernung, fensterplatz, gefangen, gesamtlaenge, gitter, glatt, glattAuf, knotenBei, koordinaten, leiste, massstabAus, ohnePunkt, reisedauer, stelleAuf, strecke, zahlLesen } from '../geometrie';
 import { ALLEIN, LEERE_KARTE, PUNKTE_HOECHSTENS, SIGNATUREN, aktionLesen, anwenden, karteLesen, wegLesen, type Karte, type Kartenbild, type Ort, type Weg } from '../karte';
 import { bildHolen, bildSpeichern, fingerabdruck, karteHolen, karteSpeichern, kartenliste } from '../lager';
 import { striche } from '../linien';
+import { reiseErgebnis } from '../reise';
 import { Kartenrunde, UEBERTRAGUNG } from '../runde';
+import { reiseregeln } from '../../../regelwerk/reisen';
 import { Werkstatt } from '../werkstatt';
 import { ZEICHEN } from '../zeichen';
 
@@ -70,6 +72,16 @@ describe('Karte: Inhalt und Rechte', () => {
 
   it('mehrteilige Linie: die Länge ist die Summe der Teile, ohne den Sprung dazwischen', () => {
     expect(gesamtlaenge([[[0, 0], [30, 40]], [[100, 100], [100, 110]]])).toBe(60);
+  });
+
+  it('Reisemodus steht an der Linie: bleibt in Datei und Runde, lässt sich ausschalten, Kaputtes fällt weg', () => {
+    const w = weg('weg00001', { reise: { reisender: 'Wanderer', zone: '' } });
+    expect(aktionLesen(JSON.parse(JSON.stringify({ art: 'weg', weg: w })))).toEqual({ art: 'weg', weg: w });
+    const k = anwenden(LEER, { art: 'weg', weg: w }, HOST);
+    expect(karteLesen(JSON.parse(JSON.stringify(k)))).toEqual(k);
+    expect(anwenden(k, { art: 'weg', weg: weg('weg00001') }, HOST).wege[0]).not.toHaveProperty('reise');
+    for (const reise of ['ja', null, { reisender: 5, zone: '' }, { reisender: 'Wanderer' }]) expect(wegLesen({ ...w, reise })).toEqual(weg('weg00001'));
+    expect(wegLesen({ ...w, reise: { reisender: 'x'.repeat(500), zone: '' } })!.reise!.reisender).toHaveLength(80);
   });
 
   it('Daten von außen: Unbekanntes und Kaputtes fällt heraus', () => {
@@ -141,6 +153,18 @@ describe('Maßstab, Entfernungen, Koordinaten', () => {
     // auf dem Kopf der Nadel, daneben nicht
     expect([bei(95, 70), bei(100, 40), bei(70, 72)]).toEqual(['a', null, null]);
   });
+  it('Stelle auf der Linie: dort entsteht beim Ziehen ein neuer Punkt', () => {
+    const teile = [[[0, 0], [100, 0], [100, 40]], [[500, 0], [500, 200]]];
+    expect(stelleAuf(teile, [30, 5], 8)).toEqual({ teil: 0, vor: 1, bei: [30, 0] });
+    expect(stelleAuf(teile, [104, 20], 8)).toEqual({ teil: 0, vor: 2, bei: [100, 20] });
+    expect(stelleAuf(teile, [494, 150], 8)).toEqual({ teil: 1, vor: 1, bei: [500, 150] });
+    // zu weit weg, auch in der Lücke zwischen den Teilen
+    expect([stelleAuf(teile, [30, 9], 8), stelleAuf(teile, [300, 0], 8)]).toEqual([null, null]);
+  });
+  it('Orte rasten am nächsten Linienpunkt ein, nicht dazwischen', () => {
+    const wege = [{ teile: [[[0, 0], [100, 0]], [[104, 0], [300, 50]]] as [number, number][][] }];
+    expect([knotenBei(wege, [101, 3], 10), knotenBei(wege, [103, 0], 10), knotenBei(wege, [50, 0], 10), knotenBei(wege, [300, 61], 10)]).toEqual([[100, 0], [104, 0], null, null]);
+  });
   it('Punkt löschen: ein Teil mit nur noch einem Punkt fällt weg, die Linie selbst bleibt mindestens zwei Punkte lang', () => {
     const teile: [number, number][][] = [[[0, 0], [100, 0], [100, 40]], [[500, 0], [500, 200]]];
     expect(ohnePunkt(teile, [100, 0])).toEqual([[[0, 0], [100, 40]], [[500, 0], [500, 200]]]);
@@ -152,6 +176,12 @@ describe('Maßstab, Entfernungen, Koordinaten', () => {
     expect(reisedauer(25, 25)).toBe('etwa ein Tag');
     expect(reisedauer(5, 25)).toBe('wenige Stunden');
     expect(reisedauer(5, 0)).toBeNull();
+  });
+  it('Reiseart: Land mit Zone, Unbekanntes fällt auf die Vorgabe zurück, zur See zählt keine Zone', () => {
+    const { tagesleistung, zonen } = reiseregeln()!, land = tagesleistung[0], see = tagesleistung.find((t) => t.see)!, zone = zonen.find((z) => z.tagesleistung_km < 0)!;
+    expect(reiseErgebnis(100, { reisender: land.reisender, zone: zone.name })).toMatchObject({ amTag: Math.max(0, land.km + zone.tagesleistung_km), zone: { name: zone.name } });
+    expect(reiseErgebnis(100, { reisender: 'gibt es nicht', zone: 'auch nicht' })).toMatchObject({ art: land, zone: null, amTag: land.km });
+    expect(reiseErgebnis(100, { reisender: see.reisender, zone: zone.name })).toMatchObject({ zone: null, amTag: see.km });
   });
 });
 
