@@ -389,6 +389,34 @@ describe('Kartenrunde über den Vermittlungsdienst', () => {
     await bis(() => [host, mira, tarek].every((r) => r.lies().zeigt.length === 0));
   }, 20_000);
 
+  it('Geiststift: alle sehen den Strich wachsen und verblassen, nichts bleibt; niemand ändert den eines anderen', async () => {
+    const { host, mira, tarek } = await eroeffnet();
+    const strich = (r: Kartenrunde) => Object.values(r.lies().geister)[0];
+    mira.zeigeGeist('strich01', { farbe: 'saphir', p: [10, 20, 30, 40.5] });
+    await bis(() => !!strich(tarek) && !!strich(host));
+    expect(strich(tarek)).toEqual({ von: mira.lies().ich!.id, name: 'Mira', farbe: 'saphir', p: [10, 20, 30, 40.5] });
+    // nur das Neue geht hinaus
+    mira.zeigeGeist('strich01', { farbe: 'saphir', p: [10, 20, 30, 40.5, 50, 60] }, 4);
+    await bis(() => strich(tarek).p.length === 6);
+    tarek.zeigeGeist('strich01', { farbe: 'rubin', p: [1, 1, 2, 2] });
+    tarek.zeigeGeist('strich01', null);
+    await new Promise((r) => setTimeout(r, 120));
+    expect(strich(host)).toMatchObject({ name: 'Mira', p: [10, 20, 30, 40.5, 50, 60] });
+    mira.zeigeGeist('strich01', { farbe: 'saphir', p: [10, 20, 30, 40.5, 50, 60], ende: true }, 6);
+    expect(strich(mira)).toMatchObject({ name: '', ende: true });
+    await bis(() => strich(tarek).ende === true);
+    await bis(() => [host, mira, tarek].every((r) => !strich(r)));
+    // abgebrochen: gleich weg; Unsinn kommt nicht an
+    mira.zeigeGeist('strich02', { farbe: 'kreide', p: [1, 2] });
+    await bis(() => !!strich(host));
+    mira.zeigeGeist('strich02', null);
+    await bis(() => !strich(host));
+    mira.zeigeGeist('strich03', { farbe: 'kreide', p: [1, NaN] });
+    mira.zeigeGeist('strich04', { farbe: 'grau' as 'kreide', p: [1, 2] });
+    await new Promise((r) => setTimeout(r, 120));
+    expect(strich(host)).toBeUndefined();
+  }, 20_000);
+
   it('Code des Spielbretts öffnet keine Kartenrunde', async () => {
     const { Runde } = await import('../../spielbrett/runde');
     const brett = new Runde(['eins', 'zwei']);

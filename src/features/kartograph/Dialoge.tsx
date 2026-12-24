@@ -204,7 +204,7 @@ export const TeilenDialog: React.FC<{ name: string; karte: Karte; onFertig: (nam
   const fertig = () => { if (name.trim()) onFertig(name.trim()); };
   return (
     <Dialog titel="Karte teilen" breite="schmal" onSchliessen={onSchliessen} fuss={<><Knopf onClick={onSchliessen}>Abbrechen</Knopf><Knopf art="primaer" disabled={!name.trim()} onClick={fertig}>Runde eröffnen</Knopf></>}>
-      <p className="m-0 text-sm text-schrift leading-relaxed">Du bekommst einen Code, den du den anderen gibst. Sie sehen „{karte.name}“ mit allen Orten und Linien und können eigene eintragen. Ändern und löschen können sie nur Eigenes, du alles. Ein Rechtsklick auf die Karte lässt die Stelle bei allen aufleuchten, mit dem Finger ein langer Druck.</p>
+      <p className="m-0 text-sm text-schrift leading-relaxed">Du bekommst einen Code, den du den anderen gibst. Sie sehen „{karte.name}“ mit allen Orten und Linien und können eigene eintragen. Ändern und löschen können sie nur Eigenes, du alles. Ein Rechtsklick auf die Karte lässt die Stelle bei allen aufleuchten, mit gedrückter rechter Taste zeichnest du etwas, das gleich wieder verschwindet.</p>
       <Eingabe beschriftung="Dein Name am Tisch" value={name} maxLength={NAME_HOECHSTENS} autoComplete="off" autoFocus={!bisher} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') fertig(); }} />
       <p className="m-0 text-xs text-leise leading-relaxed">Kartenbild, Orte und Namen gehen verschlüsselt über einen öffentlichen Vermittlungsdienst, der sie nicht lesen kann. Teile Karten aus Büchern nur in deiner eigenen Runde.</p>
     </Dialog>

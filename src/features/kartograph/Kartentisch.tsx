@@ -1,12 +1,13 @@
 /** Kartograph: geöffnete Karte mit Werkzeugen, Orteliste und – in einer Runde – den Leuten am Tisch */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, FileUp, Footprints, Grid3x3, Hand, ImageUp, LogOut, Map as MapSymbol, MapPin, Maximize2, Minimize2, Pencil, Radar, Route, Ruler, Share2, Tag, Trash2, Undo2, Waypoints, X } from 'lucide-react';
+import { Check, Copy, Download, FileUp, Footprints, Ghost, Grid3x3, Hand, ImageUp, LogOut, Map as MapSymbol, MapPin, Maximize2, Minimize2, Pencil, Radar, Route, Ruler, Share2, Tag, Trash2, Undo2, Waypoints, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Abschnittstitel, Karte as Flaeche, Knopf, Marke, Wahlknopf } from '../../fundament';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { GROSS_KLASSE, useAbstandOben, useGrossansicht, useVolleBreite } from '../runde/grossansicht';
 import { neueKennung } from '../runde/vermittlung';
-import type { FarbId } from '../spielbrett/symbole';
+import { FARBEN, type FarbId } from '../spielbrett/symbole';
+import { STRICHFARBEN, istStrichfarbe, type Strichfarbe } from '../spielbrett/zeichnung';
 import { BildDialog, MassstabDialog, NameDialog, OrtDialog, TeilenDialog, WegDialog, type Ortwahl, type Wegwahl } from './Dialoge';
 import { gesamtlaenge, koordinaten, laenge, strecke } from './geometrie';
 import { ALLEIN, ORTE_HOECHSTENS, PUNKTE_HOECHSTENS, TEILE_HOECHSTENS, WEGE_HOECHSTENS, eintrag, gehoert, punktzahl, type Aktion, type Karte, type Linienstil, type Ort, type Punkt, type Reise, type Weg } from './karte';
@@ -30,15 +31,16 @@ type Offen =
 
 const ANSICHT = 'fokus_kartograph_ansicht';
 /** zuletzt benutzte Farben und Signaturen, Namen und Gitter an oder aus */
-interface Ansicht { namen: boolean; gitter: boolean; zeichen: ZeichenId; farbe: FarbId; stil: Linienstil }
+interface Ansicht { namen: boolean; gitter: boolean; /** Farbe des Geiststifts; ohne: nach dem Platz in der Runde */ geist?: Strichfarbe; zeichen: ZeichenId; farbe: FarbId; stil: Linienstil }
 const VORGABE: Ansicht = { namen: true, gitter: false, zeichen: 'stadt', farbe: 'saphir', stil: { farbe: 'rubin', signatur: 'linie', pfeil: 'ohne', staerke: 'mittel' } };
-const ansichtLesen = (): Ansicht => { try { const x = JSON.parse(localStorage.getItem(ANSICHT) ?? '{}') as Partial<Ansicht>; return { ...VORGABE, namen: x.namen !== false, gitter: x.gitter === true }; } catch { return VORGABE; } };
+const ansichtLesen = (): Ansicht => { try { const x = JSON.parse(localStorage.getItem(ANSICHT) ?? '{}') as Partial<Ansicht>; return { ...VORGABE, namen: x.namen !== false, gitter: x.gitter === true, ...(istStrichfarbe(x.geist) ? { geist: x.geist } : {}) }; } catch { return VORGABE; } };
 
 const WERKZEUGE: { id: Werkzeug; name: string; symbol: React.ReactNode; hinweis: string }[] = [
   { id: 'hand', name: 'Auswählen und verschieben', symbol: <Hand size={19} aria-hidden />, hinweis: '' },
   { id: 'marker', name: 'Marker setzen', symbol: <MapPin size={19} aria-hidden />, hinweis: 'Klick auf die Stelle, an der der Marker stehen soll.' },
   { id: 'messen', name: 'Strecke messen', symbol: <Waypoints size={19} aria-hidden />, hinweis: 'Klick die Punkte der Strecke nacheinander an, Doppelklick beendet.' },
   { id: 'weg', name: 'Linie zeichnen', symbol: <Route size={19} aria-hidden />, hinweis: 'Klick die Punkte der Linie nacheinander an, Doppelklick beendet.' },
+  { id: 'geist', name: 'Geiststift', symbol: <Ghost size={19} aria-hidden />, hinweis: 'Zieh einen Strich: Alle sehen ihn live, nach ein paar Sekunden verschwindet er.' },
 ];
 
 export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde: KartenStand; dauerhaft: boolean; onZurueck: () => void; onLaden: () => void }> = ({ karte, adresse, runde, dauerhaft, onZurueck, onLaden }) => {
@@ -62,7 +64,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
   const rahmen = useAbstandOben(gross);
   useVolleBreite();
   const [ansicht, setAnsicht] = useState(ansichtLesen);
-  const merke = (teil: Partial<Ansicht>) => setAnsicht((a) => { const neu = { ...a, ...teil }; try { localStorage.setItem(ANSICHT, JSON.stringify({ namen: neu.namen, gitter: neu.gitter })); } catch { /* egal */ } return neu; });
+  const merke = (teil: Partial<Ansicht>) => setAnsicht((a) => { const neu = { ...a, ...teil }; try { localStorage.setItem(ANSICHT, JSON.stringify({ namen: neu.namen, gitter: neu.gitter, geist: neu.geist })); } catch { /* egal */ } return neu; });
 
   const tu = useCallback((a: Aktion): boolean => {
     const klappt = inRunde ? kartenrunde.fuehreAus(a) : werkstatt.fuehreAus(a);
@@ -71,6 +73,9 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
   }, [inRunde]);
   const darf = useCallback((e: Ort | Weg) => bereit && gehoert(e, wer), [bereit, wer]);
   const darfKarte = !istGast;
+
+  // jede Person beginnt mit einer anderen Farbe, wie auf dem Spielbrett
+  const geistfarbe = ansicht.geist ?? FARBEN[Math.max(0, runde.spieler.findIndex((s) => s.id === runde.ich?.id)) % FARBEN.length].id;
 
   const setWerkzeug = (w: Werkzeug) => {
     setWerkzeugRoh(w);
@@ -101,6 +106,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
       if (e.key === 'Escape') {
         if (zeichnet && entwurf) flaeche.current?.verwerfen(); else if (werkzeug !== 'hand') zurHand(); else setAuswahl(null);
       } else if (zeichnet && entwurf && e.key === 'Enter' && !(e.target as Element).closest?.('button')) flaeche.current?.abschliessen();
+      else if (e.key.toLowerCase() === 'g' && bereit && !entwurf && !e.ctrlKey && !e.metaKey && !e.altKey) setWerkzeug(werkzeug === 'geist' ? 'hand' : 'geist');
       else if (zeichnet && entwurf && e.key === 'Backspace') { e.preventDefault(); flaeche.current?.zurueck(); }
     };
     document.addEventListener('keydown', taste);
@@ -246,7 +252,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
       <div ref={rahmen} className={`grid gap-2.5 sm:gap-3 lg:grid-cols-[44px_272px_minmax(0,1fr)] ${gross ? 'lg:flex-1 lg:min-h-[420px]' : `lg:h-[calc(100dvh-var(--oben,228px)-20px)] lg:min-h-[460px] ${niedrig}`}`}>
         <div role="toolbar" aria-label="Werkzeuge" className="flex flex-wrap lg:flex-col lg:content-start gap-1.5 min-h-0">
           {WERKZEUGE.map((w) => (
-            <Wahlknopf key={w.id} gewaehlt={werkzeug === w.id && !teilVon} mittig aria-label={w.name} title={w.name} disabled={!bereit && w.id !== 'hand' && w.id !== 'messen'} className={werkzeugKlasse} onClick={() => { setTeilVon(null); setWerkzeug(werkzeug === w.id ? 'hand' : w.id); }}>{w.symbol}</Wahlknopf>
+            <Wahlknopf key={w.id} gewaehlt={werkzeug === w.id && !teilVon} mittig aria-label={w.name} title={w.id === 'geist' ? 'Geiststift (G): zeigen, ohne etwas zu hinterlassen' : w.name} disabled={!bereit && w.id !== 'hand' && w.id !== 'messen'} className={werkzeugKlasse} onClick={() => { setTeilVon(null); setWerkzeug(werkzeug === w.id ? 'hand' : w.id); }}>{w.symbol}</Wahlknopf>
           ))}
           {darfKarte && <>
             <span className="hidden lg:block border-rahmen border-t self-stretch" aria-hidden="true" />
@@ -266,7 +272,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
               <ul className="m-0 p-0 list-none flex flex-wrap gap-1.5">
                 {runde.spieler.map((s) => <li key={s.id}><Marke klein ton={s.da ? 'unverletzt' : 'neutral'}>{s.name}{s.host ? ' · Host' : ''}{s.id === runde.ich?.id ? ' · du' : ''}{s.da ? '' : ' · weg'}</Marke></li>)}
               </ul>
-              <p className="m-0 text-xs text-leise leading-relaxed">Ein Rechtsklick auf die Karte pingt die Stelle bei allen, mit dem Finger ein langer Druck.</p>
+              <p className="m-0 text-xs text-leise leading-relaxed">Rechtsklick pingt eine Stelle bei allen, mit gedrückter rechter Taste zeichnest du mit dem Geiststift. Mit dem Finger: lange drücken oder das Werkzeug nehmen.</p>
               {istHost && runde.spieler.length === 1 && <p className="m-0 text-xs text-leise leading-relaxed">Gib den Code weiter: Einstellungen → Allgemein → Experimentelle Inhalte → Kartograph, dann auf die Weltkugel und unter „Beitreten“ eintragen.</p>}
             </Flaeche>
           )}
@@ -278,6 +284,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
               ref={flaeche} karte={zuSehen} bild={bild} adresse={adresse} werkzeug={werkzeug} stil={stil} auswahl={auswahl} darfVerschieben={!!gewaehlt && darf(gewaehlt)}
               namen={ansicht.namen} gitter={ansicht.gitter} zeigt={runde.zeigt} messung={messung} massstabslinie={offen?.art === 'massstab' ? offen.linie : null}
               onAuswahl={setAuswahl} onEntwurf={setEntwurf} onMessung={setMessung} onLinie={linieFertig} onPing={([x, y], ort) => kartenrunde.zeigeAuf(x, y, ort)}
+              geister={runde.geister} geistfarbe={geistfarbe} onGeist={(id, g, ab) => kartenrunde.zeigeGeist(id, g, ab)}
               onOrt={([x, y]) => { if (!voll) setOffen({ art: 'ort', ort: { name: '', beschreibung: '', zeichen: ansicht.zeichen, farbe: ansicht.farbe, x, y } }); }}
               onVerschoben={(id, [x, y]) => { const o = karte.orte.find((e) => e.id === id); if (o) tu({ art: 'ort', ort: { ...o, x, y } }); }}
               onPunkte={(id, teile) => {
@@ -298,8 +305,17 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
                     {werkzeug === 'hand' ? <p className="m-0">Für Entfernungen fehlt noch der Maßstab.</p>
                       : voll ? <p className="m-0">Mehr passt nicht auf diese Karte.</p>
                         : km !== null && zeichnet ? <p className="m-0 text-sm" aria-live="polite" data-testid="messergebnis">{werkzeug === 'messen' ? 'Strecke' : 'Länge'}: <strong>{strecke(laenge(punkte!), massstab!)}</strong></p>
-                          : <p className="m-0 leading-relaxed">{werkzeug === 'messen' && !massstab ? 'Ohne Maßstab gibt es keine Entfernung.' : hinweis}</p>}
+                          : <p className="m-0 leading-relaxed">{werkzeug === 'messen' && !massstab ? 'Ohne Maßstab gibt es keine Entfernung.' : hinweis}{werkzeug === 'geist' && <span className="max-sm:hidden"> Ohne Werkzeug geht es jederzeit mit gedrückter rechter Maustaste.</span>}</p>}
                     {werkzeug === 'messen' && km !== null && !entwurf && <Reisezeit km={km} />}
+                    {werkzeug === 'geist' && (
+                      <div role="group" aria-label="Farbe des Geiststifts" className="flex gap-0.5">
+                        {STRICHFARBEN.map((f) => (
+                          <Wahlknopf key={f.id} gewaehlt={geistfarbe === f.id} mittig aria-label={f.name} title={f.name} className="w-9 p-0!" onClick={() => merke({ geist: f.id })}>
+                            <svg width={18} height={18} viewBox="-9 -9 18 18" aria-hidden="true"><circle r={8} className={f.flaeche} /></svg>
+                          </Wahlknopf>
+                        ))}
+                      </div>
+                    )}
                     <div className="flex flex-wrap gap-1.5">
                       {entwurf && <>
                         <Knopf eng art="sekundaer" onClick={() => flaeche.current?.abschliessen()}><Check size={15} aria-hidden /> Fertig</Knopf>

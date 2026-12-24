@@ -4,7 +4,7 @@
  *
  * Kartenkoordinaten sind die Bildpunkte aus karte.ts (Nullpunkt unten links), als eigenes Bezugssystem angemeldet.
  */
-import React, { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Maximize, Radar, ZoomIn, ZoomOut } from 'lucide-react';
 import Feature from 'ol/Feature';
@@ -33,12 +33,14 @@ import { FANG, abstand, fensterplatz, gefangen, gitter as gitterlinien, knotenBe
 import { gerundet, type Karte, type Kartenbild, type Linienstil, type Massstab, type Ort, type Punkt, type Weg } from './karte';
 import { gitterlinie, mitte, stilgeber } from './kartenstil';
 import { reiseErgebnis } from './reise';
-import type { Zeig } from './runde';
+import { Geister } from './Geister';
+import type { Strichfarbe } from '../spielbrett/zeichnung';
+import type { Geist, Zeig } from './runde';
 import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
 import { zeigerFuer } from './zeiger';
 import { Nadel, farbwerte } from './zeichen';
 
-export type Werkzeug = 'hand' | 'marker' | 'messen' | 'weg' | 'massstab';
+export type Werkzeug = 'hand' | 'marker' | 'messen' | 'weg' | 'geist' | 'massstab';
 export interface Auswahl { art: 'ort' | 'weg'; id: string; /** angeklickte Stelle einer Linie */ bei?: Punkt }
 
 export interface Flaechengriff {
@@ -78,6 +80,10 @@ interface Props {
   onMassstab: (a: Punkt, b: Punkt) => void;
   /** Rechtsklick oder langer Druck mit dem Finger: auf diese Stelle oder diesen Ort zeigen */
   onPing: (p: Punkt, ort?: string) => void;
+  /** Geiststift (Geister.tsx) */
+  geister: Record<string, Geist>;
+  geistfarbe: Strichfarbe;
+  onGeist: (id: string, g: Pick<Geist, 'farbe' | 'p' | 'ende'> | null, ab: number) => void;
   popup: React.ReactNode;
   popupBei: Punkt | null;
   children?: React.ReactNode;
@@ -337,7 +343,8 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
         else p.current.onAuswahl({ art: 'weg', id, bei: gerundet(f.getGeometry()!.getClosestPoint(e.coordinate), bild) });
       });
       const ueber = map.on('pointermove', (e: MapBrowserEvent) => {
-        if (e.dragging) { el.style.cursor = 'grabbing'; return; }
+        // mit der rechten Taste zeichnet der Geiststift, die Karte bleibt stehen
+        if (e.dragging) { el.style.cursor = (e.originalEvent as PointerEvent).buttons === 2 ? zeigerFuer('geist', farben) : 'grabbing'; return; }
         const f = treffer(e.pixel);
         const meins = f && f.getId() === p.current.auswahl?.id && p.current.darfVerschieben;
         el.style.cursor = !f ? zeiger : meins && (quellen.orte.hasFeature(f) || eckeBei(map, f, e.pixel, ECKE)) ? 'move' : 'pointer';
@@ -409,18 +416,20 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
     return () => { abbau.forEach((x) => x()); el.style.cursor = ''; };
   }, [map, werkzeug, bild, ebenen, quellen, stile, farben, fange, fangeOrt]);
 
-  // ---------------------------------------------------------------- Pingen: Rechtsklick mit jedem Werkzeug, am Finger langes Drücken
+  /** auf der Nadel den Ort, sonst die Stelle */
+  const pinge = useCallback((e: { clientX: number; clientY: number }) => {
+    if (!map) return;
+    const pixel = map.getEventPixel(e as MouseEvent), ort = map.getFeaturesAtPixel(pixel, { hitTolerance: TREFFER, layerFilter: (l) => l === ebenen.orte })[0] as Feature | undefined;
+    const [x, y] = map.getCoordinateFromPixel(pixel);
+    if (ort) p.current.onPing((ort.getGeometry() as Point).getCoordinates() as Punkt, String(ort.getId()));
+    else if (x >= 0 && y >= 0 && x <= bild.breite && y <= bild.hoehe) p.current.onPing(gerundet([x, y], bild));
+  }, [map, bild, ebenen]);
+  // ---------------------------------------------------------------- Pingen: am Finger langes Drücken; den Rechtsklick übernimmt der Geiststift
   useEffect(() => {
     if (!map) return;
     const el = map.getViewport()!;
     let finger = false, uhr = 0, start = [0, 0];
     const imFenster = (e: Event) => !!(e.target as Element).closest('.ol-overlaycontainer-stopevent');
-    const pinge = (e: { clientX: number; clientY: number }) => {
-      const pixel = map.getEventPixel(e as MouseEvent), ort = map.getFeaturesAtPixel(pixel, { hitTolerance: TREFFER, layerFilter: (l) => l === ebenen.orte })[0] as Feature | undefined;
-      const [x, y] = map.getCoordinateFromPixel(pixel);
-      if (ort) p.current.onPing((ort.getGeometry() as Point).getCoordinates() as Punkt, String(ort.getId()));
-      else if (x >= 0 && y >= 0 && x <= bild.breite && y <= bild.hoehe) p.current.onPing(gerundet([x, y], bild));
-    };
     const halt = () => { window.clearTimeout(uhr); uhr = 0; };
     const runter = (e: PointerEvent) => {
       halt();
@@ -432,8 +441,8 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
       uhr = window.setTimeout(() => { if (!gegriffen.current) { gepingt.current = true; pinge({ clientX: start[0], clientY: start[1] }); } }, 550);
     };
     const bewegt = (e: PointerEvent) => { if (uhr && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 10) halt(); };
-    // das Menü des Browsers bleibt zu; am Finger meldet es sich nur bei manchen, dort zählt die Uhr
-    const menue = (e: MouseEvent) => { if (imFenster(e)) return; e.preventDefault(); if (!finger) pinge(e); };
+    // das Menü des Browsers bleibt zu; Strg und Klick ist am Mac der Rechtsklick
+    const menue = (e: MouseEvent) => { if (imFenster(e)) return; e.preventDefault(); if (!finger && e.button === 0 && e.ctrlKey) pinge(e); };
     el.addEventListener('pointerdown', runter);
     el.addEventListener('pointermove', bewegt);
     el.addEventListener('contextmenu', menue);
@@ -444,7 +453,7 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
       el.removeEventListener('pointerdown', runter); el.removeEventListener('pointermove', bewegt); el.removeEventListener('contextmenu', menue);
       window.removeEventListener('pointerup', halt); window.removeEventListener('pointercancel', halt);
     };
-  }, [map, werkzeug, bild, ebenen]);
+  }, [map, werkzeug, pinge]);
 
   // ---------------------------------------------------------------- Gewählten Marker verschieben
   const gewaehlterOrt = auswahl?.art === 'ort' && werkzeug === 'hand' && darfVerschieben ? auswahl.id : null;
@@ -630,6 +639,7 @@ export const Kartenflaeche = React.forwardRef<Flaechengriff, Props>((props, ref)
         <Knopf nurSymbol aria-label="Verkleinern" title="Verkleinern" onClick={() => zoom(2)}><ZoomOut size={18} aria-hidden /></Knopf>
         <Knopf nurSymbol aria-label="Ganze Karte" title="Ganze Karte" onClick={() => { const v = map?.getView(); v?.cancelAnimations(); v?.fit([0, 0, bild.breite, bild.hoehe], { padding: [6, 6, 6, 6], duration: 250 }); }}><Maximize size={17} aria-hidden /></Knopf>
       </div>
+      {map && <Geister map={map} bild={bild} geister={props.geister} farbe={props.geistfarbe} werkzeug={werkzeug === 'geist'} onGeist={props.onGeist} onPing={pinge} />}
       {map && <Fusszeile map={map} bild={bild} massstab={karte.massstab} />}
       {map && popup && popupBei && !zieht && (
         <Infofenster key={`${auswahl?.id}`} map={map} bei={popupBei} nadel={auswahl?.art === 'ort'} meiden={griffpunkte}>{popup}</Infofenster>

@@ -2829,3 +2829,13 @@ Geprüft im Browser gegen `vite` und den Bau: ausblenden, anwählen, neu laden, 
 
 Geprüft mit drei Browsern zugleich: Maßstab, Drehen, Rechte, später Dazukommende, Neuladen; ein PNG mit 28 MB (4500 × 3000) lag nach 7 Sekunden bei den anderen; mit
 14 Bildern weiter 60 Bilder je Sekunde. Noch nicht: über die öffentlichen Dienste, Safari. Tests: `bilder.test.ts`, `brettflaeche.test.tsx`.
+
+## Stand 139 (24.12.2026): Kartograph – Geiststift wie auf dem Spielbrett
+
+- **Geiststift** (Wunsch, „1:1“): jederzeit mit gedrückter rechter Maustaste, auch mitten im Zeichnen einer Linie, oder als Werkzeug (Taste G) mit linker Taste oder
+  Finger. Alle sehen den Strich live und mit Namen, nach dem Absetzen bleibt er 2,5 Sekunden und verblasst. Aussehen, Farben, Dauer und Sendetakt sind die des
+  Spielbretts (`GEIST`, `STRICHFARBEN`, `freiPfad` von dort); nur die Breite bleibt beim Zoomen gleich (`Geister.tsx`).
+- **Rechtsklick ohne Ziehen pingt** weiterhin, ebenso ein Klick mit dem Werkzeug. Esc bricht den Strich ab, ein zweiter Finger zoomt stattdessen.
+- Übertragung (`runde.ts`, Nachricht `geist`): nur die neuen Punkte, höchstens alle 120 ms. Ältere Stände in derselben Runde sehen die Striche nicht.
+
+Geprüft im Browser mit zwei Leuten und am Handy, gegen `vite` und den Bau. Noch nicht: über die öffentlichen Dienste.

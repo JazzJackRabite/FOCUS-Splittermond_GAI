@@ -9,8 +9,10 @@
  *   werden nachgefordert, am Ende muss der Fingerabdruck stimmen.
  */
 import { useSyncExternalStore } from 'react';
-import { Kern, warte, type KernStand, type Lose, type Merkzettel, type Mitspieler, type Rolle, type Spieler } from '../runde/kern';
+import { Kern, istId, warte, type KernStand, type Lose, type Merkzettel, type Mitspieler, type Rolle, type Spieler } from '../runde/kern';
 import { neueKennung, verkettet } from '../runde/vermittlung';
+import { GEIST } from '../spielbrett/runde';
+import { istStrichfarbe, type Strichfarbe } from '../spielbrett/zeichnung';
 import { bildPruefen } from './bild';
 import { LEERE_KARTE, aktionLesen, anwenden, karteLesen, type Aktion, type Karte, type Kartenbild } from './karte';
 import { bildHolen, bildSpeichern, fingerabdruck } from './lager';
@@ -19,19 +21,25 @@ import { werkstatt as eigene, type Werkstatt } from './werkstatt';
 /** „Schaut mal hier“: ein Zeichen, das für einen Augenblick bei allen erscheint */
 /** jemand zeigt auf eine Stelle oder pingt einen Ort (`ort`: dessen Kennung) */
 export interface Zeig { id: string; x: number; y: number; name: string; ort?: string; ich?: boolean }
+/** Strich mit dem Geiststift: x, y, x, y … in Kartenkoordinaten. `ende`: abgesetzt, er verblasst; `name` leer: der eigene */
+export interface Geist { von: string; name: string; farbe: Strichfarbe; p: number[]; ende?: true }
 export interface KartenStand extends KernStand {
   karte: Karte;
   zeigt: Zeig[];
+  /** laufende Geiststriche der anderen und alle, die gerade verblassen */
+  geister: Record<string, Geist>;
   /** Übertragung des Kartenbilds; null: nichts unterwegs */
   bildfortschritt: { geladen: number; von: number } | null;
 }
-const AUS: KartenStand = { phase: 'aus', rolle: null, code: '', ich: null, spieler: [], hinweis: null, karte: LEERE_KARTE, zeigt: [], bildfortschritt: null };
+const AUS: KartenStand = { phase: 'aus', rolle: null, code: '', ich: null, spieler: [], hinweis: null, karte: LEERE_KARTE, zeigt: [], geister: {}, bildfortschritt: null };
 
 /**
  * Messung vom 23.12.2026, Rechner des Nutzers, 64 Blöcke zu 96 KB: HiveMQ alle 60 ms und EMQX alle 120 ms ohne Verlust.
  * Dichter als etwa 100 ms verwirft EMQX Nachrichten.
  */
 export const UEBERTRAGUNG = { block: 96 * 1024, abstand: 120, nachfragen: 4_000, textstueck: 48_000, inhaltNach: 150, inhaltNochmal: 2_500, schritteLang: 4_000, zeigen: 4_500 };
+/** Geiststift, wie auf dem Spielbrett: So lange darf nichts kommen, dann gilt der Strich als abgesetzt; so viele Striche je Person, so viele Zahlen je Strich */
+const GEIST_VERLOREN = 7_000, GEISTER_JE_PERSON = 8, GEIST_ZAHLEN = 1_200;
 const KOPF = 16;
 const SCHRITTE_ZEICHEN = 60_000;
 
@@ -92,7 +100,7 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
   wechsle(karte: Karte): void {
     if (this.stand.rolle !== 'host' || karte.id === this.stand.karte.id) return;
     this.rev++; this.schritte = []; this.blockwunsch.clear();
-    this.setze({ karte, zeigt: [] });
+    this.setze({ karte, zeigt: [], geister: {} });
     this.hostMerken();
     this.planeStand();
   }
@@ -198,7 +206,7 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
     try { karte = karteLesen(JSON.parse(this.stuecke.teile.join(''))); } catch { /* beschädigt: neu holen */ }
     this.stuecke = null;
     if (!karte) return;
-    if (karte.id !== this.vomHost.id && this.vomHost.id) { this.offeneVerwerfen(); this.setze({ zeigt: [] }); }
+    if (karte.id !== this.vomHost.id && this.vomHost.id) { this.offeneVerwerfen(); this.setze({ zeigt: [], geister: {} }); }
     this.vomHost = karte;
     this.rev = n.rev;
     this.inhaltGefragt = 0;
@@ -275,11 +283,47 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
   }
   protected anAlle(n: Lose): void {
     const wer = this.stand.spieler.find((s) => s.id === n.von);
+    if (n.t === 'geist') { if (wer && n.karte === this.stand.karte.id) this.geistVon(n, wer); return; }
     if (n.t === 'zeig' && wer && n.karte === this.stand.karte.id && typeof n.x === 'number' && typeof n.y === 'number' && Number.isFinite(n.x) && Number.isFinite(n.y)) {
       const o = this.stand.karte.orte.find((e) => e.id === n.ort);
       this.zeigen({ x: o?.x ?? n.x, y: o?.y ?? n.y, name: wer.name, ort: o?.id });
     }
   }
+  // -------------------------------------------------------------- Geiststift: live für alle, hinterlässt nichts
+  private geistUhr = new Map<string, ReturnType<typeof setTimeout>>();
+  /** Zwischenstand des eigenen Strichs; gesendet werden nur die Zahlen ab `ab`. null: abgebrochen */
+  zeigeGeist(id: string, g: Pick<Geist, 'farbe' | 'p' | 'ende'> | null, ab = 0): void {
+    const { ich, phase, karte } = this.stand;
+    // der eigene bleibt nach dem Absetzen auch hier noch stehen
+    if (g?.ende) this.geistSetzen(id, { von: ich?.id ?? '', name: '', farbe: g.farbe, p: g.p, ende: true });
+    if (!ich || phase !== 'laeuft') return;
+    this.leitung?.sende('alle', { t: 'geist', von: ich.id, karte: karte.id, id, ...(g ? { farbe: g.farbe, ab, p: g.p.slice(ab), ...(g.ende ? { ende: true } : {}) } : { weg: true }) });
+  }
+  private geistVon(n: Lose, wer: Mitspieler): void {
+    if (!istId(n.id)) return;
+    const alt = this.stand.geister[n.id];
+    if (alt && alt.von !== wer.id) return;
+    if (n.weg === true) { this.geistSetzen(n.id, null); return; }
+    const neu = Array.isArray(n.p) && n.p.length % 2 === 0 && n.p.length <= GEIST_ZAHLEN && n.p.every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e6) ? (n.p as number[]) : null;
+    if (!neu || !istStrichfarbe(n.farbe)) return;
+    const ab = Number.isSafeInteger(n.ab) ? Math.max(0, n.ab as number) : 0;
+    const eigene = Object.keys(this.stand.geister).filter((id) => id !== n.id && this.stand.geister[id].von === wer.id);
+    for (const id of eigene.slice(0, Math.max(0, eigene.length - GEISTER_JE_PERSON + 1))) this.geistSetzen(id, null);
+    this.geistSetzen(n.id, { von: wer.id, name: wer.name, farbe: n.farbe, p: [...(alt?.p ?? []).slice(0, ab), ...neu].slice(0, GEIST_ZAHLEN), ...(n.ende === true ? { ende: true as const } : {}) });
+  }
+  private geistSetzen(id: string, g: Geist | null): void {
+    clearTimeout(this.geistUhr.get(id));
+    this.geistUhr.delete(id);
+    const { [id]: _alt, ...rest } = this.stand.geister;
+    this.setze({ geister: g ? { ...rest, [id]: g } : rest });
+    if (!g) return;
+    this.geistUhr.set(id, setTimeout(() => {
+      const da = this.stand.geister[id];
+      if (da) this.geistSetzen(id, da.ende ? null : { ...da, ende: true });
+      else this.geistUhr.delete(id);
+    }, g.ende ? GEIST.bleibt + GEIST.ausblenden + 500 : GEIST_VERLOREN));
+  }
+
   private zeigen(neu: Omit<Zeig, 'id'>): void {
     const z: Zeig = { id: neueKennung(), ...neu };
     // derselbe Ort noch einmal: von vorn statt doppelt
