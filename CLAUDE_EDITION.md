@@ -2839,3 +2839,9 @@ Geprüft mit drei Browsern zugleich: Maßstab, Drehen, Rechte, später Dazukomme
 - Übertragung (`runde.ts`, Nachricht `geist`): nur die neuen Punkte, höchstens alle 120 ms. Ältere Stände in derselben Runde sehen die Striche nicht.
 
 Geprüft im Browser mit zwei Leuten und am Handy, gegen `vite` und den Bau. Noch nicht: über die öffentlichen Dienste.
+
+## Stand 140 (24.12.2026): Info-Fenster nennt FOCUS ein inoffizielles Fanprojekt
+
+- Im Menü unter „Info“ stand „Offizielles Regelsystem“ neben dem Namen des Verlags. Jetzt: „Inoffizielles Fanprojekt auf Grundlage des Splittermond-Grundregelwerks
+  (Uhrwerk Verlag)“ (Wunsch).
+- Zwei Kommentare im Kartographen umformuliert: Ein Alltagswort darin ist zugleich ein Eintragsname (Grundsatz 3).

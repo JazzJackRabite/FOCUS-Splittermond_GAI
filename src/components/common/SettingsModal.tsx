@@ -154,7 +154,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 Splittermond Charaktergenerator
               </h3>
               <p className="text-xs sm:text-sm text-leise max-w-md mx-auto mb-3">
-                Offizielles Regelsystem basierend auf dem Splittermond Grundregelwerk (Uhrwerk Verlag) mit Unterstützung für Zauber, Meisterschaften, Steigerung, Gesundheit/Fokus-Verwaltung und Würfelproben.
+                Inoffizielles Fanprojekt auf Grundlage des Splittermond-Grundregelwerks (Uhrwerk Verlag), mit Unterstützung für Zauber, Meisterschaften, Steigerung, Gesundheit/Fokus-Verwaltung und Würfelproben.
               </p>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-erhoeht border border-rahmen text-xs text-schrift font-bold">
                 Version {VERSION} · Modulares Regelsystem

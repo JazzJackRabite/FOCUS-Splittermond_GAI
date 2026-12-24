@@ -21,7 +21,7 @@ import { werkstatt as eigene, type Werkstatt } from './werkstatt';
 /** „Schaut mal hier“: ein Zeichen, das für einen Augenblick bei allen erscheint */
 /** jemand zeigt auf eine Stelle oder pingt einen Ort (`ort`: dessen Kennung) */
 export interface Zeig { id: string; x: number; y: number; name: string; ort?: string; ich?: boolean }
-/** Strich mit dem Geiststift: x, y, x, y … in Kartenkoordinaten. `ende`: abgesetzt, er verblasst; `name` leer: der eigene */
+/** Strich mit dem Geiststift: x, y, x, y … in Kartenkoordinaten. `ende`: abgesetzt, er verschwindet langsam; `name` leer: der eigene */
 export interface Geist { von: string; name: string; farbe: Strichfarbe; p: number[]; ende?: true }
 export interface KartenStand extends KernStand {
   karte: Karte;
