@@ -5,7 +5,7 @@
  * Maßstab (Kilometer je Bildpunkt) macht daraus Entfernungen und Koordinaten (geometrie.ts). So verrutscht nichts, wenn der
  * Maßstab später berichtigt wird. Gerechnet wird mit einer ebenen Karte, ohne Erdkrümmung.
  */
-import { istId, kurz, type Lose, type Spieler } from '../runde/kern';
+import { istId, kurz, ohneSteuerzeichen, type Lose, type Spieler } from '../runde/kern';
 import { istFarbe, type FarbId } from '../spielbrett/symbole';
 import { istZeichen, type ZeichenId } from './zeichen';
 
@@ -14,6 +14,10 @@ export const WEGE_HOECHSTENS = 200;
 /** Punkte aller Teile einer Linie zusammen */
 export const PUNKTE_HOECHSTENS = 1000;
 export const TEILE_HOECHSTENS = 40;
+/** Gäste füllen eine Karte nie ganz: Der Host kann immer noch etwas eintragen */
+export const GAST_HOECHSTENS = { orte: 400, wege: 150 };
+/** Punkte aller Linien zusammen. Mehr zeichnet kein Handy mehr flüssig, und gespeichert bliebe die Karte so langsam. */
+export const KARTENPUNKTE_HOECHSTENS = 20_000;
 export const NAME_LAENGE = 60;
 export const TEXT_LAENGE = 1000;
 
@@ -56,6 +60,8 @@ export type Aktion =
   | { art: 'weg'; weg: Weg }
   | { art: 'loesche'; id: string }
   // nur Host
+  /** alles, was diese Person eingetragen hat */
+  | { art: 'loescheVon'; von: string }
   | { art: 'name'; name: string }
   | { art: 'massstab'; massstab: Massstab }
   | { art: 'bild'; bild: Kartenbild };
@@ -70,13 +76,27 @@ export const gehoert = (e: { von?: Urheber } | undefined, wer: Spieler): boolean
 const ersetzt = <T extends { id: string }>(liste: T[], neu: T): T[] => (liste.some((x) => x.id === neu.id) ? liste.map((x) => (x.id === neu.id ? neu : x)) : [...liste, neu]);
 const imBild = (k: Karte, [x, y]: Punkt): boolean => !k.bild || (x >= 0 && y >= 0 && x <= k.bild.breite && y <= k.bild.hoehe);
 
-/** Führt eine Aktion aus. Unerlaubtes und Unmögliches ändert nichts: dann kommt dieselbe Karte zurück. */
-export function anwenden(k: Karte, a: Aktion, wer: Spieler): Karte {
+const kartenpunkte = (wege: Weg[]): number => wege.reduce((n, w) => n + punktzahl(w.teile), 0);
+/** Ist noch Platz für einen neuen Ort oder eine neue Linie mit so vielen Punkten? */
+export const platzFuer = (k: Karte, art: 'ort' | 'weg', wer: Spieler, punkte = 0): boolean =>
+  art === 'ort' ? k.orte.length < (wer.host ? ORTE_HOECHSTENS : GAST_HOECHSTENS.orte)
+    : k.wege.length < (wer.host ? WEGE_HOECHSTENS : GAST_HOECHSTENS.wege) && kartenpunkte(k.wege) + punkte <= KARTENPUNKTE_HOECHSTENS;
+
+/**
+ * Führt eine Aktion aus. Unerlaubtes und Unmögliches ändert nichts: dann kommt dieselbe Karte zurück. `vomHost`: Der Host hat sie schon
+ * angenommen, vielleicht mit anderen Grenzen; dann zählen nur die festen.
+ */
+export function anwenden(k: Karte, a: Aktion, wer: Spieler, vomHost = false): Karte {
   switch (a.art) {
     case 'ort': case 'weg': {
       const neu = a.art === 'ort' ? a.ort : a.weg;
       const alt = eintrag(k, neu.id);
       if (alt ? !gehoert(alt, wer) || ('teile' in alt) !== ('teile' in neu) : a.art === 'ort' ? k.orte.length >= ORTE_HOECHSTENS : k.wege.length >= WEGE_HOECHSTENS) return k;
+      if (!vomHost) {
+        const mehr = 'teile' in neu ? punktzahl(neu.teile) - (alt && 'teile' in alt ? punktzahl(alt.teile) : 0) : 0;
+        if (!alt && !platzFuer(k, a.art, wer, mehr)) return k;
+        if (alt && mehr > 0 && kartenpunkte(k.wege) + mehr > KARTENPUNKTE_HOECHSTENS) return k;
+      }
       const { von: _egal, ...rest } = neu;
       // wer etwas eingetragen hat, bleibt stehen, auch wenn der Host es ändert
       const von = alt ? alt.von : wer.host ? undefined : { id: wer.id, name: wer.name };
@@ -87,6 +107,10 @@ export function anwenden(k: Karte, a: Aktion, wer: Spieler): Karte {
     case 'loesche': {
       const alt = eintrag(k, a.id);
       return alt && gehoert(alt, wer) ? { ...k, orte: k.orte.filter((o) => o.id !== a.id), wege: k.wege.filter((w) => w.id !== a.id) } : k;
+    }
+    case 'loescheVon': {
+      const bleibt = (e: Ort | Weg) => e.von?.id !== a.von;
+      return wer.host && !(k.orte.every(bleibt) && k.wege.every(bleibt)) ? { ...k, orte: k.orte.filter(bleibt), wege: k.wege.filter(bleibt) } : k;
     }
     case 'name': return wer.host && a.name && a.name !== k.name ? { ...k, name: a.name } : k;
     case 'massstab': return wer.host ? { ...k, massstab: a.massstab } : k;
@@ -120,7 +144,7 @@ const istObjekt = (x: unknown): x is Lose => typeof x === 'object' && x !== null
 const istZahl = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) < 1e6;
 const auswahl = <T extends string>(liste: readonly { id: T }[], x: unknown): T | null => liste.find((e) => e.id === x)?.id ?? null;
 /** Zeilenumbrüche der Beschreibung bleiben */
-export const textKuerzen = (x: string): string => x.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, TEXT_LAENGE);
+export const textKuerzen = (x: string): string => ohneSteuerzeichen(x).replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, TEXT_LAENGE);
 const urheber = (x: unknown): { von?: Urheber } => (istObjekt(x) && istId(x.id) && typeof x.name === 'string' ? { von: { id: x.id, name: kurz(x.name) } } : {});
 
 const reiseLesen = (x: unknown): { reise?: Reise } => {
@@ -166,6 +190,7 @@ export function aktionLesen(x: unknown): Aktion | null {
     case 'ort': { const ort = ortLesen(x.ort); return ort && { art: 'ort', ort }; }
     case 'weg': { const weg = wegLesen(x.weg); return weg && { art: 'weg', weg }; }
     case 'loesche': return istId(x.id) ? { art: 'loesche', id: x.id } : null;
+    case 'loescheVon': return istId(x.von) ? { art: 'loescheVon', von: x.von } : null;
     case 'name': { const name = typeof x.name === 'string' ? kurz(x.name, NAME_LAENGE) : ''; return name ? { art: 'name', name } : null; }
     case 'massstab': { const massstab = massstabLesen(x.massstab); return massstab && { art: 'massstab', massstab }; }
     case 'bild': { const bild = bildLesen(x.bild); return bild && { art: 'bild', bild }; }

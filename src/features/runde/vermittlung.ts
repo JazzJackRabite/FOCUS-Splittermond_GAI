@@ -127,6 +127,8 @@ export const senden = (thema: string, inhalt: Uint8Array): Uint8Array => paket(0
 export type Kanal = 'host' | 'alle' | 'bild';
 export interface Leitung {
   adresse: string;
+  /** Kennung dieser Verbindung; steht als `_l` in jeder Nachricht. Spätere sind größer */
+  kennung: string;
   sende(kanal: Kanal, inhalt: unknown): void;
   sendeBytes(kanal: Kanal, bytes: Uint8Array): void;
   /** einen Kanal nachträglich abonnieren oder abbestellen */
@@ -151,11 +153,33 @@ export interface LeitungOptionen {
 const FASSUNG: Record<Bereich, number> = { spielbrett: 2, karte: 1 };
 const LEBENSZEICHEN_S = 150;
 const PUFFER_VOLL = 256 * 1024;
+/**
+ * Wer den Dienst mithört, kennt weder Code noch Inhalt, kann aber Mitgeschnittenes noch einmal schicken oder den Raum mit Müll fluten.
+ * Deshalb trägt jede Nachricht die Kennung ihrer Verbindung (`_l`) und eine laufende Nummer (`_n`): Was schon da war, gilt nicht noch
+ * einmal. Übergroßes und was bei einer Flut nicht mehr hinterherkommt, fällt weg; der nächste Stand gleicht das aus.
+ */
+const NACHRICHT_HOECHSTENS = 2 * 1024 * 1024, RUECKSTAND_HOECHSTENS = 300, LEITUNGEN_GEMERKT = 400;
+const neueLeitung = (): string => `${Date.now().toString(36).padStart(9, '0')}${neueKennung()}`;
+/** merkt sich je Verbindung und Kanal die höchste Nummer; true: gab es schon */
+export function wiederholungen(): (kanal: string, x: unknown) => boolean {
+  const zuletzt = new Map<string, number>();
+  return (kanal, x) => {
+    const { _l: l, _n: n } = (x ?? {}) as { _l?: unknown; _n?: unknown };
+    // ältere Stände senden beides nicht, der hinterlegte Abschied keine Nummer
+    if (typeof l !== 'string' || l.length > 40 || !Number.isSafeInteger(n)) return false;
+    const k = `${kanal} ${l}`, bisher = zuletzt.get(k);
+    if (bisher !== undefined && (n as number) <= bisher) return true;
+    if (bisher === undefined && zuletzt.size >= LEITUNGEN_GEMERKT) zuletzt.delete(zuletzt.keys().next().value!);
+    zuletzt.set(k, n as number);
+    return false;
+  };
+}
 
 /** Verbindet mit einem Vermittlungsdienst; erfüllt, sobald die Kanäle abonniert sind */
 export async function verbinden(adresse: string, o: LeitungOptionen, fristMs = 15_000): Promise<Leitung> {
   const thema = (k: Kanal) => `focus-${o.raum.bereich}/${FASSUNG[o.raum.bereich]}/${o.raum.name}/${k}`;
-  const abschied = await verschluesseln(o.raum, o.abschied.kanal, o.abschied.inhalt);
+  const kennung = neueLeitung(), gabEsSchon = wiederholungen();
+  const abschied = await verschluesseln(o.raum, o.abschied.kanal, { ...(o.abschied.inhalt as object), _l: kennung });
   return new Promise<Leitung>((fertig, fehler) => {
     const ws = new WebSocket(adresse, 'mqtt');
     ws.binaryType = 'arraybuffer';
@@ -165,7 +189,7 @@ export async function verbinden(adresse: string, o: LeitungOptionen, fristMs = 1
     let eingang: Promise<void> = Promise.resolve();
     let puls: ReturnType<typeof setInterval> | undefined;
     const gehoert = new Set<Kanal>(o.empfange);
-    let nummer = 1;
+    let nummer = 1, gesendet = 0, rueckstand = 0;
     const beenden = () => {
       if (zu) return;
       zu = true;
@@ -180,9 +204,12 @@ export async function verbinden(adresse: string, o: LeitungOptionen, fristMs = 1
     ws.onopen = () => roh(paket(0x10, text('MQTT'), new Uint8Array([4, 0b00000110, LEBENSZEICHEN_S >> 8, LEBENSZEICHEN_S & 255]),
       text(`focus${neueKennung()}`), text(thema(o.abschied.kanal)), mitLaenge(abschied)));
     const leitung: Leitung = {
-      adresse,
+      adresse, kennung,
       // Verschlüsseln ist asynchron: über die Schlange bleibt die Reihenfolge erhalten
-      sende(kanal, inhalt) { schlange = schlange.then(async () => roh(senden(thema(kanal), await verschluesseln(o.raum, kanal, inhalt)))).catch(() => {}); },
+      sende(kanal, inhalt) {
+        const mit = { ...(inhalt as object), _l: kennung, _n: ++gesendet };
+        schlange = schlange.then(async () => roh(senden(thema(kanal), await verschluesseln(o.raum, kanal, mit)))).catch(() => {});
+      },
       sendeBytes(kanal, bytes) { schlange = schlange.then(async () => roh(senden(thema(kanal), await bytesVerschluesseln(o.raum, kanal, bytes)))).catch(() => {}); },
       hoere(kanal, an) {
         if (an === gehoert.has(kanal)) return;
@@ -211,10 +238,17 @@ export async function verbinden(adresse: string, o: LeitungOptionen, fristMs = 1
           puls = setInterval(() => roh(paket(0xc0)), 25_000);
           fertig(leitung);
         } else if (art === 3) {
+          // Bit 0: aufgehobene Nachricht, die der Dienst jedem Neuen gibt. FOCUS lässt nie etwas aufheben.
+          if (p.kopf & 1 || p.rumpf.length > NACHRICHT_HOECHSTENS || rueckstand >= RUECKSTAND_HOECHSTENS) continue;
           const { thema: t, inhalt } = themaUndInhalt(p.rumpf);
           const kanal = [...gehoert].find((k) => thema(k) === t);
-          if (kanal === 'bild') eingang = eingang.then(async () => { const b = await bytesEntschluesseln(o.raum, kanal, inhalt); if (b && !zu) o.bytes?.(b); }).catch(() => {});
-          else if (kanal) eingang = eingang.then(async () => { const x = await entschluesseln(o.raum, kanal, inhalt); if (x !== null && !zu) o.nachricht(kanal, x); }).catch(() => {});
+          if (!kanal) continue;
+          rueckstand++;
+          eingang = eingang.then(async () => {
+            if (kanal === 'bild') { const b = await bytesEntschluesseln(o.raum, kanal, inhalt); if (b && !zu) o.bytes?.(b); return; }
+            const x = await entschluesseln(o.raum, kanal, inhalt);
+            if (x !== null && !zu && !gabEsSchon(kanal, x)) o.nachricht(kanal, x);
+          }).catch(() => {}).finally(() => { rueckstand--; });
         }
       }
     };

@@ -1,6 +1,6 @@
 /** Kartograph: Karte als eine .json-Datei – Bild, Maßstab, Orte und Linien zusammen */
 import { bildPruefen, Bildfehler, type FertigesBild } from './bild';
-import { karteLesen, type Karte } from './karte';
+import { gerundet, karteLesen, type Karte } from './karte';
 import { fingerabdruck, type Bilddaten } from './lager';
 import { ausBase64, zuBase64 } from '../runde/bilddatei';
 
@@ -8,6 +8,8 @@ const FORMAT = 'focus-karte';
 const VERSION = 1;
 
 export class Dateifehler extends Error {}
+/** Bild mit 8 MB und eine volle Karte brauchen keine 20 MB */
+export const KARTENDATEI_HOECHSTENS = 30 * 1024 * 1024;
 
 export const alsText = (karte: Karte, bild: Bilddaten | null): string =>
   JSON.stringify({ format: FORMAT, version: VERSION, gespeichert: new Date().toISOString(), karte, bild: bild && karte.bild ? { typ: karte.bild.typ, base64: zuBase64(bild.daten) } : null });
@@ -37,6 +39,8 @@ export async function ausText(text: string): Promise<{ karte: Karte; daten: Bild
     const { vorschau } = await bildPruefen(karte.bild, roh);
     // der Fingerabdruck wird nachgerechnet, nicht geglaubt
     const hash = await fingerabdruck(roh);
-    return { karte: { ...karte, bild: { ...karte.bild, hash, bytes: roh.length } }, daten: { hash, typ: karte.bild.typ, daten: roh }, vorschau };
+    // von Hand geänderte Dateien: nichts liegt neben dem Bild, wo man es nicht mehr findet
+    const { bild } = karte, orte = karte.orte.map((o) => { const [x, y] = gerundet([o.x, o.y], bild); return { ...o, x, y }; }), wege = karte.wege.map((w) => ({ ...w, teile: w.teile.map((t) => t.map((p) => gerundet(p, bild))) }));
+    return { karte: { ...karte, orte, wege, bild: { ...bild, hash, bytes: roh.length } }, daten: { hash, typ: karte.bild.typ, daten: roh }, vorschau };
   } catch (e) { throw e instanceof Bildfehler ? new Dateifehler(e.message) : e; }
 }

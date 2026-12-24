@@ -2864,3 +2864,23 @@ Geprüft mit drei Browsern, auch auf einem anderen Rechner in einer neuen Runde 
   nannte Dinge, die es nicht mehr gab (helles Design, frühere Ordner, Version 0.3). Bilder in `docs/readme/`: aus dem Editor nur mit dem Grundregelwerk,
   Titelbild, Landkarte und Waldlichtung selbst erzeugt.
 - `metadata.json` stand noch auf „FOKUS 1.2“, jetzt „FOCUS 1.3“; `version.test.ts` prüft es mit.
+
+## Stand 143 (24.12.2026): Kartograph – auf Herz und Nieren geprüft, Runden abgesichert
+
+Geprüft mit einem eigenen Angreifer, der das echte Protokoll spricht, als Client, als Host und ohne Code. Dieselben Fälle stehen als Tests in
+`kartograph/__tests__/sicherheit.test.ts`. Vermittlung und Rundenkern gelten auch fürs Spielbrett. Gemischte Runden mit Stand 140 funktionieren in beiden Richtungen.
+
+- **Wer nur mithört** (die Dienste sind öffentlich), sieht weder Code noch Inhalt. Mitgeschnittenes ließ sich aber nach dem Neuladen des Hosts noch einmal
+  abspielen. Jede Nachricht trägt jetzt Kennung und Nummer ihrer Verbindung (`_l`, `_n`), Aktionen dazu die Verbindung des Hosts (`an`). Aufgehobenes und
+  Übergroßes vom Dienst zählt nicht, bei einer Flut fällt der Rückstand weg.
+- **Verspäteter Abschied:** Riss eine Verbindung ab, kam der Abschied oft Minuten später und warf den längst Zurückgekehrten kurz hinaus. Er gilt nur noch für
+  seine eigene Verbindung.
+- **Client:** Pings und Geiststriche sind je Person und insgesamt begrenzt, höchstens 40 Leute am Tisch, Bild und Inhalt gehen nicht beliebig oft hinaus. Gäste
+  füllen höchstens 400 der 500 Orte und 150 der 200 Linien; alle Linien zusammen haben höchstens 20.000 Punkte. Neu für den Besitzer der Karte: „Alles von …
+  löschen“ (`loescheVon`).
+- **Host:** Eine erfundene Bildgröße fror den Browser des Gastes ein, Riesenbilder kosteten Gigabytes, und Bilder fremder Karten blieben für immer liegen. Jetzt gelten
+  8192 Bildpunkte je Seite und 8 MB auch für Empfangenes und Importiertes, und nur die drei letzten fremden Bilder bleiben.
+- **Tempo:** Was aus dem Netz kommt, zeichnet die Ansicht höchstens einmal je Bild neu; in der Liste nur die geänderte Zeile. Eine Änderung auf einer Karte mit 500
+  Orten und 200 Linien kostet rund 70 % weniger Rechenzeit.
+- **Bekannt und offen:** Wer den Code hat und das Programm umbaut, kann sich gegenüber anderen Gästen als jemand anderes oder als Host ausgeben (deren Einträge ändern,
+  falsche Karte zeigen, sie aus der Runde werfen). Die Karte des Hosts bleibt davon unberührt. Dagegen hülfen nur unterschriebene Nachrichten.

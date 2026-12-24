@@ -10,7 +10,7 @@ import { Abschnittstitel, Eingabe, Karte as Flaeche, Knopf, Marke, Wahlknopf } f
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { NAME_HOECHSTENS } from '../runde/kern';
 import { codeAnzeige, codeVollstaendig } from '../runde/vermittlung';
-import { Dateifehler } from './datei';
+import { Dateifehler, KARTENDATEI_HOECHSTENS } from './datei';
 import { BildDialog } from './Dialoge';
 import type { Karte } from './karte';
 import { Kartentisch } from './Kartentisch';
@@ -140,6 +140,7 @@ export const KartographView: React.FC = () => {
     if (!f) return;
     try {
       const vorher = offen;
+      if (f.size > KARTENDATEI_HOECHSTENS) throw new Dateifehler('Die Datei ist zu groß für eine Karte (höchstens 30 MB).');
       const k = await werkstatt.laden(await f.text());
       toast.success(`„${k.name}“ importiert`);
       if (istHost) { if (vorher) await werkstatt.oeffne(vorher.id); else werkstatt.schliesse(); setWechsel(k); }

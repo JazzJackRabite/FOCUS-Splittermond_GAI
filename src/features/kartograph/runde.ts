@@ -13,9 +13,9 @@ import { Kern, istId, warte, type KernStand, type Lose, type Merkzettel, type Mi
 import { neueKennung, verkettet } from '../runde/vermittlung';
 import { GEIST } from '../spielbrett/runde';
 import { istStrichfarbe, type Strichfarbe } from '../spielbrett/zeichnung';
-import { bildPruefen } from './bild';
+import { bildPruefen, bildZuGross } from './bild';
 import { LEERE_KARTE, aktionLesen, anwenden, karteLesen, type Aktion, type Karte, type Kartenbild } from './karte';
-import { bildHolen, bildSpeichern, fingerabdruck } from './lager';
+import { aufraeumen, bildHolen, bildSpeichern, fingerabdruck } from './lager';
 import { werkstatt as eigene, type Werkstatt } from './werkstatt';
 
 /** „Schaut mal hier“: ein Zeichen, das für einen Augenblick bei allen erscheint */
@@ -39,7 +39,7 @@ const AUS: KartenStand = { phase: 'aus', rolle: null, code: '', ich: null, spiel
  */
 export const UEBERTRAGUNG = { block: 96 * 1024, abstand: 120, nachfragen: 4_000, textstueck: 48_000, inhaltNach: 150, inhaltNochmal: 2_500, schritteLang: 4_000, zeigen: 4_500 };
 /** Geiststift, wie auf dem Spielbrett: So lange darf nichts kommen, dann gilt der Strich als abgesetzt; so viele Striche je Person, so viele Zahlen je Strich */
-const GEIST_VERLOREN = 7_000, GEISTER_JE_PERSON = 8, GEIST_ZAHLEN = 1_200;
+const GEIST_VERLOREN = 7_000, GEISTER_JE_PERSON = 8, GEISTER_ALLER = 40, GEIST_ZAHLEN = 1_200, GEIST_ZAHLEN_PERSON = 2_000, GEIST_ZAHLEN_ALLER = 6_000;
 const KOPF = 16;
 const SCHRITTE_ZEICHEN = 60_000;
 
@@ -50,7 +50,7 @@ const alsZahl32 = (n: number) => new Uint8Array([n >>> 24, (n >>> 16) & 255, (n 
 const hashAnfang = (hash: string) => new Uint8Array(Array.from({ length: 8 }, (_, i) => parseInt(hash.slice(i * 2, i * 2 + 2), 16)));
 
 /** wo die Bilder dieses Browsers liegen */
-export interface Bilderquelle { holen: typeof bildHolen; speichern: typeof bildSpeichern; pruefen: (b: Kartenbild, daten: Uint8Array) => Promise<unknown> }
+export interface Bilderquelle { holen: typeof bildHolen; speichern: typeof bildSpeichern; /** Bilder früherer Runden wegwerfen */ aufraeumen?: () => Promise<void>; pruefen: (b: Kartenbild, daten: Uint8Array) => Promise<unknown> }
 
 export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
   /** Fassung des Inhalts: beim Host die eigene, sonst die letzte vom Host erhaltene */
@@ -65,7 +65,7 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
   private inhaltGefragt = 0;
   private abruf: { bild: Kartenbild; teile: (Uint8Array | undefined)[]; geladen: number; zuletzt: number; fehlversuche: number } | null = null;
 
-  constructor(adressen?: string[], private werkstatt: Werkstatt = eigene, private bilder: Bilderquelle = { holen: bildHolen, speichern: bildSpeichern, pruefen: bildPruefen }) {
+  constructor(adressen?: string[], private werkstatt: Werkstatt = eigene, private bilder: Bilderquelle = { holen: bildHolen, speichern: bildSpeichern, aufraeumen, pruefen: bildPruefen }) {
     super({
       bereich: 'karte', ablage: 'fokus_kartograph', leer: LEERE_KARTE, aktionLesen, anwenden,
       gehoertEtwas: () => false,
@@ -107,7 +107,7 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
 
   protected hostNeu(karte: Karte, aktion: Aktion, wer: Spieler): void {
     this.schritte.push({ rev: ++this.rev, aktion, wer: { id: wer.id, name: wer.name, host: wer.host }, zeit: Date.now(), zeichen: JSON.stringify(aktion).length });
-    this.werkstatt.uebernimm(karte);
+    this.werkstatt.uebernimm(karte, wer.id !== this.stand.ich?.id);
   }
 
   protected sendeStand(): void {
@@ -124,12 +124,26 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
     });
   }
 
-  protected hostMehr(n: Lose, _von: Mitspieler): void {
-    if (n.t === 'brauche') { void this.sendeInhalt(); return; }
+  /** Karte und Bild gehen über die Leitung des Hosts hinaus: Wer dauernd danach fragt, bekommt sie nicht dauernd. Das Programm fragt höchstens alle 2,5 und 4 Sekunden. */
+  private anfragen = new Map<string, { beginn: number; zeit: number; menge: number }>();
+  /** `menge`: was diese Anfrage kostet; in zehn Minuten sind `hoechstens` drin */
+  private anfrageErlaubt(schluessel: string, menge: number, hoechstens: number): boolean {
+    const jetzt = Date.now();
+    let a = this.anfragen.get(schluessel);
+    if (!a || jetzt - a.beginn > 600_000) a = { beginn: jetzt, zeit: 0, menge: 0 };
+    if (jetzt - a.zeit < Math.min(UEBERTRAGUNG.inhaltNochmal, UEBERTRAGUNG.nachfragen) * 0.6 || a.menge + menge > hoechstens) return false;
+    if (this.anfragen.size > 400) this.anfragen.clear();
+    this.anfragen.set(schluessel, { ...a, zeit: jetzt, menge: a.menge + menge });
+    return true;
+  }
+  protected hostMehr(n: Lose, von: Mitspieler): void {
+    if (n.t === 'brauche') { if (this.anfrageErlaubt(`inhalt ${von.id}`, 1, 120)) void this.sendeInhalt(); return; }
     const { bild } = this.stand.karte;
     if (n.t !== 'bild' || !bild || n.hash !== bild.hash) return;
     const anzahl = bloeckeVon(bild.bytes);
     const fehlt = Array.isArray(n.fehlt) ? n.fehlt.filter((i): i is number => Number.isInteger(i) && i >= 0 && i < anzahl) : Array.from({ length: anzahl }, (_, i) => i);
+    // das ganze Bild und reichlich Nachforderungen für eine schlechte Leitung
+    if (!fehlt.length || !this.anfrageErlaubt(`${bild.hash} ${von.id}`, fehlt.length, anzahl * 5 + 20)) return;
     for (const i of fehlt) this.blockwunsch.add(i);
     void this.sendeBloecke();
   }
@@ -178,7 +192,7 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
       for (const s of n.schritte as Lose[]) {
         const aktion = aktionLesen(s?.aktion), wer = s?.wer as Lose | undefined;
         if (s?.rev !== this.rev + 1 || !aktion || typeof wer?.id !== 'string' || typeof wer.name !== 'string') continue;
-        this.vomHost = anwenden(this.vomHost, aktion, { id: wer.id, name: wer.name, host: wer.host === true });
+        this.vomHost = anwenden(this.vomHost, aktion, { id: wer.id, name: wer.name, host: wer.host === true }, true);
         this.rev++;
       }
     }
@@ -224,6 +238,11 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
   private bildSicherstellen(): void {
     const { bild } = this.stand.karte;
     if (!bild || this.stand.rolle !== 'gast' || this.abruf?.bild.hash === bild.hash) return;
+    if (bildZuGross(bild)) {
+      this.abruf = { bild, teile: [], geladen: 0, zuletzt: Infinity, fehlversuche: 0 };
+      this.setze({ bildfortschritt: null, hinweis: 'Das Kartenbild dieser Runde ist zu groß und wird nicht geladen.' });
+      return;
+    }
     const abruf = { bild, teile: Array.from<Uint8Array | undefined>({ length: bloeckeVon(bild.bytes) }), geladen: 0, zuletzt: Date.now(), fehlversuche: 0 };
     this.abruf = abruf;
     void this.bilder.holen(bild.hash).then((da) => {
@@ -263,7 +282,7 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
     let gut = false;
     try { gut = (await fingerabdruck(daten)) === a.bild.hash && !!(await this.bilder.pruefen(a.bild, daten), true); } catch { /* unten */ }
     if (this.abruf !== a) return;
-    if (gut) { await this.bilder.speichern({ hash: a.bild.hash, typ: a.bild.typ, daten }); if (this.abruf === a) this.bildFertig(); return; }
+    if (gut) { await this.bilder.speichern({ hash: a.bild.hash, typ: a.bild.typ, daten }); if (this.abruf === a) this.bildFertig(); void this.bilder.aufraeumen?.(); return; }
     a.teile.fill(undefined); a.geladen = 0;
     if (++a.fehlversuche < 3) { this.bildFragen(); return; }
     this.bildFertig();
@@ -281,10 +300,21 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
     this.leitung?.sende('alle', { t: 'zeig', von: ich.id, karte: karte.id, x: Math.round(x), y: Math.round(y), ort });
     this.zeigen({ x, y, name: 'Du', ort, ich: true });
   }
+  /** Pings und Geiststriche: mehr als das schafft niemand von Hand (der Geiststift sendet höchstens 9 je Sekunde). Alles darüber fällt weg. */
+  private eimer = new Map<string, { voll: number; zeit: number }>();
+  private zuViel(von: string, jeSekunde: number): boolean {
+    const jetzt = Date.now(), e = this.eimer.get(von) ?? { voll: 0, zeit: jetzt };
+    e.voll = Math.max(0, e.voll - ((jetzt - e.zeit) / 1000) * jeSekunde) + 1; e.zeit = jetzt;
+    if (this.eimer.size > 200) this.eimer.clear();
+    this.eimer.set(von, e);
+    if (e.voll > jeSekunde * 1.5) { e.voll = jeSekunde * 1.5; return true; }
+    return false;
+  }
   protected anAlle(n: Lose): void {
     const wer = this.stand.spieler.find((s) => s.id === n.von);
-    if (n.t === 'geist') { if (wer && n.karte === this.stand.karte.id) this.geistVon(n, wer); return; }
-    if (n.t === 'zeig' && wer && n.karte === this.stand.karte.id && typeof n.x === 'number' && typeof n.y === 'number' && Number.isFinite(n.x) && Number.isFinite(n.y)) {
+    if (!wer || (n.t !== 'geist' && n.t !== 'zeig') || this.zuViel(wer.id, 25) || this.zuViel('alle', 150)) return;
+    if (n.t === 'geist') { if (n.karte === this.stand.karte.id) this.geistVon(n, wer); return; }
+    if (n.t === 'zeig' && n.karte === this.stand.karte.id && typeof n.x === 'number' && typeof n.y === 'number' && Math.abs(n.x) < 1e6 && Math.abs(n.y) < 1e6) {
       const o = this.stand.karte.orte.find((e) => e.id === n.ort);
       this.zeigen({ x: o?.x ?? n.x, y: o?.y ?? n.y, name: wer.name, ort: o?.id });
     }
@@ -307,9 +337,16 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
     const neu = Array.isArray(n.p) && n.p.length % 2 === 0 && n.p.length <= GEIST_ZAHLEN && n.p.every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e6) ? (n.p as number[]) : null;
     if (!neu || !istStrichfarbe(n.farbe)) return;
     const ab = Number.isSafeInteger(n.ab) ? Math.max(0, n.ab as number) : 0;
-    const eigene = Object.keys(this.stand.geister).filter((id) => id !== n.id && this.stand.geister[id].von === wer.id);
-    for (const id of eigene.slice(0, Math.max(0, eigene.length - GEISTER_JE_PERSON + 1))) this.geistSetzen(id, null);
-    this.geistSetzen(n.id, { von: wer.id, name: wer.name, farbe: n.farbe, p: [...(alt?.p ?? []).slice(0, ab), ...neu].slice(0, GEIST_ZAHLEN), ...(n.ende === true ? { ende: true as const } : {}) });
+    const p = [...(alt?.p ?? []).slice(0, ab), ...neu].slice(0, GEIST_ZAHLEN);
+    // die ältesten weichen: erst die derselben Person, dann überhaupt
+    const platz = (ids: string[], striche: number, zahlen: number) => {
+      let summe = p.length;
+      ids.reverse().forEach((id, i) => { summe += this.stand.geister[id].p.length; if (i + 1 >= striche || summe > zahlen) this.geistSetzen(id, null); });
+    };
+    const andere = () => Object.keys(this.stand.geister).filter((id) => id !== n.id);
+    platz(andere().filter((id) => this.stand.geister[id].von === wer.id), GEISTER_JE_PERSON, GEIST_ZAHLEN_PERSON);
+    platz(andere(), GEISTER_ALLER, GEIST_ZAHLEN_ALLER);
+    this.geistSetzen(n.id, { von: wer.id, name: wer.name, farbe: n.farbe, p, ...(n.ende === true ? { ende: true as const } : {}) });
   }
   private geistSetzen(id: string, g: Geist | null): void {
     clearTimeout(this.geistUhr.get(id));

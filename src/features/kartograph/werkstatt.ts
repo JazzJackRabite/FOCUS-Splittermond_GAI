@@ -102,9 +102,12 @@ export class Werkstatt {
     this.uebernimm(neu);
     return true;
   }
-  /** geänderte Karte zeigen, falls sie offen ist, und gleich darauf speichern */
-  uebernimm(k: Karte): void {
-    if (this.stand.offen?.id === k.id) this.setze({ offen: k });
+  private meldung: ReturnType<typeof setTimeout> | undefined;
+  /** geänderte Karte zeigen, falls sie offen ist, und gleich darauf speichern. `gebuendelt`: Änderungen anderer, höchstens eine Meldung je Bild */
+  uebernimm(k: Karte, gebuendelt = false): void {
+    if (this.stand.offen?.id === k.id) {
+      if (gebuendelt) { this.stand = { ...this.stand, offen: k }; this.meldung ??= setTimeout(() => { this.meldung = undefined; this.setze({}); }, 16); } else this.setze({ offen: k });
+    }
     this.wartend.set(k.id, k);
     clearTimeout(this.uhr);
     this.uhr = setTimeout(() => { void this.sichern(); }, SPEICHERN_NACH_MS);

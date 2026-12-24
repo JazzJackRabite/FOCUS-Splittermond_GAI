@@ -5,12 +5,17 @@
  *
  * Der Host führt den Inhalt: Alle anderen schicken ihm Aktionen, er prüft die Rechte und verteilt das Ergebnis. Eigene
  * Aktionen zeigt der Browser sofort und gleicht sie mit dem nächsten Stand des Hosts ab. Die Rechte schützen vor Versehen,
- * nicht vor einem umgebauten Programm: Wer den Code hat, gehört zur Runde.
+ * nicht vor einem umgebauten Programm: Wer den Code hat, gehört zur Runde und kann sich dort als jemand anderes ausgeben.
+ * Wer ihn nicht hat, kann nichts lesen und mit Mitgeschnittenem nichts ändern (vermittlung.ts, `an` und `hostLeitung` hier).
  */
 import { VERMITTLER, codeAnzeige, neueKennung, neuerCode, raumAus, verbinden, verschluesselungMoeglich, type Bereich, type Kanal, type Leitung, type LeitungOptionen, type Raum } from './vermittlung';
 
 export const NAME_HOECHSTENS = 24;
-export const kurz = (x: string, laenge = NAME_HOECHSTENS): string => x.replace(/\s+/g, ' ').trim().slice(0, laenge);
+/** Steuerzeichen und solche, die die Schreibrichtung umkehren und damit fremde Beschriftungen verdrehen */
+export const ohneSteuerzeichen = (x: string): string => x.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
+export const kurz = (x: string, laenge = NAME_HOECHSTENS): string => ohneSteuerzeichen(x).replace(/\s+/g, ' ').trim().slice(0, laenge);
+/** so viele Leute an einem Tisch, den Host mitgezählt */
+export const LEUTE_HOECHSTENS = 40;
 export const istId = (x: unknown): x is string => typeof x === 'string' && /^[a-z0-9]{6,32}$/.test(x);
 
 export interface Spieler { id: string; name: string; host: boolean }
@@ -85,6 +90,10 @@ export abstract class Kern<Z, A, S extends KernStand> {
   private letzteAdresse: string | undefined;
   // Host
   private gesehen = new Map<string, number>();
+  /** eigene Verbindungen seit dem Öffnen der Seite: Aktionen für frühere sind Aufnahmen und gelten nicht mehr */
+  private leitungen = new Set<string>();
+  /** je Person ihre letzte Verbindung: Der Abschied einer früheren kommt oft erst, wenn sie längst wieder da ist */
+  private leitungVon = new Map<string, string>();
   /** je Person die letzte bearbeitete Aktion */
   protected bis: Record<string, number> = {};
   protected zuletztGesendet = 0;
@@ -95,6 +104,8 @@ export abstract class Kern<Z, A, S extends KernStand> {
   private offen: { nr: number; aktion: A; seit: number; gesendet: number; beigabe: Lose }[] = [];
   private nr = 0;
   protected hostId: string | null = null;
+  /** Verbindung, über die der Host gerade spricht */
+  private hostLeitung: string | null = null;
   private hostGehoert = 0;
 
   protected constructor(protected art: Spielart<Z, A>, private aus: S, private adressen: string[] = VERMITTLER) { this.stand = aus; this.vomHost = art.leer; }
@@ -128,7 +139,16 @@ export abstract class Kern<Z, A, S extends KernStand> {
 
   abonniere = (h: () => void): (() => void) => { this.hoerer.add(h); return () => { this.hoerer.delete(h); }; };
   lies = (): S => this.stand;
-  protected setze(teil: Partial<S> | Partial<KernStand>): void { this.stand = { ...this.stand, ...teil }; this.hoerer.forEach((h) => h()); }
+  /** Was aus dem Netz kommt, meldet sich höchstens einmal je Bild bei der Ansicht: Viele Nachrichten auf einmal zeichnen sie nicht jedes Mal neu. */
+  private ausNetz = false;
+  private meldung: ReturnType<typeof setTimeout> | undefined;
+  protected setze(teil: Partial<S> | Partial<KernStand>): void {
+    this.stand = { ...this.stand, ...teil };
+    if (this.ausNetz) { this.meldung ??= setTimeout(this.melde, 16); return; }
+    this.melde();
+  }
+  private melde = (): void => { clearTimeout(this.meldung); this.meldung = undefined; this.hoerer.forEach((h) => h()); };
+  private empfange(f: () => void): void { const vorher = this.ausNetz; this.ausNetz = true; try { f(); } finally { this.ausNetz = vorher; } }
 
   // -------------------------------------------------------------- Speicher
   ablageLesen = (): Ablage => {
@@ -197,7 +217,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
     if (beginn === null) { this.ablageSchreiben({ [rolle]: undefined }); this.raeumeAuf('Der Inhalt dieser Runde ist in diesem Browser nicht mehr vorhanden.', true); return; }
     this.raum = raum;
     const ich: Spieler = { id, name: zettel.name, host: rolle === 'host' };
-    this.gesehen.clear(); this.bis = {}; this.offen = []; this.hostId = null; this.vomHost = this.art.leer;
+    this.gesehen.clear(); this.leitungen.clear(); this.leitungVon.clear(); this.bis = {}; this.offen = []; this.hostId = null; this.vomHost = this.art.leer;
     // auch nach dem Neuladen größer als alles, was der Host von uns kennt
     this.nr = Date.now();
     this.letzteAdresse = undefined;
@@ -279,7 +299,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
     const verbinde = async (adresse: string): Promise<Leitung> => {
       if (gewonnen || lauf !== this.lauf) throw new Error('nicht gebraucht');
       let meine: Leitung | null = null;
-      const l = await verbinden(adresse, this.optionen('host', (k, x) => { if (meine && meine === this.leitung) this.hostEmpfaengt(k, x); }, () => { if (meine && meine === this.leitung) this.abgerissen(); }));
+      const l = await verbinden(adresse, this.optionen('host', (k, x) => { if (meine && meine === this.leitung) this.empfange(() => this.hostEmpfaengt(k, x)); }, () => { if (meine && meine === this.leitung) this.abgerissen(); }));
       meine = l;
       if (gewonnen || lauf !== this.lauf) { l.schliesse(); throw new Error('nicht gebraucht'); }
       gewonnen = true;
@@ -294,6 +314,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
     if (!l) return false;
     if (lauf !== this.lauf) { l.schliesse(); return false; }
     this.leitung = l;
+    this.leitungen.add(l.kennung);
     this.letzteAdresse = l.adresse;
     this.sendeStand();
     return true;
@@ -304,6 +325,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
     const lauf = this.lauf, suche = ++this.suchlauf;
     const alte = this.leitung;
     this.leitung = null;
+    this.hostLeitung = null;
     this.dienstDa = false; this.dienstFehlt = false;
     alte?.schliesse();
     const leitungen: Leitung[] = [];
@@ -330,7 +352,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
         let meine: Leitung | null = null;
         verbinden(a, this.optionen('gast', (_k, x) => {
           if (!gilt() || !meine) return;
-          if (!this.leitung && !entschieden && (x as Lose)?.t === 'stand') { this.leitung = meine; this.gastEmpfaengt(x); ende(meine); } else if (meine === this.leitung) this.gastEmpfaengt(x);
+          if (!this.leitung && !entschieden && (x as Lose)?.t === 'stand') { this.leitung = meine; this.gastEmpfaengt(x); ende(meine); } else if (meine === this.leitung) this.empfange(() => this.gastEmpfaengt(x));
         }, () => { if (gilt() && meine && meine === this.leitung) this.abgerissen(); })).then((l) => {
           if (entschieden || !gilt()) { l.schliesse(); return; }
           meine = l;
@@ -368,7 +390,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
     if (this.stand.phase !== 'laeuft') return;
     if (this.stand.rolle === 'host') {
       const spieler = this.stand.spieler.map((s) => (s.da && !s.host && jetzt - (this.gesehen.get(s.id) ?? 0) > ZEITEN.stille ? { ...s, da: false } : s));
-      if (spieler.some((s, i) => s !== this.stand.spieler[i])) { this.setze({ spieler: this.ohneFremde(spieler) }); this.planeStand(); } else if (jetzt - this.zuletztGesendet >= ZEITEN.standAlle) this.sendeStand();
+      if (spieler.some((s, i) => s !== this.stand.spieler[i])) { this.setze({ spieler: this.ohneFremde(spieler) }); for (const s of spieler) if (!this.stand.spieler.some((x) => x.id === s.id)) this.vergiss(s.id); this.planeStand(); } else if (jetzt - this.zuletztGesendet >= ZEITEN.standAlle) this.sendeStand();
       return;
     }
     if (jetzt - this.hostGehoert > ZEITEN.stille) { void this.verbindeErneut(); return; }
@@ -376,7 +398,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
     // unbestätigte Aktionen noch einmal schicken, irgendwann aufgeben
     const verloren = this.offen.filter((o) => jetzt - o.seit > ZEITEN.aufgeben);
     if (verloren.length) { this.offen = this.offen.filter((o) => !verloren.includes(o)); this.zeige(this.vorschau()); this.setze({ hinweis: this.art.texte.verloren }); }
-    for (const o of this.offen) if (jetzt - o.gesendet > ZEITEN.nochmal) { o.gesendet = jetzt; this.sendeAnHost({ ...o.beigabe, t: 'aktion', von: this.stand.ich!.id, nr: o.nr, aktion: o.aktion }); }
+    for (const o of this.offen) if (jetzt - o.gesendet > ZEITEN.nochmal) { o.gesendet = jetzt; this.sendeAktion(o); }
   }
 
   /** Handy wieder entsperrt oder Tab wieder vorn: gleich nachfragen statt auf den nächsten Takt zu warten */
@@ -392,19 +414,30 @@ export abstract class Kern<Z, A, S extends KernStand> {
     if (!ich || !istId(n?.von) || n.von === ich.id) return;
     const von = n.von;
     if (kanal === 'alle') { this.anAlle(n); return; }
-    this.gesehen.set(von, Date.now());
     const kennt = this.stand.spieler.find((s) => s.id === von);
+    const leitung = typeof n._l === 'string' ? n._l : null, bisher = this.leitungVon.get(von);
     if (n.t === 'hallo') {
+      if (!kennt && this.stand.spieler.length >= LEUTE_HOECHSTENS) return;
+      if (leitung && (!bisher || leitung > bisher)) this.leitungVon.set(von, leitung);
       const name = (typeof n.name === 'string' && kurz(n.name)) || 'Gast';
       if (!kennt || !kennt.da || kennt.name !== name) this.setze({ spieler: [...this.stand.spieler.filter((s) => s.id !== von), { id: von, name, host: false, da: true }] });
       this.planeStand();
     } else if (n.t === 'tschuess') {
-      if (kennt) { this.setze({ spieler: this.ohneFremde(this.stand.spieler.map((s) => (s.id === von ? { ...s, da: false } : s))) }); this.planeStand(); }
-    } else if (n.t === 'aktion' && kennt && typeof n.nr === 'number') {
+      if (kennt && !(leitung && bisher && leitung !== bisher)) { this.setze({ spieler: this.ohneFremde(this.stand.spieler.map((s) => (s.id === von ? { ...s, da: false } : s))) }); this.planeStand(); }
+    } else if (n.t === 'aktion' && kennt && Number.isSafeInteger(n.nr)) {
+      if (typeof n.an === 'string' && !this.leitungen.has(n.an)) return;
+      const nr = n.nr as number;
       const aktion = this.art.aktionLesen(n.aktion);
-      if (n.nr > (this.bis[von] ?? 0)) { this.bis[von] = n.nr; if (aktion && this.passt(n)) this.hostAnwenden(aktion, kennt); }
+      if (nr > (this.bis[von] ?? 0)) { this.bis[von] = nr; if (aktion && this.passt(n)) this.hostAnwenden(aktion, kennt); }
       this.planeStand();
     } else if (kennt) this.hostMehr(n, kennt);
+    if (this.stand.spieler.some((s) => s.id === von)) this.gesehen.set(von, Date.now()); else this.vergiss(von);
+  }
+  /** Wer nicht mehr am Tisch sitzt, belegt keinen Platz; `bis` bleibt für die letzten, damit eine verspätete Aktion nicht doppelt gilt */
+  private vergiss(von: string): void {
+    this.gesehen.delete(von); this.leitungVon.delete(von);
+    const alte = Object.keys(this.bis).filter((id) => !this.stand.spieler.some((s) => s.id === id));
+    for (const id of alte.slice(0, Math.max(0, alte.length - LEUTE_HOECHSTENS))) delete this.bis[id];
   }
   /** Wer weg ist, bleibt nur in der Liste, solange ihm etwas gehört */
   protected ohneFremde = (liste: Mitspieler[]): Mitspieler[] => liste.filter((s) => s.da || this.art.gehoertEtwas(this.inhalt(), s.id));
@@ -446,8 +479,12 @@ export abstract class Kern<Z, A, S extends KernStand> {
     if (!ich || !istId(n?.von) || n.von === ich.id) return;
     if (n.t === 'stand') {
       if (!Array.isArray(n.spieler) || (this.hostId && this.hostId !== n.von)) return;
+      const leitung = typeof n._l === 'string' ? n._l : null;
+      // Aufnahme aus einer früheren Verbindung des Hosts
+      if (leitung && this.hostLeitung && leitung < this.hostLeitung) return;
       const spieler = (n.spieler as Lose[]).slice(0, 60).flatMap((s): Mitspieler[] => (typeof s?.id === 'string' && typeof s.name === 'string' ? [{ id: s.id, name: kurz(s.name), host: s.id === n.von, da: s.da === true }] : []));
       this.hostId = n.von;
+      this.hostLeitung = leitung;
       this.hostGehoert = Date.now();
       this.setze({ spieler });
       // der Host kennt uns nicht (mehr): zuerst neu vorstellen
@@ -456,6 +493,8 @@ export abstract class Kern<Z, A, S extends KernStand> {
       return;
     }
     if (n.von !== this.hostId) { this.anAlle(n); return; }
+    // Der Abschied einer abgerissenen Verbindung kommt oft erst Minuten später, wenn der Host längst wieder da ist
+    if ((n.t === 'ende' || n.t === 'hostweg') && typeof n._l === 'string' && this.hostLeitung && n._l !== this.hostLeitung) return;
     if (n.t === 'ende') { this.ablageSchreiben({ gast: undefined }); this.raeumeAuf('Der Host hat die Runde beendet.', true); return; }
     if (n.t === 'hostweg' && this.stand.phase === 'laeuft') {
       this.setze({ spieler: this.stand.spieler.map((s) => (s.host ? { ...s, da: false } : s)) });
@@ -480,7 +519,10 @@ export abstract class Kern<Z, A, S extends KernStand> {
     const o = { nr: ++this.nr, aktion, seit: Date.now(), gesendet: Date.now(), beigabe: this.beigabe() };
     this.offen.push(o);
     this.zeige(neu);
-    this.sendeAnHost({ ...o.beigabe, t: 'aktion', von: ich.id, nr: o.nr, aktion });
+    this.sendeAktion(o);
     return true;
+  }
+  private sendeAktion(o: { nr: number; aktion: A; beigabe: Lose }): void {
+    this.sendeAnHost({ ...o.beigabe, t: 'aktion', von: this.stand.ich!.id, nr: o.nr, aktion: o.aktion, ...(this.hostLeitung ? { an: this.hostLeitung } : {}) });
   }
 }

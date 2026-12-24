@@ -52,7 +52,14 @@ export function stelleAuf(teile: readonly (readonly (readonly number[])[])[], [x
 export const ohnePunkt = (teile: readonly (readonly Punkt[])[], [x, y]: readonly number[]): Punkt[][] =>
   teile.map((t) => t.filter((q) => q[0] !== x || q[1] !== y)).filter((t) => t.length > 1);
 
-const zahl = (x: number, stellen: number, fest = false) => x.toLocaleString('de-DE', { maximumFractionDigits: stellen, minimumFractionDigits: fest ? stellen : 0 });
+/** toLocaleString legt jedes Mal ein neues Format an; an vielen Linien kostet das beim Schieben der Karte spürbar Zeit */
+const formate = new Map<string, Intl.NumberFormat>();
+const zahl = (x: number, stellen: number, fest = false): string => {
+  const k = `${stellen}${fest}`;
+  let f = formate.get(k);
+  if (!f) formate.set(k, f = new Intl.NumberFormat('de-DE', { maximumFractionDigits: stellen, minimumFractionDigits: fest ? stellen : 0 }));
+  return f.format(x);
+};
 /** so viele Nachkommastellen, wie die Größe hergibt */
 const stellenFuer = (x: number) => (x >= 100 ? 0 : x >= 10 ? 1 : 2);
 

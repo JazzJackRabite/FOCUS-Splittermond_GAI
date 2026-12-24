@@ -10,7 +10,7 @@ import { FARBEN, type FarbId } from '../spielbrett/symbole';
 import { STRICHFARBEN, istStrichfarbe, type Strichfarbe } from '../spielbrett/zeichnung';
 import { BildDialog, MassstabDialog, NameDialog, OrtDialog, TeilenDialog, WegDialog, type Ortwahl, type Wegwahl } from './Dialoge';
 import { gesamtlaenge, koordinaten, laenge, strecke } from './geometrie';
-import { ALLEIN, ORTE_HOECHSTENS, PUNKTE_HOECHSTENS, TEILE_HOECHSTENS, WEGE_HOECHSTENS, eintrag, gehoert, punktzahl, type Aktion, type Karte, type Linienstil, type Ort, type Punkt, type Reise, type Weg } from './karte';
+import { ALLEIN, PUNKTE_HOECHSTENS, TEILE_HOECHSTENS, eintrag, gehoert, platzFuer, punktzahl, type Aktion, type Karte, type Linienstil, type Ort, type Punkt, type Reise, type Urheber, type Weg } from './karte';
 import { Kartenflaeche, type Auswahl, type Flaechengriff, type Werkzeug } from './Kartenflaeche';
 import { mitte } from './kartenstil';
 import { Orteliste } from './Orteliste';
@@ -68,7 +68,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
 
   const tu = useCallback((a: Aktion): boolean => {
     const klappt = inRunde ? kartenrunde.fuehreAus(a) : werkstatt.fuehreAus(a);
-    if (!klappt) toast.error('Das geht hier gerade nicht.');
+    if (!klappt) toast.error(a.art === 'weg' ? 'Das geht nicht: Vielleicht haben die Linien dieser Karte zusammen schon zu viele Punkte.' : 'Das geht hier gerade nicht.');
     return klappt;
   }, [inRunde]);
   const darf = useCallback((e: Ort | Weg) => bereit && gehoert(e, wer), [bereit, wer]);
@@ -144,6 +144,14 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
     ? { art: 'weg', id: e.id, teile: e.teile, weg: { name: e.name, beschreibung: e.beschreibung, farbe: e.farbe, signatur: e.signatur, pfeil: e.pfeil, staerke: e.staerke } }
     : { art: 'ort', id: e.id, ort: { name: e.name, beschreibung: e.beschreibung, zeichen: e.zeichen, farbe: e.farbe, x: e.x, y: e.y } }), []);
   const planen = useCallback((w: Weg) => setOffen({ art: 'reise', id: w.id }), []);
+  const allesVon = useCallback((von: Urheber) => {
+    const orte = karte.orte.filter((o) => o.von?.id === von.id).length, wege = karte.wege.filter((w) => w.von?.id === von.id).length;
+    const was = [orte && `${orte} ${orte === 1 ? 'Ort' : 'Orte'}`, wege && `${wege} ${wege === 1 ? 'Linie' : 'Linien'}`].filter(Boolean).join(' und ');
+    setOffen({
+      art: 'frage', title: `Alles von ${von.name} löschen?`, jaText: 'Löschen', message: `${was} von ${von.name} ${orte + wege === 1 ? 'verschwindet' : 'verschwinden'} von der Karte. Das lässt sich nicht rückgängig machen.`,
+      ja: () => { tu({ art: 'loescheVon', von: von.id }); setAuswahl(null); },
+    });
+  }, [karte.orte, karte.wege, tu]);
   const loeschen = useCallback((e: Ort | Weg) => setOffen({
     art: 'frage', title: 'teile' in e ? 'Linie löschen?' : 'Ort löschen?', jaText: 'Löschen', message: `„${e.name}“ verschwindet ${inRunde ? 'bei allen ' : ''}von der Karte.`,
     ja: () => { tu({ art: 'loesche', id: e.id }); setAuswahl(null); },
@@ -210,7 +218,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
   const km = massstab && punkte && punkte.length > 1 ? laenge(punkte) * massstab.kmJePixel : null;
   const hinweis = werkzeug === 'massstab' ? 'Zieh mit gedrückter Maustaste eine waagerechte Linie, am besten genau entlang der Maßstabsleiste auf der Karte.'
     : teilVon ? 'Zeichne den weiteren Teil. Er gehört dann zur selben Linie.' : WERKZEUGE.find((w) => w.id === werkzeug)!.hinweis;
-  const voll = (werkzeug === 'marker' && karte.orte.length >= ORTE_HOECHSTENS) || (werkzeug === 'weg' && !teilVon && karte.wege.length >= WEGE_HOECHSTENS);
+  const voll = (werkzeug === 'marker' && !platzFuer(karte, 'ort', wer)) || (werkzeug === 'weg' && !teilVon && !platzFuer(karte, 'weg', wer, 2));
   const werkzeugKlasse = 'w-11 p-0!';
   // niedrige Fenster (kleine Laptops): Platz für eine zweite Spalte Werkzeuge, damit die Karte ganz hineinpasst; der Host hat zwei mehr
   const niedrig = darfKarte
@@ -265,7 +273,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
         </div>
 
         <div className="order-3 lg:order-none flex flex-col gap-2.5 sm:gap-3 min-h-0">
-          <Orteliste karte={karte} auswahl={auswahl?.id ?? null} darf={darf} onWaehlen={ausListe} onAendern={aendern} onLoeschen={loeschen} onPing={inRunde && bereit ? pinge : undefined} verborgen={verborgen} onAuge={auge} onEinblenden={einblenden} onReise={massstab ? planen : undefined} />
+          <Orteliste karte={karte} auswahl={auswahl?.id ?? null} darf={darf} onWaehlen={ausListe} onAendern={aendern} onLoeschen={loeschen} onPing={inRunde && bereit ? pinge : undefined} verborgen={verborgen} onAuge={auge} onEinblenden={einblenden} onReise={massstab ? planen : undefined} onAllesVon={darfKarte ? allesVon : undefined} />
           {inRunde && (
             <Flaeche className="p-3! flex flex-col gap-2 shrink-0">
               <Abschnittstitel als="h3" className="text-sm!">Am Tisch</Abschnittstitel>

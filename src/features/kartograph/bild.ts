@@ -13,6 +13,8 @@ export { Bildfehler, bildLaden, bildtyp };
 /** längste Seite in Bildpunkten */
 export const SEITE_HOECHSTENS = 8192;
 export const BYTES_HOECHSTENS = 8 * 1024 * 1024;
+/** Kein Bild, das FOCUS erzeugt hat: Ein winziges Archiv kann entpackt Gigabytes brauchen, eine erfundene Größe den Browser einfrieren. */
+export const bildZuGross = (b: Kartenbild): boolean => Math.max(b.breite, b.hoehe) > SEITE_HOECHSTENS || b.bytes > BYTES_HOECHSTENS;
 const VORSCHAU_SEITE = 320;
 
 /** WebP, wo der Browser es schreiben kann (Safari kann es nicht), sonst JPEG */
@@ -67,6 +69,8 @@ function vorschauAus(i: HTMLImageElement): string | null {
 
 /** Bilddaten von außen (Runde, Datei): Typ aus dem Inhalt, Maße vom Browser – beides muss zur Angabe passen */
 export async function bildPruefen(b: Kartenbild, daten: Uint8Array): Promise<{ vorschau: string | null }> {
+  const { length: bytes } = daten;
+  if (bildZuGross({ ...b, bytes })) throw new Bildfehler('Das Kartenbild ist zu groß.');
   if (!BILDTYPEN.includes(b.typ) || bildtyp(daten) !== b.typ) throw new Bildfehler('Das Kartenbild ist beschädigt.');
   const adresse = URL.createObjectURL(new Blob([daten as BlobPart], { type: b.typ }));
   try {
