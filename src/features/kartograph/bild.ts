@@ -6,42 +6,15 @@
 import type { Bildtyp, Kartenbild } from './karte';
 import { BILDTYPEN } from './karte';
 import { fingerabdruck, type Bilddaten } from './lager';
+import { Bildfehler, DATEI_HOECHSTENS, bildLaden, bildtyp, gezeichnet } from '../runde/bilddatei';
+
+export { Bildfehler, bildLaden, bildtyp };
 
 /** längste Seite in Bildpunkten */
 export const SEITE_HOECHSTENS = 8192;
 export const BYTES_HOECHSTENS = 8 * 1024 * 1024;
-/** größere Dateien lehnt der Dialog gleich ab: Das Entpacken allein bringt schwache Geräte zum Absturz */
-export const DATEI_HOECHSTENS = 150 * 1024 * 1024;
 const VORSCHAU_SEITE = 320;
 
-export class Bildfehler extends Error {}
-
-/** Ersten Bytes statt Dateiendung oder Typangabe trauen */
-export function bildtyp(b: Uint8Array): Bildtyp | null {
-  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png';
-  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
-  const s = String.fromCharCode(...b.slice(0, 4), ...b.slice(8, 12));
-  return s === 'RIFFWEBP' ? 'image/webp' : null;
-}
-
-export function bildLaden(adresse: string): Promise<HTMLImageElement> {
-  return new Promise((fertig, fehler) => {
-    const i = new Image();
-    i.onload = () => fertig(i);
-    i.onerror = () => fehler(new Bildfehler('Die Datei lässt sich nicht als Bild öffnen.'));
-    i.src = adresse;
-  });
-}
-
-function gezeichnet(i: HTMLImageElement, breite: number, hoehe: number): HTMLCanvasElement {
-  const c = document.createElement('canvas');
-  c.width = breite; c.height = hoehe;
-  const x = c.getContext('2d');
-  if (!x) throw new Bildfehler('Dieser Browser kann das Bild nicht umrechnen.');
-  x.imageSmoothingQuality = 'high';
-  x.drawImage(i, 0, 0, breite, hoehe);
-  return c;
-}
 /** WebP, wo der Browser es schreiben kann (Safari kann es nicht), sonst JPEG */
 async function gepackt(c: HTMLCanvasElement, guete: number): Promise<Blob | null> {
   const als = (typ: string) => new Promise<Blob | null>((r) => { c.toBlob(r, typ, guete); });

@@ -2,24 +2,28 @@
 import React, { useEffect, useState } from 'react';
 import { Circle, Eraser, Ghost, PaintBucket, Pencil, Slash, Square, Trash2, Undo2 } from 'lucide-react';
 import { Knopf, Wahlknopf } from '../../fundament';
-import { BREITE, STAERKENAME, STRICHFARBEN, freiPfad, mass, strichfarbe, type Staerke, type Strich, type Strichfarbe, type Werkzeug } from './zeichnung';
+import { BREITE, STAERKENAME, STRICHFARBEN, freiPfad, istDing, mass, strichfarbe, type Feldelement, type Staerke, type Strichfarbe, type Werkzeug } from './zeichnung';
+import { Dingbild } from './Bildwerkzeuge';
 import { GEIST, type Stift } from './runde';
 
 type Form = Pick<Stift, 'art' | 'farbe' | 'staerke' | 'voll' | 'p'>;
 const FLAECHE = 0.2;
 
 /** ein Strich in Metern */
-const Umriss: React.FC<{ s: Form }> = ({ s }) => {
+const Umriss = React.memo<{ s: Form }>(({ s }) => {
   const f = strichfarbe(s.farbe), [x1, y1, x2, y2] = s.p, breite = BREITE[s.staerke];
   const art = { strokeWidth: breite, strokeLinecap: 'round', strokeLinejoin: 'round', className: `${f.linie} ${s.voll ? f.flaeche : 'fill-none'}`, fillOpacity: s.voll ? FLAECHE : undefined } as const;
   if (s.art === 'geist' || s.art === 'frei' || s.p.length < 4) return <path d={freiPfad(s.p)} {...art} className={`${f.linie} fill-none`} />;
   if (s.art === 'linie') return <line x1={x1} y1={y1} x2={x2} y2={y2} {...art} />;
   if (s.art === 'kreis') return <circle cx={x1} cy={y1} r={Math.hypot(x2 - x1, y2 - y1)} {...art} />;
   return <rect x={Math.min(x1, x2)} y={Math.min(y1, y2)} width={Math.abs(x2 - x1)} height={Math.abs(y2 - y1)} {...art} />;
-};
+});
+Umriss.displayName = 'Umriss';
 
-/** Alles Bleibende; zeichnet nur neu, wenn sich die Zeichnung ändert, nicht bei jedem Schritt einer Figur */
-export const Zeichenebene = React.memo<{ zeichnung: Strich[] }>(({ zeichnung }) => <g data-testid="zeichnung">{zeichnung.map((s) => <g key={s.id} data-strich={s.id}><Umriss s={s} /></g>)}</g>);
+/** Eine Ebene des Spielfelds; zeichnet nur neu, wenn sich darin etwas ändert, nicht bei jedem Schritt einer Figur */
+export const Zeichenebene = React.memo<{ name: string; elemente: Feldelement[]; laden: Record<string, number>; /** Bilder lassen sich anfassen */ greifbar: boolean }>(({ name, elemente, laden, greifbar }) => (
+  <g data-testid={name}>{elemente.map((e) => (istDing(e) ? <Dingbild key={e.id} d={e} laden={laden[e.bild.hash]} greifbar={greifbar && !e.fest} /> : <g key={e.id} data-strich={e.id} className="pointer-events-none"><Umriss s={e} /></g>))}</g>
+));
 Zeichenebene.displayName = 'Zeichenebene';
 
 /** Geiststift: leuchtet mit breitem, blassem Saum und schwindet nach dem Absetzen */

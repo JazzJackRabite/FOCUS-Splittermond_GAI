@@ -2811,3 +2811,21 @@ Geprüft im Browser gegen `vite` und den Bau: ausblenden, anwählen, neu laden, 
   Reisezeit; „Reise entfernen“ nimmt das zurück. Gerechnet wird mit `regelwerk/reisen.ts`, zur See ohne Zone und Gewaltmarsch.
 - Der Knopf „Reise planen“ steht im Infofenster und in der Liste unter der angewählten Linie, dort wurde er zuerst gesucht.
 - `Weg.reise` hat dafür `km`, `gewaltmarsch` und `abzug` bekommen. Linien aus Stand 132 bis 136 behalten ihre Angaben.
+
+## Stand 138 (24.12.2026): Spielbrett – Bilder auf dem Spielfeld
+
+**Entscheidung des Nutzers:** Bilder (Dungeons, Gegenstände) legt nur der Host.
+
+- **Ebenen** von unten: Boden, Raster, Gegenstände und Zeichnung, Figuren. Größe, Lage und Drehung stehen in Metern und Grad (`bilder.ts`); das Seitenverhältnis kommt
+  vom Bild. Deckende Bilder ab 900 Bildpunkten gelten erst einmal als Boden, alles andere als Gegenstand (umstellbar).
+- **Aufnehmen** (`bildaufnahme.ts`): Datei aufs Feld ziehen, Strg+V oder Hochladen. Durchsicht bleibt erhalten. Über 1,5 MB wird als WebP gepackt, höchstens 8 MB und
+  4096 (durchsichtig) oder 8192 Bildpunkte; SVG wird abgelehnt.
+- **Bedienen:** ziehen, Ecken vergrößern, Griff dreht (Umschalt: 15°), Zahlenfelder in der Seitenspalte. „Maßstab einstellen“: bekannte Strecke im Bild nachziehen und ihre
+  Länge angeben. „Festsetzen“ lässt Klicks hindurch, zu erreichen über die Liste „Bilder“. Pfeiltasten, Entf, Strg+D, Strg+Z.
+- **Sammlung** (`bildlager.ts`, IndexedDB `fokus-spielbrett`): nur in diesem Browser, merkt sich Größe und Ebene je Bild. Leiste über den Ablagen, Übersicht mit Suche.
+- **Übertragung:** Striche und Bilder stehen in einer Liste mit einer Fassung (Stand 131); Geändertes ersetzt, was dieselbe Kennung hat. Die Bilddaten gehen in Blöcken
+  (`bildweg.ts`), das kleinste zuerst, Fehlendes wird nachgefordert, der Fingerabdruck geprüft. Bis dahin steht ein Platzhalter in richtiger Größe da.
+- `features/runde/bilddatei.ts`: gemeinsame Bildfunktionen, bisher im Kartographen.
+
+Geprüft mit drei Browsern zugleich: Maßstab, Drehen, Rechte, später Dazukommende, Neuladen; ein PNG mit 28 MB (4500 × 3000) lag nach 7 Sekunden bei den anderen; mit
+14 Bildern weiter 60 Bilder je Sekunde. Noch nicht: über die öffentlichen Dienste, Safari. Tests: `bilder.test.ts`, `brettflaeche.test.tsx`.

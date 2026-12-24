@@ -17,9 +17,11 @@ import {
   vergroessern, zuBild, zuMeter, SICHT_MAX, SICHT_MIN, type Aufteilung, type Punkt, type Sicht,
 } from './geometrie';
 import { Figurscheibe } from './symbole';
-import type { Gezogen, Stift, Zugziel } from './runde';
+import type { Gezogen, Lage, Stift, Zugziel } from './runde';
 import { Laufend, Zeichenebene, Zeichenleiste, stiftText, type Zeichenwahl } from './Zeichnen';
-import { begradigt, ecken, trifft, vereinfachen, type Strich, type Strichart } from './zeichnung';
+import { begradigt, ecken, istDing, istStrich, mass, trifft, vereinfachen, type Feldelement, type Strich, type Strichart } from './zeichnung';
+import { Rahmen, ZIEHTYP, masse } from './Bildwerkzeuge';
+import { gedrehtZu, groesserBis, type Ding } from './bilder';
 import { neueKennung } from '../runde/vermittlung';
 
 interface BrettflaecheProps {
@@ -39,7 +41,8 @@ interface BrettflaecheProps {
   onTicks: (id: string, ticks: number) => void;
   onGehen: (id: string, p: Punkt) => void;
   onZiehen: (id: string, ziel?: Zugziel) => void;
-  zeichnung: Strich[];
+  /** Striche und Bilder, unterste zuerst */
+  zeichnung: Feldelement[];
   /** laufende Stifte der anderen und eigene Geiststriche, die gerade verblassen */
   stifte: Record<string, Stift>;
   zeichnen: {
@@ -47,6 +50,20 @@ interface BrettflaecheProps {
     onWahl: (w: Partial<Zeichenwahl>) => void; onZurueck: () => void; onLeeren: () => void; onUmschalten: () => void;
     onStrich: (s: Omit<Strich, 'nr'>) => void; onRadieren: (ids: string[], gruppe: string) => void;
     onStift: (id: string, s: Omit<Stift, 'von' | 'zeit'> | null, ab?: number) => void;
+  };
+  bilder: {
+    /** Lage der Bilder, die der Host gerade bewegt; Anteil der noch unterwegs befindlichen */
+    geschoben: Record<string, Lage>; laden: Record<string, number>;
+    /** nur beim Host */
+    darf: boolean; gewaehlt: string | null; onWaehlen: (id: string | null) => void;
+    onAendern: (d: Ding) => void; onLive: (d: Ding) => void;
+    /** Maßstab: Die nächste Strecke, die gezogen wird, ist gemeint */
+    misst: boolean; onGemessen: (a: Punkt, b: Punkt) => void;
+    onDateien: (dateien: File[], p: Punkt) => void; onAusSammlung: (hash: string, p: Punkt) => void;
+    /** Mitte und Größe des sichtbaren Ausschnitts in Metern, für Bilder ohne Zielpunkt */
+    ausschnitt: React.MutableRefObject<{ x: number; y: number; b: number; h: number }>;
+    /** Streifen über den Ablagen */
+    leiste: React.ReactNode;
   };
 }
 
@@ -155,6 +172,15 @@ const Rad = React.memo<{ a: Aufteilung; ziel: Ort | null }>(({ a, ziel }) => (
 ));
 Rad.displayName = 'Rad';
 
+/** Strecke für den Maßstab: dünn und mit Enden, damit sie sich genau anlegen lässt */
+const Strecke: React.FC<{ von: Punkt; nach: Punkt }> = ({ von, nach }) => (
+  <g className="fill-none pointer-events-none">
+    {['stroke-seite', 'stroke-gold-hell'].map((farbe, k) => (
+      <g key={farbe} className={farbe} strokeWidth={k ? 2 : 5} strokeOpacity={k ? 1 : 0.6}><line x1={von.x} y1={von.y} x2={nach.x} y2={nach.y} />{[von, nach].map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={5} />)}</g>
+    ))}
+  </g>
+);
+
 /** Größe des umgebenden Kastens in Bildpunkten */
 function useGroesse(ref: React.RefObject<HTMLElement | null>): { b: number; h: number } {
   const [g, setG] = useState({ b: 1000, h: 680 });
@@ -177,11 +203,13 @@ type Geste =
   /** `gesendet`: so viele Zahlen kennen die anderen schon */
   | { art: 'stift'; id: string; stift: Omit<Stift, 'von' | 'zeit'>; gesendet: number }
   | { art: 'radieren'; gruppe: string }
+  | { art: 'messen'; von: Punkt }
+  | { art: 'ding'; griff: string | null; start: Punkt; anfang: Ding; jetzt: Ding; bewegt: boolean }
   | { art: 'zwei' };
 /** was gerade gezogen wird: auf dem Rad in Bildpunkten, auf dem Spielfeld in Metern */
 interface Zug { id: string; bereich: Bereich; p: Punkt }
 
-export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, nameVon, gewaehlt, onWaehlen, darfZiehen, istMeine, eigeneZeigen, onZug, onOrdnen, onTicks, onGehen, onZiehen, zeichnung, stifte, zeichnen }) => {
+export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, nameVon, gewaehlt, onWaehlen, darfZiehen, istMeine, eigeneZeigen, onZug, onOrdnen, onTicks, onGehen, onZiehen, zeichnung, stifte, zeichnen, bilder }) => {
   const kasten = useRef<HTMLDivElement>(null), svg = useRef<SVGSVGElement>(null);
   const { b, h } = useGroesse(kasten);
   const a = useMemo(() => aufteilen(b, h), [b, h]);
@@ -190,6 +218,10 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
   const [zug, setZug] = useState<Zug | null>(null);
   /** eigener Strich, solange der Stift aufliegt */
   const [strich, setStrich] = useState<{ id: string; stift: Omit<Stift, 'von' | 'zeit'> } | null>(null);
+  /** Bild, das gerade verschoben, vergrößert oder gedreht wird */
+  const [dingZug, setDingZug] = useState<Ding | null>(null);
+  const [strecke, setStrecke] = useState<[Punkt, Punkt] | null>(null);
+  const [ueber, setUeber] = useState(false);
   const { wahl } = zeichnen;
   const malt = wahl.werkzeug !== 'auswahl' && zeichnen.bereit;
   const [zeige, setZeige] = useState<Gezeigt | null>(null);
@@ -221,7 +253,7 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
       e.preventDefault();
       setSicht(vergroessern(jetzt.karte, s, Math.exp(-Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode === 1 ? 33 : 1))) * 0.0018), p));
     };
-    const finger = (e: TouchEvent) => { if (imRundeck(punkt(e.touches[0]), aktuell.current.a.karte) || (e.target as Element).closest?.('[data-figur]')) e.preventDefault(); };
+    const finger = (e: TouchEvent) => { if (imRundeck(punkt(e.touches[0]), aktuell.current.a.karte) || (e.target as Element).closest?.('[data-figur], [data-ding], [data-griff]')) e.preventDefault(); };
     el.addEventListener('wheel', rad, { passive: false });
     el.addEventListener('touchstart', finger, { passive: false });
     return () => { el.removeEventListener('wheel', rad); el.removeEventListener('touchstart', finger); };
@@ -233,11 +265,12 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
     if (g?.art === 'stift') zeichnen.onStift(g.id, null);
     clearTimeout(gesendet.current.spaeter);
     geste.current = null;
-    setZug(null); setStrich(null);
+    setZug(null); setStrich(null); setDingZug(null); setStrecke(null);
+    if (g?.art === 'ding' && g.bewegt) bilder.onLive(g.anfang);
   };
 
-  aktuell.current = { a, sicht, puls: () => { const g = geste.current, z = zug && alsZiel(zug); if (z) onZiehen(zug.id, z); else if (g?.art === 'stift') sendeStift(g); } };
-  const ziehtGerade = zug !== null || strich !== null;
+  aktuell.current = { a, sicht, puls: () => { const g = geste.current, z = zug && alsZiel(zug); if (z) onZiehen(zug.id, z); else if (g?.art === 'stift') sendeStift(g); else if (g?.art === 'ding' && g.bewegt) bilder.onLive(g.jetzt); } };
+  const ziehtGerade = zug !== null || strich !== null || dingZug !== null || strecke !== null;
   useEffect(() => {
     if (!ziehtGerade) return;
     // wer stillhält und misst, soll bei den anderen nicht verschwinden
@@ -301,8 +334,30 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
     zeichnen.onStrich({ id: g.id, art, farbe, staerke, ...(voll ? { voll } : {}), p: art === 'frei' ? vereinfachen(p, 0.7 / sicht.s) : p });
   };
   const radiere = (p: Punkt, gruppe: string) => {
-    const q = zuMeter(a.karte, sicht, p), ids = zeichnung.filter((s) => trifft(s, q, 7 / sicht.s)).map((s) => s.id);
+    const q = zuMeter(a.karte, sicht, p), ids = zeichnung.filter(istStrich).filter((s) => trifft(s, q, 7 / sicht.s)).map((s) => s.id);
     if (ids.length) zeichnen.onRadieren(ids, gruppe);
+  };
+
+  // ---------------------------------------------------------------- Bilder
+  const dingWeiter = (g: Extract<Geste, { art: 'ding' }>, p: Punkt, raster: boolean) => {
+    if (!g.bewegt && abstand(p, g.start) < 4) return;
+    if (!g.bewegt) bilder.onWaehlen(g.anfang.id);
+    g.bewegt = true;
+    const d = g.anfang, q = zuMeter(a.karte, sicht, p), s = zuMeter(a.karte, sicht, g.start);
+    if (g.griff === null) g.jetzt = { ...d, x: d.x + q.x - s.x, y: d.y + q.y - s.y };
+    else if (g.griff === 'dreh') g.jetzt = gedrehtZu(d, q, raster);
+    else { const [sx, sy] = g.griff.split(',').map(Number); g.jetzt = groesserBis(d, sx, sy, q); }
+    setDingZug(g.jetzt);
+    const t = gesendet.current;
+    clearTimeout(t.spaeter);
+    t.spaeter = setTimeout(() => { t.zeit = performance.now(); if (geste.current === g) bilder.onLive(g.jetzt); }, Math.max(0, SENDEN_ALLE_MS - (performance.now() - t.zeit)));
+  };
+  const ablegen = (e: React.DragEvent) => {
+    const hash = e.dataTransfer.getData(ZIEHTYP), dateien = [...e.dataTransfer.files], p = punkt(e);
+    e.preventDefault();
+    setUeber(false);
+    const q = imRundeck(p, a.karte) ? zuMeter(a.karte, sicht, p) : { x: sicht.x, y: sicht.y };
+    if (hash) bilder.onAusSammlung(hash, q); else if (dateien.length) bilder.onDateien(dateien, q);
   };
 
   const runter = (e: React.PointerEvent) => {
@@ -320,8 +375,18 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
       else if (wahl.werkzeug === 'radierer') { const gruppe = neueKennung(); geste.current = { art: 'radieren', gruppe }; radiere(p, gruppe); } else stiftAn(p, wahl.werkzeug === 'stift' ? 'frei' : wahl.werkzeug as Strichart);
       return;
     }
-    const el = e.button === 0 ? (e.target as Element).closest<SVGGElement>('[data-figur]') : null;
-    if (el) {
+    if (bilder.misst && e.button === 0 && imRundeck(p, a.karte)) {
+      geste.current = { art: 'messen', von: zuMeter(a.karte, sicht, p) };
+      try { svg.current?.setPointerCapture(e.pointerId); } catch { /* Zeiger schon wieder weg */ }
+      return;
+    }
+    const dort = e.target as Element;
+    const griff = bilder.darf && e.button === 0 ? dort.closest<SVGGElement>('[data-griff]')?.dataset.griff : undefined;
+    const dingId = bilder.darf && e.button === 0 ? (griff ? bilder.gewaehlt : dort.closest<SVGGElement>('[data-ding]')?.dataset.ding) : undefined;
+    const ding = dingId ? zeichnung.find((x) => x.id === dingId) : undefined;
+    const el = e.button === 0 ? dort.closest<SVGGElement>('[data-figur]') : null;
+    if (ding && istDing(ding)) geste.current = { art: 'ding', griff: griff ?? null, start: p, anfang: ding, jetzt: ding, bewegt: false };
+    else if (el) {
       const bereich = el.dataset.bereich as Bereich;
       // wo der Marker gerade zu sehen ist – er kann noch auf dem Weg zu seinem Platz sein
       const [x, y] = (el.getAttribute('transform')?.match(/-?[\d.]+/g) ?? ['0', '0']).map(Number);
@@ -348,6 +413,8 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
     }
     if (g.art === 'stift') { stiftWeiter(g, e); return; }
     if (g.art === 'radieren') { radiere(p, g.gruppe); return; }
+    if (g.art === 'messen') { setStrecke([g.von, zuMeter(a.karte, sicht, hinein(p, a.karte))]); return; }
+    if (g.art === 'ding') { dingWeiter(g, p, e.shiftKey); return; }
     if (!g.bewegt && abstand(p, g.start) < (e.pointerType === 'mouse' ? 4 : 9)) return;
     if (g.art === 'flaeche') {
       g.bewegt = true;
@@ -380,6 +447,8 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
     setZug(null);
     if (g?.art === 'stift') { stiftAus(g); return; }
     if (!g || g.art === 'radieren') return;
+    if (g.art === 'messen') { setStrecke(null); if (strecke && abstand(...strecke) * sicht.s > 4) bilder.onGemessen(...strecke); return; }
+    if (g.art === 'ding') { setDingZug(null); if (g.bewegt) bilder.onAendern(g.jetzt); else bilder.onWaehlen(g.anfang.id); return; }
     if (g.art === 'flaeche') { if (!g.bewegt) onWaehlen(null); return; }
     if (!g.bewegt) { onWaehlen(gewaehlt === g.id ? null : g.id); return; }
     const f = brett.figuren.find((x) => x.id === g.id);
@@ -412,6 +481,17 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
     if (!z || document.activeElement !== document.body) return;
     svg.current?.querySelector<SVGGElement>(`[data-figur="${z.id}"][data-bereich="${z.bereich}"]`)?.focus({ preventScroll: true });
   });
+
+  // ---------------------------------------------------------------- Ebenen
+  const elemente = useMemo(() => zeichnung.map((e): Feldelement => {
+    if (!istDing(e)) return e;
+    const l = bilder.geschoben[e.id];
+    return dingZug?.id === e.id ? dingZug : l ? { ...e, x: l.x, y: l.y, b: l.b, w: l.w } : e;
+  }), [zeichnung, dingZug, bilder.geschoben]);
+  const boden = useMemo(() => elemente.filter((e) => istDing(e) && e.boden), [elemente]);
+  const oben = useMemo(() => elemente.filter((e) => !istDing(e) || !e.boden), [elemente]);
+  const greifbar = bilder.darf && !malt && !bilder.misst;
+  const gerahmt = bilder.darf && !malt ? elemente.find((e): e is Ding => e.id === bilder.gewaehlt && istDing(e)) : undefined;
 
   // ---------------------------------------------------------------- Zeichnen
   const k = a.karte, r = kartenStein(sicht.s), o = zuBild(k, sicht, { x: 0, y: 0 });
@@ -463,12 +543,17 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
     ...Object.entries(stifte).filter(([, s]) => s.p.length && !s.ende && s.von !== zeichnen.ich).map(([id, s]) => <Schild key={id} bei={amStift(s.p)} hoehe={8} a={a} text={stiftText(s, nameVon(s.von))} />),
     ...(strich && stiftText(strich.stift) ? [<Schild key={strich.id} bei={amStift(strich.stift.p)} hoehe={8} a={a} stark text={stiftText(strich.stift)} />] : []),
   ];
+  bilder.ausschnitt.current = { x: sicht.x, y: sicht.y, b: k.b / sicht.s, h: k.h / sicht.s };
   const leiste = massstab(sicht.s);
   // der Maßstab beginnt dort, wo die runde Ecke Platz lässt
   const ecke = k.r - Math.sqrt(k.r ** 2 - Math.max(0, k.r - 14) ** 2);
 
   return (
-    <div ref={kasten} className="relative w-full h-full min-h-[420px]">
+    <div
+      ref={kasten} className="relative w-full h-full min-h-[420px]"
+      onDragOver={(e) => { const t = e.dataTransfer.types; if (!t.includes('Files') && !t.includes(ZIEHTYP)) return; e.preventDefault(); e.dataTransfer.dropEffect = bilder.darf ? 'copy' : 'none'; if (bilder.darf !== ueber) setUeber(bilder.darf); }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setUeber(false); }} onDrop={ablegen}
+    >
       <svg
         ref={svg} role="group" aria-label="Spielbrett" width={a.b} height={a.h} viewBox={`0 0 ${a.b} ${a.h}`} className="absolute inset-0 select-none"
         onPointerDown={runter} onPointerMove={bewegt} onPointerUp={hoch} onPointerCancel={(e) => { zeiger.current.delete(e.pointerId); abbrechen(); }}
@@ -484,13 +569,14 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
 
         {/* Spielfeld */}
         <g role="group" aria-label="Spielfeld">
-          <rect x={k.x} y={k.y} width={k.b} height={k.h} rx={k.r} className={`fill-seite ${malt ? 'cursor-crosshair' : 'cursor-move'}`} />
-          {/* weit herausgezoomt wären die Sechsecke nur noch ein Grauschleier */}
+          <rect x={k.x} y={k.y} width={k.b} height={k.h} rx={k.r} className={`fill-seite ${malt || bilder.misst ? 'cursor-crosshair' : 'cursor-move'}`} />
+          <g clipPath="url(#spielbrett-feld)"><g transform={`translate(${o.x} ${o.y}) scale(${sicht.s})`}><Zeichenebene name="boden" elemente={boden} laden={bilder.laden} greifbar={greifbar} /></g></g>
+          {/* Raster über dem Boden, damit man auf einer Karte zählen kann; weit herausgezoomt wäre es nur ein Grauschleier */}
           <rect x={k.x} y={k.y} width={k.b} height={k.h} rx={k.r} fill="url(#spielbrett-hex)" opacity={Math.min(1, Math.max(0, (sicht.s - 7) / 9))} className="pointer-events-none" />
           <g clipPath="url(#spielbrett-feld)">
-            <g transform={`translate(${o.x} ${o.y}) scale(${sicht.s})`} className="pointer-events-none">
-              <Zeichenebene zeichnung={zeichnung} />
-              {laufend.filter(([, s]) => s.art !== 'geist').map(([id, s]) => <Laufend key={id} s={s} />)}
+            <g transform={`translate(${o.x} ${o.y}) scale(${sicht.s})`}>
+              <Zeichenebene name="zeichnung" elemente={oben} laden={bilder.laden} greifbar={greifbar} />
+              <g className="pointer-events-none">{laufend.filter(([, s]) => s.art !== 'geist').map(([id, s]) => <Laufend key={id} s={s} />)}</g>
             </g>
             {wege.map(({ f, von, nach }) => (
               <g key={f.id} className="pointer-events-none">
@@ -498,7 +584,7 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
                 <line x1={von.x} y1={von.y} x2={nach.x} y2={nach.y} strokeWidth={2} strokeDasharray="7 6" strokeOpacity={0.55} className="stroke-schrift" />
               </g>
             ))}
-            <g transform={`translate(${o.x} ${o.y}) scale(${sicht.s})`} className={malt ? 'pointer-events-none' : undefined}>
+            <g transform={`translate(${o.x} ${o.y}) scale(${sicht.s})`} className={malt || bilder.misst ? 'pointer-events-none' : undefined}>
               {reihe.map((f) => (
                 <Marker
                   key={f.id} figur={f} bereich="karte" ziel={aufKarte(f)} r={r * 0.94} sofort={zug?.id === f.id && zug.bereich === 'karte'} gewaehlt={gewaehlt === f.id}
@@ -510,9 +596,13 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
             <g transform={`translate(${o.x} ${o.y}) scale(${sicht.s})`} className="pointer-events-none">
               {laufend.filter(([, s]) => s.art === 'geist').map(([id, s]) => <Laufend key={id} s={s} ende={s.ende} />)}
             </g>
+            {gerahmt && !bilder.misst && <Rahmen d={gerahmt} alsBild={(p) => zuBild(k, sicht, p)} text={dingZug && geste.current?.art === 'ding' && geste.current.griff === 'dreh' ? `${gerahmt.w.toLocaleString('de-DE')}°` : masse(gerahmt)} />}
+            {strecke && <Strecke von={zuBild(k, sicht, strecke[0])} nach={zuBild(k, sicht, strecke[1])} />}
           </g>
           <rect x={k.x} y={k.y} width={k.b} height={k.h} rx={k.r} fill="none" strokeWidth={1.5} className="stroke-rahmen pointer-events-none" />
           <g transform={`translate(${k.x + 14 + ecke} ${k.y + k.h - 14})`} className="pointer-events-none" aria-hidden="true">
+            {/* dunkler Saum: lesbar auch auf hellem Boden */}
+            <path d={`M0 -7V0H${leiste * sicht.s}V-7`} fill="none" strokeWidth={5} strokeOpacity={0.75} strokeLinejoin="round" strokeLinecap="round" className="stroke-seite" />
             <path d={`M0 -7V0H${leiste * sicht.s}V-7`} fill="none" strokeWidth={1.5} className="stroke-schrift" />
             <text x={(leiste * sicht.s) / 2} y={-7} textAnchor="middle" fontSize={12} strokeWidth={4} style={{ paintOrder: 'stroke' }} className="fill-schrift stroke-seite">{leiste} m</text>
           </g>
@@ -530,16 +620,18 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
         })}
         {schilder}
         {stiftSchilder}
+        {strecke && <Schild bei={zuBild(k, sicht, strecke[1])} hoehe={8} a={a} stark text={mass('linie', [strecke[0].x, strecke[0].y, strecke[1].x, strecke[1].y])} />}
+        {ueber && <rect x={k.x} y={k.y} width={k.b} height={k.h} rx={k.r} strokeWidth={3} className="fill-gold/10 stroke-gold-hell pointer-events-none" />}
       </svg>
       <div className={`absolute flex gap-1.5 ${a.knoepfe ? '' : '-translate-x-1/2'}`} style={a.knoepfe ? { left: a.knoepfe.x, top: a.knoepfe.y } : { left: a.b / 2, top: k.y + 6 }}>
         <Wahlknopf gewaehlt={malt} mittig disabled={!zeichnen.bereit} className="w-11 p-0!" aria-label={zeichnen.istHost ? 'Zeichnen' : 'Geiststift'} title={malt ? 'Zeichnen beenden (Esc)' : zeichnen.istHost ? 'Zeichnen (S)' : 'Geiststift (G): zeigen, ohne etwas zu hinterlassen'} onClick={zeichnen.onUmschalten}>{zeichnen.istHost ? <PenTool size={18} aria-hidden /> : <Ghost size={19} aria-hidden />}</Wahlknopf>
         <Knopf nurSymbol aria-label="Vergrößern" title="Vergrößern (Mausrad)" disabled={sicht.s >= SICHT_MAX} onClick={() => setSicht(vergroessern(k, sicht, 1.4, { x: k.x + k.b / 2, y: k.y + k.h / 2 }))}><ZoomIn size={18} aria-hidden /></Knopf>
         <Knopf nurSymbol aria-label="Verkleinern" title="Verkleinern (Mausrad)" disabled={sicht.s <= SICHT_MIN} onClick={() => setSicht(vergroessern(k, sicht, 1 / 1.4, { x: k.x + k.b / 2, y: k.y + k.h / 2 }))}><ZoomOut size={18} aria-hidden /></Knopf>
-        <Knopf nurSymbol aria-label="Alles zeigen" title="Alle Figuren und die ganze Zeichnung zeigen" onClick={() => setSicht(allesZeigen(k, [...brett.figuren, ...ecken(zeichnung)]))}><Scan size={18} aria-hidden /></Knopf>
+        <Knopf nurSymbol aria-label="Alles zeigen" title="Alle Figuren, Bilder und Zeichnungen zeigen" onClick={() => setSicht(allesZeigen(k, [...brett.figuren, ...ecken(zeichnung)]))}><Scan size={18} aria-hidden /></Knopf>
       </div>
-      {malt && (
-        <div className="absolute" style={{ left: 0, bottom: 0, width: a.ablagen.bereithalten.x + a.ablagen.bereithalten.b, minHeight: a.ablagen.vorrat.h, display: 'grid' }}>
-          <Zeichenleiste wahl={wahl} istHost={zeichnen.istHost} zurueck={zeichnen.zurueck} leer={!zeichnung.length} onWahl={zeichnen.onWahl} onZurueck={zeichnen.onZurueck} onLeeren={zeichnen.onLeeren} />
+      {(malt || bilder.leiste) && (
+        <div className="absolute" style={{ left: 0, bottom: 0, width: a.ablagen.bereithalten.x + a.ablagen.bereithalten.b, minHeight: a.ablagen.vorrat.h, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)' }}>
+          {!malt ? bilder.leiste : <Zeichenleiste wahl={wahl} istHost={zeichnen.istHost} zurueck={zeichnen.zurueck} leer={!zeichnung.some(istStrich)} onWahl={zeichnen.onWahl} onZurueck={zeichnen.onZurueck} onLeeren={zeichnen.onLeeren} />}
         </div>
       )}
     </div>

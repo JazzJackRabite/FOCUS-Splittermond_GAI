@@ -7,6 +7,8 @@
  */
 import { karteLesen, type Bildtyp, type Karte } from './karte';
 
+export { fingerabdruck } from '../runde/bilddatei';
+
 export interface Bilddaten { hash: string; typ: Bildtyp; daten: Uint8Array }
 /** Eintrag der Kartenliste; `vorschau`: kleines Bild als data-Adresse */
 export interface Kartenkarte { id: string; name: string; geaendert: number; orte: number; wege: number; vorschau: string | null; bildHash: string | null }
@@ -117,8 +119,4 @@ export async function aufraeumen(): Promise<void> {
   if (alle.length <= FREMDE_BILDER) return;
   const mitZeit = await Promise.all(alle.map(async (h) => ({ h, zuletzt: fluechtig.bilder.get(h)?.zuletzt ?? (await anfrage<BildSatz>('bilder', 'readonly', (s) => s.get(h))).wert?.zuletzt ?? 0 })));
   for (const { h } of mitZeit.sort((a, b) => b.zuletzt - a.zuletzt).slice(FREMDE_BILDER)) { fluechtig.bilder.delete(h); await anfrage('bilder', 'readwrite', (s) => s.delete(h)); }
-}
-
-export async function fingerabdruck(daten: Uint8Array): Promise<string> {
-  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', daten as BufferSource))].map((b) => b.toString(16).padStart(2, '0')).join('');
 }

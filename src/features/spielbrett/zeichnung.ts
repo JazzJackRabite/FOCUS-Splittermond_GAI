@@ -6,6 +6,7 @@
 import { KARTE_RAND } from './brett';
 import { FARBEN, istFarbe, type FarbId } from './symbole';
 import { abstand, meterText, type Punkt } from './geometrie';
+import { DINGE_HOECHSTENS, dingLesen, eckenVon, type Ding } from './bilder';
 
 export type Strichart = 'frei' | 'linie' | 'rechteck' | 'kreis';
 export type Werkzeug = 'auswahl' | 'geist' | 'stift' | 'linie' | 'rechteck' | 'kreis' | 'radierer';
@@ -32,6 +33,11 @@ export interface Strich {
   p: number[];
 }
 
+/** Was auf dem Spielfeld liegt: Striche und Bilder in einer Liste, damit Reihenfolge und Zurücknehmen für beides gelten */
+export type Feldelement = Strich | Ding;
+export const istDing = (e: Feldelement): e is Ding => e.art === 'bild';
+export const istStrich = (e: Feldelement): e is Strich => e.art !== 'bild';
+
 export const PUNKTE_HOECHSTENS = 600;
 export const STRICHE_HOECHSTENS = 600;
 /** alle Zahlen zusammen: rund 250 KB im Browserspeicher und bei der Übertragung an alle, die dazukommen */
@@ -53,17 +59,19 @@ export function strichLesen(x: unknown): Strich | null {
   return { id: s.id, nr: s.nr!, art: s.art, farbe: s.farbe, staerke: s.staerke, ...(s.voll === true && s.art !== 'frei' && s.art !== 'linie' ? { voll: true as const } : {}), p };
 }
 /** nur Gültiges, jede Kennung einmal, in der Reihenfolge des Zeichnens */
-export function zeichnungLesen(x: unknown): Strich[] {
-  const da = new Map<string, Strich>();
-  let zahlen = 0;
-  for (const roh of Array.isArray(x) ? x.slice(0, STRICHE_HOECHSTENS) : []) {
-    const s = strichLesen(roh);
-    if (!s || da.has(s.id) || (zahlen += s.p.length) > ZAHLEN_HOECHSTENS) continue;
-    da.set(s.id, s);
+export function zeichnungLesen(x: unknown): Feldelement[] {
+  const da = new Map<string, Feldelement>();
+  let zahlen = 0, dinge = 0;
+  for (const roh of Array.isArray(x) ? x.slice(0, STRICHE_HOECHSTENS + DINGE_HOECHSTENS) : []) {
+    const e = dingLesen(roh) ?? strichLesen(roh);
+    if (!e || da.has(e.id) || (istDing(e) ? ++dinge > DINGE_HOECHSTENS : (zahlen += e.p.length) > ZAHLEN_HOECHSTENS)) continue;
+    da.set(e.id, e);
   }
   return [...da.values()].sort((a, b) => a.nr - b.nr);
 }
-export const passtNoch = (z: Strich[], s: Pick<Strich, 'p'>): boolean => z.length < STRICHE_HOECHSTENS && z.reduce((n, a) => n + a.p.length, s.p.length) <= ZAHLEN_HOECHSTENS;
+export const passtNoch = (z: Feldelement[], neu: Feldelement): boolean => (istDing(neu)
+  ? z.filter(istDing).length < DINGE_HOECHSTENS
+  : z.filter(istStrich).length < STRICHE_HOECHSTENS && z.reduce((n, a) => n + (istDing(a) ? 0 : a.p.length), neu.p.length) <= ZAHLEN_HOECHSTENS);
 
 // ---------------------------------------------------------------- Rechnen
 const punkt = (p: number[], i: number): Punkt => ({ x: p[i * 2], y: p[i * 2 + 1] });
@@ -135,8 +143,9 @@ export function trifft(s: Strich, q: Punkt, weit: number): boolean {
 }
 
 /** äußerste Punkte, damit „Alles zeigen“ auch die Zeichnung erfasst */
-export function ecken(z: Strich[]): Punkt[] {
+export function ecken(z: Feldelement[]): Punkt[] {
   return z.flatMap((s) => {
+    if (istDing(s)) return eckenVon(s);
     const xs = s.p.filter((_, i) => i % 2 === 0), ys = s.p.filter((_, i) => i % 2 === 1), r = s.art === 'kreis' ? abstand(punkt(s.p, 0), punkt(s.p, 1)) : 0;
     const x = r ? [s.p[0] - r, s.p[0] + r] : [Math.min(...xs), Math.max(...xs)], y = r ? [s.p[1] - r, s.p[1] + r] : [Math.min(...ys), Math.max(...ys)];
     return [{ x: x[0], y: y[0] }, { x: x[1], y: y[1] }];
