@@ -2689,3 +2689,14 @@ Tests: `bereichsgrenze.test.tsx`, `stand117.test.tsx`.
 Fährt die Maus über eine Figur, nennt das Schild neben dem Namen auch Feld und Stelle in der Reihenfolge („Wolf 2 · Feld 12 · 2. von 3“, 1 ist ganz innen,
 also zuerst dran), auf dem Rad, in den Ablagen und auf dem Spielfeld, jeweils am Marker unter der Maus. Allein auf dem Feld steht nur das Feld. Die gewählte
 Figur zeigt ohne Maus weiter nur ihren Namen. Bildschirmleser bekommen dieselbe Angabe. Tests: `spielbrett/__tests__/brettflaeche.test.tsx`.
+
+## Stand 127 (24.12.2026): Kartograph – + zwischen den Linienpunkten
+
+An der gewählten eigenen Linie sitzt in der Mitte jedes Abschnitts ein kleines **+**, wie in CAD- und GIS-Programmen. Ein Klick setzt dort
+einen Punkt, Ziehen setzt ihn und verschiebt ihn gleich; Karte und Infofenster bleiben dabei stehen. Geht auch mit dem Finger und unter „Punkte
+bearbeiten“ (dort erst mit „Übernehmen“ gespeichert). Auf Abschnitten unter 46 Bildschirmpunkten erscheint kein +, es läge sonst auf den
+Punkten daneben; näher heran ist es da (`zwischenpunkte` in `geometrie.ts`). Das Infofenster meidet auch die +.
+
+Nebenbei behoben: Ein Tipp knapp neben einen Punkt der gewählten Linie wählte sie am Handy ab.
+
+Geprüft im Browser: Klick, Ziehen, Doppelklick, Verwerfen, Übernehmen, Neuladen, Finger. Test: `kartograph.test.ts`.

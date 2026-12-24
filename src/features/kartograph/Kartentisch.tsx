@@ -171,7 +171,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
         <Reisezeit km={gesamtlaenge(gewaehlt.teile) * massstab.kmJePixel} knapp />
       </> : <p className="m-0 text-[11px] text-leise tabular-nums">{koordinaten([gewaehlt.x, gewaehlt.y], massstab)}</p>}
       {gewaehlt.von && <p className="m-0 text-[11px] text-leise">Eingetragen von {gewaehlt.von.name}</p>}
-      {'teile' in gewaehlt && darf(gewaehlt) && <p className="m-0 text-[11px] text-leise max-sm:hidden">Die Punkte der Linie kannst du auf der Karte ziehen.</p>}
+      {'teile' in gewaehlt && darf(gewaehlt) && <p className="m-0 text-[11px] text-leise max-sm:hidden">Auf der Karte: Punkte ziehen verschiebt sie, ein + fügt einen ein.</p>}
       {inRunde && !('teile' in gewaehlt) && <Knopf eng className="text-xs" disabled={!bereit} title="Der Ort pulsiert kurz bei allen in der Runde" onClick={() => pinge(gewaehlt.id)}><Radar size={14} aria-hidden /> Pingen</Knopf>}
       {darf(gewaehlt) && (
         <div className="flex flex-wrap gap-1.5">
@@ -203,7 +203,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
   const punkte = entwurf ?? messung;
   const km = massstab && punkte && punkte.length > 1 ? laenge(punkte) * massstab.kmJePixel : null;
   const hinweis = werkzeug === 'massstab' ? 'Zieh mit gedrückter Maustaste eine waagerechte Linie, am besten genau entlang der Maßstabsleiste auf der Karte.'
-    : werkzeug === 'bearbeiten' ? 'Punkte ziehen verschiebt sie, an der Linie ziehen fügt einen ein, ein Klick auf einen Punkt entfernt ihn.'
+    : werkzeug === 'bearbeiten' ? 'Punkte ziehen verschiebt sie, ein + oder Ziehen an der Linie fügt einen ein, ein Klick auf einen Punkt entfernt ihn.'
       : teilVon ? 'Zeichne den weiteren Teil. Er gehört dann zur selben Linie.' : WERKZEUGE.find((w) => w.id === werkzeug)!.hinweis;
   const voll = (werkzeug === 'marker' && karte.orte.length >= ORTE_HOECHSTENS) || (werkzeug === 'weg' && !teilVon && karte.wege.length >= WEGE_HOECHSTENS);
   const werkzeugKlasse = 'w-11 p-0!';
@@ -282,8 +282,9 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
               onVerschoben={(id, [x, y]) => { const o = karte.orte.find((e) => e.id === id); if (o) tu({ art: 'ort', ort: { ...o, x, y } }); }}
               onPunkte={(id, teile, bei) => {
                 const w = karte.wege.find((e) => e.id === id);
+                if (punktzahl(teile) > PUNKTE_HOECHSTENS) { toast.error(`Eine Linie kann höchstens ${PUNKTE_HOECHSTENS} Punkte haben.`); return false; }
                 if (!w || !tu({ art: 'weg', weg: { ...w, teile } })) return false;
-                setAuswahl({ art: 'weg', id, bei });
+                if (bei) setAuswahl({ art: 'weg', id, bei });
                 return true;
               }}
               onMassstab={(a, b) => { if (b[0] - a[0] < 5) toast.error('Die Linie ist zu kurz. Zieh sie mit gedrückter Maustaste nach rechts oder links.'); else setOffen({ art: 'massstab', linie: [a, b] }); }}

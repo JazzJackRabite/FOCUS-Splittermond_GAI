@@ -11,6 +11,12 @@ export const abstand = (a: readonly number[], b: readonly number[]): number => M
 export const laenge = (punkte: readonly (readonly number[])[]): number => punkte.slice(1).reduce((s, p, i) => s + abstand(punkte[i], p), 0);
 export const gesamtlaenge = (teile: readonly (readonly (readonly number[])[])[]): number => teile.reduce((s, t) => s + laenge(t), 0);
 
+/** Ein + sitzt nur auf Abschnitten, die mindestens so viele Bildschirmpunkte lang sind: sonst läge es auf den Punkten daneben */
+export const PLUS_AB = 46;
+/** Mitten der Abschnitte, an denen sich ein Punkt einfügen lässt: im Teil `teil` an der Stelle `vor`. `aufloesung`: Bildpunkte je Bildschirmpunkt */
+export const zwischenpunkte = (teile: readonly (readonly (readonly number[])[])[], aufloesung: number): { teil: number; vor: number; bei: Punkt }[] =>
+  teile.flatMap((t, teil) => t.slice(1).flatMap((q, i) => (abstand(t[i], q) / aufloesung < PLUS_AB ? [] : [{ teil, vor: i + 1, bei: [(t[i][0] + q[0]) / 2, (t[i][1] + q[1]) / 2] as Punkt }])));
+
 const zahl = (x: number, stellen: number, fest = false) => x.toLocaleString('de-DE', { maximumFractionDigits: stellen, minimumFractionDigits: fest ? stellen : 0 });
 /** so viele Nachkommastellen, wie die Größe hergibt */
 const stellenFuer = (x: number) => (x >= 100 ? 0 : x >= 10 ? 1 : 2);

@@ -12,7 +12,7 @@ import RegularShape from 'ol/style/RegularShape';
 import Stroke from 'ol/style/Stroke';
 import Style from 'ol/style/Style';
 import Text from 'ol/style/Text';
-import { abstand, laenge, strecke } from './geometrie';
+import { abstand, laenge, strecke, zwischenpunkte } from './geometrie';
 import type { Linienstil, Massstab, Ort, Weg } from './karte';
 import { PFEIL, pfeillaenge, striche } from './linien';
 import { NADEL_MASS, alsAdresse, nadelAdresse, type Farbwerte } from './zeichen';
@@ -71,6 +71,11 @@ export function stilgeber(w: Farbwerte, lies: () => { auswahl: string | null; gr
     return out;
   };
   const griff = new CircleStyle({ radius: 6, fill: new Fill({ color: w.schrift }), stroke: new Stroke({ color: w.seite, width: 2.5 }), declutterMode: 'none' });
+  // + in der Mitte jedes Abschnitts: fügt dort einen Punkt ein
+  const plus = [
+    new CircleStyle({ radius: 7.5, fill: new Fill({ color: w.seite }), stroke: new Stroke({ color: w.schrift, width: 1.5 }), declutterMode: 'none' }),
+    new RegularShape({ points: 4, radius: 4.2, radius2: 0, stroke: new Stroke({ color: w.schrift, width: 2 }), declutterMode: 'none' }),
+  ];
   const teileVon = (f: FeatureLike): XY[][] => {
     const g = f.getGeometry();
     return g instanceof MultiLineString ? g.getCoordinates() : g instanceof LineString ? [g.getCoordinates()] : [];
@@ -99,10 +104,13 @@ export function stilgeber(w: Farbwerte, lies: () => { auswahl: string | null; gr
       const out = linie(d, teile, aufloesung);
       if (gewaehlt) out.unshift(new Style({ stroke: new Stroke({ color: w.gold, width: Math.max(...striche(d.signatur, d.staerke).map((s) => s.breite)) + 7, lineCap: 'round', lineJoin: 'round' }) }));
       // Punkte, an denen man die gewählte Linie ziehen kann
-      if (gewaehlt && griffe) out.push(new Style({ geometry: new MultiPoint(teile.flat()), image: griff }));
+      if (gewaehlt && griffe) {
+        const mitten = new MultiPoint(zwischenpunkte(teile, aufloesung).map((z) => z.bei));
+        out.push(...plus.map((image) => new Style({ geometry: mitten, image })), new Style({ geometry: new MultiPoint(teile.flat()), image: griff }));
+      }
       if (namen || gewaehlt) {
         const laengster = teile.reduce((a, b) => (laenge(b) > laenge(a) ? b : a), teile[0] ?? []);
-        if (laengster.length > 1) out.push(new Style({ geometry: new Point(mitte(laengster)), text: beschriftung(d.name, { offsetY: -14, font: `italic 12px ${SCHRIFT}` }) }));
+        if (laengster.length > 1) out.push(new Style({ geometry: new Point(mitte(laengster)), text: beschriftung(d.name, { offsetY: gewaehlt && griffe ? -19 : -14, font: `italic 12px ${SCHRIFT}` }) }));
       }
       return out;
     },

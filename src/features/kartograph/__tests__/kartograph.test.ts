@@ -5,7 +5,7 @@ import { FalscherSocket, Hilfsdienst, dienste } from '../../runde/__tests__/hilf
 import { FARBEN } from '../../spielbrett/symbole';
 import { bildtyp } from '../bild';
 import { ausText, dateiname } from '../datei';
-import { entfernung, fensterplatz, gesamtlaenge, gitter, glatt, glattAuf, koordinaten, leiste, massstabAus, reisedauer, strecke, zahlLesen } from '../geometrie';
+import { entfernung, fensterplatz, gesamtlaenge, gitter, glatt, glattAuf, koordinaten, leiste, massstabAus, reisedauer, strecke, zahlLesen, zwischenpunkte } from '../geometrie';
 import { ALLEIN, LEERE_KARTE, PUNKTE_HOECHSTENS, SIGNATUREN, aktionLesen, anwenden, karteLesen, wegLesen, type Karte, type Kartenbild, type Ort, type Weg } from '../karte';
 import { bildHolen, bildSpeichern, fingerabdruck, karteHolen, karteSpeichern, kartenliste } from '../lager';
 import { striche } from '../linien';
@@ -128,6 +128,12 @@ describe('Maßstab, Entfernungen, Koordinaten', () => {
     const frage = { flaeche: [1000, 650], fenster: [256, 200], bei: [500, 320], luft };
     expect(fensterplatz(frage)[1]).toBe(320 - 58 - 200);
     expect(fensterplatz({ ...frage, meiden: [[480, 150]] })[1]).toBe(350);
+  });
+  it('+ in der Mitte jedes Abschnitts, nicht zwischen den Teilen und nicht, wo es eng wird', () => {
+    const teile: [number, number][][] = [[[0, 0], [100, 0], [100, 40]], [[500, 0], [500, 200]]];
+    expect(zwischenpunkte(teile, 1)).toEqual([{ teil: 0, vor: 1, bei: [50, 0] }, { teil: 1, vor: 1, bei: [500, 100] }]);
+    // näher heran ist auch auf dem kurzen Abschnitt Platz
+    expect(zwischenpunkte(teile, 0.5).map((z) => z.bei)).toEqual([[50, 0], [100, 20], [500, 100]]);
   });
   it('Reisezeit auf halbe Tage', () => {
     expect(reisedauer(312, 25)).toBe('etwa 12,5 Tage');
