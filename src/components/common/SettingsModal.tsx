@@ -1,3 +1,4 @@
+import { VERSION } from '../../version';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Reiter, useEscape } from '../../fundament';
 import { setzeHausregeln, useHausregeln } from '../../fundament/hausregeln';
 import { EXPERIMENTE, setzeExperiment, setzeExperimente, useExperimente } from '../../fundament/experimente';
@@ -156,7 +157,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 Offizielles Regelsystem basierend auf dem Splittermond Grundregelwerk (Uhrwerk Verlag) mit Unterstützung für Zauber, Meisterschaften, Steigerung, Gesundheit/Fokus-Verwaltung und Würfelproben.
               </p>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-erhoeht border border-rahmen text-xs text-schrift font-bold">
-                Version 1.2 · Modulares Regelsystem
+                Version {VERSION} · Modulares Regelsystem
               </div>
             </div>
           </div>

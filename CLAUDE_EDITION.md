@@ -2792,3 +2792,8 @@ eigene umschalten), Neuladen, Handy; Bearbeiten mit Zittern und mit Fingern. Noc
   auch beim Import älterer Dateien.
 
 Geprüft im Browser gegen `vite` und den Bau: ausblenden, anwählen, neu laden, Runde mit Gast, Ping auf einen ausgeblendeten Ort, alte Datei, Handy.
+
+## Stand 135 (24.12.2026): Version 1.3
+
+- Kopfzeile und Info-Fenster zeigen **1.3** (Wunsch). Die Nummer steht nur noch einmal, in `src/version.ts`; `package.json` zieht mit (1.3.0, vorher 0.6.0).
+  Test: `version.test.ts`.

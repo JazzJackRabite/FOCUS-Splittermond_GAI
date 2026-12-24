@@ -29,6 +29,7 @@ import { SpielbrettView } from './features/spielbrett/SpielbrettView';
 import { runde } from './features/spielbrett/runde';
 import { useExperiment } from './fundament/experimente';
 import { Bereichsgrenze } from './app/Bereichsgrenze';
+import { VERSION } from './version';
 
 import type { ConfirmDialogState } from './hooks/useModals';
 import type { AppMode } from './types';
@@ -290,7 +291,7 @@ const App: React.FC = () => {
                 </h1>
                 <p className={`text-[11px] sm:text-xs text-leise tracking-wide leading-tight mt-1 hidden ${mitKartograph ? 'min-[560px]:block' : 'min-[360px]:block'}`}>
                   Freier Online Charaktereditor:<br />
-                  Universum Splittermond v.1.2
+                  Universum Splittermond v.{VERSION}
                 </p>
               </div>
 
