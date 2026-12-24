@@ -14,7 +14,7 @@ import { Kartenflaeche, type Auswahl, type Flaechengriff, type Werkzeug } from '
 import { mitte } from './kartenstil';
 import { Orteliste } from './Orteliste';
 import { letzteReise } from './reise';
-import { Reisezeit } from './Reisezeit';
+import { ReiseDialog, Reisezeit } from './Reisezeit';
 import { sichtbar, useVerborgene } from './sichtbar';
 import { kartenrunde, type KartenStand } from './runde';
 import { werkstatt } from './werkstatt';
@@ -22,6 +22,7 @@ import type { ZeichenId } from './zeichen';
 
 type Offen =
   | { art: 'ort'; ort: Ortwahl; id?: string }
+  | { art: 'reise'; id: string }
   | { art: 'weg'; weg: Wegwahl; teile: Punkt[][]; id?: string; reise?: Reise }
   | { art: 'massstab'; linie: [Punkt, Punkt] }
   | { art: 'bild' } | { art: 'name' } | { art: 'teilen' }
@@ -80,6 +81,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
   const zurHand = () => setWerkzeug('hand');
 
   const gewaehlt = auswahl && eintrag(karte, auswahl.id);
+  const zuPlanen = offen?.art === 'reise' ? karte.wege.find((w) => w.id === offen.id) : undefined;
   const { verborgen, umschalten, einblenden } = useVerborgene(karte);
   const gepingt = runde.zeigt.map((z) => z.ort).join();
   /** Ausgeblendetes zeigt sich, solange es angewählt ist, einen Abzweig bekommt oder jemand darauf pingt */
@@ -135,6 +137,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
   const aendern = useCallback((e: Ort | Weg) => setOffen('teile' in e
     ? { art: 'weg', id: e.id, teile: e.teile, weg: { name: e.name, beschreibung: e.beschreibung, farbe: e.farbe, signatur: e.signatur, pfeil: e.pfeil, staerke: e.staerke } }
     : { art: 'ort', id: e.id, ort: { name: e.name, beschreibung: e.beschreibung, zeichen: e.zeichen, farbe: e.farbe, x: e.x, y: e.y } }), []);
+  const planen = useCallback((w: Weg) => setOffen({ art: 'reise', id: w.id }), []);
   const loeschen = useCallback((e: Ort | Weg) => setOffen({
     art: 'frage', title: 'teile' in e ? 'Linie löschen?' : 'Ort löschen?', jaText: 'Löschen', message: `„${e.name}“ verschwindet ${inRunde ? 'bei allen ' : ''}von der Karte.`,
     ja: () => { tu({ art: 'loesche', id: e.id }); setAuswahl(null); },
@@ -165,11 +168,8 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
       {gewaehlt.beschreibung && <p className="m-0 text-xs leading-relaxed whitespace-pre-line break-words max-h-40 overflow-y-auto">{gewaehlt.beschreibung}</p>}
       {'teile' in gewaehlt ? massstab && <>
         <p className="m-0 text-xs text-leise">Länge: <span className="text-schrift">{strecke(gesamtlaenge(gewaehlt.teile), massstab)}</span>{gewaehlt.teile.length > 1 ? ` in ${gewaehlt.teile.length} Teilen` : ''}</p>
-        {darf(gewaehlt) && (
-          <Wahlknopf gewaehlt={!!gewaehlt.reise} mittig className="text-xs flex-row! items-center gap-2" title="Strecken und Reisezeit dauerhaft an der Linie zeigen" onClick={() => { const { reise, ...ohne } = gewaehlt; tu({ art: 'weg', weg: reise ? ohne : { ...ohne, reise: letzteReise() } }); }}><Footprints size={14} aria-hidden /> Reisemodus</Wahlknopf>
-        )}
-        {/* im Reisemodus wählt man die Reiseart an der Linie; wer sie nicht ändern darf, sieht das Ergebnis */}
-        <Reisezeit km={gesamtlaenge(gewaehlt.teile) * massstab.kmJePixel} knapp={!gewaehlt.reise || !darf(gewaehlt)} reise={gewaehlt.reise} onReise={(reise) => tu({ art: 'weg', weg: { ...gewaehlt, reise } })} />
+        <Reisezeit km={gesamtlaenge(gewaehlt.teile) * massstab.kmJePixel} knapp reise={gewaehlt.reise} />
+        {darf(gewaehlt) && <Wahlknopf gewaehlt={!!gewaehlt.reise} mittig className="text-xs gap-2" title="Reiseoptionen für diese Linie; Strecken und Reisezeit stehen danach dauerhaft daran" onClick={() => planen(gewaehlt)}><Footprints size={14} aria-hidden /> Reise planen</Wahlknopf>}
       </> : <p className="m-0 text-[11px] text-leise tabular-nums">{koordinaten([gewaehlt.x, gewaehlt.y], massstab)}</p>}
       {gewaehlt.von && <p className="m-0 text-[11px] text-leise">Eingetragen von {gewaehlt.von.name}</p>}
       {'teile' in gewaehlt && darf(gewaehlt) && <p className="m-0 text-[11px] text-leise max-sm:hidden">An der Linie ziehen oder klicken fügt einen Punkt ein, Punkte ziehen verschiebt sie, Doppelklick löscht.</p>}
@@ -259,7 +259,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
         </div>
 
         <div className="order-3 lg:order-none flex flex-col gap-2.5 sm:gap-3 min-h-0">
-          <Orteliste karte={karte} auswahl={auswahl?.id ?? null} darf={darf} onWaehlen={ausListe} onAendern={aendern} onLoeschen={loeschen} onPing={inRunde && bereit ? pinge : undefined} verborgen={verborgen} onAuge={auge} onEinblenden={einblenden} />
+          <Orteliste karte={karte} auswahl={auswahl?.id ?? null} darf={darf} onWaehlen={ausListe} onAendern={aendern} onLoeschen={loeschen} onPing={inRunde && bereit ? pinge : undefined} verborgen={verborgen} onAuge={auge} onEinblenden={einblenden} onReise={massstab ? planen : undefined} />
           {inRunde && (
             <Flaeche className="p-3! flex flex-col gap-2 shrink-0">
               <Abschnittstitel als="h3" className="text-sm!">Am Tisch</Abschnittstitel>
@@ -329,6 +329,12 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
 
       {offen?.art === 'ort' && <OrtDialog ort={offen.ort} neu={!offen.id} bild={bild} massstab={massstab} onFertig={(o) => ortSpeichern(o, offen.id)} onSchliessen={() => setOffen(null)} />}
       {offen?.art === 'weg' && <WegDialog weg={offen.weg} teile={offen.teile} neu={!offen.id} massstab={massstab} onFertig={(w) => wegSpeichern(w, offen.teile, offen.id, offen.reise)} onSchliessen={() => setOffen(null)} />}
+      {offen?.art === 'reise' && massstab && zuPlanen && (
+        <ReiseDialog
+          key={zuPlanen.id} name={zuPlanen.name} km={gesamtlaenge(zuPlanen.teile) * massstab.kmJePixel} massstab={massstab} reise={zuPlanen.reise} onSchliessen={() => setOffen(null)}
+          onFertig={(reise) => { const { reise: _alt, ...ohne } = zuPlanen; setOffen(null); tu({ art: 'weg', weg: reise ? { ...ohne, reise } : ohne }); }}
+        />
+      )}
       {offen?.art === 'massstab' && <MassstabDialog linie={offen.linie} karte={karte} onFertig={(m) => { setOffen(null); if (tu({ art: 'massstab', massstab: m })) { zurHand(); toast.success('Maßstab eingestellt'); } }} onSchliessen={() => setOffen(null)} />}
       {offen?.art === 'bild' && <BildDialog karte={karte} onSchliessen={() => setOffen(null)} onFertig={async (_n, b) => { await werkstatt.bildAblegen(karte, b); tu({ art: 'bild', bild: b.bild }); setOffen(null); }} />}
       {offen?.art === 'name' && <NameDialog name={karte.name} onSchliessen={() => setOffen(null)} onFertig={(name) => { setOffen(null); if (name !== karte.name) tu({ art: 'name', name }); }} />}

@@ -42,9 +42,9 @@ export type Signatur = (typeof SIGNATUREN)[number]['id'];
 export type Pfeil = (typeof PFEILE)[number]['id'];
 export type Staerke = (typeof STAERKEN)[number]['id'];
 export interface Linienstil { farbe: FarbId; signatur: Signatur; pfeil: Pfeil; staerke: Staerke }
-/** wer unterwegs ist und durch welche Zone (Namen aus dem Regelpaket; leer: Vorgabe) */
-export interface Reise { reisender: string; zone: string }
-/** Linie aus einem oder mehreren Teilen (z. B. Weg mit Abzweig), jeder Teil mit beliebig vielen Knicken. Mit `reise`: Reisemodus, Strecken und Reisezeit stehen dauerhaft an der Linie. */
+/** Reiseoptionen einer Linie: wer unterwegs ist und durch welche Zone (Namen aus dem Regelpaket; leer: Vorgabe). `km`: eigene Tagesleistung, `reisender` ist dann frei. `abzug`: schlechte Umstände in km am Tag */
+export interface Reise { reisender: string; zone: string; km?: number; gewaltmarsch?: true; abzug?: number }
+/** Linie aus einem oder mehreren Teilen (z. B. Weg mit Abzweig), jeder Teil mit beliebig vielen Knicken. Mit `reise`: Strecken und Reisezeit stehen dauerhaft an der Linie. */
 export interface Weg extends Linienstil { id: string; name: string; beschreibung: string; teile: Punkt[][]; reise?: Reise; von?: Urheber }
 
 export interface Karte { id: string; name: string; bild: Kartenbild | null; massstab: Massstab | null; orte: Ort[]; wege: Weg[] }
@@ -123,7 +123,11 @@ const auswahl = <T extends string>(liste: readonly { id: T }[], x: unknown): T |
 export const textKuerzen = (x: string): string => x.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, TEXT_LAENGE);
 const urheber = (x: unknown): { von?: Urheber } => (istObjekt(x) && istId(x.id) && typeof x.name === 'string' ? { von: { id: x.id, name: kurz(x.name) } } : {});
 
-const reiseLesen = (x: unknown): { reise?: Reise } => (istObjekt(x) && typeof x.reisender === 'string' && typeof x.zone === 'string' ? { reise: { reisender: kurz(x.reisender, 80), zone: kurz(x.zone, 80) } } : {});
+const reiseLesen = (x: unknown): { reise?: Reise } => {
+  if (!istObjekt(x) || typeof x.reisender !== 'string' || typeof x.zone !== 'string') return {};
+  const km = (v: unknown) => (istZahl(v) && v > 0 && v <= 100_000 ? v : null), eigene = km(x.km), abzug = km(x.abzug);
+  return { reise: { reisender: kurz(x.reisender, 80), zone: kurz(x.zone, 80), ...(eigene ? { km: eigene } : {}), ...(x.gewaltmarsch === true ? { gewaltmarsch: true as const } : {}), ...(abzug ? { abzug } : {}) } };
+};
 
 export function ortLesen(x: unknown): Ort | null {
   if (!istObjekt(x) || !istId(x.id) || !istZeichen(x.zeichen) || !istFarbe(x.farbe) || !istZahl(x.x) || !istZahl(x.y)) return null;

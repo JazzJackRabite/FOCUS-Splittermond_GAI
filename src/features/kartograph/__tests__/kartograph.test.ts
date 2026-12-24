@@ -9,7 +9,7 @@ import { FANG, entfernung, fensterplatz, gefangen, gesamtlaenge, gitter, glatt, 
 import { ALLEIN, LEERE_KARTE, PUNKTE_HOECHSTENS, SIGNATUREN, aktionLesen, anwenden, karteLesen, wegLesen, type Karte, type Kartenbild, type Ort, type Weg } from '../karte';
 import { bildHolen, bildSpeichern, fingerabdruck, karteHolen, karteSpeichern, kartenliste } from '../lager';
 import { striche } from '../linien';
-import { reiseErgebnis } from '../reise';
+import { ergebnisText, reiseErgebnis } from '../reise';
 import { Kartenrunde, UEBERTRAGUNG } from '../runde';
 import { reiseregeln } from '../../../regelwerk/reisen';
 import { sichtbar, verborgeneLesen, verborgeneMerken } from '../sichtbar';
@@ -75,7 +75,7 @@ describe('Karte: Inhalt und Rechte', () => {
     expect(gesamtlaenge([[[0, 0], [30, 40]], [[100, 100], [100, 110]]])).toBe(60);
   });
 
-  it('Reisemodus steht an der Linie: bleibt in Datei und Runde, lässt sich ausschalten, Kaputtes fällt weg', () => {
+  it('Reiseoptionen stehen an der Linie: bleiben in Datei und Runde, lassen sich entfernen, Kaputtes fällt weg', () => {
     const w = weg('weg00001', { reise: { reisender: 'Wanderer', zone: '' } });
     expect(aktionLesen(JSON.parse(JSON.stringify({ art: 'weg', weg: w })))).toEqual({ art: 'weg', weg: w });
     const k = anwenden(LEER, { art: 'weg', weg: w }, HOST);
@@ -83,6 +83,9 @@ describe('Karte: Inhalt und Rechte', () => {
     expect(anwenden(k, { art: 'weg', weg: weg('weg00001') }, HOST).wege[0]).not.toHaveProperty('reise');
     for (const reise of ['ja', null, { reisender: 5, zone: '' }, { reisender: 'Wanderer' }]) expect(wegLesen({ ...w, reise })).toEqual(weg('weg00001'));
     expect(wegLesen({ ...w, reise: { reisender: 'x'.repeat(500), zone: '' } })!.reise!.reisender).toHaveLength(80);
+    const alles = { reisender: 'Luftschiff', zone: 'Wildnis', km: 60.5, gewaltmarsch: true as const, abzug: 5 };
+    expect(wegLesen({ ...w, reise: alles })!.reise).toEqual(alles);
+    expect(wegLesen({ ...w, reise: { ...alles, km: -1, gewaltmarsch: 'ja', abzug: '5', fremd: 1 } })!.reise).toEqual({ reisender: 'Luftschiff', zone: 'Wildnis' });
   });
 
   it('Linien mit einer entfallenen Signatur bleiben erhalten', () => {
@@ -204,7 +207,10 @@ describe('Maßstab, Entfernungen, Koordinaten', () => {
     const { tagesleistung, zonen } = reiseregeln()!, land = tagesleistung[0], see = tagesleistung.find((t) => t.see)!, zone = zonen.find((z) => z.tagesleistung_km < 0)!;
     expect(reiseErgebnis(100, { reisender: land.reisender, zone: zone.name })).toMatchObject({ amTag: Math.max(0, land.km + zone.tagesleistung_km), zone: { name: zone.name } });
     expect(reiseErgebnis(100, { reisender: 'gibt es nicht', zone: 'auch nicht' })).toMatchObject({ art: land, zone: null, amTag: land.km });
-    expect(reiseErgebnis(100, { reisender: see.reisender, zone: zone.name })).toMatchObject({ zone: null, amTag: see.km });
+    expect(reiseErgebnis(100, { reisender: see.reisender, zone: zone.name, gewaltmarsch: true })).toMatchObject({ zone: null, amTag: see.km, text: see.reisender });
+    expect(reiseErgebnis(100, { reisender: land.reisender, zone: '', gewaltmarsch: true, abzug: 5 })).toMatchObject({ amTag: (land.km - 5) * 1.5, text: `${land.reisender}, Gewaltmarsch, schlechte Umstände −5 km` });
+    expect(reiseErgebnis(120, { reisender: 'Luftschiff', zone: '', km: 60 })).toMatchObject({ amTag: 60, dauer: 'etwa 2 Tage', text: 'Luftschiff' });
+    expect(ergebnisText(reiseErgebnis(10, { reisender: '', zone: '', km: 5, abzug: 9 })!)).toBe('so nicht zu schaffen');
   });
 });
 

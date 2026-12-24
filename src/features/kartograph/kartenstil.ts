@@ -85,7 +85,7 @@ export function stilgeber(w: Farbwerte, lies: () => { auswahl: string | null; gr
     image: new CircleStyle({ radius: r, fill: new Fill({ color: w.schrift }), stroke: new Stroke({ color: w.seite, width: 2 }), declutterMode: 'none' }),
   });
 
-  // Entfernungen beim Messen und im Reisemodus: jeder Abschnitt für sich, am Ende alles zusammen
+  // Entfernungen beim Messen und an Linien mit Reise: jeder Abschnitt für sich, am Ende alles zusammen
   const schild = (p: XY, text: string | string[], gross: boolean, offsetY: number, fest = false) => new Style({ geometry: new Point(p), zIndex: gross ? 2e7 : 1, text: new Text({ text, offsetY, font: `${gross ? 'bold 14px' : '12px'} ${SCHRIFT}`, fill: new Fill({ color: w.schrift }), backgroundFill: new Fill({ color: w.seite }), padding: [4, 7, 3, 7], overflow: true, declutterMode: fest ? 'obstacle' : 'declutter' }) });
   const strecken = (t: XY[], m: Massstab, aufloesung: number): Style[] =>
     (t.length > 2 ? t.slice(1).flatMap((p, i) => (abstand(t[i], p) / aufloesung > 70 ? [schild([(t[i][0] + p[0]) / 2, (t[i][1] + p[1]) / 2], strecke(abstand(t[i], p), m), false, 0)] : [])) : []);
@@ -123,7 +123,7 @@ export function stilgeber(w: Farbwerte, lies: () => { auswahl: string | null; gr
         const laengster = teile.reduce((a, b) => (laenge(b) > laenge(a) ? b : a), teile[0] ?? []);
         if (laengster.length > 1) out.push(new Style({ geometry: new Point(mitte(laengster)), text: beschriftung(d.name, { offsetY: gewaehlt && griffe ? -19 : -14, font: `italic 12px ${SCHRIFT}` }) }));
       }
-      // Reisemodus: an jedem Ende (Hauptweg und Abzweige), wie weit und wie lange; der Name steht mit im Schild des Hauptwegs
+      // mit Reise: an jedem Ende (Hauptweg und Abzweige), wie weit und wie lange; der Name steht mit im Schild des Hauptwegs
       if (reist) teile.forEach((t, i) => { out.push(...strecken(t, massstab, aufloesung), summe(t[t.length - 1], reisetext(d, laenge(t)), gewaehlt, i === 0 && (namen || gewaehlt) ? d.name : '')); });
       return out;
     },

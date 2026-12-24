@@ -2803,3 +2803,11 @@ Geprüft im Browser gegen `vite` und den Bau: ausblenden, anwählen, neu laden, 
 - **Rechtsklick auf die Karte pingt** (Wunsch), mit jedem Werkzeug, auch mitten im Zeichnen: auf einer Nadel den Ort, sonst die Stelle. Mit dem Finger geht es
   durch langes Drücken (550 ms). Das Werkzeug „Den anderen etwas zeigen“ entfällt. Ohne Runde sieht man den Ping nur selbst.
 - Ein Hinweis darauf steht in „Karte teilen“ und unter „Am Tisch“.
+
+## Stand 137 (24.12.2026): Kartograph – „Reise planen“ statt „Reisemodus“
+
+- **Jede Linie hat eigene Reiseoptionen** (Wunsch), in einem eigenen Fenster: „Unterwegs als“ mit Tagesleistung oder eine eigene Angabe (Name frei, km am Tag),
+  Zone, Gewaltmarsch, schlechte Umstände in Kilometern. Das Ergebnis steht sofort darunter. Danach zeigt die Linie wie bisher Abschnitte, Gesamtstrecke und
+  Reisezeit; „Reise entfernen“ nimmt das zurück. Gerechnet wird mit `regelwerk/reisen.ts`, zur See ohne Zone und Gewaltmarsch.
+- Der Knopf „Reise planen“ steht im Infofenster und in der Liste unter der angewählten Linie, dort wurde er zuerst gesucht.
+- `Weg.reise` hat dafür `km`, `gewaltmarsch` und `abzug` bekommen. Linien aus Stand 132 bis 136 behalten ihre Angaben.

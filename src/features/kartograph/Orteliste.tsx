@@ -1,6 +1,6 @@
 /** Kartograph: Liste der Orte und Linien neben der Karte – suchen, hinspringen, ändern, löschen */
 import React, { useMemo, useState } from 'react';
-import { Eye, EyeOff, Pencil, Radar, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Footprints, Pencil, Radar, Trash2 } from 'lucide-react';
 import { Eingabe, Karte as Flaeche, Knopf, Rollbereich, Wahlknopf } from '../../fundament';
 import { gesamtlaenge, strecke } from './geometrie';
 import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
@@ -44,7 +44,9 @@ export const Orteliste = React.memo<{
   verborgen: ReadonlySet<string>;
   onAuge: (id: string) => void;
   onEinblenden: (ids: string[]) => void;
-}>(({ karte, auswahl, darf, onWaehlen, onAendern, onLoeschen, onPing, verborgen, onAuge, onEinblenden }) => {
+  /** nur mit Maßstab: Reiseoptionen einer Linie */
+  onReise?: (w: Weg) => void;
+}>(({ karte, auswahl, darf, onWaehlen, onAendern, onLoeschen, onPing, verborgen, onAuge, onEinblenden, onReise }) => {
   useRegelwerk(); // Reisezeiten, sobald das Regelpaket da ist
   const [wahl, setArt] = useState<Art>('ort');
   const [suche, setSuche] = useState('');
@@ -82,7 +84,7 @@ export const Orteliste = React.memo<{
                 bild={'teile' in e ? <Linienprobe stil={{ ...e, staerke: 'duenn' }} breite={52} hoehe={24} /> : <Nadel zeichen={e.zeichen} farbe={e.farbe} groesse={34} />}
                 unten={['teile' in e && karte.massstab ? strecke(gesamtlaenge(e.teile), karte.massstab) : '', 'teile' in e && karte.massstab && e.reise ? reiseErgebnis(gesamtlaenge(e.teile) * karte.massstab.kmJePixel, e.reise)?.dauer ?? '' : '', e.beschreibung.split('\n')[0], von(e)].filter(Boolean).join(' · ')}
                 onWaehlen={() => onWaehlen(wahl, e.id)} onAendern={() => onAendern(e)} onLoeschen={() => onLoeschen(e)}
-                mehr={!('teile' in e) && onPing && <Knopf eng className="text-xs" onClick={() => onPing(e.id)} aria-label={`${e.name} pingen`} title="Der Ort pulsiert kurz bei allen in der Runde"><Radar size={14} aria-hidden /> Pingen</Knopf>}
+                mehr={'teile' in e ? onReise && darf(e) && <Wahlknopf gewaehlt={!!e.reise} mittig className="text-xs gap-2" onClick={() => onReise(e)}><Footprints size={14} aria-hidden /> Reise planen</Wahlknopf> : onPing && <Knopf eng className="text-xs" onClick={() => onPing(e.id)} aria-label={`${e.name} pingen`} title="Der Ort pulsiert kurz bei allen in der Runde"><Radar size={14} aria-hidden /> Pingen</Knopf>}
               />
             ))}
           </ul>
