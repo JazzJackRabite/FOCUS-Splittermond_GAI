@@ -1,6 +1,6 @@
 /**
  * Reiter „Spielbrett“ (Experiment, src/fundament/experimente.ts): Rad der Zeit und Spielfeld für die ganze Runde.
- * Gebaut für den Rechner: Das Brett füllt das Fenster, daneben steht eine Spalte mit eigener Rolle.
+ * Gebaut für den Rechner: Das Brett ist so breit wie die anderen Reiter und füllt das Fenster in der Höhe, daneben eine Spalte mit eigener Rolle.
  * Vollständig getrennt vom Helden: liest und ändert nichts am Charakter.
  */
 import React, { useEffect, useState } from 'react';
@@ -14,7 +14,7 @@ import { Brettflaeche } from './Brettflaeche';
 import { ablageLesen, runde, useRunde, type RundeStand } from './runde';
 import { FARBEN, Figurbild, type FarbId } from './symbole';
 import { codeAnzeige, codeVollstaendig, neueKennung } from '../runde/vermittlung';
-import { GROSS_KLASSE, useAbstandOben, useGrossansicht, useVolleBreite } from '../runde/grossansicht';
+import { GROSS_KLASSE, useAbstandOben, useGrossansicht, useSeiteBuendig } from '../runde/grossansicht';
 
 const ExperimentMarke = () => <Marke klein>Experimentell</Marke>;
 
@@ -129,7 +129,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
 
   const [gross, groesseWechseln] = useGrossansicht('fokus_spielbrett_gross');
   const rahmen = useAbstandOben(gross);
-  useVolleBreite();
+  useSeiteBuendig();
 
   useEffect(() => { if (stand.hinweis) { toast.error(stand.hinweis); runde.hinweisWeg(); } }, [stand.hinweis]);
 
@@ -157,7 +157,8 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
 
   return (
     <div className={gross ? GROSS_KLASSE : 'p-2 lg:p-3 w-full'}>
-      <div ref={rahmen} className={`flex flex-col lg:flex-row gap-3 ${gross ? 'lg:h-full' : 'lg:h-[calc(100vh-var(--oben,172px)-20px)] lg:min-h-[460px]'}`}>
+      {/* so breit wie die anderen Reiter; in der Großansicht wächst das Brett nur bis zum 1,65-Fachen seiner Höhe, dazu 312 px für die Spalte */}
+      <div ref={rahmen} className={`flex flex-col lg:flex-row gap-3 ${gross ? 'lg:h-full lg:mx-auto lg:max-w-[calc((100vh-20px)*1.65+312px)]' : 'lg:h-[calc(100vh-var(--oben,172px)-20px)] lg:min-h-[460px] lg:max-h-[1130px]'}`}>
         <div className="lg:flex-1 min-w-0 h-[78vh] lg:h-auto">
           <Brettflaeche
             brett={brett} gezogen={stand.gezogen} nameVon={nameVon} gewaehlt={gewaehlt} onWaehlen={setGewaehlt} darfZiehen={darf} istMeine={(f) => f.besitzer === ich.id} eigeneZeigen={!istHost}

@@ -1,16 +1,24 @@
-/** Spielbrett und Kartograph brauchen Platz: ganze Fensterbreite und eine Großansicht ohne Kopfzeile und Reiter */
+/** Spielbrett und Kartograph brauchen Platz: Großansicht ohne Kopfzeile und Reiter, für die Karte dazu die ganze Fensterbreite */
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-/**
- * FOCUS ist sonst auf Lesebreite begrenzt und hat unten Abstand (index.html); solange die Ansicht offen ist, gilt die ganze
- * Breite, und die Seite endet mit ihr, damit neben dem Brett nichts rollt.
- */
-export function useVolleBreite(): void {
+/** FOCUS hat sonst unten Abstand (index.html); solange die Ansicht offen ist, endet die Seite mit ihr, damit nichts rollt */
+export function useSeiteBuendig(): void {
   useEffect(() => {
     const seite = document.getElementById('root');
     if (!seite) return;
-    seite.style.maxWidth = '98%'; seite.style.marginBottom = '0'; document.body.style.paddingBottom = '0';
-    return () => { seite.style.maxWidth = ''; seite.style.marginBottom = ''; document.body.style.paddingBottom = ''; };
+    seite.style.marginBottom = '0'; document.body.style.paddingBottom = '0';
+    return () => { seite.style.marginBottom = ''; document.body.style.paddingBottom = ''; };
+  }, []);
+}
+
+/** Dazu die ganze Fensterbreite statt der Lesebreite aus index.html */
+export function useVolleBreite(): void {
+  useSeiteBuendig();
+  useEffect(() => {
+    const seite = document.getElementById('root');
+    if (!seite) return;
+    seite.style.maxWidth = '98%';
+    return () => { seite.style.maxWidth = ''; };
   }, []);
 }
 

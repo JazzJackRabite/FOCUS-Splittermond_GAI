@@ -2700,3 +2700,14 @@ Punkten daneben; näher heran ist es da (`zwischenpunkte` in `geometrie.ts`). Da
 Nebenbei behoben: Ein Tipp knapp neben einen Punkt der gewählten Linie wählte sie am Handy ab.
 
 Geprüft im Browser: Klick, Ziehen, Doppelklick, Verwerfen, Übernehmen, Neuladen, Finger. Test: `kartograph.test.ts`.
+
+## Stand 128 (24.12.2026): Spielbrett – höchstens so breit wie die anderen Reiter
+
+Anlass: Auf sehr breiten Bildschirmen (Rückmeldung mit Bild, 2497 Pixel) wurde das Brett langgezogen. Wunsch des Nutzers: so breit wie die anderen Reiter.
+
+- Das Spielbrett hält sich an die Lesebreite von FOCUS (höchstens 1400 Pixel, `index.html`) statt an die ganze Fensterbreite aus Stand 118; Kopfzeile und Reiter
+  bleiben beim Wechseln an ihrem Platz. Auf hohen Bildschirmen wächst es höchstens bis etwa zum Quadrat.
+- In der Großansicht wird das Brett höchstens 1,65-mal so breit wie hoch und steht in der Mitte.
+- `useSeiteBuendig` (nichts rollt neben dem Brett) ist von `useVolleBreite` getrennt; der Kartograph nutzt weiter die ganze Breite.
+
+Gemessen in sechs Fenstergrößen von 1280 × 720 bis 3440 × 1300: gleiche Breite und Lage wie der Reiter „Charakter“, nichts rollt.
