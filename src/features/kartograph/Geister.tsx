@@ -1,6 +1,6 @@
 /**
  * Kartograph: der Geiststift, derselbe wie auf dem Spielbrett (Aussehen und Dauer von dort). Alle sehen ihn live und mit Namen, nach dem
- * Absetzen verschwindet er langsam. Gezeichnet wird mit dem Werkzeug oder jederzeit mit gedrückter rechter Maustaste; wer dabei nicht zieht, pingt.
+ * Absetzen geht er von selbst wieder weg. Gezeichnet wird mit dem Werkzeug oder jederzeit mit gedrückter rechter Maustaste; wer dabei nicht zieht, pingt.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type OlKarte from 'ol/Map';
