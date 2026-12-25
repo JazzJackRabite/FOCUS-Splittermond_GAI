@@ -24,6 +24,7 @@ import { aufraeumen, bildHolen, bildSpeichern, sammlungLesen, stueckSpeichern, t
 import { abstand, type Punkt } from './geometrie';
 import { istDing } from './zeichnung';
 import { Bildfehler } from '../runde/bilddatei';
+import { ZU_VIELE } from '../runde/grenzen';
 import { codeAnzeige, codeVollstaendig, neueKennung } from '../runde/vermittlung';
 import { GROSS_KLASSE, useAbstandOben, useGrossansicht, useSeiteBuendig } from '../runde/grossansicht';
 
@@ -323,7 +324,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
               ich: ich.id, wahl, istHost, bereit, zurueck: stand.zurueck, onWahl: waehle, onZurueck: () => runde.zeichnungZurueck(), onLeeren: () => runde.zeichnungLeeren(),
               onUmschalten: () => waehle({ werkzeug: wahl.werkzeug === 'auswahl' ? zuletzt.current : 'auswahl' }),
               onStrich: (s) => { if (!runde.zeichne(s)) { runde.zeigeStift(s.id, null); toast.error('Die Zeichnung ist voll. Lösche zuerst etwas.'); } },
-              onRadieren: (ids, gruppe) => runde.radiere(ids, gruppe), onStift: (id, s, ab) => runde.zeigeStift(id, s, ab),
+              onRadieren: (ids, gruppe) => runde.radiere(ids, gruppe), onStift: (id, s, ab) => { const gut = runde.zeigeStift(id, s, ab); if (!gut) toast.error(ZU_VIELE.strich, { id: 'zu-viele' }); return gut; },
             }}
             bilder={{
               darf: istHost, gewaehlt: bild?.id ?? null, onWaehlen: waehleBild, onAendern: aendereBild, onLive: (d) => runde.zeigeBild(d),

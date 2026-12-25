@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import { Abschnittstitel, Karte as Flaeche, Knopf, Marke, Wahlknopf } from '../../fundament';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { GROSS_KLASSE, useAbstandOben, useGrossansicht, useVolleBreite } from '../runde/grossansicht';
+import { ZU_VIELE } from '../runde/grenzen';
 import { neueKennung } from '../runde/vermittlung';
 import { FARBEN, type FarbId } from '../spielbrett/symbole';
 import { STRICHFARBEN, istStrichfarbe, type Strichfarbe } from '../spielbrett/zeichnung';
@@ -161,7 +162,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
     const e = eintrag(karte, id), bei = e && flaeche.current?.zeige(e);
     setAuswahl({ art, id, ...(art === 'weg' ? { bei } : {}) });
   }, [karte]);
-  const pinge = useCallback((id: string) => kartenrunde.pinge(id), []);
+  const pinge = useCallback((id: string) => { if (!kartenrunde.pinge(id)) toast.error(ZU_VIELE.ping, { id: 'zu-viele' }); }, []);
 
   // ---------------------------------------------------------------- Popup
   const popupBei: Punkt | null = useMemo(() => {
@@ -291,8 +292,8 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
             <Kartenflaeche
               ref={flaeche} karte={zuSehen} bild={bild} adresse={adresse} werkzeug={werkzeug} stil={stil} auswahl={auswahl} darfVerschieben={!!gewaehlt && darf(gewaehlt)}
               namen={ansicht.namen} gitter={ansicht.gitter} zeigt={runde.zeigt} messung={messung} massstabslinie={offen?.art === 'massstab' ? offen.linie : null}
-              onAuswahl={setAuswahl} onEntwurf={setEntwurf} onMessung={setMessung} onLinie={linieFertig} onPing={([x, y], ort) => kartenrunde.zeigeAuf(x, y, ort)}
-              geister={runde.geister} geistfarbe={geistfarbe} onGeist={(id, g, ab) => kartenrunde.zeigeGeist(id, g, ab)}
+              onAuswahl={setAuswahl} onEntwurf={setEntwurf} onMessung={setMessung} onLinie={linieFertig} onPing={([x, y], ort) => { if (!kartenrunde.zeigeAuf(x, y, ort)) toast.error(ZU_VIELE.ping, { id: 'zu-viele' }); }}
+              geister={runde.geister} geistfarbe={geistfarbe} onGeist={(id, g, ab) => { const gut = kartenrunde.zeigeGeist(id, g, ab); if (!gut) toast.error(ZU_VIELE.strich, { id: 'zu-viele' }); return gut; }}
               onOrt={([x, y]) => { if (!voll) setOffen({ art: 'ort', ort: { name: '', beschreibung: '', zeichen: ansicht.zeichen, farbe: ansicht.farbe, x, y } }); }}
               onVerschoben={(id, [x, y]) => { const o = karte.orte.find((e) => e.id === id); if (o) tu({ art: 'ort', ort: { ...o, x, y } }); }}
               onPunkte={(id, teile) => {

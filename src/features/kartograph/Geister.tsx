@@ -57,7 +57,7 @@ export const Geister: React.FC<{
   /** das Werkzeug ist in der Hand: auch die linke Taste und der Finger zeichnen */
   werkzeug: boolean;
   /** Zwischenstand; gesendet werden nur die Zahlen ab `ab`. null: abgebrochen */
-  onGeist: (id: string, g: Pick<Geist, 'farbe' | 'p' | 'ende'> | null, ab: number) => void;
+  onGeist: (id: string, g: Pick<Geist, 'farbe' | 'p' | 'ende'> | null, ab: number) => boolean;
   onPing: (stelle: { clientX: number; clientY: number }) => void;
 }> = (props) => {
   const { map, bild, geister } = props;
@@ -73,7 +73,8 @@ export const Geister: React.FC<{
     const sende = (ende = false) => {
       if (!zug) return;
       window.clearTimeout(spaeter); spaeter = 0; zuletzt = performance.now();
-      p.current.onGeist(zug.id, { farbe: zug.farbe, p: zug.p, ...(ende ? { ende: true as const } : {}) }, zug.gesendet);
+      // zu viele auf einmal: Der Strich hört auf, statt nur hier zu sehen zu sein
+      if (!p.current.onGeist(zug.id, { farbe: zug.farbe, p: zug.p, ...(ende ? { ende: true as const } : {}) }, zug.gesendet)) { fertig(); return; }
       zug.gesendet = zug.p.length;
     };
     const sendeBald = () => { if (!spaeter) spaeter = window.setTimeout(sende, Math.max(0, SENDEN_ALLE_MS - (performance.now() - zuletzt))); };
@@ -109,7 +110,7 @@ export const Geister: React.FC<{
         }
         if (!neu.length) return;
         zug = { ...zug!, p: [...zug!.p, ...neu], letzter };
-        if (zug.p.length > STRICH_HOECHSTENS) { sende(true); beginne(letzter); }
+        if (zug.p.length > STRICH_HOECHSTENS) { sende(true); if (!zug) return; beginne(letzter); }
         zeige();
         sendeBald();
       },

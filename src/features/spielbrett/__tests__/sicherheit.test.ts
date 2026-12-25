@@ -102,6 +102,32 @@ describe('Angriffe auf eine Runde', () => {
     expect([steht(wieder, 'selesha1'), steht(mira, 'selesha1'), mira.lies().phase]).toEqual([9, 9, 'laeuft']);
   }, 20_000);
 
+  it('Geiststift: eine Flut wird überhört, auch als „abgesetzt“; Figuren und die Striche des Hosts kommen weiter an', async () => {
+    const { host, mira, boese, hostId } = await eroeffnet(), { l, id } = await boese();
+    l.sende('host', { t: 'hallo', von: id, name: 'Störer' });
+    await bis(() => host.lies().spieler.length === 3 && mira.lies().spieler.length === 3);
+    const strich = { art: 'geist' as const, farbe: 'rubin' as const, staerke: 1 as const, p: [0, 0, 1, 1] };
+    expect(host.zeigeStift('vomhost1', strich)).toBe(true);
+    await bis(() => !!mira.lies().stifte.vomhost1);
+    let neue = 0, vorher = new Set<string>();
+    host.abonniere(() => { const jetzt = new Set(Object.entries(host.lies().stifte).filter(([, s]) => s.von === id).map(([k]) => k)); for (const k of jetzt) if (!vorher.has(k)) neue++; vorher = jetzt; });
+    for (let i = 0; i < 250; i++) l.sende('alle', { t: 'stift', von: id, id: `f${String(i).padStart(7, '0')}`, ...strich, p: Array.from({ length: 300 }, () => 1), ab: 0, ende: true });
+    await warte(600);
+    expect(neue).toBeGreaterThan(0);
+    expect(neue).toBeLessThanOrEqual(16);
+    const seine = Object.values(host.lies().stifte).filter((s) => s.von === id);
+    expect(seine.length).toBeLessThanOrEqual(8);
+    expect(seine.reduce((n, s) => n + s.p.length, 0)).toBeLessThanOrEqual(2000);
+    expect(mira.lies().stifte.vomhost1?.von).toBe(hostId);
+    mira.fuehreAus({ art: 'gehen', id: 'selesha1', x: 3, y: 3 });
+    await bis(() => host.lies().brett.figuren.some((f) => f.id === 'selesha1' && f.x === 3));
+    // von Hand: ein Schwung geht, dann kurz warten; ein begonnener Strich lässt sich zu Ende ziehen
+    const gut = Array.from({ length: 13 }, (_, i) => mira.zeigeStift(`mira${String(i).padStart(4, '0')}`, strich));
+    expect(gut.filter(Boolean)).toHaveLength(10);
+    expect(mira.zeigeStift('mira0009', { ...strich, ende: true }, 4)).toBe(true);
+    await bis(() => host.lies().stifte.mira0009?.ende === true);
+  }, 20_000);
+
   it('erfundene Mitspieler: Die Liste bleibt kurz, wer am Tisch sitzt, bleibt', async () => {
     const { host, miraId, boese } = await eroeffnet();
     for (let i = 0; i < LEUTE_HOECHSTENS + 10; i++) { const { l, id } = await boese(); l.sende('host', { t: 'hallo', von: id, name: `Quatsch ${i}` }); }

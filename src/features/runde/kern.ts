@@ -442,6 +442,7 @@ export abstract class Kern<Z, A, S extends KernStand> {
   };
 
   // -------------------------------------------------------------- Host
+  protected hostKennung = (): string | undefined => this.stand.spieler.find((s) => s.host)?.id;
   private hostEmpfaengt(kanal: Kanal, n: Lose): void {
     const ich = this.stand.ich;
     if (!ich || !istId(n.von) || n.von === ich.id) return;

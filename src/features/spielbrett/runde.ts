@@ -11,6 +11,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { LEERES_BRETT, aktionLesen, anwenden, brettLesen, istKoordinate, istOrt, meter, type Aktion, type Brett, type Ort } from './brett';
+import { Bremse, weichen } from '../runde/grenzen';
 import { eimer } from '../runde/vermittlung';
 import { Kern, ZEITEN, istId, warte, type KernStand, type Lose, type Merkzettel, type Mitspieler, type Rolle } from '../runde/kern';
 import { PUNKTE_HOECHSTENS, cm, istStaerke, istStrichart, istStrichfarbe, istDing, istStrich, passtNoch, punkteLesen, strichLesen, zeichnungLesen, type Feldelement, type Staerke, type Strich, type Strichart, type Strichfarbe } from './zeichnung';
@@ -48,10 +49,10 @@ const BEWEGT: (keyof RundeStand)[] = ['gezogen', 'stifte', 'geschoben', 'laden']
 export const GEIST = { bleibt: 2_500, ausblenden: 1_200 };
 /** Meldet sich jemand mitten im Strich nicht mehr, gilt er nach dieser Zeit als abgesetzt */
 const STIFT_VERLOREN = 7_000;
-/** je Person zugleich zu sehen */
-const STIFTE_JE_PERSON = 8;
 /** Stifte und Ziehen: so viele Nachrichten je Person und Sekunde (gesendet werden höchstens neun), so viele neue Punkte je Nachricht */
 const STIFT_NACHRICHTEN = 20, STIFT_PUNKTE = 200;
+/** … und so viele von allen Mitspielern zusammen */
+const STIFT_NACHRICHTEN_ALLER = 150;
 /** Zeichnung am Stück: Zeichen je Nachricht, Pause dazwischen, kurz warten (oft fragen mehrere), nicht öfter fragen als */
 export const ZEICHNUNG_SENDEN = { stueck: 48_000, abstand: 120, nach: 150, nochmal: 2_500 };
 const SCHRITTE_HOECHSTENS = 60;
@@ -70,6 +71,11 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
   /** Gast: Szene des Hosts, solange die Zeichnung dazu noch unterwegs ist */
   private neueSzene = 0;
   private stiftTakt = eimer(STIFT_NACHRICHTEN, STIFT_NACHRICHTEN * 2);
+  private stiftTaktAller = eimer(STIFT_NACHRICHTEN_ALLER, STIFT_NACHRICHTEN_ALLER * 2);
+  /** wie viele neue Geiststriche: die eigenen und die der anderen */
+  private eigene = new Bremse(false);
+  private fremde = new Bremse(true);
+  private laufend: string | null = null;
   private bildweg: Bildweg;
 
   constructor(adressen?: string[], bilder: Bildquelle = { holen: bildHolen, speichern: bildSpeichern, pruefen: bildPruefen, aufraeumen }) {
@@ -304,27 +310,31 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
   }
 
   // -------------------------------------------------------------- Stifte: live für alle
-  /** Zwischenstand senden: bei Freihand nur die Punkte ab `ab`, sonst die ganze Form. `null`: abgebrochen */
-  zeigeStift(id: string, s: Omit<Stift, 'von' | 'zeit'> | null, ab = 0): void {
+  /** Zwischenstand senden: bei Freihand nur die Punkte ab `ab`, sonst die ganze Form. `null`: abgebrochen. false: gerade zu viele Geiststriche, niemand sieht ihn */
+  zeigeStift(id: string, s: Omit<Stift, 'von' | 'zeit'> | null, ab = 0): boolean {
     const { ich, phase } = this.stand;
-    if (!ich) return;
+    if (!ich) return true;
+    if (s?.art === 'geist' && phase === 'laeuft' && this.laufend !== id) { if (!this.eigene.darf('strich', ich)) return false; this.laufend = id; }
     // der eigene Geiststift bleibt nach dem Absetzen auch hier noch stehen
     if (s?.art === 'geist' && s.ende) this.setze({ stifte: { ...this.stand.stifte, [id]: { ...s, von: ich.id, zeit: Date.now() } } });
-    if (phase !== 'laeuft') return;
+    if (phase !== 'laeuft') return true;
     this.leitung?.sende('alle', { t: 'stift', von: ich.id, id, ...(s ? { ...s, ab, p: s.p.slice(ab).map(cm) } : { weg: true }) });
+    return true;
   }
   private stiftVon(n: Lose, wer: Mitspieler): void {
     if (!istId(n.id)) return;
     const { [n.id]: alt, ...rest } = this.stand.stifte;
     if (alt && alt.von !== wer.id) return;
     if (n.weg === true) { if (alt) this.setze({ stifte: rest }); return; }
+    if (alt?.ende && n.ende === true) return;
     const neu = Array.isArray(n.p) && n.p.length > STIFT_PUNKTE * 2 ? null : punkteLesen(n.p);
     // etwas Bleibendes kündigt nur der Host an
     if (!neu || !istStrichfarbe(n.farbe) || !istStaerke(n.staerke) || !(n.art === 'geist' || (istStrichart(n.art) && wer.host))) return;
+    if (n.art === 'geist' && !alt && !this.fremde.darf('strich', wer)) return;
     const frei = n.art === 'geist' || n.art === 'frei', ab = frei && Number.isSafeInteger(n.ab) ? Math.max(0, n.ab as number) : 0;
     const p = [...(alt?.p ?? []).slice(0, ab), ...neu].slice(0, PUNKTE_HOECHSTENS * 2);
-    const andere = Object.entries(rest), eigene = andere.filter(([, s]) => s.von === wer.id).sort(([, x], [, y]) => x.zeit - y.zeit);
-    const zuViel = new Set(eigene.slice(0, Math.max(0, eigene.length - STIFTE_JE_PERSON + 1)).map(([id]) => id));
+    const andere = Object.entries(rest).sort(([, x], [, y]) => x.zeit - y.zeit);
+    const zuViel = weichen(andere.map(([id, s]) => ({ id, von: s.von, zahlen: s.p.length })), { von: wer.id, zahlen: p.length }, this.hostKennung());
     this.setze({
       stifte: {
         ...Object.fromEntries(andere.filter(([id]) => !zuViel.has(id))),
@@ -341,8 +351,10 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
   protected anAlle(n: Lose): void {
     const wer = this.stand.spieler.find((s) => s.id === n.von);
     if (!wer || (n.t !== 'stift' && n.t !== 'zieh')) return;
-    // das Absetzen kommt immer an, sonst bliebe der Strich stehen
-    if (!this.stiftTakt(wer.id) && n.ende !== true && n.weg !== true) return;
+    // das Absetzen eines Strichs, der zu sehen ist, kommt immer an, sonst bliebe er stehen
+    const zuSehen = typeof n.id === 'string' && Object.hasOwn(this.stand.stifte, n.id) ? this.stand.stifte[n.id] : undefined;
+    const setztAb = n.t === 'stift' && (n.ende === true || n.weg === true) && zuSehen?.von === wer.id && !zuSehen.ende;
+    if (!setztAb && (!this.stiftTakt(wer.id) || (!wer.host && !this.stiftTaktAller('')))) return;
     if (n.t === 'stift') { this.stiftVon(n, wer); return; }
     const figur = this.stand.brett.figuren.find((f) => f.id === n.id);
     if (!figur || !(wer.host || figur.besitzer === wer.id)) return;

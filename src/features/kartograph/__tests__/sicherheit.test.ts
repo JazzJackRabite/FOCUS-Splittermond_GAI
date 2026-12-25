@@ -210,17 +210,18 @@ describe('Angriffe auf eine Runde', () => {
     await bis(() => mira.lies().spieler.length === 3);
     let meldungen = 0;
     mira.abonniere(() => { meldungen++; });
-    // ein kleiner Schwung kommt ganz an, zeichnet die Ansicht aber nicht jedes Mal neu
+    // ein Schwung wird gebremst und zeichnet die Ansicht nicht jedes Mal neu
     const angenommen = vi.spyOn(mira as unknown as { zeigen: (z: object) => void }, 'zeigen');
     for (let i = 0; i < 20; i++) a.alle({ t: 'zeig', karte: karte.id, x: i, y: i });
-    await bis(() => angenommen.mock.calls.length === 20);
-    await warte(40);
+    await bis(() => angenommen.mock.calls.length >= 4);
+    await warte(100);
+    expect(angenommen.mock.calls.length).toBeLessThanOrEqual(8);
     expect(meldungen).toBeLessThan(12);
     for (let i = 0; i < 250; i++) a.alle({ t: 'zeig', karte: karte.id, x: i, y: i });
     a.alle({ t: 'zeig', karte: karte.id, x: 1e308, y: 5 });
     await warte(400);
     expect(mira.lies().zeigt.length).toBeLessThanOrEqual(10);
-    expect(angenommen.mock.calls.length).toBeLessThan(60);
+    expect(angenommen.mock.calls.length).toBeLessThan(12);
     await warte(1200);
     for (let i = 0; i < 20; i++) a.alle({ t: 'geist', karte: karte.id, id: neueKennung(), farbe: 'rubin', ab: 0, p: Array.from({ length: 900 }, () => 5) });
     await warte(200);
@@ -237,6 +238,41 @@ describe('Angriffe auf eine Runde', () => {
     // Mira sitzt noch am Tisch und kann etwas tun
     mira.fuehreAus({ art: 'ort', ort: ort('miraort1') });
     await bis(() => host.lies().karte.orte.some((o) => o.id === 'miraort1'));
+  }, 20_000);
+
+  it('Pings: ein Störer verdrängt weder die des Hosts noch die der anderen; wer selbst zu viele schickt, erfährt es', async () => {
+    const { host, mira, code } = await eroeffnet(), a = await angreifer(code);
+    a.host({ t: 'hallo', name: 'Störer' });
+    await bis(() => mira.lies().spieler.length === 3 && host.lies().spieler.length === 3);
+    expect(mira.zeigeAuf(500, 500)).toBe(true);
+    await bis(() => host.lies().zeigt.some((z) => z.name === 'Mira'));
+    for (let i = 0; i < 300; i++) a.alle({ t: 'zeig', karte: karte.id, x: i, y: i });
+    await warte(400);
+    expect(host.lies().zeigt.filter((z) => z.name === 'Störer').length).toBeLessThanOrEqual(3);
+    expect(host.lies().zeigt.some((z) => z.name === 'Mira')).toBe(true);
+    expect(host.zeigeAuf(7, 7)).toBe(true);
+    await bis(() => mira.lies().zeigt.some((z) => z.name === 'Johann'));
+    // von Hand: ein Schwung geht, dann kurz warten
+    expect(Array.from({ length: 5 }, (_, i) => mira.zeigeAuf(i, i))).toEqual([true, true, true, false, false]);
+    await warte(1100);
+    expect(mira.zeigeAuf(1, 1)).toBe(true);
+  }, 20_000);
+
+  it('Geiststift: viele kurze Striche werden gebremst, ein begonnener lässt sich immer zu Ende ziehen', async () => {
+    const { host, mira, code } = await eroeffnet(), a = await angreifer(code);
+    a.host({ t: 'hallo', name: 'Störer' });
+    await bis(() => host.lies().spieler.length === 3);
+    const strich = { farbe: 'saphir' as const, p: [1, 1, 2, 2] };
+    const gut = Array.from({ length: 14 }, (_, i) => mira.zeigeGeist(`strich${String(i).padStart(2, '0')}`, strich));
+    expect(gut.filter(Boolean)).toHaveLength(10);
+    expect(mira.zeigeGeist('strich09', { ...strich, p: [1, 1, 2, 2, 3, 3], ende: true }, 4)).toBe(true);
+    await bis(() => host.lies().geister.strich09?.ende === true);
+    const gesetzt = vi.spyOn(host as unknown as { geistSetzen: (id: string, g: object | null) => void }, 'geistSetzen');
+    // auch als „abgesetzt“, „weg“ oder immer wieder derselbe
+    for (let i = 0; i < 100; i++) { const id = neueKennung(); a.alle({ t: 'geist', karte: karte.id, id, farbe: 'rubin', ab: 0, p: [5, 5, 6, 6], ende: true }); a.alle({ t: 'geist', karte: karte.id, id: neueKennung(), weg: true }); }
+    await warte(500);
+    expect(gesetzt.mock.calls.filter(([, g]) => g).length).toBeLessThanOrEqual(16);
+    expect(Object.values(host.lies().geister).filter((g) => g.name === 'Störer').length).toBeLessThanOrEqual(8);
   }, 20_000);
 
   it('wer das Bild immer wieder verlangt, legt die Leitung des Hosts nicht lahm', async () => {

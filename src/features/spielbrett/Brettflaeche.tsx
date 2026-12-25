@@ -51,7 +51,7 @@ interface BrettflaecheProps {
     ich: string; wahl: Zeichenwahl; istHost: boolean; bereit: boolean; zurueck: number;
     onWahl: (w: Partial<Zeichenwahl>) => void; onZurueck: () => void; onLeeren: () => void; onUmschalten: () => void;
     onStrich: (s: Omit<Strich, 'nr'>) => void; onRadieren: (ids: string[], gruppe: string) => void;
-    onStift: (id: string, s: Omit<Stift, 'von' | 'zeit'> | null, ab?: number) => void;
+    onStift: (id: string, s: Omit<Stift, 'von' | 'zeit'> | null, ab?: number) => boolean;
   };
   bilder: {
     /** Lage der Bilder, die der Host gerade bewegt; Anteil der noch unterwegs befindlichen */
@@ -289,7 +289,7 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
   // ---------------------------------------------------------------- Zeichnen
   const sendeStift = (g: Extract<Geste, { art: 'stift' }>, ende = false) => {
     const { stift } = g, frei = stift.art === 'geist' || stift.art === 'frei';
-    zeichnen.onStift(g.id, ende ? { ...stift, ende: true } : stift, frei ? g.gesendet : 0);
+    if (!zeichnen.onStift(g.id, ende ? { ...stift, ende: true } : stift, frei ? g.gesendet : 0)) { if (geste.current === g) geste.current = null; setStrich(null); return; }
     if (frei) g.gesendet = stift.p.length;
   };
   /** höchstens so oft wie beim Ziehen von Figuren; der letzte Zwischenstand geht immer hinaus */
@@ -322,7 +322,7 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
       if (!neu.length) return;
       g.stift = { ...g.stift, p: [...alt, ...neu] };
       // sehr langer Geiststrich: in einem neuen weiter, der Anfang schwindet schon
-      if (g.stift.art === 'geist' && g.stift.p.length > 900) { sendeStift(g, true); stiftAn(punkt(e), 'geist'); return; }
+      if (g.stift.art === 'geist' && g.stift.p.length > 900) { sendeStift(g, true); if (geste.current === g) stiftAn(punkt(e), 'geist'); return; }
     } else {
       const von = { x: alt[0], y: alt[1] }, q = imFeld(punkt(e)), z = e.shiftKey ? begradigt(g.stift.art, von, q) : q;
       g.stift = { ...g.stift, p: [von.x, von.y, z.x, z.y] };

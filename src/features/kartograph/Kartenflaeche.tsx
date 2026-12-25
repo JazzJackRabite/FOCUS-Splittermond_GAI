@@ -83,7 +83,7 @@ interface Props {
   /** Geiststift (Geister.tsx) */
   geister: Record<string, Geist>;
   geistfarbe: Strichfarbe;
-  onGeist: (id: string, g: Pick<Geist, 'farbe' | 'p' | 'ende'> | null, ab: number) => void;
+  onGeist: (id: string, g: Pick<Geist, 'farbe' | 'p' | 'ende'> | null, ab: number) => boolean;
   popup: React.ReactNode;
   popupBei: Punkt | null;
   children?: React.ReactNode;

@@ -3017,3 +3017,16 @@ gemeinsamen Bildspeicher, damit die Bilder wirklich übers Netz gehen.
 Sonst ohne Befund: Hosten und Beitreten, Figurengrenzen 20 und 5, Ziehen, Zeichnen, Geiststift, Zuweisen, neuer Kampf, Speichern und Laden, Neuladen auf beiden Seiten, Beenden; Maßstab, Orte, Linien,
 Rechte, Ping, „Alles von … löschen“, Importieren. Noch nicht: zwei verschiedene Netze, Safari. Offen: Im eingebauten Browser der Claude-App ließ sich der Service Worker nicht anmelden
 (`sw.js` selbst ist erreichbar); ob das nur dort so ist, ist nicht geprüft.
+
+## Stand 150 (25.12.2026): Spielbrett und Kartograph – Grenzen für Pings und Geiststift
+
+Auftrag von Johann: Niemand soll den Host mit zu vielen Pings oder Geiststrichen überlasten können. Zahlen und Regeln stehen für beide in `runde/grenzen.ts`.
+
+- **Pings** (Kartograph): je Person 4 auf einmal, danach einer je Sekunde; zugleich zu sehen höchstens 3 je Person. Vorher kamen etwa 25 je Sekunde durch, und ein Störer verdrängte die der anderen.
+- **Geiststift** (beide): je Person 10 neue Striche auf einmal, danach 2 je Sekunde. Ein begonnener Strich lässt sich immer zu Ende ziehen. Zu sehen höchstens 8 je Person und 40 von allen Mitspielern.
+- **Alle Mitspieler zusammen:** 12 Pings auf einmal, danach 4 je Sekunde; 30 Striche, danach 10 je Sekunde. Der Host zählt nicht mit, und Gäste verdrängen seine Striche nicht.
+- **Zweimal gebremst:** beim Absender, der dann „Kurz warten …“ liest, und bei jedem Empfänger, falls jemand ein umgebautes Programm benutzt. Figuren, Orte und Linien sind nicht betroffen.
+- **Behoben:** Auf dem Spielbrett zählten Geiststriche, die gleich als abgesetzt ankamen, gar nicht mit, und es gab keine Grenze für alle zusammen.
+
+Geprüft im Browser mit einem Störer, der rund 400 Nachrichten je Sekunde schickt: Der Host behält 57 bis 59 Bilder je Sekunde. Tests: `grenzen.test.ts` und beide `sicherheit.test.ts`.
+Was bleibt: Wer den Code hat, kann den Vermittlungsdienst selbst mit Nachrichten überschütten. Dagegen hilft nur eine neue Runde mit neuem Code.

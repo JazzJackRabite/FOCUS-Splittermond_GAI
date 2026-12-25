@@ -10,6 +10,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { Kern, istId, warte, type KernStand, type Lose, type Merkzettel, type Mitspieler, type Rolle, type Spieler } from '../runde/kern';
+import { Bremse, ZU_SEHEN, weichen } from '../runde/grenzen';
 import { neueKennung, verkettet } from '../runde/vermittlung';
 import { GEIST } from '../spielbrett/runde';
 import { istStrichfarbe, type Strichfarbe } from '../spielbrett/zeichnung';
@@ -20,7 +21,7 @@ import { werkstatt as eigene, type Werkstatt } from './werkstatt';
 
 /** „Schaut mal hier“: ein Zeichen, das für einen Augenblick bei allen erscheint */
 /** jemand zeigt auf eine Stelle oder pingt einen Ort (`ort`: dessen Kennung) */
-export interface Zeig { id: string; x: number; y: number; name: string; ort?: string; ich?: boolean }
+export interface Zeig { id: string; x: number; y: number; name: string; ort?: string; ich?: boolean; /** Kennung, bei fremden */ von?: string }
 /** Strich mit dem Geiststift: x, y, x, y … in Kartenkoordinaten. `ende`: abgesetzt, er geht von selbst wieder weg; `name` leer: der eigene */
 export interface Geist { von: string; name: string; farbe: Strichfarbe; p: number[]; ende?: true }
 export interface KartenStand extends KernStand {
@@ -38,8 +39,8 @@ const AUS: KartenStand = { phase: 'aus', rolle: null, code: '', ich: null, spiel
  * Dichter als etwa 100 ms verwirft EMQX Nachrichten.
  */
 export const UEBERTRAGUNG = { block: 96 * 1024, abstand: 120, nachfragen: 4_000, textstueck: 48_000, inhaltNach: 150, inhaltNochmal: 2_500, schritteLang: 4_000, zeigen: 4_500 };
-/** Geiststift, wie auf dem Spielbrett: So lange darf nichts kommen, dann gilt der Strich als abgesetzt; so viele Striche je Person, so viele Zahlen je Strich */
-const GEIST_VERLOREN = 7_000, GEISTER_JE_PERSON = 8, GEISTER_ALLER = 40, GEIST_ZAHLEN = 1_200, GEIST_ZAHLEN_PERSON = 2_000, GEIST_ZAHLEN_ALLER = 6_000;
+/** Geiststift, wie auf dem Spielbrett: So lange darf nichts kommen, dann gilt der Strich als abgesetzt; so viele Zahlen je Strich. Wie viele Striche: runde/grenzen.ts */
+const GEIST_VERLOREN = 7_000, GEIST_ZAHLEN = 1_200;
 const KOPF = 16;
 const SCHRITTE_ZEICHEN = 60_000;
 
@@ -290,16 +291,23 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
 
   // -------------------------------------------------------------- Zeigen
   /** Einen Ort bei allen kurz pulsieren lassen; das darf jeder bei jedem Ort */
-  pinge(id: string): void { const o = this.stand.karte.orte.find((e) => e.id === id); if (o) this.zeigeAuf(o.x, o.y, id); }
-  zeigeAuf(x: number, y: number, ort?: string): void {
+  pinge(id: string): boolean { const o = this.stand.karte.orte.find((e) => e.id === id); return !o || this.zeigeAuf(o.x, o.y, id); }
+  /** false: gerade zu viele, niemand hat ihn gesehen */
+  zeigeAuf(x: number, y: number, ort?: string): boolean {
     const { ich, phase, karte } = this.stand;
     // ohne Runde sieht man es nur selbst
-    if (phase === 'aus') { this.zeigen({ x, y, name: 'Du', ort, ich: true }); return; }
-    if (!ich || phase !== 'laeuft') return;
+    if (phase === 'aus') { this.zeigen({ x, y, name: 'Du', ort, ich: true }); return true; }
+    if (!ich || phase !== 'laeuft') return true;
+    if (!this.eigene.darf('ping', ich)) return false;
     this.leitung?.sende('alle', { t: 'zeig', von: ich.id, karte: karte.id, x: Math.round(x), y: Math.round(y), ort });
     this.zeigen({ x, y, name: 'Du', ort, ich: true });
+    return true;
   }
-  /** Pings und Geiststriche: mehr als das schafft niemand von Hand (der Geiststift sendet höchstens 9 je Sekunde). Alles darüber fällt weg. */
+  /** wie viele Pings und neue Geiststriche: die eigenen und die der anderen */
+  private eigene = new Bremse(false);
+  private fremde = new Bremse(true);
+  private laufend: string | null = null;
+  /** Nachrichten dazu: Der Geiststift sendet höchstens 9 je Sekunde. Alles darüber fällt weg. */
   private eimer = new Map<string, { voll: number; zeit: number }>();
   private zuViel(von: string, jeSekunde: number): boolean {
     const jetzt = Date.now(), e = this.eimer.get(von) ?? { voll: 0, zeit: jetzt };
@@ -311,40 +319,37 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
   }
   protected anAlle(n: Lose): void {
     const wer = this.stand.spieler.find((s) => s.id === n.von);
-    if (!wer || (n.t !== 'geist' && n.t !== 'zeig') || this.zuViel(wer.id, 25) || this.zuViel('alle', 150)) return;
+    if (!wer || (n.t !== 'geist' && n.t !== 'zeig') || this.zuViel(wer.id, 25) || (!wer.host && this.zuViel('alle', 150))) return;
     if (n.t === 'geist') { if (n.karte === this.stand.karte.id) this.geistVon(n, wer); return; }
-    if (n.t === 'zeig' && n.karte === this.stand.karte.id && typeof n.x === 'number' && typeof n.y === 'number' && Math.abs(n.x) < 1e6 && Math.abs(n.y) < 1e6) {
+    if (n.t === 'zeig' && n.karte === this.stand.karte.id && typeof n.x === 'number' && typeof n.y === 'number' && Math.abs(n.x) < 1e6 && Math.abs(n.y) < 1e6 && this.fremde.darf('ping', wer)) {
       const o = this.stand.karte.orte.find((e) => e.id === n.ort);
-      this.zeigen({ x: o?.x ?? n.x, y: o?.y ?? n.y, name: wer.name, ort: o?.id });
+      this.zeigen({ x: o?.x ?? n.x, y: o?.y ?? n.y, name: wer.name, ort: o?.id, von: wer.id });
     }
   }
   // -------------------------------------------------------------- Geiststift: live für alle, hinterlässt nichts
   private geistUhr = new Map<string, ReturnType<typeof setTimeout>>();
-  /** Zwischenstand des eigenen Strichs; gesendet werden nur die Zahlen ab `ab`. null: abgebrochen */
-  zeigeGeist(id: string, g: Pick<Geist, 'farbe' | 'p' | 'ende'> | null, ab = 0): void {
+  /** Zwischenstand des eigenen Strichs; gesendet werden nur die Zahlen ab `ab`. null: abgebrochen. false: gerade zu viele Striche, niemand sieht ihn */
+  zeigeGeist(id: string, g: Pick<Geist, 'farbe' | 'p' | 'ende'> | null, ab = 0): boolean {
     const { ich, phase, karte } = this.stand;
+    if (g && ich && phase === 'laeuft' && this.laufend !== id) { if (!this.eigene.darf('strich', ich)) return false; this.laufend = id; }
     // der eigene bleibt nach dem Absetzen auch hier noch stehen
     if (g?.ende) this.geistSetzen(id, { von: ich?.id ?? '', name: '', farbe: g.farbe, p: g.p, ende: true });
-    if (!ich || phase !== 'laeuft') return;
+    if (!ich || phase !== 'laeuft') return true;
     this.leitung?.sende('alle', { t: 'geist', von: ich.id, karte: karte.id, id, ...(g ? { farbe: g.farbe, ab, p: g.p.slice(ab), ...(g.ende ? { ende: true } : {}) } : { weg: true }) });
+    return true;
   }
   private geistVon(n: Lose, wer: Mitspieler): void {
     if (!istId(n.id)) return;
     const alt = this.stand.geister[n.id];
     if (alt && alt.von !== wer.id) return;
-    if (n.weg === true) { this.geistSetzen(n.id, null); return; }
+    if (n.weg === true) { if (alt) this.geistSetzen(n.id, null); return; }
+    if (alt?.ende && n.ende === true) return;
     const neu = Array.isArray(n.p) && n.p.length % 2 === 0 && n.p.length <= GEIST_ZAHLEN && n.p.every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e6) ? (n.p as number[]) : null;
-    if (!neu || !istStrichfarbe(n.farbe)) return;
+    if (!neu || !istStrichfarbe(n.farbe) || (!alt && !this.fremde.darf('strich', wer))) return;
     const ab = Number.isSafeInteger(n.ab) ? Math.max(0, n.ab as number) : 0;
     const p = [...(alt?.p ?? []).slice(0, ab), ...neu].slice(0, GEIST_ZAHLEN);
-    // die ältesten weichen: erst die derselben Person, dann überhaupt
-    const platz = (ids: string[], striche: number, zahlen: number) => {
-      let summe = p.length;
-      ids.reverse().forEach((id, i) => { summe += this.stand.geister[id].p.length; if (i + 1 >= striche || summe > zahlen) this.geistSetzen(id, null); });
-    };
-    const andere = () => Object.keys(this.stand.geister).filter((id) => id !== n.id);
-    platz(andere().filter((id) => this.stand.geister[id].von === wer.id), GEISTER_JE_PERSON, GEIST_ZAHLEN_PERSON);
-    platz(andere(), GEISTER_ALLER, GEIST_ZAHLEN_ALLER);
+    const andere = Object.entries(this.stand.geister).flatMap(([id, g]) => (id === n.id ? [] : [{ id, von: g.von, zahlen: g.p.length }]));
+    for (const id of weichen(andere, { von: wer.id, zahlen: p.length }, this.hostKennung())) this.geistSetzen(id, null);
     this.geistSetzen(n.id, { von: wer.id, name: wer.name, farbe: n.farbe, p, ...(n.ende === true ? { ende: true as const } : {}) });
   }
   private geistSetzen(id: string, g: Geist | null): void {
@@ -362,8 +367,10 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
 
   private zeigen(neu: Omit<Zeig, 'id'>): void {
     const z: Zeig = { id: neueKennung(), ...neu };
-    // derselbe Ort noch einmal: von vorn statt doppelt
-    this.setze({ zeigt: [...this.stand.zeigt.filter((e) => !z.ort || e.ort !== z.ort).slice(-9), z] });
+    // derselbe Ort noch einmal: von vorn statt doppelt; wer viel pingt, verdrängt zuerst seine eigenen
+    const andere = this.stand.zeigt.filter((e) => !z.ort || e.ort !== z.ort), seine = andere.filter((e) => e.von === z.von);
+    const zuViel = new Set(seine.slice(0, Math.max(0, seine.length - ZU_SEHEN.pingsPerson + 1)));
+    this.setze({ zeigt: [...andere.filter((e) => !zuViel.has(e)).slice(1 - ZU_SEHEN.pings), z] });
     setTimeout(() => { if (this.stand.zeigt.includes(z)) this.setze({ zeigt: this.stand.zeigt.filter((e) => e !== z) }); }, UEBERTRAGUNG.zeigen);
   }
 }
