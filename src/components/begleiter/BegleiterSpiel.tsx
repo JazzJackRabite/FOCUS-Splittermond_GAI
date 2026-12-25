@@ -25,6 +25,7 @@ import type { RollEntry } from '../play/DiceLog';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { betaeubungsimmun, fokusFrei, gesundheitsfelder, gesundheitsstufen, lebenslage, schadenEintragen, type BegleiterZustand } from '../../regelwerk/vitals';
 import { feiglingSchwierigkeit, kreaturWerte, kreaturWundabzug, kreaturZustaende } from '../../regelwerk/kreaturmerkmale';
+import { alsMeisterschaften, festeSchwierigkeiten, kreaturMeisterschaften, mitWaffe, waffenFertigkeit, wundabzugDurchMeisterschaften, type KreaturMeisterschaft } from '../../regelwerk/kreaturmeisterschaften';
 import { KreaturContext } from '../../context/KreaturContext';
 import type { Begleiter, Spell, StatusCondition } from '../../types';
 import type { Wertekasten } from '../../regelwerk/begleiter';
@@ -70,6 +71,8 @@ export interface BegleiterSpielDaten {
   name: string; lp: number; fo: number; merkmale: string[]; sr?: string | number;
   /** Art und Attribute für die Rast (Konstitution, Willenskraft) */
   art?: Begleiter['art']; attribute?: Record<string, string>;
+  /** Meisterschaften und Waffen (Manöver, Wundabzug), Geschwindigkeit (Zusatzschaden beim Vorstürmen) */
+  meisterschaften?: KreaturMeisterschaft[]; waffen?: string[]; gsw?: number;
 }
 
 /** Würfeln und Vitalwerte eines Begleiters. Liefert die Aktionen und die Modale (im Eintrag rendern). */
@@ -83,10 +86,16 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
   // Merkmale der Kreatur (GRW S. 263–265): Wundabzug, Erschöpfung, Resistenzen, Feigling, Wurfarten
   const kw = useMemo(() => (b.art === 'gefolge' ? { ...kreaturWerte(angaben.merkmale, k), nurStandardwurf: null } : kreaturWerte(angaben.merkmale, k)), [k, angaben.merkmale, b.art]);
   const lageRoh = lebenslage(angaben.lp, stufen, z);
-  const lage = { ...lageRoh, wundabzug: kreaturWundabzug(lageRoh.wundabzug, kw) };
+  const schmerz = useMemo(() => wundabzugDurchMeisterschaften(angaben.meisterschaften ?? [], k).wert, [angaben.meisterschaften, k]);
+  const wundabzug = kreaturWundabzug(lageRoh.wundabzug, kw);
+  const lage = { ...lageRoh, wundabzug: wundabzug ? Math.sign(wundabzug) * Math.max(0, Math.abs(wundabzug) - schmerz) : wundabzug };
+  // Meisterschaften für den Angriffs- und Zauberdialog; Werte für den Zusatzschaden der Manöver
+  const alleMs = useMemo(() => alsMeisterschaften(angaben.meisterschaften ?? []), [angaben.meisterschaften]);
+  const angreiferWerte = useMemo(() => ({ STA: zahl(angaben.attribute?.STÄ), INT: zahl(angaben.attribute?.INT), GSW: angaben.gsw ?? 0 }), [angaben.attribute, angaben.gsw]);
   const zustaendeWirksam = kreaturZustaende(z.zustaende ?? [], kw);
   const [probe, setProbe] = useState<{ name: string; wert: number } | null>(null);
   const [angriff, setAngriff] = useState<AttackTargetConfig | null>(null);
+  const angriffMs = useMemo(() => alsMeisterschaften(mitWaffe(angaben.meisterschaften ?? [], angriff?.weapon.name ?? '', angaben.waffen ?? [])), [angaben.meisterschaften, angaben.waffen, angriff?.weapon.name]);
   const [zauber, setZauber] = useState<{ spell: Spell; wert: number } | null>(null);
   const [lpModal, setLpModal] = useState<'schaden' | 'heilen' | null>(null);
   const [ini, setIni] = useState<{ name: string; wert: number } | null>(null);
@@ -102,6 +111,8 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
   const aktionen: Aktionen = {
     probe: (name, wert) => setProbe({ name, wert }),
     angriff: w => setAngriff({
+      regelFertigkeit: waffenFertigkeit(w.name, !!(w.reichweite && w.reichweite !== '–'), k) ?? undefined,
+      schwierigkeiten: festeSchwierigkeiten(angaben.meisterschaften ?? []),
       // Waffen mit Reichweite im Wertekasten sind Fernkampfwaffen (Zielen, Deckung, Reichweite, Ticks: Bereitmachen + Schuss)
       weapon: { name: w.name, damage: String(w.schaden).replace(/[−–]/g, '-'), wgs: zahl(w.wgs) || w.wgs, attributes: w.merkmale,
         ...(w.reichweite && w.reichweite !== '–' ? { category: 'Fernkampf', range: w.reichweite } : { category: 'Nahkampf' }) },
@@ -129,7 +140,8 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
       )}
       {ini && <InitiativWurf begleiter={`${angaben.name} (${ini.name})`} initiative={ini.wert} onClose={() => setIni(null)} />}
       {angriff && (
-        <AttackModal angreifer="begleiter" target={angriff} conditions={zustaendeWirksam} woundPenalty={lage.wundabzug} splitterpunkte={0} onClose={() => setAngriff(null)} onSpendSplitterpunkt={() => {}}
+        <AttackModal angreifer="begleiter" target={angriff} angreiferWerte={angreiferWerte}
+          characterMasteries={angriffMs as never} conditions={zustaendeWirksam} woundPenalty={lage.wundabzug} splitterpunkte={0} onClose={() => setAngriff(null)} onSpendSplitterpunkt={() => {}}
           onRecordRoll={wurfLog}
           onAttackSuccess={r => {
             log('combat', r.hilfe ? `Hilfsangriff getroffen: ${r.weapon.name} · ${r.hilfe}` : `Angriff getroffen: ${r.weapon.name} (${r.eg} EG)${r.damageRoll ? ` · ${r.damageRoll.netDamage} Schaden` : ''}`,
@@ -148,7 +160,7 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
           }} />
       )}
       {zauber && (
-        <CastSpellModal zaubernder="begleiter" spell={zauber.spell} conditions={zustaendeWirksam} schoolSkillTotal={zauber.wert} schoolSkillName={zauber.spell.school}
+        <CastSpellModal zaubernder="begleiter" begleiterMeisterschaften={alleMs} spell={zauber.spell} conditions={zustaendeWirksam} schoolSkillTotal={zauber.wert} schoolSkillName={zauber.spell.school}
           availableFocus={Math.max(0, fokusFrei(angaben.fo, z) - fokusDurchZustaende(angaben.fo, zustandswerte(z.zustaende ?? [])))} maxFO={angaben.fo}
           focusState={{ exhausted: fokus.erschoepft ?? 0, channeled: fokus.kanalisiert ?? 0, consumed: fokus.verzehrt ?? 0 }}
           woundPenalty={lage.wundabzug} splitterpunkte={0} onSpendSplitterpunkt={() => {}} onClose={() => setZauber(null)} onRecordRoll={wurfLog}
@@ -366,10 +378,11 @@ export const BegleiterVitals: React.FC<{ spiel: ReturnType<typeof useBegleiterSp
 };
 
 /** Spieldaten aus einem Wertekasten (LP und FO je Stufe, Merkmale) */
-export function spielDaten(b: Begleiter, w: Wertekasten | null | undefined): BegleiterSpielDaten {
+export function spielDaten(b: Begleiter, w: Wertekasten | null | undefined, meisterschaften?: KreaturMeisterschaft[]): BegleiterSpielDaten {
   const merkmale = String(w?.felder?.merkmale ?? '').split(/,(?![^(]*\))/).map(x => x.trim()).filter(Boolean);
   // Golem ohne Rufname: „Golem (Mittel)“ statt nur des Korpus („Mittel“), wie im Kopf des Blatts
-  return { name: b.rufname || (b.art === 'golem' ? `Golem (${b.name})` : b.name), lp: zahl(w?.abgeleitete_werte?.LP), fo: zahl(w?.abgeleitete_werte?.FO), sr: w?.abgeleitete_werte?.SR, merkmale, art: b.art, attribute: w?.attribute };
+  return { name: b.rufname || (b.art === 'golem' ? `Golem (${b.name})` : b.name), lp: zahl(w?.abgeleitete_werte?.LP), fo: zahl(w?.abgeleitete_werte?.FO), sr: w?.abgeleitete_werte?.SR, merkmale, art: b.art, attribute: w?.attribute,
+    meisterschaften: meisterschaften ?? kreaturMeisterschaften(w?.felder?.meisterschaften), waffen: (w?.waffen ?? []).map(x => x.name), gsw: zahl(w?.abgeleitete_werte?.GSW) };
 }
 
 /** Kurzanzeige im Kopf eines Begleiters: LP und Fokus */

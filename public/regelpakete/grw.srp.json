@@ -5537,6 +5537,15 @@
      "anzahl": null,
      "je": "Typus",
      "beleg": "Die Stärke ist mehrfach wählbar und gilt dann immer für einen anderen Typus."
+    },
+    "strukturiert": {
+     "einstellung_besser_typus": 2,
+     "belege": [
+      {
+       "id": "grw:staerke:erwaehlter-der-wesen",
+       "text": "Ihre Einstellung (S. 145) gilt ihm gegenüber stets als um 2 Stufen verbessert."
+      }
+     ]
     }
    }
   },
@@ -6900,7 +6909,16 @@
      }
     ],
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "sterbend_zeit_faktor": 2,
+     "belege": [
+      {
+       "id": "grw:staerke:zaeh",
+       "text": "Erhält er den Zustand Sterbend, verdoppelt sich die Zeit bis zum Verlust einer Gesundheitsstufe."
+      }
+     ]
+    }
    }
   },
   {
@@ -17661,7 +17679,16 @@
     "manoever": false,
     "beschreibung": "Der Abenteurer kann sich nach einem Sturz besonders gut instinktiv abrollen. Fallschaden ist um eine Stufe reduziert.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "fallschaden_stufen_weniger": 1,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:akrobatik:abrollen",
+       "text": "Fallschaden ist um eine Stufe reduziert."
+      }
+     ]
+    }
    }
   },
   {
@@ -17735,6 +17762,28 @@
     "beschreibung": "Bei einer erfolgreichen Aktiven Abwehr mit der Fertigkeit Akrobatik erhält der Abenteurer 1 zusätzlichen Erfolgsgrad, sofern er ausreichend Platz zur Verfügung hat. Diese Meisterschaft kommt nur zum Tragen, wenn Rüstungen, Schilde, Parierwaffen und sonstige Ausrüstung des Abenteurers eine Gesamt-Behinderung von 1 und einen Tick-Zuschlag von 0 nicht überschreiten. Bei der Berechnung von Gesamt-Behinderung und Tick-Zuschlag werden nur die Werte der Ausrüstung sowie etwaige Verbesserungen durch hohe Gegenstandsqualität betrachtet. Andere Modifikationen, zum Beispiel Verringerungen von Behinderung oder Tick-Zuschlag aus Meisterschaften, Zaubern oder einer Personalisierung, kommen ebenso wenig zum Tragen wie temporäre Erhöhungen, zum Beispiel aus Zuständen.",
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
+    "strukturiert": {
+     "abwehr_eg": {
+      "weg": "ausweichen",
+      "eg": 1,
+      "behinderung_hoechstens": 1,
+      "tick_hoechstens": 0
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:akrobatik:antaeuschen-i",
+       "text": "Bei einer erfolgreichen Aktiven Abwehr mit der Fertigkeit Akrobatik erhält der Abenteurer 1 zusätzlichen Erfolgsgrad, sofern er ausreichend Platz zur Verfügung hat."
+      },
+      {
+       "id": "grw:meisterschaft:akrobatik:antaeuschen-i",
+       "text": "eine Gesamt-Behinderung von 1 und einen Tick-Zuschlag von 0 nicht überschreiten"
+      },
+      {
+       "id": "grw:meisterschaft:akrobatik:antaeuschen-i",
+       "text": "werden nur die Werte der Ausrüstung sowie etwaige Verbesserungen durch hohe Gegenstandsqualität betrachtet"
+      }
+     ]
+    },
     "regelgruppe": "grw:meisterschaft:akrobatik:antaeuschen-i"
    }
   },
@@ -17775,6 +17824,24 @@
     ],
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
+    "strukturiert": {
+     "abwehr_eg": {
+      "weg": "ausweichen",
+      "eg": 2,
+      "behinderung_hoechstens": 0,
+      "tick_hoechstens": 0
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:akrobatik:antaeuschen-ii",
+       "text": "Der Bonus aus Antäuschen I steigt auf 2 Erfolgsgrade, sofern er ausreichend Platz zur Verfügung hat."
+      },
+      {
+       "id": "grw:meisterschaft:akrobatik:antaeuschen-ii",
+       "text": "eine Gesamt-Behinderung von 0 und einen Tick-Zuschlag von 0 nicht überschreiten"
+      }
+     ]
+    },
     "regelgruppe": "grw:meisterschaft:akrobatik:antaeuschen-ii"
    }
   },
@@ -17815,6 +17882,23 @@
     ],
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
+    "strukturiert": {
+     "abwehr_eg": {
+      "weg": "ausweichen",
+      "eg": 3,
+      "ohne_ausruestung": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:akrobatik:antaeuschen-iii",
+       "text": "Der Bonus aus Antäuschen I steigt auf 3 Erfolgsgrade, sofern er ausreichend Platz zur Verfügung hat."
+      },
+      {
+       "id": "grw:meisterschaft:akrobatik:antaeuschen-iii",
+       "text": "Trägt der Abenteurer irgendwelche Rüstungen, Schilde oder Parierwaffen, kommt diese Meisterschaft nicht zum Tragen."
+      }
+     ]
+    },
     "regelgruppe": "grw:meisterschaft:akrobatik:antaeuschen-iii"
    }
   },
@@ -19220,6 +19304,7 @@
     "wirkung_erkannt": false,
     "manoeverwirkung": {
      "schaden": "kein",
+     "gegenprobe_basis": 20,
      "hinweis": "Dauer 5 Ticks + halbe WGS; Ziel legt Athletik oder Fingerfertigkeit gegen 20 + Fertigkeitspunkte des Angreifers ab, sonst fällt die Waffe",
      "belege": [
       "Dieses Manöver benötigt fünf Ticks zuzüglich der halben Waffengeschwindigkeit",
@@ -19612,6 +19697,7 @@
      "widerstand": "KW",
      "schaden": "halb",
      "hoechstens_gk": 7,
+     "gegenprobe_basis": 15,
      "hinweis": "Ziel legt Akrobatik oder Athletik gegen 15 + Fertigkeitspunkte des Angreifers ab: gelungen Benommen 1 für 20 Ticks, sonst liegend",
      "je_weiterem_eg": "−5 auf die Probe des Ziels",
      "belege": [
@@ -19872,7 +19958,25 @@
      }
     ],
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "anwendung_aendert": [
+      {
+       "fertigkeit": "grw:fertigkeit:anfuehren",
+       "titel": "Koordinieren",
+       "ergebnis": {
+        "text": "Bonus für jeden koordinierten Verbündeten",
+        "plus": 1
+       }
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:anfuehren:koordinator",
+       "text": "steigt der Bonus aus Koordinieren um 1 Punkt."
+      }
+     ]
+    }
    }
   },
   {
@@ -20275,8 +20379,54 @@
       "grund": "verweis"
      }
     ],
-    "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false,
+    "wirkungen_strukturiert": [
+     {
+      "art": "bonus",
+      "wert": 5,
+      "traeger": "selbst",
+      "bedingung": "Gegen diese",
+      "beleg": "Der Bonus erhöht sich auf 5. Jäger des Übernatürlichen: Gegen diese erhält er einen Bonus in Höhe von 3 Punkten auf Angriffe und Proben auf Wahrnehmung und Überleben.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "angriff",
+      "gilt": "bedingt",
+      "gruppe": "A"
+     },
+     {
+      "art": "bonus",
+      "wert": 5,
+      "traeger": "selbst",
+      "bedingung": "Gegen diese",
+      "beleg": "Der Bonus erhöht sich auf 5. Jäger des Übernatürlichen: Gegen diese erhält er einen Bonus in Höhe von 3 Punkten auf Angriffe und Proben auf Wahrnehmung und Überleben.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "fertigkeit",
+      "fertigkeit_refs": [
+       {
+        "id": "grw:fertigkeit:wahrnehmung",
+        "text": "Wahrnehmung"
+       },
+       {
+        "id": "grw:fertigkeit:ueberleben",
+        "text": "Überleben"
+       }
+      ],
+      "gilt": "bedingt",
+      "gruppe": "A"
+     }
+    ],
+    "wirkung_erkannt": true,
+    "strukturiert": {
+     "erhoeht": "grw:meisterschaft:arkane-kunde:jaeger-des-uebernatuerlichen",
+     "wahl": {
+      "art": "frei",
+      "mehrfach_neu": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:arkane-kunde:bestienjaeger",
+       "text": "Der Bonus erhöht sich auf 5."
+      }
+     ]
+    },
     "mehrfach_waehlbar": {
      "anzahl": null,
      "beleg": "Bestienjäger kann genau wie Jäger des Übernatürlichen mehrfach gewählt werden."
@@ -20668,7 +20818,23 @@
     "manoever": false,
     "beschreibung": "Der Abenteurer benötigt beim Klettern nur 1 Fortschrittspunkt pro 5 Meter anstatt pro 3 Meter.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "anwendung_aendert": [
+      {
+       "fertigkeit": "grw:fertigkeit:athletik",
+       "titel": "Klettern",
+       "feld": "fp_je.menge",
+       "wert": 5
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:athletik:kletteraffe",
+       "text": "Der Abenteurer benötigt beim Klettern nur 1 Fortschrittspunkt pro 5 Meter anstatt pro 3 Meter."
+      }
+     ]
+    }
    }
   },
   {
@@ -20836,7 +21002,23 @@
      }
     ],
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "anwendung_aendert": [
+      {
+       "fertigkeit": "grw:fertigkeit:athletik",
+       "titel": "Springen",
+       "feld": "weite.je",
+       "wert": 3
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:athletik:weitspringer",
+       "text": "Die Schwierigkeit einer Springen-Probe erhöht sich nur um 3 pro 50 cm, nicht um 5."
+      }
+     ]
+    }
    }
   },
   {
@@ -21969,7 +22151,25 @@
     "manoever": false,
     "beschreibung": "Wenn der Künstler Darbietung nutzt, um Geld zu verdienen, erhält er die doppelte Summe.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "anwendung_aendert": [
+      {
+       "fertigkeit": "grw:fertigkeit:darbietung",
+       "titel": "Aufführung",
+       "ergebnis": {
+        "einheit": "Kupfermünzen",
+        "faktor": 2
+       }
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:darbietung:publikumsliebling",
+       "text": "Wenn der Künstler Darbietung nutzt, um Geld zu verdienen, erhält er die doppelte Summe."
+      }
+     ]
+    }
    }
   },
   {
@@ -23604,7 +23804,16 @@
     "manoever": false,
     "beschreibung": "Die Grundreichweite aller Erkenntniszauber wird verdoppelt.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "reichweite_faktor": 2,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:erkenntnismagie:fernzauberer",
+       "text": "Die Grundreichweite aller Erkenntniszauber wird verdoppelt."
+      }
+     ]
+    }
    }
   },
   {
@@ -24433,7 +24642,19 @@
     "manoever": false,
     "beschreibung": "Von dem Feuerzauberer beschworenes Feuer brennt besonders heiß. Alle Feuerzauber des Typus Schaden verursachen 1 zusätzlichen Punkt Feuerschaden.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "zauberschaden_plus": {
+      "wert": 1,
+      "typus": "Schaden"
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:feuermagie:flammenherz",
+       "text": "Alle Feuerzauber des Typus Schaden verursachen 1 zusätzlichen Punkt Feuerschaden."
+      }
+     ]
+    }
    }
   },
   {
@@ -25193,8 +25414,54 @@
       "grund": "verweis"
      }
     ],
-    "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false,
+    "wirkungen_strukturiert": [
+     {
+      "art": "bonus",
+      "wert": 5,
+      "traeger": "selbst",
+      "bedingung": "Gegen diese",
+      "beleg": "Der Bonus erhöht sich auf 5. Jäger des Sagenhaften: Gegen diese erhält er einen Bonus in Höhe von 3 Punkten auf Angriffe und Proben auf Wahrnehmung und Überleben.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "angriff",
+      "gilt": "bedingt",
+      "gruppe": "A"
+     },
+     {
+      "art": "bonus",
+      "wert": 5,
+      "traeger": "selbst",
+      "bedingung": "Gegen diese",
+      "beleg": "Der Bonus erhöht sich auf 5. Jäger des Sagenhaften: Gegen diese erhält er einen Bonus in Höhe von 3 Punkten auf Angriffe und Proben auf Wahrnehmung und Überleben.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "fertigkeit",
+      "fertigkeit_refs": [
+       {
+        "id": "grw:fertigkeit:wahrnehmung",
+        "text": "Wahrnehmung"
+       },
+       {
+        "id": "grw:fertigkeit:ueberleben",
+        "text": "Überleben"
+       }
+      ],
+      "gilt": "bedingt",
+      "gruppe": "A"
+     }
+    ],
+    "wirkung_erkannt": true,
+    "strukturiert": {
+     "erhoeht": "grw:meisterschaft:geschichte-und-mythen:jaeger-des-sagenhaften",
+     "wahl": {
+      "art": "frei",
+      "mehrfach_neu": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:geschichte-und-mythen:legendenjaeger",
+       "text": "Der Bonus erhöht sich auf 5."
+      }
+     ]
+    },
     "mehrfach_waehlbar": {
      "anzahl": null,
      "beleg": "Legendenjäger kann genau wie Jäger des Sagenhaften mehrfach gewählt werden."
@@ -25268,7 +25535,16 @@
     "manoever": false,
     "beschreibung": "Der Abenteurer kann die Fertigkeit Handgemenge nutzen, um eine Aktive Abwehr (siehe S. 138) gegen einen bewaffneten Gegner durchzuführen.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "abwehr_bewaffnet": true,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:handgemenge:block",
+       "text": "Der Abenteurer kann die Fertigkeit Handgemenge nutzen, um eine Aktive Abwehr (siehe S. 138) gegen einen bewaffneten Gegner durchzuführen."
+      }
+     ]
+    }
    }
   },
   {
@@ -25325,7 +25601,16 @@
       "gruppe": "A"
      }
     ],
-    "wirkung_erkannt": true
+    "wirkung_erkannt": true,
+    "strukturiert": {
+     "zu_manoever": {
+      "manoever": [
+       "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umklammern"
+      ],
+      "text": "Packt ein Kämpfer mit dieser Meisterschaft seinen Gegner im Handgemenge mit dem Manöver Umklammern, wird zusätzlich zum Zustand Ringend dessen Verteidigung um 2 weitere Punkte gesenkt. Auch erhalten die Aktionen des Gegners einen zusätzlichen Malus in Höhe von 2 Punkten."
+     },
+     "belege": []
+    }
    }
   },
   {
@@ -25401,7 +25686,16 @@
     "manoever": false,
     "beschreibung": "Die waffenlosen Nahkampfangriffe des Abenteurers verursachen auf Wunsch echten Schaden statt Betäubungsschaden.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "waffenlos_echter_schaden": true,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:handgemenge:toedlicher-schaden",
+       "text": "Die waffenlosen Nahkampfangriffe des Abenteurers verursachen auf Wunsch echten Schaden statt Betäubungsschaden."
+      }
+     ]
+    }
    }
   },
   {
@@ -25444,7 +25738,16 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "zu_manoever": {
+      "manoever": [
+       "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:entwaffnen"
+      ],
+      "text": "Gelingt ihm über Handgemenge das Manöver Entwaffnen, hat der Besitzer dieser Meisterschaft nicht nur seinen Gegner entwaffnet, sondern ihm die Waffe abgenommen und kann sie selbst führen. Diese Meisterschaft lässt sich nur einsetzen, wenn der Angreifer selbst unbewaffnet ist und die Waffe des Gegners höchstens eine Last von 3 hat. Zudem kann der Angreifer ein reguläres Manöver Entwaffnen unbewaffnet gegen Waffen bis Last 3 einsetzen."
+     },
+     "belege": []
+    }
    }
   },
   {
@@ -25477,7 +25780,18 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "voller_schaden_bei": [
+      "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umreissen"
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:handgemenge:verbessertes-umreissen",
+       "text": "Ein über Handgemenge ausgeführter Nahkampfangriff mit dem Manöver Umreißen verursacht den vollen Schaden statt wie üblich den halben Schaden."
+      }
+     ]
+    }
    }
   },
   {
@@ -26135,7 +26449,16 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "heilung_ruhephase_plus": 2,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:heilkunde:heilung-foerdern",
+       "text": "erhält dieser in der nächsten Nacht 2 zusätzliche Lebenspunkte zurück."
+      }
+     ]
+    }
    }
   },
   {
@@ -26161,7 +26484,16 @@
     "manoever": false,
     "beschreibung": "Dem Abenteurer unterlaufen kaum noch Fehler. Die Ergebnisse Misslungen und Verheerend verursachen 3 Schadenspunkte weniger.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "heilkunde_schaden_weniger": 3,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:heilkunde:heilungsgeschick",
+       "text": "Die Ergebnisse Misslungen und Verheerend verursachen 3 Schadenspunkte weniger."
+      }
+     ]
+    }
    }
   },
   {
@@ -26268,7 +26600,16 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "andere_wesen_ignorieren": "alle",
+     "belege": [
+      {
+       "id": "grw:meisterschaft:heilkunde:spezialist-fuer-alle-wesen",
+       "text": "Der Heiler kann die Erhöhung der Schwierigkeit bei sämtlichen ungewöhnlichen Lebewesen (Tiere, Monstren, Feenwesen, etc.) vollständig ignorieren."
+      }
+     ]
+    }
    }
   },
   {
@@ -26305,7 +26646,16 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "andere_wesen_ignorieren": "Tier",
+     "belege": [
+      {
+       "id": "grw:meisterschaft:heilkunde:tierarzt",
+       "text": "Der Heiler kann die Erhöhung der Schwierigkeit bei der Behandlung von Wesen mit dem Typus Tier ignorieren."
+      }
+     ]
+    }
    }
   },
   {
@@ -26450,6 +26800,15 @@
     "ruhewirkung": {
      "lp_zusatz": 1,
      "beleg": "Er heilt bei einer Ruhephase 1 zusätzlichen Lebenspunkt"
+    },
+    "strukturiert": {
+     "heilzauber_plus": 3,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:heilungsmagie:gesunder-geist-in-gesundem-koerper",
+       "text": "Außerdem kann er mit seinen Heilzaubern, sofern sie einmalig Lebenspunkte regenerieren, immer 3 zusätzliche Punkte regenerieren."
+      }
+     ]
     }
    }
   },
@@ -26476,7 +26835,16 @@
     "manoever": false,
     "beschreibung": "Wenn der Zauberer einen Patienten magisch oder profan behandelt, regeneriert dieser in der nächsten Ruhephase 2 zusätzliche Lebenspunkte.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "heilung_ruhephase_plus": 2,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:heilungsmagie:heilung-foerdern",
+       "text": "regeneriert dieser in der nächsten Ruhephase 2 zusätzliche Lebenspunkte."
+      }
+     ]
+    }
    }
   },
   {
@@ -26773,7 +27141,18 @@
       "gruppe": "A"
      }
     ],
-    "wirkung_erkannt": true
+    "wirkung_erkannt": true,
+    "strukturiert": {
+     "ersetzt": [
+      "grw:meisterschaft:heimlichkeit:ueberraschungsangriff-i"
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:heimlichkeit:ueberraschungsangriff-ii",
+       "text": "allerdings erhöht sich der Bonusschaden auf 10"
+      }
+     ]
+    }
    }
   },
   {
@@ -26805,8 +27184,31 @@
       "text": "Überraschungsangriff II"
      }
     },
-    "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkungen_strukturiert": [
+     {
+      "art": "zusatzschaden",
+      "wert": 10,
+      "traeger": "selbst",
+      "bedingung": "überraschter Gegner, einhändige Waffe oder Fernkampf bis 30 m; im Nahkampf stattdessen Benommen 2, Blutend 1, Geblendet 4 oder Verwundet 1",
+      "beleg": "Siehe Überraschungsangriff II, nur dass der Abenteurer nun auch auf bis zu 30 m Entfernung angreifen kann. Siehe Überraschungsangriff I, allerdings erhöht sich der Bonusschaden auf 10 und ein Fernkampfangriff ist auf 20 m Reichweite möglich.",
+      "quelle_wirkung": "erfassung",
+      "gilt": "bedingt",
+      "gruppe": "A"
+     }
+    ],
+    "wirkung_erkannt": true,
+    "strukturiert": {
+     "ersetzt": [
+      "grw:meisterschaft:heimlichkeit:ueberraschungsangriff-i",
+      "grw:meisterschaft:heimlichkeit:ueberraschungsangriff-ii"
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:heimlichkeit:ueberraschungsangriff-iii",
+       "text": "nur dass der Abenteurer nun auch auf bis zu 30 m Entfernung angreifen kann."
+      }
+     ]
+    }
    }
   },
   {
@@ -27536,7 +27938,25 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "anwendung_aendert": [
+      {
+       "fertigkeit": "grw:fertigkeit:jagdkunst",
+       "titel": "Nahrungssuche (Jagd)",
+       "ergebnis": {
+        "einheit": "Tagesrationen",
+        "faktor": 1.5
+       }
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:jagdkunst:effizienter-jaeger",
+       "text": "Er erhält von einem Tier 50 % mehr Nahrung und Beute"
+      }
+     ]
+    }
    }
   },
   {
@@ -27572,7 +27992,23 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "anwendung_aendert": [
+      {
+       "fertigkeit": "grw:fertigkeit:jagdkunst",
+       "titel": "Nahrungssuche (Jagd)",
+       "feld": "dauer",
+       "wert": "1 Stunde"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:jagdkunst:schneller-jaeger",
+       "text": "seine Proben zur Nahrungssuche benötigen nur 1 Stunde (statt 3)"
+      }
+     ]
+    }
    }
   },
   {
@@ -27610,8 +28046,47 @@
       "grund": "verweis"
      }
     ],
-    "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false,
+    "wirkungen_strukturiert": [
+     {
+      "art": "bonus",
+      "wert": 5,
+      "bezug": "angriff",
+      "auf": "Angriffe",
+      "traeger": "selbst",
+      "bedingung": "Gegen Wesen, die den Typus Tier und diesen Typus aufweisen",
+      "fertigkeit_refs": [],
+      "beleg": "Der Bonus erhöht sich auf 5. Tierkenner: Gegen Wesen, die den Typus Tier und diesen Typus aufweisen, erhält er einen Bonus in Höhe von 3 Punkten auf Angriffe.",
+      "gilt": "bedingt",
+      "gruppe": "A",
+      "quelle_wirkung": "erfassung"
+     }
+    ],
+    "wirkung_erkannt": true,
+    "strukturiert": {
+     "erhoeht": "grw:meisterschaft:jagdkunst:tierkenner",
+     "wahl": {
+      "art": "typus",
+      "optionen": [
+       "Bärenartiger",
+       "Fisch",
+       "Großwild",
+       "Hundeartiger",
+       "Insekt",
+       "Katzenartiger",
+       "Kleinwild",
+       "Reptil",
+       "Spinnentier",
+       "Vogel"
+      ],
+      "mehrfach_neu": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:jagdkunst:tierexperte",
+       "text": "Der Bonus erhöht sich auf 5."
+      }
+     ]
+    },
     "mehrfach_waehlbar": {
      "anzahl": null,
      "beleg": "Tierexperte kann unter den Bedingungen wie Tierkenner mehrfach gewählt werden."
@@ -27708,7 +28183,23 @@
     "manoever": false,
     "beschreibung": "Es ist nur eine Frage der Zeit, bis der Jäger seine Beute gefunden hat. Beim Verfolgen von Spuren (siehe unten) benötigt er nur 1 Fortschrittspunkt pro Kilometer (nicht pro halbem Kilometer) Abstand.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "anwendung_aendert": [
+      {
+       "fertigkeit": "grw:fertigkeit:jagdkunst",
+       "titel": "Spuren verfolgen",
+       "feld": "fp_je.menge",
+       "wert": 1
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:jagdkunst:unermuedlicher-verfolger",
+       "text": "benötigt er nur 1 Fortschrittspunkt pro Kilometer (nicht pro halbem Kilometer) Abstand."
+      }
+     ]
+    }
    }
   },
   {
@@ -27835,7 +28326,16 @@
     "manoever": false,
     "beschreibung": "Die Grundreichweite aller Kampfzauber wird verdoppelt.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "reichweite_faktor": 2,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:kampfmagie:fernzauberer",
+       "text": "Die Grundreichweite aller Kampfzauber wird verdoppelt."
+      }
+     ]
+    }
    }
   },
   {
@@ -27887,7 +28387,12 @@
     "manoever": false,
     "beschreibung": "Der Zauberer kann die Modifikatoren für Angriffe ins Kampfgetümmel (S. 162) bei Zaubern ignorieren.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "ignoriert_situation": {
+     "situation": "kampfgetuemmel",
+     "bei": "zauber",
+     "beleg": "die Modifikatoren für Angriffe ins Kampfgetümmel (S. 162) bei Zaubern ignorieren"
+    }
    }
   },
   {
@@ -27924,7 +28429,19 @@
       "gruppe": "A"
      }
     ],
-    "wirkung_erkannt": true
+    "wirkung_erkannt": true,
+    "strukturiert": {
+     "zauberschaden_plus": {
+      "wert": 1,
+      "typus": "Schaden"
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:kampfmagie:herz-des-zerstoerers",
+       "text": "Alle Kampfzauber des Typus Schaden erhalten einen Schadensbonus in Höhe von 1 Punkt."
+      }
+     ]
+    }
    }
   },
   {
@@ -27957,7 +28474,16 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "zauber_wundabzug_stufen_weniger": 1,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:kampfmagie:staehlerne-konzentration",
+       "text": "erleidet er für alle Zauberproben nur Abzüge der nächstniedrigeren Gesundheitsstufe."
+      }
+     ]
+    }
    }
   },
   {
@@ -28023,7 +28549,17 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "zu_manoever": {
+      "manoever": [
+       "grw:meisterschaft:klingenwaffen:verteidigungswirbel",
+       "grw:meisterschaft:kettenwaffen:verteidigungswirbel"
+      ],
+      "text": "Die erhöhte Verteidigung aus dem Manöver Verteidigungswirbel hält nicht nur für einen Angriff, sondern bis zur nächsten eigenen Aktion."
+     },
+     "belege": []
+    }
    }
   },
   {
@@ -28105,7 +28641,17 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "zu_manoever": {
+      "manoever": [
+       "grw:meisterschaft:kettenwaffen:hammerschlag",
+       "grw:meisterschaft:hiebwaffen:hammerschlag"
+      ],
+      "text": "Wird das mit einer Kettenwaffe ausgeführte Manöver Hammerschlag des Abenteurers mit einer Aktiven Abwehr pariert, hätte aber ohne diese getroffen, so richtet er dennoch ein Drittel des Waffenschadens an."
+     },
+     "belege": []
+    }
    }
   },
   {
@@ -28182,7 +28728,16 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "zu_manoever": {
+      "manoever": [
+       "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:umklammern"
+      ],
+      "text": "Der Abenteurer zählt nicht selbst als Ringend, wenn er einen Gegner mit dem Manöver Umklammern mit einer Kettenwaffe gepackt hat. Sein Gegner kann zudem keine anderen Aktionen mehr ausführen, außer sich aus der Umklammerung zu befreien. Der Abenteurer selbst kann, solange das Umklammern anhält, keine weiteren Gegner mit der hierfür genutzten Waffe angreifen."
+     },
+     "belege": []
+    }
    }
   },
   {
@@ -28461,7 +29016,17 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "zu_manoever": {
+      "manoever": [
+       "grw:meisterschaft:klingenwaffen:klingenwirbel",
+       "grw:meisterschaft:stangenwaffen:klingenwirbel"
+      ],
+      "text": "Der zweite Angriff des Manövers Klingenwirbels ist bei Verwendung einer Klingenwaffe für Kenner dieser Meisterschaft nicht mehr erschwert. Zudem kann man beim zweiten Angriff eines Klingenwirbels auch Meisterschafts-Manöver einsetzen (nicht aber einen weiteren Klingenwirbel)."
+     },
+     "belege": []
+    }
    }
   },
   {
@@ -29270,7 +29835,18 @@
     "manoever": false,
     "beschreibung": "Der Sammler ist besonders geschickt darin, Zutaten für alchemistische Produkte zu sammeln (siehe unten): Beim Sammeln von Zutaten beträgt der Aufschlag auf seine Schwierigkeit nur die halbe Qualität des Produkts (anstelle der vollen), und er benötigt nur Fortschrittspunkte in Höhe der halben Qualität.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "sammelwerte": {
+      "zutaten_qualitaet_teiler": 2
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:naturkunde:des-alchemisten-helfer",
+       "text": "beträgt der Aufschlag auf seine Schwierigkeit nur die halbe Qualität des Produkts (anstelle der vollen), und er benötigt nur Fortschrittspunkte in Höhe der halben Qualität."
+      }
+     ]
+    }
    }
   },
   {
@@ -29308,8 +29884,33 @@
       "grund": "verweis"
      }
     ],
-    "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkungen_strukturiert": [
+     {
+      "art": "bonus",
+      "wert": 5,
+      "traeger": "selbst",
+      "bedingung": "gegen die gewählte Art intelligenter Kreaturen",
+      "beleg": "Der Bonus erhöht sich auf 5. Feind: Gegen diese erhält er einen Bonus in Höhe von 3 Punkten auf Angriffe.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "angriff",
+      "gilt": "bedingt",
+      "gruppe": "A"
+     }
+    ],
+    "wirkung_erkannt": true,
+    "strukturiert": {
+     "erhoeht": "grw:meisterschaft:naturkunde:feind",
+     "wahl": {
+      "art": "frei",
+      "mehrfach_neu": false
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:naturkunde:erzfeind",
+       "text": "Der Bonus erhöht sich auf 5."
+      }
+     ]
+    }
    }
   },
   {
@@ -29473,7 +30074,18 @@
     "manoever": false,
     "beschreibung": "Der Sammler kennt Techniken, um die Haltbarkeit von Kräutern zu erhöhen. Von ihm gesammelte Kräuter haben automatisch eine verdreifachte Haltbarkeit.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "sammelwerte": {
+      "haltbar_faktor": 3
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:naturkunde:konservierung",
+       "text": "Von ihm gesammelte Kräuter haben automatisch eine verdreifachte Haltbarkeit."
+      }
+     ]
+    }
    }
   },
   {
@@ -29512,7 +30124,18 @@
      }
     ],
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "sammelwerte": {
+      "wirkung_prozent": 50
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:naturkunde:kraeuterhexe",
+       "text": "Seine Kräuter besitzen eine um 50 % erhöhte Wirkung."
+      }
+     ]
+    }
    }
   },
   {
@@ -29550,8 +30173,64 @@
       "grund": "verweis"
      }
     ],
-    "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false,
+    "wirkungen_strukturiert": [
+     {
+      "art": "bonus",
+      "wert": 5,
+      "bezug": "fertigkeit",
+      "auf": "alle Proben auf Naturkunde",
+      "traeger": "selbst",
+      "bedingung": "Gegen Wesen, die den Typus Tier und diesen Typus besitzen",
+      "fertigkeit_refs": [
+       {
+        "id": "grw:fertigkeit:naturkunde",
+        "text": "Naturkunde"
+       },
+       {
+        "id": "grw:fertigkeit:wahrnehmung",
+        "text": "Wahrnehmung"
+       },
+       {
+        "id": "grw:fertigkeit:jagdkunst",
+        "text": "Jagdkunst"
+       },
+       {
+        "id": "grw:fertigkeit:heimlichkeit",
+        "text": "Heimlichkeit"
+       }
+      ],
+      "beleg": "Der Bonus erhöht sich auf 5. Jäger: Gegen Wesen, die den Typus Tier und diesen Typus besitzen, erhält er einen Bonus in Höhe von 3 Punkten auf alle Proben auf Naturkunde, Wahrnehmung, Jagdkunst und Heimlichkeit.",
+      "gilt": "bedingt",
+      "gruppe": "A",
+      "quelle_wirkung": "erfassung"
+     }
+    ],
+    "wirkung_erkannt": true,
+    "strukturiert": {
+     "erhoeht": "grw:meisterschaft:naturkunde:jaeger",
+     "wahl": {
+      "art": "typus",
+      "optionen": [
+       "Bärenartiger",
+       "Fisch",
+       "Großwild",
+       "Hundeartiger",
+       "Insekt",
+       "Katzenartiger",
+       "Kleinwild",
+       "Reptil",
+       "Spinnentier",
+       "Vogel"
+      ],
+      "mehrfach_neu": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:naturkunde:meisterjaeger",
+       "text": "Der Bonus erhöht sich auf 5."
+      }
+     ]
+    },
     "mehrfach_waehlbar": {
      "anzahl": null,
      "beleg": "Meisterjäger kann genau wie Jäger mehrfach gewählt werden."
@@ -29603,7 +30282,30 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "anwendung_aendert": [
+      {
+       "fertigkeit": "grw:fertigkeit:naturkunde",
+       "titel": "Nahrungssuche (Pflanzen und Kräuter)",
+       "feld": "dauer",
+       "wert": "1 Stunde"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:naturkunde:schneller-sammler",
+       "text": "Seine Proben zum Suchen von Kräutern, Nahrung oder Zutaten benötigen nur 1 Stunde (statt 3)."
+      },
+      {
+       "id": "grw:meisterschaft:naturkunde:schneller-sammler",
+       "text": "Seine Proben zum Suchen von Kräutern, Nahrung oder Zutaten benötigen nur 1 Stunde (statt 3)."
+      }
+     ],
+     "sammelwerte": {
+      "stunden": 1
+     }
+    }
    }
   },
   {
@@ -30112,7 +30814,18 @@
     "manoever": false,
     "beschreibung": "Der Abenteurer schafft es mühelos, sich das Vertrauen anderer zu erschleichen. Für alle Proben zur sozialen Interaktion zählt die Einstellung von Spielleitercharakteren um eine Stufe besser.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "einstellung_besser": {
+      "stufen": 1
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:redegewandtheit:koennen-diese-augen-luegen",
+       "text": "Für alle Proben zur sozialen Interaktion zählt die Einstellung von Spielleitercharakteren um eine Stufe besser."
+      }
+     ]
+    }
    }
   },
   {
@@ -30347,7 +31060,16 @@
      }
     ],
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "licht_stufen_besser": 2,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schattenmagie:nachtsicht",
+       "text": "Die Abzüge des Zauberers durch Lichtverhältnisse sind um 2 Stufen verringert."
+      }
+     ]
+    }
    }
   },
   {
@@ -31515,7 +32237,16 @@
     "manoever": false,
     "beschreibung": "Die Grundreichweite aller Schutzzauber verdoppelt sich.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "reichweite_faktor": 2,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schutzmagie:fernzauberer",
+       "text": "Die Grundreichweite aller Schutzzauber verdoppelt sich."
+      }
+     ]
+    }
    }
   },
   {
@@ -31697,7 +32428,43 @@
      }
     ],
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "anwendung_aendert": [
+      {
+       "fertigkeit": "grw:fertigkeit:schwimmen",
+       "titel": "Luft anhalten",
+       "feld": "luft.sekunden_je_kon",
+       "wert": 90
+      },
+      {
+       "fertigkeit": "grw:fertigkeit:schwimmen",
+       "titel": "Luft anhalten",
+       "feld": "luft.steigung",
+       "wert": 3
+      },
+      {
+       "fertigkeit": "grw:fertigkeit:schwimmen",
+       "titel": "Tauchen",
+       "feld": "proben_plus_attribut",
+       "wert": "KON"
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schwimmen:apnoe",
+       "text": "kann er pro Punkt Konstitution 90 Sekunden lang die Luft anhalten"
+      },
+      {
+       "id": "grw:meisterschaft:schwimmen:apnoe",
+       "text": "nur um 3 pro 10 Sekunden (nicht um 5 pro 10 Sekunden)"
+      },
+      {
+       "id": "grw:meisterschaft:schwimmen:apnoe",
+       "text": "beim Tauchen zusätzlich eine Anzahl von Proben in Höhe seiner Konstitution ablegen (also STÄ + KON + KON Proben)"
+      }
+     ]
+    }
    }
   },
   {
@@ -31733,7 +32500,20 @@
      }
     ],
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "wasser_malus": {
+      "bei": "probe",
+      "unter_wasser_teiler": 2,
+      "huefthoch": 0
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schwimmen:arbeit-unter-wasser",
+       "text": "dass er die Erschwernis für Nicht-Kampfhandlungen halbiert. Für Arbeit in hüfthohem Wasser kann er den Malus komplett ignorieren."
+      }
+     ]
+    }
    }
   },
   {
@@ -31806,7 +32586,23 @@
     "manoever": false,
     "beschreibung": "Der Schwimmer ist gut darin, besonders tief zu tauchen. Er erreicht beim Tauchen eine Tiefe von 4 m pro Fortschrittspunkt (statt 3 m).",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "anwendung_aendert": [
+      {
+       "fertigkeit": "grw:fertigkeit:schwimmen",
+       "titel": "Tauchen",
+       "feld": "fp_je.menge",
+       "wert": 4
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schwimmen:flusstaucher",
+       "text": "Er erreicht beim Tauchen eine Tiefe von 4 m pro Fortschrittspunkt (statt 3 m)."
+      }
+     ]
+    }
    }
   },
   {
@@ -31849,7 +32645,20 @@
      }
     ],
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "wasser_malus": {
+      "bei": "angriff",
+      "unter_wasser_teiler": 2,
+      "huefthoch": 0
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schwimmen:kampf-unter-wasser",
+       "text": "dass er die Erschwernis für Kampfhandlungen halbiert. Beim Kampf in hüfthohem Wasser kann er den Malus komplett ignorieren."
+      }
+     ]
+    }
    }
   },
   {
@@ -31875,7 +32684,25 @@
     "manoever": false,
     "beschreibung": "Der Schwimmer erreicht beim Langstreckenschwimmen eine Strecke von 4 km pro Erfolgsgrad (statt 2 km).",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "anwendung_aendert": [
+      {
+       "fertigkeit": "grw:fertigkeit:schwimmen",
+       "titel": "Langstreckenschwimmen",
+       "ergebnis": {
+        "einheit": "km",
+        "je_eg": 4
+       }
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schwimmen:langstreckenschwimmer",
+       "text": "Der Schwimmer erreicht beim Langstreckenschwimmen eine Strecke von 4 km pro Erfolgsgrad (statt 2 km)."
+      }
+     ]
+    }
    }
   },
   {
@@ -31908,7 +32735,23 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "anwendung_aendert": [
+      {
+       "fertigkeit": "grw:fertigkeit:schwimmen",
+       "titel": "Tauchen",
+       "feld": "fp_je.menge",
+       "wert": 5
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schwimmen:meerestaucher",
+       "text": "Der Schwimmer erreicht beim Tauchen eine Tiefe von 5 m pro Fortschrittspunkt (statt 4 m)."
+      }
+     ]
+    }
    }
   },
   {
@@ -31941,7 +32784,23 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "anwendung_aendert": [
+      {
+       "fertigkeit": "grw:fertigkeit:schwimmen",
+       "titel": "Tauchen",
+       "feld": "fp_je.menge",
+       "wert": 7
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:schwimmen:tiefseetaucher",
+       "text": "Der Schwimmer erreicht beim Tauchen eine Tiefe von 7 m pro Fortschrittspunkt (statt 5 m)."
+      }
+     ]
+    }
    }
   },
   {
@@ -32863,7 +33722,16 @@
      }
     ],
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "zu_manoever": {
+      "manoever": [
+       "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:vorstuermen"
+      ],
+      "text": "Ein durch den Abenteurer bei Einsatz einer Stangenwaffe mit dem Manöver Vorstürmen getroffenes Ziel verliert zusätzlich zu den normalen Auswirkungen 3 Ticks."
+     },
+     "belege": []
+    }
    }
   },
   {
@@ -32896,7 +33764,17 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "zu_manoever": {
+      "manoever": [
+       "grw:meisterschaft:klingenwaffen:klingenwirbel",
+       "grw:meisterschaft:stangenwaffen:klingenwirbel"
+      ],
+      "text": "Der zweite Angriff des Manövers Klingenwirbels ist bei Verwendung einer Stangenwaffe für Kenner dieser Meisterschaft nicht mehr erschwert. Zudem kann der Abenteurer ohne weiteren Aufwand einen dritten Nahkampfangriff ohne eigene Tickkosten ausführen, der nur halben Schaden verursacht und auch ein drittes Ziel in Nahkampfdistanz treffen kann. Auch dieser dritte Angriff darf keine Meisterschafts-Manöver nutzen. Insgesamt dürfen nicht mehr als zwei der Nahkampfangriffe gegen denselben Gegner gerichtet sein."
+     },
+     "belege": []
+    }
    }
   },
   {
@@ -33886,7 +34764,27 @@
      }
     ],
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "anwendung_aendert": [
+      {
+       "fertigkeit": "grw:fertigkeit:ueberleben",
+       "titel": "Wettervorhersage",
+       "ergebnis": {
+        "einheit": "Tage",
+        "basis": 2,
+        "je_eg": 1,
+        "je_eg_schritt": 1
+       }
+      }
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:ueberleben:meteorologe",
+       "text": "kann er das Wetter statt nach den üblichen Regeln für 2 Tage grob bestimmen (+1 Tag pro Erfolgsgrad)."
+      }
+     ]
+    }
    }
   },
   {
@@ -34120,7 +35018,20 @@
      }
     ],
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "reise_prozent": 20,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:ueberleben:wildnislaeufer",
+       "text": "Die Reisegeschwindigkeit des Abenteurers erhöht sich außerhalb von ausgebauten Straßen um 20 %."
+      },
+      {
+       "id": "grw:meisterschaft:ueberleben:wildnislaeufer",
+       "text": "Dies gilt auch für eine Gruppe, die er führt."
+      }
+     ]
+    }
    }
   },
   {
@@ -34344,8 +35255,26 @@
       "grund": "verweis"
      }
     ],
-    "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false,
+    "wirkungen_strukturiert": [
+     {
+      "art": "bonus",
+      "wert": 6,
+      "traeger": "selbst",
+      "bedingung": "Verwandlung in die gewählte Gestalt (statt +3 aus Bevorzugte Gestalt)",
+      "beleg": "Der Bonus durch die Meisterschaft Bevorzugte Gestalt steigt auf 6 Punkte. Bevorzugte Gestalt: Immer, wenn er sich selbst mit einem geeigneten Zauber (also etwa dem Zauber Kleintierform) in diese Gestalt verwandelt (oder andere in diese Gestalt verwandelt), erhält er einen Bonus in Höhe von 3 Punkten.",
+      "quelle_wirkung": "erfassung",
+      "bezug": "proben",
+      "fertigkeit_refs": [
+       {
+        "id": "grw:fertigkeit:verwandlungsmagie",
+        "text": "Verwandlungsmagie"
+       }
+      ],
+      "gilt": "bedingt",
+      "gruppe": "A"
+     }
+    ],
+    "wirkung_erkannt": true,
     "mehrfach_waehlbar": {
      "anzahl": null,
      "beleg": "Diese Meisterschaft kann mehrfach gewählt werden, immer mit einer neuen Gestalt (für die jeweils die Bevorzugte Gestalt besessen werden muss)."
@@ -35754,7 +36683,16 @@
     "manoever": false,
     "beschreibung": "Die erste Erhöhung der Grundreichweite erfordert vom Abenteurer bei Einsatz von Wurfwaffen keinen zusätzlichen Erfolgsgrad.",
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "reichweite_erste_frei": true,
+     "belege": [
+      {
+       "id": "grw:meisterschaft:wurfwaffen:starker-wurfarm",
+       "text": "Die erste Erhöhung der Grundreichweite erfordert vom Abenteurer bei Einsatz von Wurfwaffen keinen zusätzlichen Erfolgsgrad."
+      }
+     ]
+    }
    }
   },
   {
@@ -93329,7 +94267,7 @@
     "kategorie_in_datenbank": "kampf_regeln"
    },
    "daten": {
-    "text": "Aktive Abwehr zur Erhöhung der VTD: Ein Kämpfer kann seine Chance auf eine erfolgreiche Abwehr gegen Nahkampfangriffe erhöhen, indem er die gegnerische Waffe pariert, seinen Schild zwischen sich und seinen Gegner bringt oder schlicht zur Seite springt. Hierfür würfelt er eine Probe auf die Nahkampffertigkeit der entsprechenden Waffe (für die Abwehr durch Waffen oder Parierwaffen), eine beliebige Nahkampffertigkeit (für die Abwehr mit einem Schild; als Attribute werden hierfür immer INT + STÄ verwendet) oder auf seine Akrobatik (für die Abwehr durch Ausweichen). Die Schwierigkeit beträgt 15. Bei Gelingen ist die Verteidigung gegen diesen Angriff um 1 erhöht, jeder Erfolgsgrad erhöht sie darüber hinaus um 1 weiteren Punkt. Eine Aktive Abwehr muss erst nach dem gegnerischen Angriffswurf angesagt werden. Die Durchführung einer Aktiven Abwehr bricht in der Regel noch nicht beendete kontinuierliche Handlungen ab. Weitere Informationen zur Aktiven Abwehr finden Sie auf S. 138. Aktive Abwehr zur Erhöhung der VTD gegen Fernkampfangriffe und Zauber: Eine Aktive Abwehr gegen Fernkampfangriffe und Zauber ist nur mittels Ausweichen (also über Akrobatik) oder mit Schilden (also über eine Nahkampffertigkeit bei gleichzeitiger Führung eines Schildes) möglich. Aktive Abwehr zur Erhöhung von KW und GW: Manche Angriffe und andere Effekte (gleich ob durch Zauber, Meisterschaften oder aus anderen Quellen) greifen nicht den Verteidigungswert eines Ziels an, sondern dessen Körperlichen oder Geistigen Widerstand. Auch hierbei ist eine verbessernde Probe gegen 15 möglich, die den Widerstand um 1 Punkt sowie 1 weiteren pro Erfolgsgrad erhöht. Gewürfelt wird jedoch nicht auf die Nahkampffertigkeit oder Akrobatik, sondern auf Zähigkeit (zur Erhöhung des KW) bzw. Entschlossenheit (zur Erhöhung des GW). Diese spezielle Form der Aktiven Abwehr ist auch dann einsetzbar, wenn GW oder KW auf andere Weise (etwa durch ein Gift) angegriffen werden. Hierfür ist es jedoch notwendig, sich des auslösenden Effekts grundsätzlich bewusst zu sein, um eine solche Willens- oder Kraftanstrengung zu unternehmen. Weitere Informationen zur Aktiven Abwehr finden Sie auf S. 138. Ausweichsprung: Wenn ein Kämpfer von einem Flächeneffekt oder anderen schadenverursachenden Effekten getroffen wird, die sich nicht direkt gegen einen seiner Widerstandswerte gerichtet hat (etwa durch die Zauber Feuerball und Wasserschwall, eine Brandgranate oder ähnliches), kann er versuchen durch einen schnellen Sprung in Sicherheit ein wenig Schaden abzuwenden. Dazu würfelt er eine Akrobatik-Probe gegen Schwierigkeit 15. Bei Gelingen wird der eigentlich bei ihm angerichtete Schaden um 1 Punkt gesenkt (+1 pro EG). An seiner räumlichen Position auf dem Kampfplatz ändert dies nichts. Aus Umklammerung befreien: Um sich aus einer Umklammerung durch eine Person (und damit dem Zustand Ringend) zu befreien ist eine vergleichende Probe auf Athletik oder Akrobatik gegen die zugehörige Kampffertigkeit des Kontrahenten erforderlich (oder eine einfache Probe auf die genannten Fertigkeiten gegen eine feste Schwierigkeit, wenn der Zustand durch einen anderen Effekt hervorgerufen wurde). Wenn der Kämpfer ein besseres Ergebnis als der Haltende erzielt, kann er sich befreien. Umklammerung lösen: Ein Kämpfer, der eine Umklammerung mittels eines Manövers im Kampf initiiert hat, kann sie jederzeit als sofortige Reaktion mit 3 Ticks Dauer freiwillig beenden. Beispiel: Nachdem er schon verletzt ist, will ein Rattling (Fertigkeitswert mit Säbel 8) den nächsten Angriff von Cederion lieber aktiv mit seinem Säbel parieren. Er würfelt daher, nachdem Cederions Angriff knapp gelungen ist, eine Probe gegen 15 und erreicht mit 2W10 eine 12, was einem Gesamtergebnis von 20 entspricht. Mit 5 Punkten über der Schwierigkeit erhält er 1 Erfolgsgrad. Cederions Schwierigkeit für den Angriff ist daher 21 statt 19 und der Ritter verfehlt. Dafür muss der Rattling sich auf dem Zeitstrahl 3 Ticks nach vorne bewegen. Verteidigungshandlungen",
+    "text": "Aktive Abwehr zur Erhöhung der VTD: Ein Kämpfer kann seine Chance auf eine erfolgreiche Abwehr gegen Nahkampfangriffe erhöhen, indem er die gegnerische Waffe pariert, seinen Schild zwischen sich und seinen Gegner bringt oder schlicht zur Seite springt. Hierfür würfelt er eine Probe auf die Nahkampffertigkeit der entsprechenden Waffe (für die Abwehr durch Waffen oder Parierwaffen), eine beliebige Nahkampffertigkeit (für die Abwehr mit einem Schild; als Attribute werden hierfür immer INT + STÄ verwendet) oder auf seine Akrobatik (für die Abwehr durch Ausweichen). Die Schwierigkeit beträgt 15. Bei Gelingen ist die Verteidigung gegen diesen Angriff um 1 erhöht, jeder Erfolgsgrad erhöht sie darüber hinaus um 1 weiteren Punkt. Eine Aktive Abwehr muss erst nach dem gegnerischen Angriffswurf angesagt werden. Die Durchführung einer Aktiven Abwehr bricht in der Regel noch nicht beendete kontinuierliche Handlungen ab. Weitere Informationen zur Aktiven Abwehr finden Sie auf S. 138. Aktive Abwehr zur Erhöhung der VTD gegen Fernkampfangriffe und Zauber: Eine Aktive Abwehr gegen Fernkampfangriffe und Zauber ist nur mittels Ausweichen (also über Akrobatik) oder mit Schilden (also über eine Nahkampffertigkeit bei gleichzeitiger Führung eines Schildes) möglich. Aktive Abwehr zur Erhöhung von KW und GW: Manche Angriffe und andere Effekte (gleich ob durch Zauber, Meisterschaften oder aus anderen Quellen) greifen nicht den Verteidigungswert eines Ziels an, sondern dessen Körperlichen oder Geistigen Widerstand. Auch hierbei ist eine verbessernde Probe gegen 15 möglich, die den Widerstand um 1 Punkt sowie 1 weiteren pro Erfolgsgrad erhöht. Gewürfelt wird jedoch nicht auf die Nahkampffertigkeit oder Akrobatik, sondern auf Zähigkeit (zur Erhöhung des KW) bzw. Entschlossenheit (zur Erhöhung des GW). Diese spezielle Form der Aktiven Abwehr ist auch dann einsetzbar, wenn GW oder KW auf andere Weise (etwa durch ein Gift) angegriffen werden. Hierfür ist es jedoch notwendig, sich des auslösenden Effekts grundsätzlich bewusst zu sein, um eine solche Willens- oder Kraftanstrengung zu unternehmen. Weitere Informationen zur Aktiven Abwehr finden Sie auf S. 138. Ausweichsprung: Wenn ein Kämpfer von einem Flächeneffekt oder anderen schadenverursachenden Effekten getroffen wird, die sich nicht direkt gegen einen seiner Widerstandswerte gerichtet hat (etwa durch die Zauber Feuerball und Wasserschwall, eine Brandgranate oder ähnliches), kann er versuchen durch einen schnellen Sprung in Sicherheit ein wenig Schaden abzuwenden. Dazu würfelt er eine Akrobatik-Probe gegen Schwierigkeit 15. Bei Gelingen wird der eigentlich bei ihm angerichtete Schaden um 1 Punkt gesenkt (+1 pro EG). An seiner räumlichen Position auf dem Kampfplatz ändert dies nichts. Aus Umklammerung befreien: Um sich aus einer Umklammerung durch eine Person (und damit dem Zustand Ringend) zu befreien ist eine vergleichende Probe auf Athletik oder Akrobatik gegen die zugehörige Kampffertigkeit des Kontrahenten erforderlich (oder eine einfache Probe auf die genannten Fertigkeiten gegen eine feste Schwierigkeit, wenn der Zustand durch einen anderen Effekt hervorgerufen wurde). Wenn der Kämpfer ein besseres Ergebnis als der Haltende erzielt, kann er sich befreien. Umklammerung lösen: Ein Kämpfer, der eine Umklammerung mittels eines Manövers im Kampf initiiert hat, kann sie jederzeit als sofortige Reaktion mit 3 Ticks Dauer freiwillig beenden. Beispiel: Nachdem er schon verletzt ist, will ein Rattling (Fertigkeitswert mit Säbel 8) den nächsten Angriff von Cederion lieber aktiv mit seinem Säbel parieren. Er würfelt daher, nachdem Cederions Angriff knapp gelungen ist, eine Probe gegen 15 und erreicht mit 2W10 eine 12, was einem Gesamtergebnis von 20 entspricht. Mit 5 Punkten über der Schwierigkeit erhält er 1 Erfolgsgrad. Cederions Schwierigkeit für den Angriff ist daher 21 statt 19 und der Ritter verfehlt. Dafür muss der Rattling sich auf dem Zeitstrahl 3 Ticks nach vorne bewegen. Verteidigungshandlungen Handgemenge kann nur zur Abwehr unbewaffneter Nahkampfangriffe verwendet werden, es sei denn, der Verteidiger nutzt einen Schild, eine Parierwaffe oder besitzt die Meisterschaft Block (S. 96).",
     "tabellen": [
      {
       "kopf": [
@@ -93421,7 +94359,17 @@
        "eine beliebige Nahkampffertigkeit (für die Abwehr mit einem Schild; als Attribute werden hierfür immer INT + STÄ verwendet) oder auf seine Akrobatik (für die Abwehr durch Ausweichen)",
        "Eine Aktive Abwehr gegen Fernkampfangriffe und Zauber ist nur mittels Ausweichen (also über Akrobatik) oder mit Schilden (also über eine Nahkampffertigkeit bei gleichzeitiger Führung eines Schildes) möglich",
        "Auch hierbei ist eine verbessernde Probe gegen 15 möglich, die den Widerstand um 1 Punkt sowie 1 weiteren pro Erfolgsgrad erhöht. Gewürfelt wird jedoch nicht auf die Nahkampffertigkeit oder Akrobatik, sondern auf Zähigkeit (zur Erhöhung des KW) bzw. Entschlossenheit (zur Erhöhung des GW)"
-      ]
+      ],
+      "waffenlos": {
+       "fertigkeit": "Handgemenge",
+       "waffe": "grw:waffe:waffenlos:nahkampf",
+       "belege": [
+        {
+         "id": "grw:regel:kampf-regeln:verteidigungshandlungen",
+         "text": "Handgemenge kann nur zur Abwehr unbewaffneter Nahkampfangriffe verwendet werden, es sei denn, der Verteidiger nutzt einen Schild, eine Parierwaffe oder besitzt die Meisterschaft Block (S. 96)."
+        }
+       ]
+      }
      },
      "ausweichsprung": {
       "fertigkeit": "Akrobatik",

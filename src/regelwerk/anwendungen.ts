@@ -6,6 +6,7 @@
  */
 import type { Katalog } from './katalog';
 import { aktiverKatalog, norm } from './bruecke';
+import type { Eintrag } from './typen';
 import { grwFertigkeiten } from './grwListen';
 import { quelleText } from './relikte';
 import { folgenAufloesen, type AuswirkungsFolge, type ErgebnisStufe, type Folge } from './auswirkungen';
@@ -42,6 +43,8 @@ export interface AnwendungsProbe {
   misserfolg_meisterschaft_feld?: string;
   /** Feld einer Meisterschaft, die das Ergebnis ändert (Schwarzmarkt beim Handeln: `basis`, `je_eg`) */
   ergebnis_meisterschaft_feld?: string;
+  /** erweiterte Probe: so viele Einzelproben mehr, wie das Attribut hat (Apnoe beim Tauchen) */
+  proben_plus_attribut?: string;
   beleg: string;
 }
 
@@ -59,25 +62,62 @@ export interface Anwendung {
   wie?: string;
   /** Ablauf aus einer Regel (Überlandreisen) statt aus der Fertigkeit: dann gilt nur der eigene Text */
   aus?: string;
+  /** Meisterschaften des Helden, die den Ablauf ändern (Kletteraffe: 5 statt 3 m je Fortschrittspunkt) */
+  geaendertDurch?: string[];
   quelle: string;
 }
 
+/** Änderung einer Anwendung durch eine Meisterschaft (Paketfeld `anwendung_aendert`): ein Wert des Ablaufs oder der Ergebnisse */
+interface Aenderung { fertigkeit: string; titel: string; feld?: string; wert?: number | string; ergebnis?: { einheit?: string; text?: string; basis?: number; je_eg?: number; je_eg_schritt?: number; faktor?: number; plus?: number } }
+
+/** Werte einer Anwendung mit den Meisterschaften des Helden; bei mehreren für denselben Wert gilt die der höchsten Schwelle */
+function mitMeisterschaften(a: Anwendung, fertigkeitId: string, ms: Eintrag[]): Anwendung {
+  const dazu = [...ms].sort((x, y) => (Number(x.daten.schwelle) || 0) - (Number(y.daten.schwelle) || 0))
+    .flatMap((e) => (((e.daten.strukturiert as { anwendung_aendert?: Aenderung[] } | undefined)?.anwendung_aendert ?? []).map((x) => ({ x, e }))))
+    .filter(({ x }) => x.fertigkeit === fertigkeitId && x.titel === a.titel);
+  if (!dazu.length) return a;
+  const probe = JSON.parse(JSON.stringify(a.probe)) as AnwendungsProbe;
+  const folgen = JSON.parse(JSON.stringify(a.folgen)) as Anwendung['folgen'];
+  const quellen = new Map<string, string>();
+  for (const { x, e } of dazu) {
+    if (x.feld && x.wert !== undefined) {
+      const teile = x.feld.split('.'); const letzter = teile.pop()!;
+      const ziel = teile.reduce<Record<string, unknown> | undefined>((o, t) => o?.[t] as Record<string, unknown> | undefined, probe as unknown as Record<string, unknown>);
+      if (ziel) { ziel[letzter] = x.wert; quellen.set(x.feld, e.name); }
+    }
+    const g = x.ergebnis;
+    if (g) for (const l of Object.values(folgen)) for (const f of l ?? []) {
+      if (f.art !== 'ergebnis' || (g.einheit ? f.einheit !== g.einheit : f.text !== g.text)) continue;
+      // Strecke und Tage je EG gelten nur, wo das Buch sie nach Erfolgsgraden angibt (gelungen, herausragend)
+      if ((g.je_eg !== undefined || g.basis !== undefined) && f.je_eg === undefined) continue;
+      if (g.basis !== undefined) f.basis = g.basis;
+      if (g.je_eg !== undefined) f.je_eg = g.je_eg;
+      if (g.je_eg_schritt !== undefined) f.je_eg_schritt = g.je_eg_schritt;
+      if (g.plus !== undefined) f.basis = (f.basis ?? 0) + g.plus;
+      if (g.faktor !== undefined) f.faktor = g.faktor;
+      quellen.set(`ergebnis:${g.einheit ?? g.text}`, e.name);
+    }
+  }
+  return { ...a, probe, folgen, geaendertDurch: [...new Set(quellen.values())] };
+}
+
 /** Anwendungen einer Fertigkeit mit festem Ablauf; leer ohne Paket */
-export function anwendungen(fertigkeit: string, k: Katalog | null = aktiverKatalog()): Anwendung[] {
+export function anwendungen(fertigkeit: string, k: Katalog | null = aktiverKatalog(), meisterschaftIds: Iterable<string> = []): Anwendung[] {
   if (!k) return [];
   const e = k.nachTyp('fertigkeit').find((x) => norm(x.name) === norm(fertigkeit));
   const roh = e?.daten.anwendungen_strukturiert as { titel: string; probe: AnwendungsProbe; probe_text: string | null; auswirkungen?: Record<string, string>; folgen?: Record<string, AuswirkungsFolge[]>; meisterschaft?: string; wie?: string; aus?: string }[] | undefined;
   if (!e || !Array.isArray(roh)) return [];
-  return roh.map((a) => ({
+  const ms = [...new Set(meisterschaftIds)].map((id) => k.get(id)).filter((x): x is Eintrag => !!x);
+  return roh.map((a) => mitMeisterschaften({
     titel: a.titel, probe: a.probe, probeText: a.probe_text ?? null,
     texte: (a.auswirkungen ?? {}) as Anwendung['texte'], folgen: (a.folgen ?? {}) as Anwendung['folgen'],
     meisterschaft: a.meisterschaft, meisterschaftName: a.meisterschaft ? k.get(a.meisterschaft)?.name : undefined,
     wie: a.wie, aus: a.aus, quelle: a.aus && k.get(a.aus) ? quelleText(k, k.get(a.aus)!) : quelleText(k, e),
-  }));
+  }, e.id, ms));
 }
 
-export function anwendung(fertigkeit: string, titel: string | null | undefined, k: Katalog | null = aktiverKatalog()): Anwendung | null {
-  return titel ? anwendungen(fertigkeit, k).find((a) => a.titel === titel) ?? null : null;
+export function anwendung(fertigkeit: string, titel: string | null | undefined, k: Katalog | null = aktiverKatalog(), meisterschaftIds: Iterable<string> = []): Anwendung | null {
+  return titel ? anwendungen(fertigkeit, k, meisterschaftIds).find((a) => a.titel === titel) ?? null : null;
 }
 
 /** Folgen einer Anwendung für eine Ergebnisstufe mit aufgelösten Namen */
@@ -189,7 +229,7 @@ export function anwendungsFortschritt(folgen: AuswirkungsFolge[], eg: number): n
 /** Wert einer Ergebnis-Folge (Preis in %, Tagesrationen, Kilometer, Stunden, Tage) */
 export function ergebnisWert(f: AuswirkungsFolge, eg: number): number {
   const schritt = f.je_eg_schritt ?? 1;
-  const w = (f.basis ?? 0) + (f.je_eg ?? 0) * Math.floor(Math.max(0, eg) / schritt) + (f.je_negativem_eg ?? 0) * negEg(eg);
+  const w = ((f.basis ?? 0) + (f.je_eg ?? 0) * Math.floor(Math.max(0, eg) / schritt) + (f.je_negativem_eg ?? 0) * negEg(eg)) * (f.faktor ?? 1);
   return f.max !== undefined ? Math.min(f.max, w) : w;
 }
 
@@ -212,13 +252,16 @@ export function istSozialeFertigkeit(fertigkeit: string, k: Katalog | null = akt
  * Einstellung, die durch Stärken und Meisterschaften besser gilt (Attraktivität, Diplomat; GRW S. 72, 110): je Quelle
  * um `stufen` besser, höchstens bis `hoechstens` (eine schon bessere Einstellung bleibt). Paketfeld `strukturiert.einstellung_besser`.
  */
-export function einstellungVerbessert(stufe: string, fertigkeit: string, ids: string[], k: Katalog | null = aktiverKatalog()): { stufe: string; quellen: string[] } {
+export function einstellungVerbessert(stufe: string, fertigkeit: string, ids: string[], k: Katalog | null = aktiverKatalog(), passenderTypus = false): { stufe: string; quellen: string[] } {
   const st = einstellungen(k); let i = st.findIndex((e) => e.name === stufe);
   const quellen: string[] = [];
   if (!k || i < 0) return { stufe, quellen };
   for (const id of new Set(ids)) {
     const e = k.get(id);
     const b = (e?.daten.strukturiert as { einstellung_besser?: { stufen?: number; hoechstens?: string; fertigkeit?: string } } | undefined)?.einstellung_besser;
+    // Stärke für Wesen eines Typus: nur wenn das Gegenüber dazugehört
+    const t = (e?.daten.strukturiert as { einstellung_besser_typus?: number } | undefined)?.einstellung_besser_typus;
+    if (e && passenderTypus && typeof t === 'number' && i < st.length - 1) { i = Math.min(st.length - 1, i + t); quellen.push(e.name); continue; }
     if (!e || !b || typeof b.stufen !== 'number') continue;
     if (b.fertigkeit && norm(k.get(b.fertigkeit)?.name ?? '') !== norm(fertigkeit)) continue;
     const max = b.hoechstens ? st.findIndex((x) => x.name === b.hoechstens) : st.length - 1;

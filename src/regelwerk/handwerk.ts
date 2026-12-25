@@ -300,6 +300,7 @@ export function alchemikumQualitaet(wahl: { index: number; stufen: number }[], a
 }
 
 // ---------------------------------------------------------------- Sammeln
+const halbiert = (n: number, teiler: number) => (teiler > 1 ? Math.floor(n / teiler + 0.5) : n);
 /** Grundschwierigkeit beim Sammeln: auf einer Reise ersetzt die Versorgung der Zone den Grundwert (GRW S. 153) */
 const sammelGrund = (id: string, grund: number, versorgung: number | null | undefined, k: Katalog | null) =>
   versorgung !== null && versorgung !== undefined && versorgungErsetzt(id, k) ? versorgung : grund;
@@ -326,10 +327,11 @@ export function kraeuterErgebnis(e: ProbenErgebnis, k: Katalog | null = aktiverK
   return { anwendungen: 0, tage: 0 };
 }
 
-export function zutatenRegeln(qualitaet: number, k: Katalog | null = aktiverKatalog(), versorgung?: number | null): (Projektregeln & { fertigkeit: string; stunden: number }) | null {
+/** Mit der Meisterschaft aus dem Paket zählt nur die halbe Qualität (Teiler), kaufmännisch gerundet (GRW S. 11) */
+export function zutatenRegeln(qualitaet: number, k: Katalog | null = aktiverKatalog(), versorgung?: number | null, teiler = 1): (Projektregeln & { fertigkeit: string; stunden: number }) | null {
   const s = strukt(k, ID.zutaten);
-  return s ? { fertigkeit: k?.get(s.fertigkeit)?.name ?? '', stunden: s.stunden, schwierigkeit: sammelGrund(ID.zutaten, s.schwierigkeit_grund, versorgung, k) + s.schwierigkeit_je_qualitaet * qualitaet,
-    zielFp: Math.max(1, s.fp_je_qualitaet * qualitaet), verlauf: s.verlauf } : null;
+  return s ? { fertigkeit: k?.get(s.fertigkeit)?.name ?? '', stunden: s.stunden, schwierigkeit: sammelGrund(ID.zutaten, s.schwierigkeit_grund, versorgung, k) + s.schwierigkeit_je_qualitaet * halbiert(qualitaet, teiler),
+    zielFp: Math.max(1, s.fp_je_qualitaet * halbiert(qualitaet, teiler)), verlauf: s.verlauf } : null;
 }
 
 export function nahrungRegeln(k: Katalog | null = aktiverKatalog(), versorgung?: number | null) {

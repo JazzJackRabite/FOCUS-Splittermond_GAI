@@ -124,11 +124,12 @@ export function krankheitBehandelt(e: ProbenErgebnis, k: Katalog | null = aktive
 }
 
 export interface SterbeIntervall { tage?: number; stunden?: number; ticks?: number; text: string }
-/** Sterbend: nach welchem Zeitraum eine volle Gesundheitsstufe verloren geht (S. 169) */
-export function sterbeIntervall(stufe: number, k: Katalog | null = aktiverKatalog()): SterbeIntervall | null {
+/** Sterbend: nach welchem Zeitraum eine volle Gesundheitsstufe verloren geht (S. 169); `faktor`: Stärke Zäh (S. 74) verdoppelt ihn */
+export function sterbeIntervall(stufe: number, k: Katalog | null = aktiverKatalog(), faktor = 1): SterbeIntervall | null {
   const s = k?.get(STERBEND_ID)?.daten.strukturiert;
-  const z = (s?.intervall ?? []).find((x: { stufe: number }) => x.stufe === Math.min(Math.max(1, stufe), 3));
-  if (!z) return null;
+  const roh = (s?.intervall ?? []).find((x: { stufe: number }) => x.stufe === Math.min(Math.max(1, stufe), 3));
+  if (!roh) return null;
+  const z = faktor === 1 ? roh : { ...roh, ...(roh.tage ? { tage: roh.tage * faktor } : roh.stunden ? { stunden: roh.stunden * faktor } : { ticks: roh.ticks * faktor }) };
   const text = z.tage ? `${z.tage} ${z.tage === 1 ? 'Tag' : 'Tage'}` : z.stunden ? `${z.stunden} ${z.stunden === 1 ? 'Stunde' : 'Stunden'}` : `${z.ticks} Ticks`;
   return { ...z, text };
 }

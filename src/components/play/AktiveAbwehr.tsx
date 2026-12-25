@@ -49,7 +49,7 @@ export const AktiveAbwehr: React.FC<AktiveAbwehrProps> = ({ optionen, widerstand
               <div className="flex flex-wrap gap-1.5">
                 {liste.map((o) => (
                   <Knopf key={o.id} data-testid={`abwehr-${o.id}`} className="text-xs" onClick={() => { onWahl(o, wert(gegen)); onClose(); }}>
-                    {o.label}: {o.wert}{behinderung > 0 && isSkillAffectedByBehinderung(o.fertigkeit) ? ` · Behinderung\u00a0−${behinderung}` : ''}{o.defensivEg > 0 ? ` · Defensiv +${o.defensivEg} EG` : ''}
+                    {o.label}: {o.wert}{behinderung > 0 && isSkillAffectedByBehinderung(o.fertigkeit) ? ` · Behinderung\u00a0−${behinderung}` : ''}{o.defensivEg > 0 ? ` · ${o.egQuelle ?? 'Defensiv'} +${o.defensivEg} EG` : ''}
                   </Knopf>
                 ))}
               </div>

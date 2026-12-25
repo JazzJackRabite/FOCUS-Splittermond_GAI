@@ -173,9 +173,12 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
     }
     return proSchwelle;
   }, [filteredMasteries, masteryCheckMap, existingMasteries]);
+  // höchste Schwelle, für die noch ein freier Platz offen ist
+  const hoechsteFreie = Object.keys(grwSchwellen()).map(Number).sort((a, b) => b - a).find((t) => validateFreeMasteryAssignment(skillVal, [...currentFreeTiers, t]));
   const freiTrotzVoraussetzung = (name: string) => {
     const c = masteryCheckMap.get(name);
-    return !!c && c.thresholdMet && !c.prerequisitesMet && nurUnerfuellbar.get(c.tier) === true;
+    // nur für den freien Platz genau dieser Schwelle, nicht mit einem Platz einer höheren (dort gibt es andere zur Wahl)
+    return !!c && c.thresholdMet && !c.prerequisitesMet && nurUnerfuellbar.get(c.tier) === true && c.tier === hoechsteFreie;
   };
 
   // Mehrfach wählbar: beliebig oft oder bis zur Höchstzahl aus dem Paket (Blitzreflexe, Sprinter: bis zu zweimal, GRW S. 93)
@@ -661,7 +664,7 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
                 Kein passender Gratis-Slot für Schwelle {tier} verfügbar.
                 {(() => {
                   // höchste Schwelle, für die noch ein Platz frei ist (Plätze der Schwellen 1–4 je erreichter Schwelle)
-                  const frei = Object.keys(grwSchwellen()).map(Number).sort((a, b) => b - a).find((t) => validateFreeMasteryAssignment(skillVal, [...currentFreeTiers, t]));
+                  const frei = hoechsteFreie;
                   if (frei) return ` Frei ist noch ein Platz für Schwelle ${frei} oder niedriger.`;
                   return currentFreeTiers.some((t) => t < tier)
                     ? ' Alle Plätze sind belegt; gratis gewählte Meisterschaften niedrigerer Schwelle können höhere Plätze belegen.'

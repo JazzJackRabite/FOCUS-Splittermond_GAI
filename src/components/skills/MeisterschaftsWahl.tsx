@@ -5,7 +5,7 @@
 import React, { useContext } from 'react';
 import { CharacterContext } from '../../context/CharacterContext';
 import { aktiverKatalog, meisterschaftId } from '../../regelwerk/bruecke';
-import { meisterschaftsWahl } from '../../regelwerk/meisterschaftseinsatz';
+import { erhoehteMeisterschaft, gewaehlteArten, meisterschaftsWahl } from '../../regelwerk/meisterschaftseinsatz';
 import { jeSchwerpunkt } from '../../regelwerk/handwerk';
 import { schwerpunktAuswahl } from '../../regelwerk/grwListen';
 import type { Mastery } from '../../types';
@@ -32,13 +32,19 @@ export const MeisterschaftsWahl: React.FC<{ m: Mastery; skill: string; vergeben:
   if (!ctx || !w) return null;
   const setze = (note: string) => ctx.dispatch({ type: 'SET_MASTERY_NOTE', payload: { skill, id: m.id, note } });
   const feld = 'bg-erhoeht border border-rahmen rounded-knopf px-2 py-1 text-xs text-schrift min-h-9';
+  // höhere Meisterschaft (Tierexperte): nur eine Art, für die die niedrigere (Tierkenner) gewählt ist
+  const basis = erhoehteMeisterschaft(id, k); const nur = basis ? gewaehlteArten(basis, ctx.state.masteries, k) : null;
+  const vorschlaege = `wahl-${m.id}`;
   return w.art === 'typus' ? (
     <select className={feld} aria-label={`${m.name}: Typus`} data-testid="meisterschaft-wahl" value={m.userNote ?? ''} onChange={(e) => setze(e.target.value)}>
       <option value="">– Typus wählen –</option>
-      {w.optionen.map((o) => <option key={o} value={o} disabled={w.mehrfachNeu && vergeben.includes(o) && m.userNote !== o}>{o}</option>)}
+      {w.optionen.map((o) => <option key={o} value={o} disabled={m.userNote !== o && ((w.mehrfachNeu && vergeben.includes(o)) || (!!nur && !nur.includes(o)))}>{o}</option>)}
     </select>
   ) : (
-    <input className={feld} aria-label={`${m.name}: gewählte Art`} placeholder="Art wählen" data-testid="meisterschaft-wahl"
-      value={m.userNote ?? ''} onChange={(e) => setze(e.target.value)} />
+    <>
+      <input className={feld} aria-label={`${m.name}: gewählte Art`} placeholder="Art wählen" data-testid="meisterschaft-wahl" list={nur?.length ? vorschlaege : undefined}
+        value={m.userNote ?? ''} onChange={(e) => setze(e.target.value)} />
+      {!!nur?.length && <datalist id={vorschlaege}>{nur.map((o) => <option key={o} value={o} />)}</datalist>}
+    </>
   );
 };

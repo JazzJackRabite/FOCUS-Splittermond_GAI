@@ -217,11 +217,20 @@ export function grwMitGrimoireAenderungen(k: Katalog, liste: AusruestungsItem[] 
   });
 }
 
+/**
+ * Parierwaffen stehen im GRW „der Einfachheit halber“ zweimal, als Waffe und in der Liste der Parierwaffen (S. 186, 188). Angeboten wird
+ * nur die Waffe: Sie hat Fertigkeit, Schaden und das Merkmal Parierwaffe mit der Behinderung.
+ */
+const ohneDoppelteParierwaffen = (liste: AusruestungsItem[]): AusruestungsItem[] => {
+  const waffen = new Set(liste.filter((i) => i.type === 'weapon' && (i as WeaponItem).skill).map((i) => `${i.source}|${i.name}`));
+  return liste.filter((i) => i.type !== 'weapon' || !!(i as WeaponItem).skill || !waffen.has(`${i.source}|${i.name}`));
+};
+
 /** Alle Ausrüstung für Auswahllisten: GRW (mit Änderungen der Grimoires) plus Grimoires des aktiven Katalogs */
 export function alleAusruestung(k: Katalog | null = aktiverKatalog()): AusruestungsItem[] {
   if (!k) return grwAusruestung(null);
   let c = CACHE.get(k);
-  if (!c) { c = { grw: grwMitGrimoireAenderungen(k), buch: grimoireAusruestung(k) }; CACHE.set(k, c); }
+  if (!c) { c = { grw: ohneDoppelteParierwaffen(grwMitGrimoireAenderungen(k)), buch: grimoireAusruestung(k) }; CACHE.set(k, c); }
   return [...c.grw, ...c.buch];
 }
 

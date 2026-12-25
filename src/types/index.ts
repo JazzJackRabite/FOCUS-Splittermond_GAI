@@ -198,7 +198,7 @@ export interface PlayState {
   /** Krankheiten (GRW S. 176–178): Phase (null = noch nicht ausgebrochen), Ruhephasen im Intervall, Wirkungen der Phase */
   krankheiten?: { id: string; name: string; phase: number | null; ruhephasen: number; anteile: { id: string; stufe?: number }[]; lpKanalisiert: number; heilkunde?: boolean; auskurierenBonus?: number }[];
   /** Heilkunde (GRW S. 139–141): heute schon behandelt (Schaden, Zustände nach Name) und Bonus für die nächste Ruhephase */
-  heilkunde?: { schaden?: boolean; zustaende?: string[]; ruhephaseBonus?: number };
+  heilkunde?: { schaden?: boolean; zustaende?: string[]; ruhephaseBonus?: number; /** „Heilung fördern“ schon im Bonus enthalten (einmal je Ruhephase) */ gefoerdert?: boolean };
   /** Umgebung (GRW S. 169–170): Lichtstufe, Lichtquelle, Sichthindernis, Wasser */
   umgebung?: { licht?: number; lichtquelle?: string; hindernis?: number; wasser?: 'huefthoch' | 'unter_wasser'; gelaende?: 'schwierig' | 'sehr_schwierig'; zone?: string };
 }

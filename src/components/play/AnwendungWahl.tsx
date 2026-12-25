@@ -5,8 +5,10 @@
  */
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Wahlknopf } from '../../fundament';
+import { staerkenFeld } from '../../regelwerk/staerkenfelder';
 import { CharacterContext } from '../../context/CharacterContext';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
+import { meisterschaftsIdsVon } from '../../regelwerk/merkmale';
 import { regelIdsErmitteln } from '../../regelwerk/ids';
 import {
   anlaufBonus, anwendungen, artefaktSchwierigkeit, einstellungen, einstellungQuelle, einstellungVerbessert, istSozialeFertigkeit, luftAnhalten,
@@ -39,7 +41,8 @@ export const AnwendungWahl: React.FC<{
   onZeitraum?: (z: string | null) => void;
 }> = ({ fertigkeit, schwierigkeit, titel, setTitel, setSchwierigkeit, setArt, onBonus, onZielFp, initialTitel, onAufwand, onErsatz, onZeitraum }) => {
   const ctx = useContext(CharacterContext);
-  const liste = useMemo(() => anwendungen(fertigkeit), [fertigkeit]);
+  // Abläufe mit den Meisterschaften des Helden (Kletteraffe: 5 m je Fortschrittspunkt)
+  const liste = useMemo(() => anwendungen(fertigkeit, undefined, meisterschaftsIdsVon(ctx?.state?.masteries ?? {})), [fertigkeit, ctx?.state?.masteries]);
   const sozial = useMemo(() => istSozialeFertigkeit(fertigkeit), [fertigkeit]);
   const alleStufen = useMemo(() => einstellungen(), []);
   const [weite, setWeite] = useState('');
@@ -71,7 +74,9 @@ export const AnwendungWahl: React.FC<{
   const anlaufWert = p ? anlaufBonus(p, Number(anlauf) || 0) : 0;
   // Attraktivität, Diplomat: Einstellung gilt eine Stufe besser (Paket: einstellung_besser)
   const rIds = k && ctx ? regelIdsErmitteln(k, ctx.state) : null;
-  const verb = einstellung && rIds ? einstellungVerbessert(einstellung, fertigkeit, [...Object.values(rIds.staerken), ...Object.values(rIds.meisterschaften)]) : null;
+  const typusStaerke = ctx?.state ? staerkenFeld(ctx.state, 'einstellung_besser_typus').quellen[0] : undefined;
+  const [typusPasst, setTypusPasst] = useState(false);
+  const verb = einstellung && rIds ? einstellungVerbessert(einstellung, fertigkeit, [...Object.values(rIds.staerken), ...Object.values(rIds.meisterschaften)], undefined, typusPasst) : null;
   const ein = stufen.find((s) => s.name === (verb?.stufe ?? einstellung));
   useEffect(() => {
     const labels: string[] = [];
@@ -133,6 +138,7 @@ export const AnwendungWahl: React.FC<{
       {a && p && (
         <div className="rounded-knopf border border-rahmen p-2 space-y-2 text-xs" data-testid="anwendung-ablauf">
           <div className="text-leise">{a.probeText ?? p.beleg} <span>({a.wie ? `wie ${a.wie}; ` : ''}{a.quelle})</span></div>
+          {a.geaendertDurch?.length ? <div className="text-schrift" data-testid="anwendung-meisterschaft">Werte mit {a.geaendertDurch.join(', ')}</div> : null}
           {gesperrt && <div className="text-schrift font-bold" data-testid="anwendung-gesperrt">Nur mit der Meisterschaft {a.meisterschaftName ?? a.meisterschaft}.</div>}
           {p.schwierigkeiten && p.schwierigkeiten.length > 1 && (
             <div className="flex flex-wrap gap-1">
@@ -239,15 +245,20 @@ export const AnwendungWahl: React.FC<{
         </div>
       )}
       {stufen.length > 0 && (
-        <label className="flex flex-wrap items-center gap-2 text-xs text-leise" title={`Einstellung des Gegenübers (${einstellungQuelle()}); bestimmt oder modifiziert häufig, aber nicht immer die Probe`}>
-          Einstellung des Gegenübers
+        <div className="flex flex-wrap items-center gap-2 text-xs text-leise" title={`Einstellung des Gegenübers (${einstellungQuelle()}); bestimmt oder modifiziert häufig, aber nicht immer die Probe`}>
+          <label className="flex flex-wrap items-center gap-2">
+            Einstellung des Gegenübers
           <select value={einstellung} onChange={(e) => setEinstellung(e.target.value)} data-testid="einstellung"
             className="bg-flaeche border border-rahmen rounded-knopf px-2 py-0.5 text-schrift">
             <option value="">—</option>
             {stufen.map((s) => <option key={s.name} value={s.name}>{s.name} ({s.wert === 0 ? '±0' : vz(s.wert)})</option>)}
           </select>
+          </label>
+          {typusStaerke && einstellung && (
+            <Wahlknopf gewaehlt={typusPasst} ton="erholung" className="text-xs" data-testid="einstellung-typus" onClick={() => setTypusPasst(!typusPasst)}>{typusStaerke}: Gegenüber gehört zum gewählten Typus</Wahlknopf>
+          )}
           {verb?.quellen.length ? <span className="text-schrift" data-testid="einstellung-besser">gilt als {verb.stufe} ({verb.quellen.join(', ')})</span> : null}
-        </label>
+        </div>
       )}
     </div>
   );

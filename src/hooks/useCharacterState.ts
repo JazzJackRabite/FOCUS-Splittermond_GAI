@@ -20,6 +20,7 @@ import { mitRegelIds } from '../regelwerk/bruecke';
 import { toast } from 'react-hot-toast';
 import { saveToLocalStorage, loadFromLocalStorage, speicherSchluessel, istUnlesbar, setActiveProfileId } from './useLocalStorage';
 import { generateId } from '../utils/id';
+import { calculateCharacter } from '../utils/characterCalculations';
 import { getSkillXpCost, getAttrXpCost, calculateItemCost } from '../utils/costCalculations';
 import { getResolvedResources, referenceCharacterResources } from '../utils/gameResourceManager';
 import { aktiverKatalog } from '../regelwerk/bruecke';
@@ -1532,6 +1533,16 @@ function geaenderteFelder(vorher: CharacterState, nachher: CharacterState): Part
   return out as Partial<CharacterState>;
 }
 
+/**
+ * Neuer Heldengrad (oder Zusätzliche Splitterpunkte): Der Punkt kommt gleich zum aktuellen Vorrat dazu (GRW S. 88), nicht erst
+ * mit „Neue Spielsitzung“. Beim Rückgängigmachen geht er wieder ab. Vor dem ersten Spielen füllt PLAY_RESET den Vorrat.
+ */
+function mitSplitterpunkten(vorher: CharacterState, nachher: CharacterState): CharacterState {
+  if (!nachher.playState?.healthSlots?.length) return nachher;
+  const diff = calculateCharacter(nachher).splinterPoints - calculateCharacter(vorher).splinterPoints;
+  return diff ? { ...nachher, playState: { ...nachher.playState, splitterPoints: Math.max(0, nachher.playState.splitterPoints + diff) } } : nachher;
+}
+
 function characterReducer(
   state: CharacterState,
   action: CharacterAction,
@@ -1542,7 +1553,7 @@ function characterReducer(
     }
     const [vorher, ...remainingHistory] = state.advancementHistory;
     const { begleiter: begleiterVorher, ...felder } = vorher;
-    return {
+    return mitSplitterpunkten(state, {
       ...state,
       ...felder,
       // Die Steigerung hebt bei Begleitern nur die Stufe der Ressource Kreatur; Schaden und neue Begleiter bleiben
@@ -1551,17 +1562,17 @@ function characterReducer(
         return alt && alt.id === b.id && alt.art === b.art ? { ...b, kreatur: alt.kreatur } : b;
       }) } : {}),
       advancementHistory: remainingHistory,
-    };
+    });
   }
 
   const newState = kanalisierteZauberOhneBewusstsein(baseCharacterReducer(state, action));
 
   if (state.mode === 'xp' && ADVANCEMENT_ACTION_TYPES.has(action.type) && newState !== state) {
     const history = state.advancementHistory ?? [];
-    return {
+    return mitSplitterpunkten(state, {
       ...newState,
       advancementHistory: [geaenderteFelder(state, newState), ...history].slice(0, 50),
-    };
+    });
   }
 
   return newState;

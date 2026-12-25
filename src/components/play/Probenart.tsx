@@ -69,6 +69,10 @@ export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit,
     { id: 'erweitert', text: 'Erweitert', da: !!er && mitVorhaben, titel: 'Erweiterte Probe (GRW S. 19): Fortschrittspunkte sammeln' },
   ];
   const vorhaben = eigene.find((p) => p.id === vorhabenId) ?? null;
+  // Apnoe: beim Tauchen so viele Einzelproben mehr wie Punkte in Konstitution (GRW S. 129)
+  const ctx = useContext(CharacterContext);
+  const plusAttr = anwendungTitel ? anwendung(fertigkeit, anwendungTitel, undefined, meisterschaftsIdsVon(ctx?.state?.masteries ?? {}))?.probe.proben_plus_attribut : undefined;
+  const mehrProben = plusAttr ? Number((ctx?.calc?.currentAttributes as Record<string, number> | undefined)?.[plusAttr === 'STÄ' ? 'STA' : plusAttr]) || 0 : 0;
   const anlegen = () => {
     const z = parseInt(ziel, 10);
     if (!(z > 0) || schwierigkeit === null) return;
@@ -142,7 +146,7 @@ export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit,
               <Knopf eng className="text-xs" disabled={schwierigkeit === null || !(parseInt(ziel, 10) > 0)} onClick={anlegen} data-testid="erweitert-anlegen">
                 Anlegen{schwierigkeit !== null ? ` (gg. ${schwierigkeit})` : ''}
               </Knopf>
-              {er.hoechstzahlAusAttributen && attributsumme ? <span className="text-xs text-leise">höchstens {attributsumme} Proben</span> : null}
+              {er.hoechstzahlAusAttributen && attributsumme ? <span className="text-xs text-leise" data-testid="erweitert-hoechstens">höchstens {attributsumme + mehrProben} Proben</span> : null}
             </div>
           )}
         </div>
@@ -199,7 +203,7 @@ export const ProbenartErgebnis: React.FC<ErgebnisProps> = ({ art, total, schwier
   const p = liste.find((x) => x.id === vorhabenId);
   const f0 = fortschritt(e);
   // Anwendung mit eigenem Fortschritt (GRW S. 106–139); beim Verlust aller Punkte gilt die allgemeine Regel
-  const aw = p?.anwendung ? anwendung(p.fertigkeit, p.anwendung) : null;
+  const aw = p?.anwendung ? anwendung(p.fertigkeit, p.anwendung, undefined, meisterschaftsIdsVon(ctx?.state?.masteries ?? {})) : null;
   const awFolgen = aw ? aw.folgen[ergebnisStufe(e.differenz, e.eg, e.patzer)] ?? [] : [];
   // Falle entschärfen: Misserfolg lässt die Probe scheitern, außer eine Meisterschaft mildert ihn (GRW S. 128)
   const ersatz = aw?.probe?.misserfolg_meisterschaft_feld ? misserfolgErsatz(aw.probe.misserfolg_meisterschaft_feld, [...meisterschaftsIdsVon(ctx?.state?.masteries ?? {})]) : null;

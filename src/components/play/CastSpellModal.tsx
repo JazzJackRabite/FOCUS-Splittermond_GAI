@@ -12,7 +12,7 @@ import { resonanzFuer } from '../../regelwerk/resonanz';
 import { useProbenbonus } from './useProbenbonus';
 import { PatzerWurf, type PatzerErgebnis } from './PatzerWurf';
 import { istVerheerend, priesterPatzertabelle, zauberPatzerSumme, zauberPatzertabelle } from '../../regelwerk/patzer';
-import { aktiverKatalog, meisterschaftId } from '../../regelwerk/bruecke';
+import { aktiverKatalog } from '../../regelwerk/bruecke';
 import React, { useState, useEffect, useId, useMemo, useContext } from 'react';
 import {
   X,
@@ -36,7 +36,7 @@ import {
   Sword,
 } from 'lucide-react';
 import DiceIcon from '../ui/DiceIcon';
-import type { Spell, FocusState, ChanneledSpell, StatusCondition, InventoryItem } from '../../types';
+import type { Mastery, Spell, FocusState, ChanneledSpell, StatusCondition, InventoryItem } from '../../types';
 import {
   parseFocusCost,
   getFullSpellInfo,
@@ -70,6 +70,9 @@ import { kostenAnwenden, zauberdauerAnpassen } from '../../regelwerk/wirkungen';
 import { probenregeln, wurfgrenzen } from '../../regelwerk/proben';
 import { kampfsituationen, positionsModifikator, positionsNamen, positionsQuelle, sonderlagen } from '../../regelwerk/kampflage';
 import { affinitaet, handwerkQuelle } from '../../regelwerk/handwerk';
+import { nurMeisterschaften } from '../../regelwerk/kreaturmeisterschaften';
+import { getuemmelBeiZauber, gelernteMeisterschaften, hatFuerSchule, heilzauberPlus, ohneFormelHalb, reichweiteFaktor, reichweiteMal, zauberschadenPlus } from '../../regelwerk/meisterschaftswerte';
+import { zauberTypen } from '../../regelwerk/wirkungen';
 import { gesteFormelMalus, herausragendFokusSparen, patzerSenkung } from '../../regelwerk/zaubervorgang';
 import { tiergestaltRegeln } from '../../regelwerk/tiergestalt';
 import { kanalRegeln } from '../../regelwerk/kanalisiert';
@@ -155,6 +158,8 @@ interface CastSpellModalProps {
   onRecordRoll?: (roll: RollEntry) => void;
   /** Wer zaubert: beim Begleiter keine Stärken und Meisterschaften des Helden */
   zaubernder?: 'held' | 'begleiter';
+  /** Meisterschaften des Begleiters aus seinem Wertekasten (je Fertigkeit) */
+  begleiterMeisterschaften?: Record<string, Mastery[]>;
 }
 
 type RollType = 'standard' | 'safe' | 'risk';
@@ -176,6 +181,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   schulPunkte,
   grossmeister = false,
   zaubernder = 'held',
+  begleiterMeisterschaften,
   availableFocus,
   maxFO,
   focusState: _focusState,
@@ -191,7 +197,15 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   onRecordRoll,
 }) => {
   const modalHeadingId = useId();
-  const spell = useMemo(() => getFullSpellInfo(rawSpell), [rawSpell]);
+  // Meisterschaften, die Werte des Zaubers ändern: die des Helden bzw. die aus dem Wertekasten des Begleiters
+  const msHeld = useContext(CharacterContext); const msKreatur = useContext(KreaturContext);
+  const zauberMs = useMemo(() => gelernteMeisterschaften(zaubernder === 'begleiter' || msKreatur ? nurMeisterschaften(begleiterMeisterschaften) : msHeld?.state), [msHeld?.state?.masteries, begleiterMeisterschaften, zaubernder, msKreatur]);
+  const spell = useMemo(() => {
+    const s = getFullSpellInfo(rawSpell);
+    const { faktor } = reichweiteFaktor(zauberMs, schoolSkillName);
+    return faktor === 1 ? s : { ...s, range: reichweiteMal(s.range, faktor) ?? s.range };
+  }, [rawSpell, zauberMs, schoolSkillName]);
+  const reichweiteQuelle = useMemo(() => reichweiteFaktor(zauberMs, schoolSkillName), [zauberMs, schoolSkillName]);
 
   // Check if this spell enchants an equipment piece (e.g. Flammende Waffe -> Waffe; Rüstung schwächen -> Rüstung)
   const equipmentTargetCheck = useMemo(() => isEquipmentTargetingSpell(spell), [spell]);
@@ -264,7 +278,11 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const inTiergestalt = !!tierHeld?.state.playState.tiergestalt && !tierBegleiter && !!tiergestaltRegeln()?.gesteFormelFehlen;
   const [ohneGeste, setOhneGeste] = useState(inTiergestalt);
   const [ohneFormel, setOhneFormel] = useState(inTiergestalt);
-  const gfMalus = gesteFormelMalus(ohneGeste, ohneFormel) ?? 0;
+  // Meisterschaft mit `ohne_formel_halb`: der Anteil der fehlenden Formel halbiert (kaufmännisch gerundet, GRW S. 11)
+  const formelMs = useMemo(() => ohneFormelHalb(zauberMs, schoolSkillName), [zauberMs, schoolSkillName]);
+  const gfVoll = gesteFormelMalus(ohneGeste, ohneFormel) ?? 0;
+  const gfFormel = ohneFormel && formelMs ? gfVoll - (gesteFormelMalus(ohneGeste, false) ?? 0) : 0;
+  const gfMalus = gfVoll - gfFormel + (gfFormel ? -Math.trunc(Math.abs(gfFormel) / 2 + 0.5) : 0);
   const [spellTargetNote, setSpellTargetNote] = useState<string>('');
   const [showSpellDetails, setShowSpellDetails] = useState<boolean>(false);
   const [manualInputOpen, setManualInputOpen] = useState<boolean>(false);
@@ -288,7 +306,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const fernLage = kampfsituationen();
   const [getuemmel, setGetuemmel] = useState(false);
   const [zDeckung, setZDeckung] = useState<'keine' | 'leicht' | 'schwer'>('keine');
-  const getuemmelMod = gegenVTD && getuemmel && fernLage.kampfgetuemmel ? -fernLage.kampfgetuemmel.malus : 0;
+  const getuemmelMs = useMemo(() => getuemmelBeiZauber(zauberMs, schoolSkillName), [zauberMs, schoolSkillName]);
+  const getuemmelMod = gegenVTD && getuemmel && fernLage.kampfgetuemmel && !getuemmelMs ? -fernLage.kampfgetuemmel.malus : 0;
   const totalRollModifier = schoolSkillTotal + woundPenalty + totalConditionPenalty + situationalMod + situativ.summe + positionsMod + getuemmelMod + (spell.probeFertigkeit ? 0 : affinitaetMod) + (spell.probeFertigkeit ? 0 : gfMalus);
 
   // Step 2: Roll execution & state
@@ -392,8 +411,12 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
     [zauberdauer, zaubernder, charCtx?.calc?.gearTickModifier, finalCosts.effectiveCastTicks, conditions]);
 
   const currentHealingInfo = useMemo(() => {
-    return calculateSpellHealing(spell.name, allocations, permissibleMods.specificEnhancements);
-  }, [spell.name, allocations, permissibleMods.specificEnhancements]);
+    const h = calculateSpellHealing(spell.name, allocations, permissibleMods.specificEnhancements);
+    // Gesunder Geist in gesundem Körper: Heilzauber geben zusätzliche Lebenspunkte zurück
+    const plus = heilzauberPlus(zauberMs, schoolSkillName);
+    return h && plus.wert && !h.isRestoreAll ? { ...h, baseLP: h.baseLP + plus.wert, enhancedLP: h.enhancedLP + plus.wert, totalLP: h.totalLP + plus.wert,
+      label: `${h.label.replace(/\d+ LP/, `${h.totalLP + plus.wert} LP`)} – darin ${plus.wert} durch ${plus.quellen.join(', ')}` } : h;
+  }, [spell.name, allocations, permissibleMods.specificEnhancements, zauberMs, schoolSkillName]);
 
   const handleToggleEnhancement = (enh: SpecificSpellEnhancement) => {
     setAllocations((prev) => {
@@ -417,10 +440,15 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const canAffordFocus = availableFocus >= finalCosts.totalFocus;
 
   // Step 4.5: Damage Roller State
-  const detectedDamage = useMemo(
-    () => getEnhancedSpellDamage(spell.name, spell.description, allocations, permissibleMods.specificEnhancements),
-    [spell.name, spell.description, allocations, permissibleMods.specificEnhancements]
-  );
+  const schadenMs = useMemo(() => {
+    const k = aktiverKatalog();
+    return zauberschadenPlus(zauberMs, schoolSkillName, k ? zauberTypen(k, spell.name) : undefined, k);
+  }, [zauberMs, schoolSkillName, spell.name]);
+  const detectedDamage = useMemo(() => {
+    const d = getEnhancedSpellDamage(spell.name, spell.description, allocations, permissibleMods.specificEnhancements);
+    const plus = schadenMs.wert + situativ.schaden.fest;
+    return d && plus ? { ...d, baseBonus: d.baseBonus + plus } : d;
+  }, [spell.name, spell.description, allocations, permissibleMods.specificEnhancements, schadenMs, situativ.schaden.fest]);
   const activeEnhancementEffects = useMemo(() => {
     return getSelectedSpecificEnhancementEffects(spell.name, allocations, permissibleMods.specificEnhancements);
   }, [spell.name, allocations, permissibleMods.specificEnhancements]);
@@ -799,7 +827,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
               <span className="text-[11px] text-leise font-medium flex items-center justify-center sm:justify-start gap-1">
                 <Compass className="w-3.5 h-3.5 text-gold" /> Reichweite
               </span>
-              <p className="font-bold text-schrift mt-0.5 text-sm sm:text-base truncate">{spell.range || '—'}</p>
+              <p className="font-bold text-schrift mt-0.5 text-sm sm:text-base truncate" data-testid="zauber-reichweite">{spell.range || '—'}</p>
+              {reichweiteQuelle.quelle && /^\d/.test(spell.range ?? '') && <p className="text-[11px] text-leise">{reichweiteQuelle.quelle}: ×{reichweiteQuelle.faktor}</p>}
             </div>
           </div>
 
@@ -809,8 +838,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
           {(() => {
             // Zauber verzögern (GRW S. 199): mit der Meisterschaft aus dem Paket höchstens so viele Ticks
             const v = sonderlagen().verzoegern;
-            const k = aktiverKatalog();
-            const hat = v?.meisterschaft && k && Object.entries(charCtx?.state?.masteries ?? {}).some(([f, ms]) => ms.some((m) => meisterschaftId(k, m.name, f, (m as { regelId?: string }).regelId) === v.meisterschaft));
+            // allgemeine Magiemeisterschaft: gilt für die Schule, in der sie gelernt ist (GRW S. 201)
+            const hat = !!v?.meisterschaft && hatFuerSchule(zauberMs, v.meisterschaft, schoolSkillName);
             return v && hat ? <p className="text-xs text-leise" data-testid="zauber-verzoegern">Zauber verzögern: Auslösen bis zu {v.hoechstensTicks} Ticks nach dem Fokussieren ({sonderlagen().quellen.verzoegern}).</p> : null;
           })()}
 
@@ -1050,7 +1079,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
               {gegenVTD && (fernLage.kampfgetuemmel || fernLage.deckung) && (
                 <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="zauber-fernlage" title={`${fernLage.quellen.fern}; ${handwerkQuelle('zaubermods')}`}>
                   {fernLage.kampfgetuemmel && (
-                    <Wahlknopf gewaehlt={getuemmel} className="text-xs" data-testid="zauber-getuemmel" onClick={() => setGetuemmel(!getuemmel)}>Ziel im Nahkampf −{fernLage.kampfgetuemmel.malus}</Wahlknopf>
+                    <Wahlknopf gewaehlt={getuemmel} className="text-xs" data-testid="zauber-getuemmel" onClick={() => setGetuemmel(!getuemmel)}>{getuemmelMs ? `Ziel im Nahkampf: kein Malus (${getuemmelMs})` : `Ziel im Nahkampf −${fernLage.kampfgetuemmel.malus}`}</Wahlknopf>
                   )}
                   {fernLage.deckung && (['keine', 'leicht', 'schwer'] as const).map((d) => (
                     <Wahlknopf key={d} gewaehlt={zDeckung === d} className="text-xs" onClick={() => setZDeckung(d)}>
@@ -1136,7 +1165,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                 {!spell.probeFertigkeit && gesteFormelMalus(false, false) !== null && (
                   <div className="flex items-center gap-1 text-xs" data-testid="zauber-geste-formel" title="Kann oder will der Zauberer Geste oder Formel nicht ausführen (GRW S. 198)">
                     <Wahlknopf gewaehlt={ohneGeste} className="text-xs" onClick={() => setOhneGeste(!ohneGeste)}>ohne Geste</Wahlknopf>
-                    <Wahlknopf gewaehlt={ohneFormel} className="text-xs" onClick={() => setOhneFormel(!ohneFormel)}>ohne Formel</Wahlknopf>
+                    <Wahlknopf gewaehlt={ohneFormel} className="text-xs" onClick={() => setOhneFormel(!ohneFormel)}>ohne Formel{formelMs ? ` (Malus halbiert: ${formelMs})` : ''}</Wahlknopf>
                     {gfMalus !== 0 && <span className="text-schrift">{gfMalus}</span>}
                   </div>
                 )}
@@ -1918,6 +1947,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                               {customBaseBonus > 0 ? `+${customBaseBonus}` : ''}
                             </strong>
                           </span>
+                          {schadenMs.wert > 0 && detectedDamage && <span data-testid="zauberschaden-ms">darin +{schadenMs.wert} {schadenMs.quellen.join(', ')}</span>}
                           {allocations.increaseDamage > 0 && (
                             <span className="text-schrift font-bold tabular-nums text-[11px] bg-erhoeht px-1.5 py-0.5 rounded-knopf border border-rahmen">
                               +{allocations.increaseDamage} EG

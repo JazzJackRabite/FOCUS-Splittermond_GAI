@@ -40,6 +40,7 @@ import { Umgebung } from './Umgebung';
 import { sonderlagen, unterbrechenSchwierigkeit } from '../../regelwerk/kampflage';
 import { HealModal } from './HealModal';
 import type { HeilkundeAnwendung } from './HeilkundeProbe';
+import { staerkenFeld } from '../../regelwerk/staerkenfelder';
 import { sterbeIntervall, sterbendName } from '../../regelwerk/heilkunde';
 import { wuerfelAusdruck } from '../../regelwerk/patzer';
 import { zustaendeFuerAbzuege } from '../../regelwerk/staerkenfelder';
@@ -297,6 +298,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
       else if (a.zustand) neu.zustaende = [...(hk.zustaende ?? []), a.zustand.key];
     }
     if (a.ruhephaseBonus) neu.ruhephaseBonus = (hk.ruhephaseBonus ?? 0) + a.ruhephaseBonus;
+    if (a.foerdern && !hk.gefoerdert) { neu.ruhephaseBonus = (neu.ruhephaseBonus ?? 0) + a.foerdern; neu.gefoerdert = true; }
     let conds = conditions;
     if (a.zustand && a.stufeNeu !== undefined) {
       conds = a.stufeNeu <= 0 ? conditions.filter((c) => c.id !== a.zustand!.id) : conditions.map((c) => (c.id === a.zustand!.id ? { ...c, level: a.stufeNeu } : c));
@@ -629,7 +631,8 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
         <div className="rounded-knopf border border-schaden bg-schaden-grund p-2 space-y-1 text-[11px] text-schrift" data-testid="wundschock">
           <div>Wundschock: Probe auf {state.playState.wundschock.fertigkeit} gegen {state.playState.wundschock.schwierigkeit}, misslungen bewusstlos ({sterberegeln()?.quelle}).</div>
           <div className="flex flex-wrap gap-1">
-            {session && <Knopf art="sekundaer" eng onClick={() => session.openFolgeprobe(state.playState.wundschock!.fertigkeit, state.playState.wundschock!.schwierigkeit)}>Probe würfeln</Knopf>}
+            {session && <Knopf art="sekundaer" eng data-testid="wundschock-probe"
+              onClick={() => session.openErgebnisProbe(state.playState.wundschock!.fertigkeit, state.playState.wundschock!.schwierigkeit, (r) => dispatch({ type: 'PLAY_WUNDSCHOCK', payload: r.gelungen ? null : { misslungen: true } }), { titel: 'Wundschock' })}>Probe würfeln</Knopf>}
             <Knopf art="neutral" eng data-testid="wundschock-gelungen" onClick={() => dispatch({ type: 'PLAY_WUNDSCHOCK', payload: null })}>Gelungen</Knopf>
             <Knopf art="gefahr" eng data-testid="wundschock-misslungen" onClick={() => dispatch({ type: 'PLAY_WUNDSCHOCK', payload: { misslungen: true } })}>Misslungen: bewusstlos</Knopf>
           </div>
@@ -639,11 +642,12 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
         // Sterbend: nach dem Intervall der Stufe geht eine volle Gesundheitsstufe verloren (GRW S. 169)
         const name = sterbendName();
         const st = name ? conditions.find((c) => c.key === name) : undefined;
-        const iv = st ? sterbeIntervall(st.level ?? 1) : null;
+        const zaeh = staerkenFeld(state, 'sterbend_zeit_faktor');
+        const iv = st ? sterbeIntervall(st.level ?? 1, undefined, zaeh.summe || 1) : null;
         if (!st || !iv) return null;
         return (
           <div className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="sterbend-intervall">
-            <span className="text-leise">{name} {st.level ?? 1}: alle {iv.text} eine Gesundheitsstufe (GRW S. 169)</span>
+            <span className="text-leise">{name} {st.level ?? 1}: je {iv.text} eine Gesundheitsstufe (GRW S. 169{zaeh.quellen.length ? `; ${zaeh.quellen.join(', ')}` : ''})</span>
             <Knopf eng art="gefahr" className="text-xs" data-testid="sterbend-intervall-knopf"
               onClick={() => session.logAndDispatch({ type: 'PLAY_TAKE_DAMAGE', payload: { kind: 'consumed', amount: maxLP, maxLP } },
                 { category: 'damage', title: `${name}: Intervall verstrichen`, description: `−${maxLP} LP (eine Gesundheitsstufe, GRW S. 169)`, badge: { text: `−${maxLP} LP`, variant: 'danger' } })}>

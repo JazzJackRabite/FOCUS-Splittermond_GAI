@@ -1,5 +1,4 @@
-import { meisterschaftsWahl } from '../../regelwerk/meisterschaftseinsatz';
-import { meisterschaftId } from '../../regelwerk/bruecke';
+import { erhoehteMeisterschaft, gewaehlteArten, meisterschaftsWahl } from '../../regelwerk/meisterschaftseinsatz';
 import { Auswahl, Wahlknopf } from '../../fundament';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Sparkles } from 'lucide-react';
@@ -9,6 +8,7 @@ import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { bausteineAktiv, reliktSchwerpunktBoni } from '../../regelwerk/relikte';
 import { grwFertigkeitsattribute, schwerpunktBonusJe } from '../../regelwerk/grwListen';
 import { sonderlagen, wassermalus, wirksameLichtstufe } from '../../regelwerk/kampflage';
+import { gelernteMeisterschaften, lichtBesser, wassermalusGesenkt } from '../../regelwerk/meisterschaftswerte';
 import { lichtVerbesserung } from '../../regelwerk/staerkenfelder';
 import { sichtObergrenze } from '../../regelwerk/zustaende';
 import { heimlichkeitGk, heimlichkeitName } from '../../regelwerk/spieltisch';
@@ -45,9 +45,13 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
       const mid = b.id.split('#')[0]; const name = k?.get(mid)?.name;
       if (!k || !name || !meisterschaftsWahl(mid, k)) return b;
       // Name im Charakter kann die Schwelle tragen („Tierkenner (S1)“): über die ID der Meisterschaft vergleichen
-      const gewaehlt = Object.entries(masteries ?? {}).flatMap(([f, l]) => l.filter((m) => m.userNote && meisterschaftId(k, m.name, f) === mid)).map((m) => m.userNote!);
+      const alle = gewaehlteArten(mid, masteries, k);
+      // für Arten, für die eine höhere Meisterschaft den Bonus erhöht (Tierexperte), zählt nur deren Wert
+      const hoeher = new Set(liste!.filter((x) => erhoehteMeisterschaft(x.quelle, k) === mid).flatMap((x) => gewaehlteArten(x.quelle, masteries, k)));
+      const gewaehlt = alle.filter((n) => !hoeher.has(n));
+      if (alle.length && !gewaehlt.length) return null;
       return { ...b, bedingung: [b.bedingung, gewaehlt.length ? `gewählt: ${gewaehlt.join(', ')}` : 'Art bzw. Typus bei der Meisterschaft wählen'].filter(Boolean).join('; ') };
-    });
+    }).filter((b): b is SituativerBonus => !!b);
     // Schwerpunkt-Boni aus Relikten (Verbesserung der Gegenstandsqualität) für Proben, Angriffe und Zauberproben
     // (Magieschulen haben Schwerpunkte wie andere Fertigkeiten; der Bonus erscheint, wenn die Schule im Schwerpunkt steht)
     const rel = k && relikte?.length ? reliktSchwerpunktBoni(relikte, inventar ?? [], bausteineAktiv(k), fertigkeit) : [];
@@ -67,7 +71,10 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
     const um: (SituativerBonus & { auto?: boolean })[] = [];
     if (umgebung && art !== 'abwehr') {
       const lq = sonderlagen(k).quellen;
-      const lv = kreatur ? kreatur.licht : ctx?.state ? lichtVerbesserung(ctx.state, k) : null;
+      const ls = kreatur ? kreatur.licht : ctx?.state ? lichtVerbesserung(ctx.state, k) : null;
+      // Nachtsicht (Meisterschaft): Stufen besser, auch in Finsternis
+      const lm = kreatur ? null : lichtBesser(gelernteMeisterschaften(ctx?.state, k));
+      const lv = lm?.wert ? { stufen: ls?.stufen ?? 0, nichtAbStufe: ls?.nichtAbStufe ?? 0, immer: lm.wert, quellen: [...(ls?.quellen ?? []), ...lm.quellen] } : ls;
       const l = kreatur?.keineLichtabzuege ? null : wirksameLichtstufe(umgebung, k, lv);
       // Geblendet: Zustand und Licht zusammen höchstens −12 (Feld `mit_licht_hoechstens`, GRW S. 168)
       const sg = l && l.modifikator < 0 ? sichtObergrenze(zustaende ?? [], k) : null;
@@ -75,9 +82,11 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
       if (l && licht !== 0) um.push({ id: 'umgebung:licht', quelle: l.name, wert: licht, text: String(licht), auto: art !== 'probe',
         bedingung: (art === 'probe' ? 'wenn die Sicht eine Rolle spielt (Spielleitung)' : art === 'zauber' ? 'nicht bei Reichweite Zauberer' : 'Sicht auf das Ziel') + (lv && l.stufe !== wirksameLichtstufe(umgebung, k)?.stufe ? `; ${lv.quellen.join(', ')} eingerechnet` : '')
           + (sg && licht !== l.modifikator ? `; mit ${sg.zustand} zusammen höchstens ${sg.grenze}` : ''), beleg: `Lichtverhältnisse (${lq.licht})` });
-      const wm = wassermalus(umgebung, fertigkeit, attributeDesWurfs?.length ? attributeDesWurfs : grwFertigkeitsattribute(k)[fertigkeit], k);
+      const wmRoh = wassermalus(umgebung, fertigkeit, attributeDesWurfs?.length ? attributeDesWurfs : grwFertigkeitsattribute(k)[fertigkeit], k);
+      // Arbeit bzw. Kampf unter Wasser senken den Malus (Schwimmen, GRW S. 129)
+      const { malus: wm, quelle: wq } = wassermalusGesenkt(wmRoh, umgebung.wasser, art === 'angriff' ? 'angriff' : 'probe', kreatur ? [] : gelernteMeisterschaften(ctx?.state, k));
       if (wm) um.push({ id: 'umgebung:wasser', quelle: umgebung.wasser === 'huefthoch' ? 'hüfthohes Wasser' : 'unter Wasser', wert: wm, text: String(wm), auto: true,
-        bedingung: 'Schwimmen-Meisterschaften können den Malus senken', beleg: `Kampf und Handlungen im Wasser (${lq.wasser})` });
+        bedingung: wq ? `gesenkt durch ${wq}` : 'Schwimmen-Meisterschaften können den Malus senken', beleg: `Kampf und Handlungen im Wasser (${lq.wasser})` });
     }
     // Größenklasse auf Heimlichkeit (Tabelle im Paket, GRW S. 13): vorausgewählt, steht nicht im Fertigkeitswert des Bogens
     const gkB: (SituativerBonus & { auto?: boolean })[] = [];
@@ -107,14 +116,17 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
     setZielTypusRoh(t);
     setGewaehlt(g => {
       const n = new Set([...g].filter(id => !boni.find(b => b.id === id)?.typus));
-      if (t) for (const b of boni) if (b.typus === t && b.wert !== null) n.add(b.id);
+      if (t) for (const b of boni) if (b.typus === t && (b.wert !== null || b.schaden)) n.add(b.id);
       return n;
     });
   };
   const aktiv = boni.filter(b => gewaehlt.has(b.id) && b.wert !== null);
   const summe = aktiv.reduce((s, b) => s + (b.wert ?? 0), 0);
   const labels = aktiv.map(b => `${b.quelle} (${b.wert! >= 0 ? '+' : ''}${b.wert})`);
-  return { boni, gewaehlt, umschalten, summe, labels, typen, zielTypus, setZielTypus };
+  // Zusatzschaden in dieser Lage (Überraschungsangriff, Zielschuss …): kommt zum Schaden dazu
+  const sch = boni.filter(b => gewaehlt.has(b.id) && b.schaden);
+  const schaden = { fest: sch.reduce((s, b) => s + (b.schaden!.fest ?? 0), 0), wuerfel: sch.flatMap(b => (b.schaden!.wuerfel ? [b.schaden!.wuerfel] : [])), quellen: sch.map(b => b.quelle) };
+  return { boni, gewaehlt, umschalten, summe, labels, typen, zielTypus, setZielTypus, schaden };
 }
 
 const vorzeichen = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
@@ -132,7 +144,8 @@ export const SituativeBoni: React.FC<{
   if (!boni.length) return null;
   const passend = boni.filter(b => !zielTypus || !b.typus || b.typus === zielTypus);
   const verrechenbar = passend.filter(b => b.wert !== null);
-  const hinweise = passend.filter(b => b.wert === null);
+  const zusatzschaden = passend.filter(b => b.wert === null && b.schaden);
+  const hinweise = passend.filter(b => b.wert === null && !b.schaden);
   const rahmen = dunkel ? 'bg-seite border-rahmen text-schrift' : 'bg-seite border-rahmen text-schrift';
   const titel = dunkel ? 'text-gold' : 'text-schrift';
   return (
@@ -159,11 +172,26 @@ export const SituativeBoni: React.FC<{
                   <span className="tabular-nums font-bold mr-1">{vorzeichen(b.wert!)}</span>
                   <span className="font-semibold">{b.quelle}</span>
                   {b.bedingung && <span className={an ? 'text-schrift' : 'opacity-75'}> – {b.bedingung}</span>}
-                  {!b.bedingung && <span className={an ? 'text-schrift' : 'opacity-75'}> – {b.text}</span>}
+                  {/* ohne eigene Bedingung hilft der ganze Satz aus dem Buch; „−3 auf Proben“ allein sagt nicht, wann */}
+                  {!b.bedingung && <span className={an ? 'text-schrift' : 'opacity-75'}> – {b.beleg || b.text}</span>}
                   {b.typus && <span className="sr-only"> (Typus {b.typus})</span>}
                 </Wahlknopf>
               );
             })}
+          </div>
+        </>
+      )}
+      {zusatzschaden.length > 0 && (
+        <>
+          <p className="text-xs my-2 text-leise">Zusätzlicher Schaden in bestimmten Lagen – anklicken, wenn sie zutrifft:</p>
+          <div className="flex flex-wrap gap-1.5" data-testid="situativer-schaden">
+            {zusatzschaden.map(b => (
+              <Wahlknopf gewaehlt={gewaehlt.has(b.id)} ton="erholung" key={b.id} onClick={() => onToggle(b.id)} title={b.beleg} className="block text-xs px-2.5">
+                <span className="tabular-nums font-bold mr-1">+{b.schaden!.fest ?? b.schaden!.wuerfel}</span>
+                <span className="font-semibold">{b.quelle}</span>
+                {b.bedingung && <span className={gewaehlt.has(b.id) ? 'text-schrift' : 'opacity-75'}> – {b.bedingung}</span>}
+              </Wahlknopf>
+            ))}
           </div>
         </>
       )}

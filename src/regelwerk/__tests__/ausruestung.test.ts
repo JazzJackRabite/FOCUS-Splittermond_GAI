@@ -49,7 +49,11 @@ describe('Ausrüstung aus Grimoires', () => {
   it('ohne Bücher: GRW-Ausrüstung aus dem Paket; ohne Paket keine', () => {
     expect(alleAusruestung(null)).toEqual([]);
     const grw = grwAusruestung(K0);
-    expect(alleAusruestung(K0)).toEqual(grw);
+    // Parierwaffen stehen im Buch zweimal (S. 186, 188); angeboten wird nur die Waffe mit Fertigkeit und Schaden
+    const doppelt = grw.filter(i => i.type === 'weapon' && !i.skill);
+    expect(doppelt.map(i => i.name)).toEqual(['Dornenhandschuh', 'Liandia']);
+    expect(alleAusruestung(K0)).toEqual(grw.filter(i => !doppelt.includes(i)));
+    expect(alleAusruestung(K0).filter(i => i.name === 'Dornenhandschuh').map(i => 'attributes' in i ? i.attributes : '')).toEqual(['Defensiv 2, Entwaffnend 1, Parierwaffe 1']);
     expect(grimoireAusruestung(K0)).toEqual([]);
     expect(grw.every(i => i.id?.startsWith('grw:'))).toBe(true);
     expect(grw.length).toBeGreaterThan(140);
@@ -60,7 +64,7 @@ describe('Ausrüstung aus Grimoires', () => {
   const finde = (name: string) => liste.filter(i => i.name === name);
 
   it('Waffen, Rüstungen, Gegenstände und Kräuter des Buchs mit Werten, Quelle und Seite', () => {
-    expect(liste.length).toBe(grwAusruestung(K0).length + 4);
+    expect(liste.length).toBe(alleAusruestung(K0).length + 4);
     expect(finde('Testklinge')).toEqual([expect.objectContaining({ type: 'weapon', category: 'Nahkampf', skill: 'Klingenwaffen', damage: '1W6+3', wgs: 7,
       price: '12 L', load: 2, attributes: 'Scharf 2', source: 'TB', page: 10 })]);
     expect(finde('Testklinge')[0].desc).toContain('Mindestattribute: STÄ 2');

@@ -2,7 +2,9 @@
  * Heilkunde im Heildialog (GRW S. 139–140): Schaden versorgen oder Blutend, Sterbend, Verwundet behandeln.
  * Schwierigkeit, Folgen und Tagesgrenzen kommen aus regelwerk/heilkunde.ts (Paket).
  */
-import React, { useMemo, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
+import { CharacterContext } from '../../context/CharacterContext';
+import { andereWesenEntfaellt, gelernteMeisterschaften, heilerWerte } from '../../regelwerk/meisterschaftswerte';
 import { Knopf, Wahlknopf } from '../../fundament';
 import type { StatusCondition } from '../../types';
 import type { ProbenErgebnis } from '../../regelwerk/proben';
@@ -24,6 +26,8 @@ export interface HeilkundeAnwendung {
   /** zählt für die erlaubten Proben pro Tag */
   zaehlt: boolean;
   ruhephaseBonus?: number;
+  /** Heilung fördern: Lebenspunkte zusätzlich in der nächsten Ruhephase (einmal je Ruhephase) */
+  foerdern?: number;
   /** Lebenspunkte sofort (herausragend; Sterbend ohne Lebenspunkte: 1) */
   lpSofort?: number;
   text: string;
@@ -47,7 +51,11 @@ export const HeilkundeProbe: React.FC<{
   const behandelbar = useMemo(() => behandelbareZustaende(), []);
   const zustaende = conditions.filter((c) => behandelbar.some((b) => b.name === c.key));
   const [ziel, setZiel] = useState<string>('schaden');
-  const [andere, setAndere] = useState<AndereWesen | undefined>(anderesWesen ? 'verbreitet' : undefined);
+  // Meisterschaften des Heilers: weniger Schaden bei Misslingen, mehr Heilung in der Ruhephase, Zuschlag für andere Wesen entfällt
+  const held = useContext(CharacterContext);
+  const heiler = useMemo(() => heilerWerte(gelernteMeisterschaften(held?.state)), [held?.state?.masteries]);
+  const alleWesen = andereWesenEntfaellt(heiler, []);
+  const [andere, setAndere] = useState<AndereWesen | undefined>(anderesWesen && !alleWesen ? 'verbreitet' : undefined);
   const [probe, setProbe] = useState<ProbenErgebnis | null>(null);
   if (!r) return <p className="text-sm text-leise">Heilkunde nicht im Paket.</p>;
 
@@ -57,15 +65,17 @@ export const HeilkundeProbe: React.FC<{
   const gesperrt = ziel === 'schaden' ? !!verbraucht.schaden : !!zustand && (verbraucht.zustaende ?? []).includes(zustand.key);
   // Zustand mit bestehender Ursache (z. B. ein wirkendes Gift): erst die Ursache beseitigen (GRW S. 139–140)
   const ursache = zustand && r.zustaende.ursache_sperrt ? mitUrsache[zustand.id] ?? null : null;
-  const folge = probe ? heilkundeFolge(probe) : null;
+  const folgeRoh = probe ? heilkundeFolge(probe) : null;
+  const folge = folgeRoh ? { ...folgeRoh, schaden: Math.max(0, folgeRoh.schaden - heiler.schadenWeniger.wert) } : null;
+  const foerdern = folge?.gelungen ? heiler.ruhephasePlus.wert : 0;
 
   const anwenden = () => {
     if (!probe || !folge) return;
-    const basis = { schaden: folge.schaden, zaehlt: folge.zaehlt };
+    const basis = { schaden: folge.schaden, zaehlt: folge.zaehlt, ...(foerdern ? { foerdern } : {}) };
     if (ziel === 'schaden') {
       const v = schadenVersorgt(probe);
       onAnwenden({ art: 'schaden', ...basis, ...(v ? { ruhephaseBonus: v.ruhephaseBonus, lpSofort: v.lpSofort || undefined } : {}),
-        text: v ? `Wunde versorgt: nächste Ruhephase +${v.ruhephaseBonus} LP${v.lpSofort ? `, sofort ${v.lpSofort} LP` : ''}` : folge.schaden ? `Heilung misslungen: ${folge.schaden} Schaden` : 'Heilung misslungen (zählt nicht)' });
+        text: v ? `Wunde versorgt: nächste Ruhephase +${v.ruhephaseBonus} LP${v.lpSofort ? `, sofort ${v.lpSofort} LP` : ''}` : folge.schaden ? `Heilung misslungen: ${folge.schaden} Schaden` : folge.zaehlt ? 'Heilung misslungen' : 'Heilung misslungen (zählt nicht)' });
     } else if (zustand && zustandsEintrag) {
       const b = zustandBehandelt(probe, zustandsEintrag.id, meisterschaften);
       const alt = zustand.level ?? 1;
@@ -74,7 +84,7 @@ export const HeilkundeProbe: React.FC<{
       const sterbendLp = b && istSterbend(zustandsEintrag.id) && ohneLp ? r.zustaende.sterbend_ohne_lp : 0;
       onAnwenden({ art: 'zustand', zustand, stufeNeu: b ? neu : undefined, ...basis, lpSofort: (lpWurf + sterbendLp) || undefined,
         text: b ? `${zustand.key} ${alt} → ${neu ? neu : 'aufgehoben'}${lpWurf ? `, sofort ${lpWurf} LP (${b.lpSofort})` : ''}${sterbendLp ? ', 1 LP in der untersten Stufe' : ''}`
-          : folge.schaden ? `Behandlung misslungen: ${folge.schaden} Schaden` : 'Behandlung misslungen (zählt nicht)' });
+          : folge.schaden ? `Behandlung misslungen: ${folge.schaden} Schaden` : folge.zaehlt ? 'Behandlung misslungen' : 'Behandlung misslungen (zählt nicht)' });
     }
     setProbe(null);
   };
@@ -98,6 +108,9 @@ export const HeilkundeProbe: React.FC<{
           {(['verbreitet', 'selten'] as AndereWesen[]).map((a) => (
             <Wahlknopf key={a} gewaehlt={andere === a} className="text-xs" onClick={() => setAndere(a)}>{a === 'verbreitet' ? 'weit verbreitet' : 'selten'} (+{r.andereWesen[a]})</Wahlknopf>
           ))}
+          {heiler.andereWesen.map((x) => (
+            <Wahlknopf key={x.quelle} gewaehlt={!andere} className="text-xs" data-testid="heilkunde-ohne-zuschlag" onClick={() => setAndere(undefined)}>{x.typus === 'alle' ? 'kein Zuschlag' : `Typus ${x.typus}: kein Zuschlag`} ({x.quelle})</Wahlknopf>
+          ))}
         </div>
       )}
       {gesperrt ? (
@@ -111,7 +124,9 @@ export const HeilkundeProbe: React.FC<{
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-leise">
                 {folge.gelungen ? (ziel === 'schaden' ? `Ruhephase +${schadenVersorgt(probe!)?.ruhephaseBonus} LP` : 'Zustand sinkt')
-                  : folge.schaden ? `${folge.schaden} Schaden für den Patienten` : 'misslungen, zählt nicht für die Tagesgrenze'}
+                  : folge.schaden ? `${folge.schaden} Schaden für den Patienten` : folge.zaehlt ? 'misslungen, kein Schaden' : 'misslungen, zählt nicht für die Tagesgrenze'}
+                {foerdern > 0 && `; nächste Ruhephase dazu +${foerdern} LP (${heiler.ruhephasePlus.quellen.join(', ')})`}
+                {folgeRoh && folgeRoh.schaden > 0 && heiler.schadenWeniger.wert > 0 && ` (${heiler.schadenWeniger.quellen.join(', ')}: ${folgeRoh.schaden} − ${heiler.schadenWeniger.wert})`}
               </span>
               <Knopf art="erholung" eng className="text-xs" data-testid="heilkunde-anwenden" onClick={anwenden}>Ergebnis übernehmen</Knopf>
             </div>

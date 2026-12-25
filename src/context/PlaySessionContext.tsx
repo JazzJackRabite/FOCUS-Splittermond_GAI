@@ -9,6 +9,8 @@ import { abwehrFolgen, abwehrTicksMeisterschaft, schildstoss } from '../regelwer
 import { zustandsTicks } from '../regelwerk/tickkosten';
 import { regelIdsErmitteln } from '../regelwerk/ids';
 import { KAMPFPOSITION_LIEGEND } from '../regelwerk/zustaende';
+import { abwehrBewaffnet, abwehrErfolgsgrade, gelernteMeisterschaften, heilerWerte } from '../regelwerk/meisterschaftswerte';
+import { parierBehinderung } from '../regelwerk/spieltisch';
 import { aktiveAbwehrRegel, ausweichsprungRegel, defensivEg, type AbwehrAnzeige, type AbwehrOption } from '../regelwerk/abwehr';
 import { fokusDurchZustaende, zustandswerte } from '../regelwerk/zustandswerte';
 import { alleZustaende, nachPause, ohneNatuerlicheHeilung } from '../regelwerk/zustaende';
@@ -243,6 +245,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     maxLP,
     maxFO,
     currentWoundPenalty,
+    zauberWundabzug,
     currentHealthLevelName,
     currentAttributes,
     getSkillTotal,
@@ -565,10 +568,17 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     const sp = ausweichsprungRegel();
     if (!r) return [];
     const raus: AbwehrOption[] = [];
+    const gelernt = gelernteMeisterschaften(state);
     const ausweichen = getSkillTotal(r.ausweichen);
     if (ausweichen !== null) {
-      raus.push({ id: 'nah-ausweichen', gegen: 'nahkampf', label: `Ausweichen (${r.ausweichen})`, fertigkeit: r.ausweichen, wert: ausweichen, defensivEg: 0 });
-      raus.push({ id: 'fern-ausweichen', gegen: 'fernkampf', label: `Ausweichen (${r.ausweichen})`, fertigkeit: r.ausweichen, wert: ausweichen, defensivEg: 0 });
+      // Antäuschen (GRW S. 101): Erfolgsgrade dazu, solange die angelegte Ausrüstung selbst die Grenze einhält
+      const an = (state.inventory || []).filter((i) => i.equipped && (i.type === 'armor' || i.type === 'shield' || i.handicap || i.tickModifier || (i.type === 'weapon' && i.falscheHand && parierBehinderung(i.attributes) > 0)));
+      const ae = abwehrErfolgsgrade(gelernt, 'ausweichen', { angelegt: an.length > 0,
+        behinderung: an.reduce((s, i) => s + (Number(i.handicap) || 0) + (i.type === 'weapon' ? parierBehinderung(i.attributes) : 0), 0),
+        ticks: an.reduce((s, i) => s + (Number(i.tickModifier) || 0), 0) });
+      const o = { label: `Ausweichen (${r.ausweichen})`, fertigkeit: r.ausweichen, wert: ausweichen, defensivEg: ae.eg, ...(ae.quelle ? { egQuelle: ae.quelle } : {}) };
+      raus.push({ id: 'nah-ausweichen', gegen: 'nahkampf', ...o });
+      raus.push({ id: 'fern-ausweichen', gegen: 'fernkampf', ...o });
     }
     const inv = (state.inventory || []).filter((i) => i.equipped);
     for (const w of inv.filter((i) => i.type === 'weapon' && i.weaponSkill && isMeleeWeapon(i.weaponSkill, i.category))) {
@@ -580,11 +590,18 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
       raus.push({ id: `nah-${w.id}`, gegen: 'nahkampf', label: `${w.name} (${w.weaponSkill})${schaden ? `, angeschlagen −${schaden}` : ''}`, fertigkeit: w.weaponSkill!,
         wert: getAttackValue(w.weaponSkill!, waffe?.kampfAttribute ?? []) - fehl - schaden, defensivEg: defensivEg(w.attributes) });
     }
+    // waffenlos mit Handgemenge (GRW S. 138): nur gegen unbewaffnete Angriffe, mit Block (S. 96) auch gegen bewaffnete
+    if (r.waffenlos) {
+      const block = abwehrBewaffnet(gelernt);
+      raus.push({ id: 'nah-waffenlos', gegen: 'nahkampf', label: `${r.waffenlos.name} (${r.waffenlos.fertigkeit})${block ? '' : ' – nur gegen unbewaffnete Angriffe'}`, fertigkeit: r.waffenlos.fertigkeit,
+        wert: getAttackValue(r.waffenlos.fertigkeit, r.waffenlos.attribute), defensivEg: 0 });
+    }
     const schilde = inv.filter((i) => i.type === 'shield' && beschaedigungsMalus(i.beschaedigung) !== null);
     if (schilde.length && r.schildAttribute.length) {
       // beliebige Nahkampffertigkeit: die mit den meisten Punkten
       const nah = grwFertigkeiten().kampf.filter((f) => isMeleeWeapon(f));
-      const beste = nah.reduce<{ f: string; p: number } | null>((b, f) => { const p = getSkillValue(f); return !b || p > b.p ? { f, p } : b; }, null);
+      // bei gleich vielen Punkten die mit Großmeister (zusätzlicher W10, GRW S. 92)
+      const beste = nah.reduce<{ f: string; p: number } | null>((b, f) => { const p = getSkillValue(f) + (hatGrossmeister(state.masteries, f) ? 0.5 : 0); return !b || p > b.p ? { f, p } : b; }, null);
       if (beste) {
         for (const sc of schilde) {
           const wert = getAttackValue(beste.f, r.schildAttribute) - (beschaedigungsMalus(sc.beschaedigung) ?? 0);
@@ -617,7 +634,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
       grossmeister: hatGrossmeister(state.masteries, o.fertigkeit),
       abwehr: sprung
         ? { widerstand: 'Schaden', wert: 0, defensivEg: 0, bonusBeiGelingen: sp.minderungBeiGelingen, bonusJeEg: sp.minderungJeEg, quelle: sp.quelle }
-        : { widerstand: o.gegen === 'kw' ? 'KW' : o.gegen === 'gw' ? 'GW' : 'VTD', wert: aktuellerWiderstand, defensivEg: o.defensivEg,
+        : { widerstand: o.gegen === 'kw' ? 'KW' : o.gegen === 'gw' ? 'GW' : 'VTD', wert: aktuellerWiderstand, defensivEg: o.defensivEg, ...(o.egQuelle ? { egQuelle: o.egQuelle } : {}),
             bonusBeiGelingen: r.bonusBeiGelingen, bonusJeEg: r.bonusJeEg, quelle: r.quelle,
             // Ergebnisse und Dauer der Aktiven Abwehr (GRW S. 138; Schnelle Schildabwehr S. 137)
             fertigkeit: o.fertigkeit, nahkampf: istNahkampffertigkeit(o.fertigkeit),
@@ -895,6 +912,9 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
             dispatch({ type: 'PLAY_UNDO_DAMAGE', payload: { kind: 'exhausted', amount: exhaustedToHeal, maxLP } });
           }
         }
+        // Heilung fördern (Heilungsmagie): magisch behandelt, in der nächsten Ruhephase mehr Lebenspunkte (einmal je Ruhephase)
+        const fo = heilerWerte(gelernteMeisterschaften(state).filter((g) => g.fertigkeit === castSpellTarget?.school)).ruhephasePlus.wert;
+        if (fo && !state.playState.heilkunde?.gefoerdert) dispatch({ type: 'PLAY_FELDER', payload: { heilkunde: { ...(state.playState.heilkunde ?? {}), ruhephaseBonus: (state.playState.heilkunde?.ruhephaseBonus ?? 0) + fo, gefoerdert: true } } });
         toast.success(`+${healAmount} LP geheilt (${spellName})!`);
       } else if (castResult.healSelf.removeCondition) {
         const condKey = castResult.healSelf.removeCondition;
@@ -1176,6 +1196,8 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
   // Blutiges Antlitz, geheime Gabe: ein Gefährte trägt die eigenen Wundabzüge bzw. man trägt die eines Gefährten (GRW S. 83)
   const effectiveWoundPenalty = (playState.wundabzugGetragen ? 0 : Math.min(0, currentWoundPenalty + activeSpellMods.woundPenaltyReduction))
     + Math.min(0, playState.wundabzugUebernommen ?? 0);
+  // Stählerne Konzentration: auf Zauberproben nur der Abzug der Gesundheitsstufe darüber
+  const zauberWundabzugWirksam = effectiveWoundPenalty + (playState.wundabzugGetragen ? 0 : Math.min(0, zauberWundabzug + activeSpellMods.woundPenaltyReduction) - Math.min(0, currentWoundPenalty + activeSpellMods.woundPenaltyReduction));
 
   return (
     <CharacterContext.Provider value={heldMitVerlauf}>
@@ -1296,7 +1318,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
           maxFO={maxFO}
           focusState={focus}
           conditions={wirksameZustaendeListe}
-          woundPenalty={effectiveWoundPenalty}
+          woundPenalty={zauberWundabzugWirksam}
           splitterpunkte={splitterPoints}
           inventory={state.inventory || []}
           priester={hatPriesterStaerke}

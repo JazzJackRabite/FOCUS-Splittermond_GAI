@@ -7,7 +7,7 @@
  * `splitterpunkte`, `bonus`, `attribut`, `dauer_ticks`, `danach_zustand` für einen Einsatz im Spielmodus wie Willensanstrengung).
  */
 import type { Katalog } from './katalog';
-import { aktiverKatalog, fertigkeitId } from './bruecke';
+import { aktiverKatalog, fertigkeitId, meisterschaftId } from './bruecke';
 
 const ATTR: Record<string, string> = { STÄ: 'STA' };
 
@@ -59,6 +59,18 @@ export function meisterschaftsWahl(id: string | undefined, k: Katalog | null = a
   const w = id ? k?.get(id)?.daten.strukturiert?.wahl : null;
   if (!w) return null;
   return { art: w.art === 'typus' ? 'typus' : 'frei', optionen: Array.isArray(w.optionen) ? w.optionen : [], mehrfachNeu: !!w.mehrfach_neu };
+}
+
+/** Meisterschaft, deren Bonus diese für die gewählte Art erhöht (Tierexperte → Tierkenner); undefined ohne */
+export const erhoehteMeisterschaft = (id: string | undefined, k: Katalog | null = aktiverKatalog()): string | undefined => {
+  const b = id ? k?.get(id)?.daten.strukturiert?.erhoeht : undefined;
+  return typeof b === 'string' ? b : undefined;
+};
+
+/** Gewählte Arten bzw. Typen einer Meisterschaft (Notizen), gleich unter welcher Fertigkeit sie gelernt ist */
+export function gewaehlteArten(id: string, masteries: Record<string, { name: string; userNote?: string }[]> | undefined, k: Katalog | null = aktiverKatalog()): string[] {
+  if (!k) return [];
+  return Object.entries(masteries ?? {}).flatMap(([f, l]) => l.filter((m) => m.userNote && meisterschaftId(k, m.name, f) === id).map((m) => m.userNote!));
 }
 
 /** Einsatz im Spielmodus (Willensanstrengung, GRW S. 115): Splitterpunkt für einen Bonus auf alle Fertigkeiten mit einem Attribut */

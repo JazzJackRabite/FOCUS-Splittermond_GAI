@@ -4,7 +4,8 @@
  */
 import { nTicks } from '../../regelwerk/tickText';
 import { anzahl } from '../../utils/worte';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { fallschadenWeniger, gelernteMeisterschaften } from '../../regelwerk/meisterschaftswerte';
 import { Dialog, Knopf, Wahlknopf } from '../../fundament';
 import { useCharacter } from '../../context/CharacterContext';
 import { usePlaySession, usePlaySessionOptional } from '../../context/PlaySessionContext';
@@ -105,10 +106,12 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
   const uq: Umweltquelle | null = q ? q[quelle] : null;
   // Hitze- bzw. Kälteresistenz: Stufe um 1 gesenkt (Feld der Stärke, GRW S. 72–73)
   const resistenz = quelle === 'hitze' ? staerkenFeld(state, 'hitzestufe_weniger') : quelle === 'kaelte' ? staerkenFeld(state, 'kaeltestufe_weniger') : { summe: 0, quellen: [] as string[], werte: [] };
+  // Abrollen: Fallschaden eine Stufe niedriger
+  const abrollen = useMemo(() => fallschadenWeniger(gelernteMeisterschaften(state)), [state.masteries]);
   const hoeheM = parseFloat(hoehe.replace(',', '.'));
   const grundStufe = quelle === 'fall' && q && !isNaN(hoeheM) ? fallStufe(q.fall, hoeheM) : stufe;
   const aenderung = !q ? 0
-    : quelle === 'fall' ? (freiwillig && !isNaN(hoeheM) && hoeheM <= q.fall.freiwillig_bis_m ? q.fall.freiwillig_stufe : 0)
+    : quelle === 'fall' ? (freiwillig && !isNaN(hoeheM) && hoeheM <= q.fall.freiwillig_bis_m ? q.fall.freiwillig_stufe : 0) - abrollen.wert
       : quelle === 'brand' ? (nass ? q.brand.nasse_kleidung_stufe : 0) + (konstruktion ? q.brand.brennende_konstruktion_stufe : 0)
         : kleidung + slAnpassung - resistenz.summe;
   const wirksam = uq && grundStufe > 0 ? quellenStufe(uq, grundStufe, aenderung) : null;
@@ -252,6 +255,7 @@ export const AussenSchaden: React.FC<{ kw: number; onClose: () => void }> = ({ k
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-leise">Fallhöhe in m</span><Zahl wert={hoehe} setze={setHoehe} testid="fall-hoehe" name="Fallhöhe in m" />
               <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={freiwillig} onChange={(e) => setFreiwillig(e.target.checked)} /> freiwillig gesprungen (bis {q.fall.freiwillig_bis_m} m: Stufe {q.fall.freiwillig_stufe})</label>
+              {abrollen.wert > 0 && <span className="text-xs text-schrift" data-testid="fall-meisterschaft">{abrollen.quellen.join(', ')}: Stufe −{abrollen.wert}</span>}
             </div>
           ) : (
             <div className="flex flex-wrap gap-1">

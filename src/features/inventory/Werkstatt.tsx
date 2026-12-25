@@ -4,6 +4,7 @@
  * unbelebte Objekte beschädigen. Projekte laufen als erweiterte Probe im Spielzustand. Zahlen aus regelwerk/handwerk.ts.
  */
 import { anzahl } from '../../utils/worte';
+import { gelernteMeisterschaften, sammelWerte } from '../../regelwerk/meisterschaftswerte';
 import React, { useMemo, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { wirkungGebraut } from '../../regelwerk/traenke';
@@ -271,9 +272,14 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [kWahl, setKWahl] = useState<{ index: number; grad: number }[]>([]);
   const [kErg, setKErg] = useState<ProbenErgebnis | null>(null);
   const kS = kraeuterSchwierigkeit(kWahl, undefined, versorgung);
-  const kE = kErg ? kraeuterErgebnis(kErg) : null;
+  // Meisterschaften des Sammlers (Naturkunde): Dauer je Probe, Haltbarkeit, Wirkung, Qualität der Zutaten
+  const gelernt = gelernteMeisterschaften(state);
+  const sw = sammelWerte(gelernt, kr?.fertigkeit ?? '');
+  const kRoh = kErg ? kraeuterErgebnis(kErg) : null;
+  const kE = kRoh ? { ...kRoh, tage: kRoh.tage * sw.haltbarFaktor } : null;
+  const stunden = (n: number) => { const h = sw.stunden ?? n; return `${h} ${h === 1 ? 'Stunde' : 'Stunden'}`; };
   const [zQ, setZQ] = useState(1);
-  const zr = zutatenRegeln(zQ, undefined, versorgung);
+  const zr = zutatenRegeln(zQ, undefined, versorgung, sw.qualitaetTeiler);
   const nr = nahrungRegeln(undefined, versorgung);
   const [nErg, setNErg] = useState<ProbenErgebnis | null>(null);
   const nE = nErg ? nahrungErgebnis(nErg) : null;
@@ -525,17 +531,17 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               {kWahl.length > 0 && kS !== null && <Probe key={kS} fertigkeit={kr.fertigkeit} schwierigkeit={kS} onErgebnis={setKErg} testid="kraut-probe" />}
               {kE && (kE.anwendungen > 0 ? (
                 <div className="flex items-center gap-2 text-xs" data-testid="kraut-ergebnis">
-                  {anzahl(kE.anwendungen, 'Anwendung', 'Anwendungen')}, wirksam {anzahl(kE.tage, 'Tag', 'Tage')}{kE.gegenteil ? ' – die Pflanze hat in Wahrheit die gegenteilige Wirkung' : ''}
-                  <Knopf eng className="text-xs" data-testid="kraut-inventar" onClick={() => { insInventar({ name: `Kräuter: ${kWahl.map((x) => kr.wirkungen[x.index].name).join(' / ')}`, type: 'alchemika', quantity: kE.anwendungen, desc: `wirksam ${kE.tage} Tag(e) (${handwerkQuelle('kraeuter')})`, source: 'Eigen' }); setKErg(null); }}>Ins Inventar</Knopf>
+                  {anzahl(kE.anwendungen, 'Anwendung', 'Anwendungen')}, wirksam {anzahl(kE.tage, 'Tag', 'Tage')}{sw.wirkungProzent ? `, Wirkung um ${sw.wirkungProzent} % erhöht` : ''}{kE.gegenteil ? ' – die Pflanze hat in Wahrheit die gegenteilige Wirkung' : ''}
+                  <Knopf eng className="text-xs" data-testid="kraut-inventar" onClick={() => { insInventar({ name: `Kräuter: ${kWahl.map((x) => kr.wirkungen[x.index].name).join(' / ')}`, type: 'alchemika', quantity: kE.anwendungen, desc: `wirksam ${kE.tage} Tag(e)${sw.wirkungProzent ? `, Wirkung um ${sw.wirkungProzent} % erhöht` : ''} (${handwerkQuelle('kraeuter')})`, source: 'Eigen' }); setKErg(null); }}>Ins Inventar</Knopf>
                 </div>) : <div className="text-xs text-leise">Nichts gefunden.</div>)}
-              <div className="text-xs text-leise">{kr.fertigkeit}, je Probe {kr.stunden} Stunden ({handwerkQuelle('kraeuter')})</div>
+              <div className="text-xs text-leise">{kr.fertigkeit}, je Probe {stunden(kr.stunden)} ({handwerkQuelle('kraeuter')}){sw.quellen.length ? <span data-testid="sammeln-meisterschaften"> – mit {sw.quellen.join(', ')}</span> : null}</div>
             </section>
           )}
           {zr && (
             <section className="space-y-2">
               <h4 className="font-bold">Zutaten sammeln</h4>
-              <div className="flex items-center gap-2 text-xs">Qualität des Alchemikums <Zahl wert={zQ} min={1} setze={setZQ} name="Qualität" /> · {zr.fertigkeit} gegen {zr.schwierigkeit}, {zr.zielFp} Fortschrittspunkte, je Probe {zr.stunden} Stunden</div>
-              <Knopf eng className="text-xs" data-testid="zutaten-start" onClick={() => neuesProjekt({ fertigkeit: zr.fertigkeit, schwierigkeit: zr.schwierigkeit, zielFp: zr.zielFp, zeitraum: `${zr.stunden} Stunden`,
+              <div className="flex items-center gap-2 text-xs">Qualität des Alchemikums <Zahl wert={zQ} min={1} setze={setZQ} name="Qualität" /> · {zr.fertigkeit} gegen {zr.schwierigkeit}, {anzahl(zr.zielFp, 'Fortschrittspunkt', 'Fortschrittspunkte')}, je Probe {stunden(zr.stunden)}</div>
+              <Knopf eng className="text-xs" data-testid="zutaten-start" onClick={() => neuesProjekt({ fertigkeit: zr.fertigkeit, schwierigkeit: zr.schwierigkeit, zielFp: zr.zielFp, zeitraum: stunden(zr.stunden),
                 projekt: { art: 'zutaten', qualitaet: zQ, name: `Zutaten (Qualität ${zQ})`, ergebnis: { id: '', name: `Zutaten für ein Alchemikum der Qualität ${zQ}`, type: 'alchemika', quantity: 1, source: 'Eigen', zutatenQualitaet: zQ } } })}>
                 Sammeln beginnen
               </Knopf>

@@ -9,6 +9,7 @@ import { CharacterContext } from '../../context/CharacterContext';
 import { usePlaySessionOptional } from '../../context/PlaySessionContext';
 import { auswirkung, ergebnisStufe, folgeBetrag, folgeSchwierigkeit, type Folge } from '../../regelwerk/auswirkungen';
 import { anwendung, anwendungsFolgen, ergebnisWert, mitAufwand } from '../../regelwerk/anwendungen';
+import { meisterschaftsIdsVon } from '../../regelwerk/merkmale';
 import { wuerfelAusdruck } from '../../regelwerk/patzer';
 import { KAMPFPOSITION_LIEGEND } from '../../regelwerk/zustaende';
 import { generateId } from '../../utils/id';
@@ -35,7 +36,7 @@ export const AuswirkungAnzeige: React.FC<{
   const [erledigt, setErledigt] = useState<Set<number>>(new Set());
   const [gewuerfelt, setGewuerfelt] = useState<Record<number, number>>({});
   const stufe = ergebnisStufe(differenz, eg, patzer);
-  const aw = anwendung(fertigkeit, anwendungTitel);
+  const aw = anwendung(fertigkeit, anwendungTitel, undefined, ctx ? meisterschaftsIdsVon(ctx.state.masteries ?? {}) : []);
   const awText = aw?.texte[stufe];
   const awFolgen = aw ? anwendungsFolgen(fertigkeit, aw, stufe) : [];
   const allgemein = auswirkung(fertigkeit, stufe);
@@ -96,12 +97,13 @@ export const AuswirkungAnzeige: React.FC<{
           const n = Math.max(0, eg) * (f.je_eg ?? 1);
           if (!n) return null;
           const ausdruck = `${n}${f.wuerfel}`;
+          const fk = (f.mit_aufwand ? aufwandFaktor : 1) * (f.faktor ?? 1);
           const g = gewuerfelt[i];
           return g !== undefined
-            ? <span className="font-bold" data-testid="auswirkung-ergebnis">{f.text}: {g} {f.einheit} ({ausdruck}{f.mit_aufwand && aufwandFaktor !== 1 ? ` ×${String(aufwandFaktor).replace('.', ',')}` : ''})</span>
+            ? <span className="font-bold" data-testid="auswirkung-ergebnis">{f.text}: {g} {f.einheit} ({ausdruck}{fk !== 1 ? ` ×${String(fk).replace('.', ',')}` : ''})</span>
             : <Knopf eng className="text-xs" data-testid="auswirkung-ergebnis-wurf" onClick={() => {
               const w = wuerfelAusdruck(ausdruck);
-              setGewuerfelt((s) => ({ ...s, [i]: f.mit_aufwand ? mitAufwand(w, aufwandFaktor) : w }));
+              setGewuerfelt((s) => ({ ...s, [i]: fk !== 1 ? mitAufwand(w, fk) : w }));
             }}>{f.text}: {ausdruck} {f.einheit} würfeln</Knopf>;
         }
         if (f.alles) return <span className="font-bold" data-testid="auswirkung-ergebnis">{f.text}: {f.einheit}</span>;

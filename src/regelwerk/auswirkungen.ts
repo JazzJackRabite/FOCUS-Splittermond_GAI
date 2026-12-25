@@ -16,6 +16,8 @@ export interface AuswirkungsFolge {
   wert?: number; wuerfel?: string; je_negativem_eg?: number; schadensart?: 'echt' | 'betaeubung';
   /** fortschritt/ergebnis (Abläufe einzelner Anwendungen): Grundwert, je EG (bei ergebnis je `je_eg_schritt` EG), Höchstwert, Einheit, Text */
   je_eg?: number; basis?: number; je_eg_schritt?: number; max?: number; einheit?: string; text?: string;
+  /** Faktor auf das ganze Ergebnis durch eine Meisterschaft (Publikumsliebling ×2, Effizienter Jäger ×1,5) */
+  faktor?: number;
   /** Zustand durch Reisen: baut sich nur über Tage der Rast ab (GRW S. 151) */
   rast_tage?: boolean;
   /** Wert mit dem Aufwandsfaktor der Anwendung (Darbietung: einfache Aufführung halbiert, komplexe verdoppelt) */

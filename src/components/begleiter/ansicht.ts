@@ -10,6 +10,7 @@ import {
 import { baukastenArt, wesenBaukastenWerte } from '../../regelwerk/wesenBaukasten';
 import { alsWertekasten } from '../../regelwerk/modifikationen';
 import { gefolgeWerte } from '../../regelwerk/gefolge';
+import { gefolgeMeisterschaften, type KreaturMeisterschaft } from '../../regelwerk/kreaturmeisterschaften';
 import { untotWerte } from '../../regelwerk/untote';
 import { golemWerte, immerInstruktionen, bausteinInfo } from '../../regelwerk/golem';
 import { zauberAlsSpell } from '../../regelwerk/bruecke';
@@ -50,6 +51,8 @@ export interface Ansicht {
   /** freier Text unter den Angaben (Regelhinweise der Art) */
   text: string[];
   hinweise: string[];
+  /** Meisterschaften, wenn sie nicht im Wertekasten stehen (Gefolge) */
+  meisterschaften?: KreaturMeisterschaft[];
   /** Eintrag fehlt im Katalog (Grimoire nicht geladen) */
   fehlt: boolean;
 }
@@ -151,6 +154,7 @@ export function begleiterAnsicht(k: Katalog, b: Begleiter, besitzer: Besitzer): 
         ] },
       ],
       hinweise: g.hinweise,
+      meisterschaften: gefolgeMeisterschaften([...(g.kulturMeisterschaft ? [g.kulturMeisterschaft] : []), ...g.meisterschaften], k),
     };
   }
 

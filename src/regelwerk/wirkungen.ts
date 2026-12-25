@@ -188,6 +188,8 @@ export interface SituativerBonus {
   beleg: string;
   /** gilt nur gegen Wesen dieses Typus (Regelpaket: gegen_typus, z. B. Untoter) */
   typus?: string;
+  /** Zusatzschaden in einer bestimmten Lage: anklickbar, kommt zum Schaden dazu (fest oder Würfel, z. B. „1W6“) */
+  schaden?: { fest?: number; wuerfel?: string };
 }
 
 const FERNKAMPF = new Set(['Schusswaffen', 'Wurfwaffen']);
@@ -217,9 +219,12 @@ export function situativeBoni(k: Katalog, liste: CharakterWirkung[], art: WurfAr
   // Kampfmeisterschaften wirken nur mit Waffen ihrer Fertigkeit (GRW S. 95: auch allgemeine nur dort, wo sie gewählt wurden)
   const andereWaffe = (cw: CharakterWirkung) => art === 'angriff' && cw.quelleTyp === 'meisterschaft' && !!cw.schulen?.length
     && cw.schulen.every((f) => kampf.has(f)) && !cw.schulen.includes(fertigkeit);
+  const strukt = (id: string) => k.get(id)?.daten.strukturiert as { ersetzt?: string[]; zauberschaden_plus?: unknown } | undefined;
+  // höhere Stufe derselben Meisterschaft gelernt: die niedrigere zählt nicht zusätzlich (Überraschungsangriff II statt I)
+  const ersetzt = new Set(liste.flatMap((cw) => strukt(cw.quelle)?.ersetzt ?? []));
   liste.forEach((cw, i) => {
     // Manöver-Wirkungen stecken in der Manöverauswahl des Angriffs; hier nur bedingte Wirkungen
-    if (cw.status !== 'bedingt') return;
+    if (cw.status !== 'bedingt' || ersetzt.has(cw.quelle)) return;
     const w = cw.wirkung;
     // Wirkungen mit Einsatz (Splitterpunkt nachträglich, Feld `einsatz`) stehen im Splitterpunkte-Bereich des Würfeldialogs
     if ((w as { einsatz?: unknown }).einsatz) return;
@@ -237,12 +242,18 @@ export function situativeBoni(k: Katalog, liste: CharakterWirkung[], art: WurfAr
       else if (w.bezug === 'zauber') passt = art === 'zauber' && giltFuerSchule(k, cw, fertigkeit);
       else if (w.bezug === 'aktive_abwehr') passt = art === 'abwehr';
       else if (w.bezug === 'schaden') { passt = art === 'angriff' || art === 'zauber'; nurHinweis = true; }
-    } else if (art === 'angriff' && cw.status === 'bedingt' && (w.art === 'zusatzschaden' || w.art === 'sr_ignorieren')) {
-      passt = true; nurHinweis = true;
+    } else if (w.art === 'zusatzschaden' || w.art === 'sr_ignorieren') {
+      // Schadensbonus für alle Zauber der Schule rechnet der Zauberdialog selbst (Feld `zauberschaden_plus`);
+      // bei Zaubern zählen nur Meisterschaften der Magieschule, bei Angriffen nicht die auf Zauber beschränkten
+      const magie = k.get(String(k.get(cw.quelle)?.daten.fertigkeit ?? ''))?.daten.kategorie === 'Magieschule';
+      passt = !strukt(cw.quelle)?.zauberschaden_plus && !(w as { bei_manoever?: string }).bei_manoever
+        && (art === 'angriff' ? !(magie && w.art === 'sr_ignorieren') : art === 'zauber' && magie && w.bezug !== 'fernkampfangriff' && giltFuerSchule(k, cw, fertigkeit));
+      nurHinweis = true;
     }
     if (!passt || andereWaffe(cw)) return;
     const text = typeof w.wert === 'string' && roh !== null ? `${wirkungKurz(w)} (= ${roh})` : wirkungKurz(w);
-    out.push({ id: `${cw.quelle}#${i}`, quelle: cw.quelleName, wert: nurHinweis ? null : zahl, text, bedingung: w.bedingung, beleg: w.beleg, ...(w.gegen_typus ? { typus: w.gegen_typus } : {}) });
+    const schaden = w.art !== 'zusatzschaden' ? undefined : typeof w.wert === 'number' ? { fest: w.wert } : /^\d+W\d+$/.test(String(w.wert)) ? { wuerfel: String(w.wert) } : undefined;
+    out.push({ id: `${cw.quelle}#${i}`, quelle: cw.quelleName, wert: nurHinweis ? null : zahl, text, bedingung: w.bedingung, beleg: w.beleg, ...(w.gegen_typus ? { typus: w.gegen_typus } : {}), ...(schaden ? { schaden } : {}) });
   });
   return out;
 }
@@ -272,7 +283,7 @@ export function zauberTypen(k: Katalog, zauberName: string): string[] | undefine
 }
 
 /** Änderung der Fokuskosten: nicht verzehrter Anteil (erschöpft bzw. kanalisiert) und verzehrter Anteil, mit Vorzeichen */
-export interface KostenDelta { erschoepft: number; kanalisiert: number; verzehrt: number }
+export interface KostenDelta { erschoepft: number; kanalisiert: number; verzehrt: number; /** Mindestkosten der Wirkung, wenn höher als 1 („mind. (K)2“) */ mindestens?: number }
 
 /**
  * Kostenangabe einer Wirkung → Änderung für einen Zauber. „(K)“ heißt: kanalisiert, wenn der Zauber kanalisiert ist.
@@ -315,7 +326,10 @@ export function kostenAnwenden<T extends FokusKosten>(basis: T, deltas: KostenDe
     if (e < 0) { c += e; e = 0; }
     if (c < 0) { e += c; c = 0; if (e < 0) e = 0; }
   }
-  if (basis.total > 0 && e + c + v < 1) { if (basis.isChanneled) c = 1; else e = 1; }
+  // Mindestkosten: 1 Punkt oder die höhere Angabe der Wirkung, nie mehr als die Grundkosten
+  const min = Math.min(basis.total, Math.max(1, ...deltas.map((d) => d.mindestens ?? 1)));
+  const fehlt = min - (e + c + v);
+  if (basis.total > 0 && fehlt > 0) { if (basis.isChanneled) c += fehlt; else e += fehlt; }
   return { ...basis, exhausted: e, channeled: c, consumed: v, total: e + c + v, isChanneled: basis.isChanneled || c > 0 };
 }
 
@@ -358,7 +372,9 @@ export function zauberAnpassungen(k: Katalog, liste: CharakterWirkung[], schule:
     const immer = w.gilt === 'immer' && (!w.zauber_typus || !!zauberTypen?.includes(w.zauber_typus));
     const basis = { id: cw.quelle, quelle: cw.quelleName, bedingung: w.bedingung, beleg: w.beleg, ...(immer ? { immer: true } : {}) };
     if (w.bezug === 'zauberkosten') {
-      const d = kostenDelta(w.art, w.wert, zauberKanalisiert);
+      const roh = kostenDelta(w.art, w.wert, zauberKanalisiert);
+      const mind = (w as { mindestens?: number }).mindestens;
+      const d = roh && mind && mind > 1 ? { ...roh, mindestens: mind } : roh;
       const text = `Kosten ${w.art === 'kosten_gesenkt' ? '−' : '+'}${w.wert}`;
       out.push(d ? { ...basis, art: 'kosten', text, kosten: d } : { ...basis, art: 'hinweis', text });
       return;

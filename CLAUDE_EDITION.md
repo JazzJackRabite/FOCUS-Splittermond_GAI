@@ -2967,3 +2967,37 @@ Geprüft im Browser, Bau und Entwicklungsmodus, mit eigenem Dienst: 27 Schritte 
 umgebauter Host, Mithörer ohne Code, Nachrichtenflut, präparierte Dateien; dieselben Fälschungen am Spielbrett. Zufallstest zweimal drei Minuten (Host und drei Mitspieler, 3500 Änderungen,
 24-mal neu geladen, 30 gekappte Verbindungen, ein Störer durchgehend): am Ende überall dieselbe Karte, niemand hinausgeworfen. Unterschreiben und Prüfen kosten zusammen etwa 0,2 ms je
 Nachricht; unter Volllast ist gegenüber Stand 143 kein Unterschied messbar. Noch nicht: über die öffentlichen Dienste, Safari.
+
+## Stand 148 (25.12.2026): Testkampf mit fünf Helden – Meisterschaften rechnen mit
+
+Auftrag: fünf Testcharaktere mit je 1000 EP, gegeneinander kämpfen lassen, alle nicht experimentellen Inhalte prüfen. Ragna (Mensch, Schwert und Schild), Borgrim (Zwerg, Hiebwaffen und
+Felsmagie), Silvain (Alb, Bogen), Fizz (Gnom, Feuermagie), Urs (Varg, Handgemenge) mit Hund, dazu ein Bär als Gegner. Ein unabhängiger Rechner (nur aus dem Buchtext) hat EP, freie
+Plätze, abgeleitete Werte und jede Zahl der Kämpfe nachgerechnet: Nahkampf 138, Fernkampf 75, Zauberei 45, Handgemenge mit Manövern 36 Prüfungen, am Ende ohne Abweichung.
+
+**Hauptbefund: Meisterschaften, die der Editor nur als Text kannte.** Datenseite `Werkzeuge/regelpakete/meisterschaften_werte.py` (Felder mit Belegsätzen), Leseseite
+`regelwerk/meisterschaftswerte.ts`; Tabelle „Regelquellen“ in FUNDAMENT.md ergänzt.
+
+- **Zauber:** +1 Schaden (Flammenherz, Herz des Zerstörers), doppelte Reichweite (Fernzauberer), kein Getümmel-Malus (Gezielte Zauber), Wundabzug eine Stufe weniger, Heilzauber +3.
+  „Zauber verzögern“ gilt nur noch für die Schule, in der es gelernt ist.
+- **Kampf:** voller Schaden beim Umreißen, echter Schaden waffenlos, Erfolgsgrade der Aktiven Abwehr (Antäuschen I–III mit den Grenzen der Ausrüstung), waffenlose Abwehr (mit Block auch
+  gegen Bewaffnete), Starker Wurfarm. Zusätzlicher Schaden in einer Lage (Überraschungsangriff, Zielschuss) ist anklickbar und steht in der Rechnung. Meisterschaften, die ein Manöver
+  ändern (Sturmlauf, Kettenfesseln, Eleganter Klingenwirbel …), stehen mit ihrem Text am Manöver; bei Umreißen und Entwaffnen steht die fertige Schwierigkeit für das Ziel.
+- **Proben:** Klettern, Springen, Spuren verfolgen, Tauchen, Luft anhalten, Langstrecke, Jagd, Aufführung, Koordinieren und Wetter rechnen mit den passenden Meisterschaften. Höhere
+  Meisterschaften, die nur einen Bonus erhöhen (Tierexperte, Meisterjäger, Erzfeind …, in den Grimoires die Stufen II), geben jetzt diesen Bonus; die Art wird bei der Meisterschaft gewählt.
+- **Heilkunde, Wasser, Reise, Suche:** 3 Schaden weniger bei Misserfolg, „Heilung fördern“, Tierarzt, Arbeit und Kampf unter Wasser, Wildnisläufer, schnelle Suche, haltbare Kräuter.
+- **Licht, Sturz, Sterben, Einstellung:** Nachtsicht, Abrollen, Zäh (doppelte Zeit), Erwählter der [Wesen].
+- **Grimoires:** 19 Meisterschaften aus Die Magie (Schaden, Reichweite, Formel, Fokuskosten mit Mindestkosten 2), je zwei bis drei aus Jenseits, Schleier und Bestienmeister. Dafür die
+  Grimoires neu laden.
+
+**Weitere Befunde, behoben:**
+
+- **Kreaturen und Gefolge** konnten ihre Manöver nicht ansagen. Der Angriffsdialog liest die Meisterschaften jetzt aus dem Wertekasten (`regelwerk/kreaturmeisterschaften.ts`), samt fester
+  Schwierigkeit („Umreißen [Schwierigkeit 20]“) und Beschränkung auf eine Waffe („[Klauen]“); Schmerzwiderstand senkt ihren Wundabzug. Der Entfernungssinn des Helden galt auch für
+  Schüsse des Begleiters.
+- Neuer Heldengrad: Der Splitterpunkt kommt gleich zum aktuellen Vorrat, nicht erst mit der nächsten Sitzung; Rückgängig nimmt ihn wieder.
+- Großmeister einer profanen Fertigkeit zeigte den Text der Magieschulen (S. 201 statt S. 92).
+- Freie Meisterschaft ohne erfüllte Voraussetzung (S. 92) ging auch mit dem freien Platz einer höheren Schwelle.
+- Dornenhandschuh und Liandia standen doppelt im Katalog, einmal ohne Fertigkeit und Schaden.
+- Wundschock: Das Würfelergebnis wird mit einem Klick übernommen. Bedingte Boni ohne Bedingung zeigen den ganzen Satz statt nur „−3 auf Proben“.
+
+Geprüft: 1333 Tests, Prüfsuite ohne neue Befunde, Klicktest über alle fünf Helden (Handy 390 und 320 px, Desktop), PDF und JSON (Ausgabe, Einlesen, gleiche Werte). Nicht: Safari.

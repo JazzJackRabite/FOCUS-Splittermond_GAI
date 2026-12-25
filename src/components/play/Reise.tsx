@@ -10,6 +10,7 @@ import { usePlaySessionOptional } from '../../context/PlaySessionContext';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { regelIdsErmitteln } from '../../regelwerk/ids';
 import { zonenAnwendungen } from '../../regelwerk/anwendungen';
+import { gelernteMeisterschaften, reiseProzent } from '../../regelwerk/meisterschaftswerte';
 import { ereignis, reisekosten, reiseregeln, selbstversorgungAusMeisterschaften, tagesleistung, vermoegenStufe, zone as zoneNach } from '../../regelwerk/reisen';
 import type { Umgebung as UmgebungT } from '../../regelwerk/kampflage';
 
@@ -30,12 +31,14 @@ export const Reise: React.FC<{ umgebung: UmgebungT; setze: (n: Partial<UmgebungT
   const [jagd, setJagd] = useState<string | null>(null);
   const [natur, setNatur] = useState<string | null>(null);
   const [wurf, setWurf] = useState<{ w: number; k: string } | null>(null);
+  const [abseits, setAbseits] = useState(true);
   if (!r || !ctx) return null;
   const z = zoneNach(umgebung.zone);
   const g = r.tagesleistung[reisender] ?? r.tagesleistung[0];
   const [fJagd, fNatur] = r.selbstversorgungFertigkeiten;
   const eigen = (f?: string) => (f ? ctx.calc?.getSkillValue(f) ?? 0 : 0);
   const k = aktiverKatalog();
+  const schneller = reiseProzent(gelernteMeisterschaften(ctx.state, k));
   const msIds = k ? Object.values(regelIdsErmitteln(k, ctx.state).meisterschaften) : [];
   const kosten = reisekosten({
     reisende: Number(reisende) || 0, tage: Number(tage) || 0, mitPferd: pferd, see: !!g?.see,
@@ -87,7 +90,10 @@ export const Reise: React.FC<{ umgebung: UmgebungT; setze: (n: Partial<UmgebungT
                 <input type="number" min={0} max={r.schlechteUmstaende.max} value={abzug} onChange={(e) => setAbzug(e.target.value)} className={feld} /> km
               </label>
             )}
-            <span className="font-bold" data-testid="reise-tagesleistung">{zahl(tagesleistung(g, z, { gewaltmarsch, abzugKm: Number(abzug) || 0 }))} km am Tag</span>
+            <span className="font-bold" data-testid="reise-tagesleistung">{zahl(tagesleistung(g, z, { gewaltmarsch, abzugKm: Number(abzug) || 0, prozent: abseits ? schneller.wert : 0 }))} km am Tag</span>
+            {schneller.wert > 0 && !g?.see && (
+              <label className="flex items-center gap-1"><input type="checkbox" checked={abseits} onChange={(e) => setAbseits(e.target.checked)} data-testid="reise-abseits" /> abseits ausgebauter Straßen: +{schneller.wert} % ({schneller.quellen.join(', ')})</label>
+            )}
           </div>
           {kosten && (
             <div className="flex flex-wrap items-center gap-2">

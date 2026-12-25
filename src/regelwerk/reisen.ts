@@ -54,9 +54,11 @@ export function zone(name: string | undefined, k: Katalog | null = aktiverKatalo
 }
 
 /** Tagesleistung in km: Grundwert, Zone (nur über Land), schlechte Umstände, Gewaltmarsch (+50 %); nie unter 0 */
-export function tagesleistung(g: Reisegeschwindigkeit, z: Zone | null, opt: { gewaltmarsch?: boolean; abzugKm?: number } = {}, k: Katalog | null = aktiverKatalog()): number {
+export function tagesleistung(g: Reisegeschwindigkeit, z: Zone | null, opt: { gewaltmarsch?: boolean; abzugKm?: number; prozent?: number } = {}, k: Katalog | null = aktiverKatalog()): number {
   const s = struktur(k);
   let km = g.km + (z && !g.see ? z.tagesleistung_km : 0) - Math.max(0, opt.abzugKm ?? 0);
+  // Wildnisläufer: Reisegeschwindigkeit abseits ausgebauter Straßen höher (GRW S. 135)
+  if (opt.prozent && !g.see) km = km * (100 + opt.prozent) / 100;
   if (opt.gewaltmarsch && s?.gewaltmarsch && !g.see) km = km * (100 + s.gewaltmarsch.strecke_prozent) / 100;
   return Math.max(0, Math.round(km * 10) / 10);
 }

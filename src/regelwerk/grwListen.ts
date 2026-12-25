@@ -178,7 +178,7 @@ export function grwGrossmeister(k: Katalog | null = aktiverKatalog()): MasteryEn
   const seiteRegel = (r.quelle.buch_seiten ?? [])[0] ?? (k.get(SCHWELLEN_ID)?.quelle.buch_seiten ?? [])[0];
   const ab = k.get(SCHWELLEN_ID)?.daten.strukturiert?.schwellen?.find((x: { schwelle: number }) => x.schwelle === s)?.fertigkeitspunkte;
   return { name: `${r.name} (S${s})`, baseName: r.name, page: seiteRegel, source: k.pakete[k.manifest.basis_paket]?.kuerzel ?? 'GRW',
-    desc: String(r.daten.strukturiert?.regeltext ?? r.daten.beschreibung ?? ''), tier: s, minSkillValue: ab, skill: '', manoever: false,
+    desc: String(r.daten.regeltext ?? r.daten.beschreibung ?? '').replace(new RegExp(`^${r.name}:\\s*`), ''), tier: s, minSkillValue: ab, skill: '', manoever: false,
     prerequisiteText: null, prerequisite: null, prerequisiteStatus: null, id: r.id } as MasteryEntry;
 }
 export const grwAllgemeineMagiemeisterschaften = (k: Katalog | null = aktiverKatalog()): MasteryEntry[] => listen(k)?.allgemeinMagie ?? [];

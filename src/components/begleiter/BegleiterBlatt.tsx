@@ -3,7 +3,7 @@
  * Werten, darunter links Angriffe und Fertigkeiten, rechts Zauber, Fähigkeiten und die Angaben der Art. Nur Spielen –
  * Erstellen und Ändern geschehen im Assistenten (Knopf „Bearbeiten“).
  */
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Activity, Heart, Pencil, ScrollText, Sparkles, Swords, Trash2, Dices, ChevronDown, ChevronRight, Timer } from 'lucide-react';
 import { useCharacter } from '../../context/CharacterContext';
 import type { Katalog } from '../../regelwerk/katalog';
@@ -99,8 +99,8 @@ const AngabeListe: React.FC<{ a: Angabe }> = ({ a }) => {
 export const BegleiterBlatt: React.FC<{ k: Katalog; b: Begleiter; index: number; besitzer: Besitzer; bearbeiten: () => void }> = ({ k, b, index, besitzer, bearbeiten }) => {
   const { dispatch } = useCharacter();
   const [loeschen, setLoeschen] = useState(false);
-  const a = begleiterAnsicht(k, b, besitzer);
-  const werteSpiel = spielDaten(b, a.w);
+  const a = useMemo(() => begleiterAnsicht(k, b, besitzer), [k, b, besitzer]);
+  const werteSpiel = useMemo(() => spielDaten(b, a.w, a.meisterschaften), [b, a]);
   const spiel = useBegleiterSpiel(b, index, werteSpiel);
   const info = artInfo(b.art);
   const Symbol = info.symbol;

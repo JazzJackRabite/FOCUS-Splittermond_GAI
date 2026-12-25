@@ -20,6 +20,7 @@ import { abgeleiteteFuerCharakter, wirkungenFuerCharakter, type CharakterWirkung
 import { reliktWiderstandFuerCharakter } from '../regelwerk/relikte';
 import { grwAlleFertigkeiten, grwAttribute, grwFertigkeitsKategorien, grwFertigkeitsattribute, grwGesundheitsstufen, grwRassen, staerkenBudget, erschaffungsGrenzen } from '../regelwerk/grwListen';
 import { ausruestungsMinderung, traglast, wundabzugMinderung } from '../regelwerk/spielwirkungen';
+import { gelernteMeisterschaften, zauberWundabzugStufen } from '../regelwerk/meisterschaftswerte';
 import { staerkenFeld } from '../regelwerk/staerkenfelder';
 import { mindestattributeVon, mindestFehlbetrag } from '../regelwerk/ausruestung';
 
@@ -35,6 +36,8 @@ export interface CharacterCalculationResult {
   maxLP: number;
   maxFO: number;
   currentWoundPenalty: number;
+  /** Wundabzug auf Zauberproben (Stählerne Konzentration: Gesundheitsstufe darüber) */
+  zauberWundabzug: number;
   currentHealthLevelName: string;
   splinterPoints: number;
   creationUsage: CreationUsage;
@@ -278,6 +281,8 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
   const slots = state.playState?.healthSlots ?? [];
   let currentWoundPenalty = 0;
   let currentHealthLevelName = 'Unverletzt';
+  // Wundabzug auf Zauberproben: mit Stählerner Konzentration der der Gesundheitsstufe darüber (Kampfmagie, Paket)
+  let zauberWundabzug = 0;
 
   if (slots.length > 0 && maxLP > 0) {
     const consumedCount = slots.filter((s) => s.type === 'consumed').length;
@@ -300,6 +305,8 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
     }
 
     currentWoundPenalty = penalty;
+    const weniger = penalty < 0 ? zauberWundabzugStufen(gelernteMeisterschaften(state)).stufen : 0;
+    zauberWundabzug = weniger ? Math.min(0, (WOUND_PENALTIES[Math.max(0, abzugIndex - weniger)] ?? 0) + wundabzugMinderung(state).summe) : penalty;
     currentHealthLevelName = HEALTH_LEVEL_NAMES[levelIndex] ?? 'Unverletzt';
   }
 
@@ -479,6 +486,7 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
     maxLP,
     maxFO,
     currentWoundPenalty,
+    zauberWundabzug,
     currentHealthLevelName,
     splinterPoints,
     creationUsage,

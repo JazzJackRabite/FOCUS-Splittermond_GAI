@@ -18,6 +18,8 @@ export interface AbwehrRegel {
   ausweichen: string;
   kw: string;
   gw: string;
+  /** Abwehr ohne Waffe (GRW S. 138, Fußnote der Tabelle): Handgemenge mit den Attributen der waffenlosen Angriffe */
+  waffenlos?: { fertigkeit: string; name: string; attribute: string[] };
   quelle: string;
 }
 export interface SprungRegel { fertigkeit: string; schwierigkeit: number; minderungBeiGelingen: number; minderungJeEg: number; quelle: string }
@@ -27,8 +29,9 @@ const seite = (k: Katalog) => { const s = k.get(ID)?.quelle.buch_seiten ?? []; r
 export function aktiveAbwehrRegel(k: Katalog | null = aktiverKatalog()): AbwehrRegel | null {
   const a = k?.get(ID)?.daten.kampfsituationen?.aktive_abwehr;
   if (!k || !a || typeof a.schwierigkeit !== 'number') return null;
+  const wl = a.waffenlos ? k.get(a.waffenlos.waffe) : undefined;
   return { schwierigkeit: a.schwierigkeit, bonusBeiGelingen: a.bonus_bei_gelingen, bonusJeEg: a.bonus_je_eg, schildAttribute: a.schild_attribute ?? [],
-    ausweichen: a.vtd_ausweichen, kw: a.kw, gw: a.gw, quelle: seite(k) };
+    ausweichen: a.vtd_ausweichen, kw: a.kw, gw: a.gw, quelle: seite(k), ...(wl ? { waffenlos: { fertigkeit: a.waffenlos.fertigkeit as string, name: wl.name, attribute: (wl.daten.attribute ?? []) as string[] } } : {}) };
 }
 
 export function ausweichsprungRegel(k: Katalog | null = aktiverKatalog()): SprungRegel | null {
@@ -51,6 +54,8 @@ export interface AbwehrOption {
   defensivEg: number;
   /** Abwehr mit einem Schild (Schnelle Schildabwehr u. a.) */
   schild?: boolean;
+  /** Meisterschaft, aus der die zusätzlichen EG kommen (Antäuschen); ohne Angabe das Merkmal Defensiv */
+  egQuelle?: string;
 }
 
 /** Zusätzliche EG durch das Merkmal Defensiv der Waffe oder des Schilds (GRW S. 186) */
@@ -79,6 +84,8 @@ export interface AbwehrAnzeige {
   /** aktueller Widerstand (beim Ausweichsprung 0) */
   wert: number;
   defensivEg: number;
+  /** woher die zusätzlichen EG kommen, wenn nicht aus dem Merkmal Defensiv */
+  egQuelle?: string;
   bonusBeiGelingen: number;
   bonusJeEg: number;
   quelle: string;

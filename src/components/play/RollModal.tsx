@@ -902,7 +902,7 @@ export const RollModal: React.FC<RollModalProps> = ({
                       ? `Schaden um ${plus} senken`
                       : `${abwehr.widerstand} gegen diesen Angriff: ${abwehr.wert} → ${abwehr.wert + plus} (+${plus})`
                     : sprung ? 'Kein Schaden abgewendet' : `${abwehr.widerstand} bleibt ${abwehr.wert}`}
-                  {gelungen && abwehr.defensivEg > 0 && <span className="block text-xs font-medium text-leise">davon Defensiv: +{abwehr.defensivEg} EG</span>}
+                  {gelungen && abwehr.defensivEg > 0 && <span className="block text-xs font-medium text-leise">davon {abwehr.egQuelle ?? 'Defensiv'}: +{abwehr.defensivEg} EG</span>}
                   {!sprung && <AbwehrFolgen abwehr={abwehr} stufe={stufe} />}
                 </div>
               );

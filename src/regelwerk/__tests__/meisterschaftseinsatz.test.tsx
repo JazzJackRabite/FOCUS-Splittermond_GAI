@@ -69,4 +69,27 @@ describe('Gewählte Art im situativen Bonus', () => {
       </CharacterContext.Provider>);
     expect(screen.getByTestId('b').textContent).toContain('gewählt: Vogel');
   });
+
+  it('höhere Meisterschaft (Tierexperte): +5 für die gewählte Art, +3 nur noch für die übrigen', () => {
+    const k = aktiverKatalog()!;
+    const m = (id: string, name: string, userNote: string): Mastery => ({ id, name, tier: 1, cost: 0, isFree: false, isCreationBonus: false, source: 'GRW', userNote });
+    const zeige = (l: Mastery[]) => {
+      const state: CharacterState = { ...DEFAULT_STATE, masteries: { Jagdkunst: l } };
+      const liste = wirkungenDesCharakters(k, ['grw:meisterschaft:jagdkunst:tierkenner', 'grw:meisterschaft:jagdkunst:tierexperte']);
+      let raus: [string, number | null, string][] = [];
+      const Zeige = () => { raus = useSituativeBoni('angriff', 'Klingenwaffen').boni.map((x) => [x.quelle, x.wert, x.bedingung?.split('gewählt: ')[1] ?? '']); return null; };
+      const r = render(<CharacterContext.Provider value={{ state, dispatch: () => {}, calc: { wirkungen: { liste } } as never }}><Zeige /></CharacterContext.Provider>); r.unmount(); return raus;
+    };
+    expect(zeige([m('a', 'Tierkenner (S1)', 'Vogel'), m('b', 'Tierkenner (S1)', 'Fisch'), m('c', 'Tierexperte (S2)', 'Fisch')])).toEqual([['Tierkenner', 3, 'Vogel'], ['Tierexperte', 5, 'Fisch']]);
+    expect(zeige([m('b', 'Tierkenner (S1)', 'Fisch'), m('c', 'Tierexperte (S2)', 'Fisch')])).toEqual([['Tierexperte', 5, 'Fisch']]);
+  });
+
+  it('Auswahl der höheren Meisterschaft: nur Arten, für die die niedrigere gewählt ist', () => {
+    const m = (id: string, name: string, userNote?: string): Mastery => ({ id, name, tier: 1, cost: 0, isFree: false, isCreationBonus: false, source: 'GRW', userNote });
+    const state: CharacterState = { ...DEFAULT_STATE, masteries: { Jagdkunst: [m('a', 'Tierkenner (S1)', 'Vogel')] } };
+    render(<CharacterContext.Provider value={{ state, dispatch: () => {}, calc: {} as never }}><MeisterschaftsWahl m={m('c', 'Tierexperte (S2)')} skill="Jagdkunst" vergeben={[]} /></CharacterContext.Provider>);
+    const o = (n: string) => (screen.getByTestId('meisterschaft-wahl') as HTMLSelectElement).querySelector(`option[value="${n}"]`) as HTMLOptionElement;
+    expect([o('Vogel').disabled, o('Fisch').disabled]).toEqual([false, true]);
+    expect(meisterschaftsWahl('grw:meisterschaft:naturkunde:erzfeind')).toEqual({ art: 'frei', optionen: [], mehrfachNeu: false });
+  });
 });

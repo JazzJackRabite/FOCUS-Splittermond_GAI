@@ -22,7 +22,7 @@ import {
   Flame,
   Award,
 } from 'lucide-react';
-import type { StatusCondition, ChanneledSpell } from '../../types';
+import type { Mastery, StatusCondition, ChanneledSpell } from '../../types';
 import type { RollEntry } from './DiceLog';
 import { getActiveRollModifiers } from '../../utils/conditionModifiers';
 import {
@@ -82,6 +82,10 @@ export interface AttackTargetConfig {
   grossmeister?: boolean;
   /** nur freie Manöver (z. B. Schildstoß, GRW S. 161): Begründung für die Anzeige */
   nurFreieManoever?: string;
+  /** Kampffertigkeit für Meisterschaften, wenn `skillName` nur die Beschriftung ist (Kreaturen: „Bär: Körper“ → Handgemenge) */
+  regelFertigkeit?: string;
+  /** feste Schwierigkeiten der Gegenproben je Meisterschaft (Kreaturen, GRW S. 263: „Umreißen [Schwierigkeit 20]“) */
+  schwierigkeiten?: Record<string, number>;
 }
 
 export interface AttackSuccessResult {
@@ -159,6 +163,8 @@ import { erfolgsgrade, wurfgrenzen } from '../../regelwerk/proben';
 import { grundreichweiteVon, ignoriertSituation, kampfsituationen, positionsModifikator, positionsNamen, reichweitenEg, sonderlagen, vorbereitungsBonus } from '../../regelwerk/kampflage';
 import { liegtLautZustaenden } from '../../regelwerk/zustandswerte';
 import { meisterschaftsIdsVon, merkmalSchaden, waffenMerkmale } from '../../regelwerk/merkmale';
+import { nurMeisterschaften } from '../../regelwerk/kreaturmeisterschaften';
+import { ersteReichweiteFrei, gelernteMeisterschaften, fernkampfReichweiteFaktor, manoeverZusaetze, vollerSchadenBei, waffenlosEchterSchaden } from '../../regelwerk/meisterschaftswerte';
 import { deckungWeniger, merkmaleDurchMeisterschaften, srIgnorierenDurchMeisterschaften, zusatzschadenBeiManoever } from '../../regelwerk/kampfmeisterschaften';
 import { KAMPFPOSITION_LIEGEND } from '../../regelwerk/zustaende';
 
@@ -200,6 +206,10 @@ export const AttackModal: React.FC<AttackModalProps> = ({
 }) => {
   const modalHeadingId = useId();
   const { weapon, skillName, skillTotal } = target;
+  const kampfFertigkeit = target.regelFertigkeit ?? skillName;
+  const charCtxAt = useContext(CharacterContext);
+  // Meisterschaften, die Schaden, Reichweite oder Manöver ändern: die des Helden bzw. die aus dem Wertekasten des Begleiters
+  const heldMs = useMemo(() => gelernteMeisterschaften(angreifer === 'begleiter' ? nurMeisterschaften(characterMasteries as unknown as Record<string, Mastery[]>) : charCtxAt?.state), [charCtxAt?.state?.masteries, characterMasteries, angreifer]);
   const situativ = useSituativeBoni('angriff', skillName, angreifer === 'begleiter', waffenAttribute(weapon));
 
   // Gelegenheitsangriff bzw. Schildstoß: keine Meisterschafts-Manöver, freie schon (GRW S. 160–161)
@@ -214,22 +224,31 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const nurFrei = target.nurFreieManoever ?? (helfen && hilfeRegel ? `Hilfsangriff (${hilfeRegel.quelle})` : gelegenheit && gelegenheitRegel?.nurFreieManoever ? `Gelegenheitsangriff (${gelegenheitRegel.quelle})` : undefined);
   // Available Maneuvers (Free + Masteries) filtered strictly by weapon category & skill
   const availableManeuvers = useMemo(() => {
-    const alle = getAvailableCombatManeuvers(characterMasteries, skillName, weapon.category, angreiferWerte);
+    // Meisterschaft, mit der ein Manöver vollen statt halben Schaden macht (Verbessertes Umreißen)
+    const voll = vollerSchadenBei(heldMs, kampfFertigkeit);
+    const alle = getAvailableCombatManeuvers(characterMasteries, kampfFertigkeit, weapon.category, angreiferWerte).map((m0) => {
+      // Gegenprobe des Ziels: feste Schwierigkeit aus dem Wertekasten, sonst Grundwert + Fertigkeitspunkte des Angreifers
+      const gegen = (m0.regelId ? target.schwierigkeiten?.[m0.regelId] : undefined)
+        ?? (m0.gegenprobeBasis !== undefined && target.fertigkeitspunkte !== undefined ? m0.gegenprobeBasis + target.fertigkeitspunkte : undefined);
+      const m = gegen !== undefined ? { ...m0, shortDesc: `${m0.shortDesc} · Schwierigkeit für das Ziel: ${gegen}` } : m0;
+      const q = m.regelId && m.damageMultiplier === 0.5 ? voll.get(m.regelId) : undefined;
+      return q ? { ...m, damageMultiplier: 1, shortDesc: m.shortDesc.replace('halber Schaden', `voller Schaden (${q})`) } : m;
+    });
     return nurFrei ? alle.filter((m) => m.type !== 'mastery') : alle;
-  }, [characterMasteries, skillName, weapon.category, angreiferWerte, nurFrei]);
+  }, [characterMasteries, kampfFertigkeit, weapon.category, angreiferWerte, nurFrei, heldMs, target.schwierigkeiten, target.fertigkeitspunkte]);
   // Freie Manöver und Streiftreffer aus dem Paket (GRW S. 161)
   const regeln = useMemo(() => manoeverRegeln(), []);
-  const nahkampf = isMeleeWeapon(skillName, weapon.category);
+  const nahkampf = isMeleeWeapon(kampfFertigkeit, weapon.category);
   const wuchtJeEg = useMemo(() => wuchtangriffJeEg(weapon.attributes), [weapon.attributes]);
   // Merkmale der Waffe aus den Paketen (GRW S. 186, Grimoires)
   const meisterschaftIds = useMemo(() => meisterschaftsIdsVon(characterMasteries), [characterMasteries]);
   // Meisterschaften, die Merkmale der Waffe verleihen oder erhöhen (z. B. Scharf), SR ignorieren, Deckung senken (Paket)
   const merkmalAusMs = useMemo(() => merkmaleDurchMeisterschaften(waffenMerkmale(weapon.attributes),
-    { fertigkeit: skillName, nahkampf: isMeleeWeapon(skillName, weapon.category), schaden: weapon.damage, meisterschaftIds }),
-  [weapon.attributes, weapon.damage, weapon.category, skillName, meisterschaftIds]);
+    { fertigkeit: kampfFertigkeit, nahkampf: isMeleeWeapon(kampfFertigkeit, weapon.category), schaden: weapon.damage, meisterschaftIds }),
+  [weapon.attributes, weapon.damage, weapon.category, kampfFertigkeit, meisterschaftIds]);
   const merkmalListe = merkmalAusMs.merkmale;
-  const srMs = useMemo(() => srIgnorierenDurchMeisterschaften(skillName, meisterschaftIds), [skillName, meisterschaftIds]);
-  const deckungMs = useMemo(() => deckungWeniger(skillName, meisterschaftIds), [skillName, meisterschaftIds]);
+  const srMs = useMemo(() => srIgnorierenDurchMeisterschaften(kampfFertigkeit, meisterschaftIds), [kampfFertigkeit, meisterschaftIds]);
+  const deckungMs = useMemo(() => deckungWeniger(kampfFertigkeit, meisterschaftIds), [kampfFertigkeit, meisterschaftIds]);
   const [merkmalLage, setMerkmalLage] = useState<{ zweihaendig: boolean; beritten: boolean; ziel_ruestung_ohne_primitiv: boolean }>({ zweihaendig: false, beritten: false, ziel_ruestung_ohne_primitiv: false });
   const mkSchaden = useMemo(() => merkmalSchaden(merkmalListe, {
     zweihaendig: merkmalLage.zweihaendig, beritten: merkmalLage.beritten, zielRuestungOhnePrimitiv: merkmalLage.ziel_ruestung_ohne_primitiv, meisterschaftIds,
@@ -244,8 +263,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   }, [availableManeuvers]);
   const kombi = useMemo(() => kombiniereManoever(gewaehlteManoever, regeln), [gewaehlteManoever, regeln]);
   // Zusatzschaden, der mit dem angesagten Manöver kommt (Kraftvoller Rundumschlag, GRW S. 97)
-  const manoeverZusatz = useMemo(() => zusatzschadenBeiManoever(skillName, meisterschaftIds, kombi.manoever.map((m) => m.regelId).filter((x): x is string => !!x)),
-    [skillName, meisterschaftIds, kombi.manoever]);
+  const manoeverZusatz = useMemo(() => zusatzschadenBeiManoever(kampfFertigkeit, meisterschaftIds, kombi.manoever.map((m) => m.regelId).filter((x): x is string => !!x)),
+    [kampfFertigkeit, meisterschaftIds, kombi.manoever]);
   // Weitere Ziele (z. B. Rundumschlag): EG für die übrigen Manöver je Ziel getrennt (GRW S. 160)
   const weitereZieleMax = kombi.manoever.reduce((n, m) => n + (m.zusaetzlicheZiele ?? 0), 0);
   const [weitereZiele, setWeitereZiele] = useState(0);
@@ -282,8 +301,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const [entfernung, setEntfernung] = useState<string>('');
   const [kampfgetuemmel, setKampfgetuemmel] = useState<boolean>(false);
   const scharfschuetze = useMemo(
-    () => (nahkampf ? null : ignoriertSituation('kampfgetuemmel', characterMasteries, skillName)),
-    [nahkampf, characterMasteries, skillName],
+    () => (nahkampf ? null : ignoriertSituation('kampfgetuemmel', characterMasteries, kampfFertigkeit)),
+    [nahkampf, characterMasteries, kampfFertigkeit],
   );
   const [attackNote, setAttackNote] = useState<string>('');
 
@@ -324,13 +343,13 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const DECKUNGEN = ['keine', 'leicht', 'schwer'] as const;
   const deckungWirksam = DECKUNGEN[Math.max(0, DECKUNGEN.indexOf(deckung) - (nahkampf ? 0 : deckungMs.stufen))];
   const egDeckung = !nahkampf && lage.deckung && deckungWirksam !== 'keine' ? lage.deckung[deckungWirksam] : 0;
-  const grundreichweite = nahkampf ? 0 : grundreichweiteVon(weapon.range);
+  const weit = nahkampf ? { faktor: 1, quelle: null } : fernkampfReichweiteFaktor(heldMs);
+  const grundreichweite = nahkampf ? 0 : grundreichweiteVon(weapon.range) * weit.faktor;
   const reichweite = useMemo(
     () => reichweitenEg(Number(entfernung.replace(',', '.')) || 0, grundreichweite, nahkampf ? undefined : lage.reichweite),
     [entfernung, grundreichweite, nahkampf, lage.reichweite]
   );
   // Entfernungssinn: im Fernkampf immer einen Erfolgsgrad weniger für weiter entfernte Ziele (Feld der Stärke, GRW S. 72)
-  const charCtxAt = useContext(CharacterContext);
   // Tick-Kosten des Angriffs (Stand 105): WGS bzw. Bereitmachen + Angriff, Tick-Zuschlag der Ausrüstung des Helden
   // Benommen aus den Zuständen des Angreifers (Held oder Begleiter); Zuschlag und Meisterschaften nur beim Helden
   const heldTicks = useTickKontext();
@@ -343,10 +362,16 @@ export const AttackModal: React.FC<AttackModalProps> = ({
       ...(md?.dauer ? { manoever: { name: md.name, ticks: md.dauer.ticks, wgsFaktor: md.dauer.wgsFaktor } } : {}),
       ...(vorbereitungTicks > 0 ? { vorbereitung: { name: nahkampf ? 'Lücke suchen' : 'Zielen', ticks: vorbereitungTicks } } : {}) });
   }, [weapon.wgs, weapon.attributes, weapon.falscheHand, nahkampf, heldTicks, angreifer, conditions, skillName, kombi.manoever, vorbereitungTicks, helfen, hilfeRegel]);
-  const entfernungssinn = !nahkampf && charCtxAt?.state ? staerkenFeld(charCtxAt.state, 'reichweite_eg_weniger') : null;
-  const egReichweite = Math.max(0, reichweite.eg - (reichweite.eg > 0 ? entfernungssinn?.summe ?? 0 : 0));
+  const entfernungssinn = !nahkampf && angreifer !== 'begleiter' && charCtxAt?.state ? staerkenFeld(charCtxAt.state, 'reichweite_eg_weniger') : null;
+  const wurfarm = !nahkampf ? ersteReichweiteFrei(heldMs, kampfFertigkeit) : null;
+  const egReichweite = Math.max(0, reichweite.eg - (reichweite.eg > 0 ? (entfernungssinn?.summe ?? 0) + (wurfarm ? 1 : 0) : 0));
   // Natürliche Waffe: waffenlos nach Wahl echter Schaden statt Betäubungsschaden
-  const natuerlicheWaffe = istWaffenlos(weapon.id, weapon.name) && charCtxAt?.state ? staerkenFeld(charCtxAt.state, 'waffenlos_echter_schaden') : null;
+  // Natürliche Waffe (Stärke) oder Tödlicher Schaden (Meisterschaft)
+  const natuerlicheWaffe = useMemo(() => {
+    if (!istWaffenlos(weapon.id, weapon.name) || angreifer === 'begleiter' || !charCtxAt?.state) return null;
+    const st = staerkenFeld(charCtxAt.state, 'waffenlos_echter_schaden'); const ms = waffenlosEchterSchaden(heldMs);
+    return { summe: (st?.summe ?? 0) + ms.length, quellen: [...(st?.quellen ?? []), ...ms] };
+  }, [weapon.id, weapon.name, angreifer, charCtxAt?.state, heldMs]);
   const [echterSchaden, setEchterSchaden] = useState(false);
 
   const hilfeMs = useMemo(() => (angreifer === 'begleiter' ? {} : helferMeisterschaften([...meisterschaftIds])), [angreifer, meisterschaftIds]);
@@ -581,6 +606,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const manoeverFest = streiftreffer ? 0 : kombi.fixedExtraDamage + manoeverZusatz.wert;
   const schadensZusatz = [
     ...(streiftreffer ? [] : kombi.extraDamageFormulas),
+    ...situativ.schaden.wuerfel, ...(situativ.schaden.fest ? [`${situativ.schaden.fest} ${situativ.schaden.quellen.join(', ')}`] : []),
     ...(manoeverFest ? [`${manoeverFest} Manöver`] : []),
     ...(extraSpellDmg > 0 ? [`${extraSpellDmg} Zauber`] : []),
     ...(!streiftreffer && egDamageSpent > 0 ? [`${egDamageSpent * wuchtJeEg} Wucht`] : []),
@@ -596,8 +622,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     const res = executeAttackDamageRoll({
       baseFormula: weapon.damage || '1W6',
       // Beim Streiftreffer bleiben die Effekte der Manöver aus; Schadenseinschränkungen (halber Schaden) gelten für den ganzen Angriff weiter
-      maneuverExtraFormulas: streiftreffer ? [] : kombi.extraDamageFormulas,
-      maneuverFixedDamage: streiftreffer ? 0 : kombi.fixedExtraDamage,
+      maneuverExtraFormulas: [...(streiftreffer ? [] : kombi.extraDamageFormulas), ...situativ.schaden.wuerfel],
+      maneuverFixedDamage: (streiftreffer ? 0 : kombi.fixedExtraDamage) + situativ.schaden.fest,
       zusatzNachHalbierung: streiftreffer ? 0 : manoeverZusatz.wert,
       egBonusDamage: egBonus + extraSpellDmg,
       damageMultiplier: kombi.damageMultiplier,
@@ -950,6 +976,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                         className="w-20 px-2 py-1 rounded-knopf border border-rahmen bg-erhoeht text-schrift" data-testid="ziel-entfernung" />
                       <span className="text-[11px] text-leise" data-testid="reichweite-eg">
                         m · Grundreichweite {grundreichweite} m{reichweite.zuWeit ? ' – außer Reichweite' : egReichweite > 0 ? ` – +${egReichweite} EG für einen Treffer` : ''}
+                        {reichweite.eg > 0 && wurfarm && ` (${wurfarm}: erste Erhöhung ohne EG)`}
                         {reichweite.eg > 0 && !!entfernungssinn?.summe && ` (${entfernungssinn.quellen.join(', ')}: −${Math.min(reichweite.eg, entfernungssinn.summe)} EG)`}
                       </span>
                     </div>
@@ -1075,6 +1102,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     </div>
                     <p className="text-[11px] text-schrift leading-snug line-clamp-2">
                       {m.shortDesc}
+                      {isMastery && manoeverZusaetze(heldMs, m.regelId, kampfFertigkeit).map((z) => <span key={z.name} className="block text-leise" data-testid="manoever-meisterschaft"><strong>{z.name}:</strong> {z.text}</span>)}
                     </p>
                   </Wahlknopf>
                 );

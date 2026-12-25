@@ -7,7 +7,7 @@ import { generateId } from './id';
 import { calculateItemCost } from './costCalculations';
 import type { RulebookModulePackage, RulebookMastery } from '../types/rulebookSchema';
 import { grimoireModule } from '../regelwerk/bruecke';
-import { grwAllgemeineKampfmeisterschaften, grwAllgemeineMagiemeisterschaften, grwMeisterschaften, grwRessourcen, grwRessourcenTexte, grwSchwaechenNamen, grwSchwaechenSeiten, grwSchwaechenTexte, grwSprachen, grwStaerken, grwZauber, schwerpunktRegel } from '../regelwerk/grwListen';
+import { grwFertigkeitsKategorien, grwGrossmeister, grwAllgemeineKampfmeisterschaften, grwAllgemeineMagiemeisterschaften, grwMeisterschaften, grwRessourcen, grwRessourcenTexte, grwSchwaechenNamen, grwSchwaechenSeiten, grwSchwaechenTexte, grwSprachen, grwStaerken, grwZauber, schwerpunktRegel } from '../regelwerk/grwListen';
 
 export type StrengthEntry = StrengthData;
 export type ResourceEntry = ResourceData;
@@ -255,6 +255,13 @@ function meisterschaftImPaket(liste: RulebookMastery[] | undefined, skillName: s
     ?? mitNamen.find((m) => ALLGEMEINE_GRUPPE.test(m.skill));
 }
 
+/** Großmeister (Schwelle 4) einer Fertigkeit, die keine Magieschule ist: Regel S. 92 statt der allgemeinen Magiemeisterschaft S. 201 */
+function profanerGrossmeister(skillName: string, passt: (name: string) => boolean) {
+  if (!skillName || grwFertigkeitsKategorien().MAGIC.includes(skillName)) return null;
+  const gm = grwGrossmeister();
+  return gm && passt(gm.name) ? gm : null;
+}
+
 export function getMasteryDescription(
   skillName: string,
   masteryName: string,
@@ -275,6 +282,8 @@ export function getMasteryDescription(
   const general = grwAllgemeineKampfmeisterschaften().find((x) => x.name === masteryName);
   if (general?.desc) return general.desc;
 
+  const gm = profanerGrossmeister(skillName, (n) => n === masteryName);
+  if (gm?.desc) return gm.desc;
   const magic = grwAllgemeineMagiemeisterschaften().find((x) => x.name === masteryName);
   if (magic?.desc) return magic.desc;
 
@@ -359,8 +368,8 @@ export function getMasteryDetails(
     };
   }
 
-  // 4. Search in general magic masteries
-  const generalMagic = grwAllgemeineMagiemeisterschaften().find(
+  // 4. Search in general magic masteries (Großmeister einer profanen Fertigkeit: Regel S. 92)
+  const generalMagic = profanerGrossmeister(skillName, (n) => n === masteryName || n.replace(/\s*\([ST]?\d+\)$/i, '').trim().toLowerCase() === norm) ?? grwAllgemeineMagiemeisterschaften().find(
     (x) => x.name === masteryName || x.baseName === masteryName || x.name.replace(/\s*\([ST]?\d+\)$/i, '').trim().toLowerCase() === norm
   );
   if (generalMagic) {
