@@ -7,7 +7,7 @@ import { ANNAHME, eimer, entsiegeln, neuesSchluesselpaar, paket, paketleser, rau
 import { LEUTE_HOECHSTENS, istId, kurz } from '../../runde/kern';
 import { FalscherSocket, Hilfsdienst, schluesselpaarVon, dienste } from '../../runde/__tests__/hilfsdienst';
 import { Runde, ZEICHNUNG_SENDEN, ZEITEN } from '../runde';
-import { FIGUREN_HOECHSTENS, FIGUREN_JE_GAST, PLAETZE_HOST, aktionLesen, anwenden, brettLesen, LEERES_BRETT } from '../brett';
+import { FIGUREN_HOECHSTENS, FIGUREN_HOST, FIGUREN_JE_GAST, aktionLesen, anwenden, brettLesen, platzFuer, LEERES_BRETT, type Brett } from '../brett';
 import { FELD_HOECHSTENS, type Ding } from '../bilder';
 import { passtNoch, zeichnungLesen } from '../zeichnung';
 import { dateiLesen } from '../datei';
@@ -120,13 +120,27 @@ describe('Angriffe auf eine Runde', () => {
 });
 
 describe('Grenzen', () => {
-  it('ein Mitspieler kann nicht alle Plätze belegen, für den Host bleiben welche frei', () => {
+  it('der Host stellt höchstens 20 Figuren auf, jeder Mitspieler 5; dem Host bleiben seine Plätze immer', () => {
     const viele = (n: number, v: string) => ({ art: 'aufstellen' as const, figuren: Array.from({ length: n }, (_, i) => ({ id: `${v}${String(i).padStart(4, '0')}`, symbol: 'wolf' as const, farbe: 'rubin' as const, name: 'x' })) });
-    let b = anwenden(LEERES_BRETT, viele(60, 'aaaa'), { id: 'mira0001', name: 'Mira', host: false });
-    expect(b.figuren).toHaveLength(FIGUREN_JE_GAST);
-    for (const v of ['bbbb', 'cccc', 'dddd']) b = anwenden(b, viele(60, v), { id: `${v}0001`, name: v, host: false });
-    expect(b.figuren).toHaveLength(FIGUREN_HOECHSTENS - PLAETZE_HOST);
-    expect(anwenden(b, viele(60, 'eeee'), { id: 'host0001', name: 'Host', host: true }).figuren).toHaveLength(FIGUREN_HOECHSTENS);
+    const host = { id: 'host0001', name: 'Host', host: true }, mira = { id: 'mira0001', name: 'Mira', host: false }, von = (b: Brett, id: string) => b.figuren.filter((f) => f.besitzer === id).length;
+    expect([FIGUREN_HOST, FIGUREN_JE_GAST]).toEqual([20, 5]);
+    let b = anwenden(anwenden(LEERES_BRETT, viele(12, 'aaaa'), host), viele(12, 'bbbb'), host);
+    expect([von(b, host.id), platzFuer(b, host), platzFuer(b, mira)]).toEqual([20, 0, 5]);
+    b = anwenden(anwenden(b, viele(3, 'cccc'), mira), viele(3, 'dddd'), mira);
+    expect(von(b, mira.id)).toBe(5);
+    expect(anwenden(b, viele(1, 'eeee'), mira)).toBe(b);
+    // eine weg, eine neue; was der Host zuweist, zählt mit
+    b = anwenden(b, { art: 'weg', id: 'cccc0000' }, mira);
+    expect(platzFuer(b, mira)).toBe(1);
+    b = anwenden(b, { art: 'aendern', id: 'aaaa0000', symbol: 'wolf', farbe: 'rubin', name: 'x', besitzer: mira.id }, host);
+    expect([platzFuer(b, mira), platzFuer(b, host)]).toEqual([0, 1]);
+    // auch wenn beliebig viele Leute mitmachen
+    let c: Brett = LEERES_BRETT;
+    for (let i = 0; i < 30; i++) c = anwenden(c, viele(60, `v${String(i).padStart(3, '0')}`), { id: `gast${String(i).padStart(4, '0')}`, name: 'x', host: false });
+    expect(c.figuren).toHaveLength(FIGUREN_HOECHSTENS - FIGUREN_HOST);
+    c = anwenden(c, viele(60, 'ffff'), host);
+    expect([von(c, host.id), c.figuren.length]).toEqual([20, FIGUREN_HOECHSTENS]);
+    expect(brettLesen(JSON.parse(JSON.stringify(c)))?.figuren).toHaveLength(FIGUREN_HOECHSTENS);
   });
 
   it('Kennungen und Namen: keine Fallen, nichts Unsichtbares, nichts, das die Zeile umdreht', () => {

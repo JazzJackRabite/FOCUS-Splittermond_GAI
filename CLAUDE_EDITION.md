@@ -2912,3 +2912,11 @@ Dienst kann ausfallen und sieht, dass gespielt wird, aber nicht was.
 
 Geprüft mit bis zu vier Browsern: alle Funktionen, drei Dauertests mit Zufallszügen, Neuladen und Ausfällen (am Ende überall dasselbe Brett, Speicher stabil), Volllast mit 50 Figuren,
 400 Strichen, 15 Bildern und acht Leuten in Bewegung. Noch nicht: über die öffentlichen Dienste, Safari.
+
+## Stand 145 (25.12.2026): Spielbrett – der Host stellt höchstens 20 Figuren auf, jeder Mitspieler 5
+
+- Wunsch von Johann; ersetzt die Grenzen aus Stand 144 (`FIGUREN_HOST`, `FIGUREN_JE_GAST`, `platzFuer` in `brett.ts`). Durchgesetzt wird es im Browser des Hosts, also auch gegen ein
+  umgebautes Programm. Wer seine Figuren aufgestellt hat, liest das unter dem Knopf.
+- Es zählt, wem eine Figur gehört: Was der Host jemandem zuweist, belegt dort einen Platz und wird beim Host frei. Zuweisen und Laden geht auch über die Grenze hinaus, nur
+  aufstellen lässt sich dann nichts Neues.
+- Das Brett fasst jetzt 80 statt 60 Figuren. Mitspieler kommen zusammen nur bis 60, die 20 des Hosts bleiben immer frei.

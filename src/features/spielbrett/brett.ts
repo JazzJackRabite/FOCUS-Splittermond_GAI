@@ -17,11 +17,11 @@ export const FELDER = 50;
 export const KARTE_RAND = 200;
 export { NAME_HOECHSTENS };
 export type { Spieler };
-/** Obergrenze, damit das Brett übersichtlich und die Nachrichten klein bleiben */
-export const FIGUREN_HOECHSTENS = 60;
-/** so viele kann ein Mitspieler höchstens aufstellen; die letzten Plätze bleiben dem Host */
-export const FIGUREN_JE_GAST = 20;
-export const PLAETZE_HOST = 10;
+/** so viele Figuren kann der Host aufstellen, so viele jeder Mitspieler (Wunsch) */
+export const FIGUREN_HOST = 20;
+export const FIGUREN_JE_GAST = 5;
+/** Mehr nimmt das Brett nicht auf, damit es übersichtlich und die Nachrichten klein bleiben. Mitspieler kommen nicht an die letzten Plätze heran: Dem Host bleiben seine immer. */
+export const FIGUREN_HOECHSTENS = 80;
 const VERLAUF_HOECHSTENS = 30;
 
 /** Feldnummer, eines der beiden Felder in der Mitte oder der Vorrat neben dem Rad */
@@ -70,10 +70,10 @@ export function darf(brett: Brett, aktion: Aktion, wer: Spieler): boolean {
   return eigene && !(aktion.art === 'aendern' && aktion.besitzer !== undefined && aktion.besitzer !== wer.id);
 }
 
-/** so viele Figuren kann diese Person noch aufstellen */
+/** so viele Figuren kann diese Person noch aufstellen; was der Host ihr zuweist, zählt mit */
 export function platzFuer(brett: Brett, wer: Spieler): number {
-  const frei = FIGUREN_HOECHSTENS - brett.figuren.length;
-  return Math.max(0, wer.host ? frei : Math.min(frei - PLAETZE_HOST, FIGUREN_JE_GAST - brett.figuren.filter((f) => f.besitzer === wer.id).length));
+  const eigene = brett.figuren.filter((f) => f.besitzer === wer.id).length, frei = FIGUREN_HOECHSTENS - brett.figuren.length;
+  return Math.max(0, wer.host ? Math.min(frei, FIGUREN_HOST - eigene) : Math.min(frei - FIGUREN_HOST, FIGUREN_JE_GAST - eigene));
 }
 
 export const feldNach = (feld: number, ticks: number): number => (((feld + ticks) % FELDER) + FELDER) % FELDER;

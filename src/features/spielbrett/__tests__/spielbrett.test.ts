@@ -71,7 +71,8 @@ describe('Brett: Züge und Rechte', () => {
   });
 
   it('Spielfeld: jede Figur bekommt einen eigenen Platz und bewegt sich frei, unabhängig vom Rad', () => {
-    let b = anwenden(LEERES_BRETT, { art: 'aufstellen', figuren: Array.from({ length: 60 }, (_, i) => ({ id: `figur${100 + i}`, symbol: i % 2 ? 'wolf' as const : 'magier' as const, farbe: 'rubin' as const, name: `F ${i}` })) }, HOST);
+    let b = LEERES_BRETT;
+    for (let i = 0; i < 60; i++) b = anwenden(b, { art: 'aufstellen', figuren: [{ id: `figur${100 + i}`, symbol: i % 2 ? 'wolf' : 'magier', farbe: 'rubin', name: `F ${i}` }] }, i < 20 ? HOST : { id: `gast${String(Math.floor(i / 5)).padStart(4, '0')}`, name: 'x', host: false });
     expect(b.figuren).toHaveLength(60);
     b.figuren.forEach((f, i) => b.figuren.slice(i + 1).forEach((g) => expect(abstand(f, g)).toBeGreaterThan(1)));
     expect(b.figuren[0].x).toBeLessThan(0);

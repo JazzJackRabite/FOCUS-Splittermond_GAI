@@ -8,7 +8,7 @@ import { ArrowLeft, ArrowRight, Copy, Download, FolderOpen, Images, LogOut, Maxi
 import { toast } from 'react-hot-toast';
 import { Abschnittstitel, Auswahl, Eingabe, Karte, Knopf, Marke, Rollbereich, Wahlknopf } from '../../fundament';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { FELDER, FIGUREN_JE_GAST, NAME_HOECHSTENS, figurenAuf, namenFuer, ortName, platzFuer, type Figur, type Ort } from './brett';
+import { FELDER, FIGUREN_HOST, FIGUREN_JE_GAST, NAME_HOECHSTENS, figurenAuf, namenFuer, ortName, platzFuer, type Figur, type Ort } from './brett';
 import { FigurDialog, type Figurwahl } from './FigurDialog';
 import { Brettflaeche } from './Brettflaeche';
 import { ablageLesen, runde, useBewegt, useRunde, type RundeStand } from './runde';
@@ -136,7 +136,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const { brett, spieler, rolle, phase } = stand;
   const ich = stand.ich!;
   const istHost = rolle === 'host';
-  const platz = stand.ich ? platzFuer(brett, stand.ich) : 0;
+  const platz = stand.ich ? platzFuer(brett, stand.ich) : 0, jeder = istHost ? FIGUREN_HOST : FIGUREN_JE_GAST;
   const [gewaehlt, setFigurGewaehlt] = useState<string | null>(null);
   const [bildGewaehlt, setBildGewaehlt] = useState<string | null>(null);
   // entweder eine Figur oder ein Bild
@@ -234,6 +234,8 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const mitFiguren = spieler.filter((s) => !s.host && brett.figuren.some((f) => f.besitzer === s.id)).map((s) => s.name);
 
   const bereit = istHost || phase === 'laeuft';
+  const voll = !bereit || platz ? '' : brett.figuren.filter((f) => f.besitzer === stand.ich?.id).length >= jeder
+    ? `Du hast deine ${jeder} Figuren aufgestellt. Für eine neue nimm zuerst eine weg.` : 'Das Brett ist voll.';
   const darf = (f: Figur) => bereit && (istHost || f.besitzer === ich.id);
   const nameVon = (id: string) => (id === ich.id ? 'du' : spieler.find((s) => s.id === id)?.name ?? 'niemand in der Runde');
 
@@ -361,9 +363,10 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
             )}
           </Karte>
           <div className="flex gap-2 shrink-0">
-            <Knopf art="primaer" className="flex-1" disabled={!bereit || !platz} title={platz ? undefined : istHost ? 'Das Brett ist voll' : `Mehr Figuren gehen nicht. Jeder kann höchstens ${FIGUREN_JE_GAST} aufstellen.`} onClick={() => setDialog({})}><Plus size={16} aria-hidden /> Figur aufstellen</Knopf>
+            <Knopf art="primaer" className="flex-1" disabled={!bereit || !platz} title={voll || undefined} onClick={() => setDialog({})}><Plus size={16} aria-hidden /> Figur aufstellen</Knopf>
             {istHost && <Knopf aria-pressed={bilderOffen} art={bilderOffen ? 'sekundaer' : 'neutral'} title="Bilder auf dem Feld: Dungeons, Gegenstände" onClick={() => { if (!bilderOffen) waehle({ werkzeug: 'auswahl' }); setBilderOffen(!bilderOffen); }}><Images size={16} aria-hidden /> Bilder</Knopf>}
           </div>
+          {voll && <p className="m-0 text-xs text-leise">{voll}</p>}
           {bild && <Bildkarte
             key={bild.id} d={bild} misst={misst} onAendern={(d) => aendereBild(d)} onMessen={() => setMisst(!misst)} onOrdnen={(oben) => runde.ordneBild(bild.id, oben)}
             onDoppelt={() => verdopple(bild)} onWeg={() => entferneBild(bild)}
