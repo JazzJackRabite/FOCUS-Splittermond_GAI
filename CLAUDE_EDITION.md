@@ -2920,6 +2920,9 @@ Geprüft mit bis zu vier Browsern: alle Funktionen, drei Dauertests mit Zufallsz
 - Es zählt, wem eine Figur gehört: Was der Host jemandem zuweist, belegt dort einen Platz und wird beim Host frei. Zuweisen und Laden geht auch über die Grenze hinaus, nur
   aufstellen lässt sich dann nichts Neues.
 - Das Brett fasst jetzt 80 statt 60 Figuren. Mitspieler kommen zusammen nur bis 60, die 20 des Hosts bleiben immer frei.
+- Nachtrag: danach noch einmal ausführlich als Host und Client geprüft (sechs Browser, volle Plätze, Zuweisen und Laden über die Grenze, Neuladen, Angriffe, zwei Dauertests, `vite`).
+  Einziger Befund: Der Hinweis unter dem Knopf stimmte nicht, wenn jemand schon mehr als erlaubt hat; er ist umformuliert.
+
 ## Stand 146 (25.12.2026): Layout gegen das CD geprüft (FUNDAMENT §3)
 
 Alle fünf Reiter (Desktop 1440 px und Handy 390 px), der Charakterdialog und drei Dialoge (Fertigkeitsprobe, Zaubern,

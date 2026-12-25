@@ -235,7 +235,7 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
 
   const bereit = istHost || phase === 'laeuft';
   const voll = !bereit || platz ? '' : brett.figuren.filter((f) => f.besitzer === stand.ich?.id).length >= jeder
-    ? `Du hast deine ${jeder} Figuren aufgestellt. Für eine neue nimm zuerst eine weg.` : 'Das Brett ist voll.';
+    ? `Mehr als ${jeder} eigene Figuren gehen nicht. Nimm zuerst eine weg.` : 'Das Brett ist voll.';
   const darf = (f: Figur) => bereit && (istHost || f.besitzer === ich.id);
   const nameVon = (id: string) => (id === ich.id ? 'du' : spieler.find((s) => s.id === id)?.name ?? 'niemand in der Runde');
 
