@@ -71,7 +71,7 @@ export class Kartenrunde extends Kern<Karte, Aktion, KartenStand> {
       gehoertEtwas: () => false,
       texte: {
         unsicher: 'Zum Teilen braucht der Kartograph eine sichere Verbindung (https). Unter dieser Adresse kann der Browser nicht verschlüsseln.',
-        nichtGefunden: (code) => `Keine offene Kartenrunde mit dem Code ${code} gefunden. Stimmt der Code, und hat der Host den Kartographen offen? Codes vom Spielbrett gelten hier nicht.`,
+        nichtGefunden: (code) => `Keine offene Kartenrunde mit dem Code ${code} gefunden. Stimmt der Code, und hat der Host den Kartographen offen? Codes vom Spielbrett gelten hier nicht. Hat einer von euch die Seite schon länger offen, ladet sie beide neu.`,
         verloren: 'Eine Änderung ist beim Host nicht angekommen und wurde zurückgenommen.',
       },
     }, AUS, adressen);

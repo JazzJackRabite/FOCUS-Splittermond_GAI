@@ -91,7 +91,7 @@ describe('Angriffe auf eine Runde', () => {
     const schluesselpaar = await neuesSchluesselpaar(), { id } = schluesselpaar;
     const l = await verbinden('eins', { raum: await raumAus(code, 'karte'), schluesselpaar, verbindung: Date.now(), gehoert: new Map(), empfange: ['alle'], abschied: { kanal: 'host', inhalt: { t: 'tschuess', von: id } }, nachricht: () => {}, getrennt: () => {} });
     fremde.push(l);
-    return { id, host: (x: object) => l.sende('host', { von: id, ...x }), alle: (x: object) => l.sende('alle', { von: id, ...x }) };
+    return { id, host: (x: object) => l.sende('host', { von: id, ...x }), alle: (x: object) => l.sende('alle', { von: id, ...x }), bild: (b: Uint8Array) => l.sendeBytes('bild', b) };
   };
 
   it('Mitgeschnittenes noch einmal schicken ändert nichts, auch nicht nach dem Neuladen des Hosts', async () => {
@@ -151,12 +151,26 @@ describe('Angriffe auf eine Runde', () => {
     mira.fuehreAus({ art: 'ort', ort: ort('miraort1') });
     await bis(() => host.lies().karte.orte.length === 1);
     a.alle({ t: 'ende', von: hostId });
+    a.alle({ t: 'hostweg', von: hostId });
+    a.alle({ t: 'zeig', von: hostId, karte: karte.id, x: 1, y: 1 });
+    a.host({ t: 'tschuess', von: miraId });
     a.alle({ t: 'stand', von: hostId, karte: 'falsch01', rev: Date.now(), spieler: [], bis: {}, schritte: [] });
     a.host({ t: 'aktion', von: miraId, nr: Number.MAX_SAFE_INTEGER, karte: karte.id, aktion: { art: 'loesche', id: 'miraort1' } });
     await warte(200);
-    expect(mira.lies()).toMatchObject({ phase: 'laeuft', karte: { id: karte.id } });
+    expect(mira.lies()).toMatchObject({ phase: 'laeuft', karte: { id: karte.id }, zeigt: [] });
+    expect(host.lies().spieler.find((x) => x.id === miraId)?.da).toBe(true);
     mira.fuehreAus({ art: 'ort', ort: ort('miraort2') });
     await bis(() => host.lies().karte.orte.length === 2);
+  }, 20_000);
+
+  it('wer neu dazukommt und zuerst einen falschen Host hört, wird gewarnt, ebenso der echte', async () => {
+    const { host, code } = await eroeffnet(), a = await angreifer(code), neu = runde();
+    const uhr = setInterval(() => a.alle({ t: 'stand', karte: 'falsch01', rev: Date.now(), spieler: [], bis: {}, schritte: [] }), 1);
+    await neu.trittBei(code, 'Tarek');
+    await bis(() => !!neu.lies().hinweis && !!host.lies().hinweis);
+    clearInterval(uhr);
+    expect(neu.lies().hinweis).toContain('zwei Hosts');
+    expect(host.lies().hinweis).toContain('gibt sich als Host aus');
   }, 20_000);
 
   it('ein mitgeschnittener Ping leuchtet kein zweites Mal', async () => {
@@ -236,6 +250,21 @@ describe('Angriffe auf eine Runde', () => {
     const bloecke = mitschnitt().slice(vorher).filter((m) => m.thema.endsWith('/bild')).length;
     expect(bloecke).toBeGreaterThan(0);
     expect(bloecke).toBeLessThanOrEqual(25);
+  }, 20_000);
+
+  it('Kartenbild nur vom Host: untergeschobene Stücke verderben es nicht', async () => {
+    const { code } = await eroeffnet(), a = await angreifer(code), { hash } = karte.bild!;
+    const fach = new Map<string, Uint8Array>();
+    const neu = new Kartenrunde(['eins'], new Werkstatt(), { holen: async (h) => { const daten = fach.get(h); return daten ? { hash: h, typ: 'image/png', daten } : null; }, speichern: async (b) => { fach.set(b.hash, b.daten); return true; }, pruefen: async () => {} });
+    runden.push(neu);
+    // Stück 0 von 1, richtiger Anfang des Fingerabdrucks, falscher Inhalt
+    const falsch = new Uint8Array([0, 0, 0, 0, 0, 0, 0, 1, ...Array.from({ length: 8 }, (_, i) => parseInt(hash.slice(i * 2, i * 2 + 2), 16)), ...Array.from({ length: 200 }, () => 7)]);
+    const uhr = setInterval(() => a.bild(falsch), 1);
+    await neu.trittBei(code, 'Tarek');
+    await bis(() => fach.has(hash));
+    clearInterval(uhr);
+    expect(fach.get(hash)).toHaveLength(karte.bild!.bytes);
+    expect(neu.lies().hinweis).toBeNull();
   }, 20_000);
 
   it('böswilliger Host: erfundene Bildgröße friert den Gast nicht ein', async () => {

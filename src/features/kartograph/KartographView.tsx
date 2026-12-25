@@ -34,6 +34,8 @@ function useBildadresse(karte: Karte | null): string | null {
   return fertig ? da.adresse : null;
 }
 
+const Hinweis: React.FC<{ text: string | null }> = ({ text }) => (text ? <p role="alert" className="m-0 p-3 rounded-knopf border border-erschoepft bg-erschoepft-grund text-schrift text-sm">{text}</p> : null);
+
 const datum = (ms: number) => new Date(ms).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const Start: React.FC<{ liste: Kartenkarte[] | null; runde: KartenStand; onOeffnen: (id: string) => void; onNeu: () => void; onLaden: () => void }> = ({ liste, runde, onOeffnen, onNeu, onLaden }) => {
@@ -52,7 +54,7 @@ const Start: React.FC<{ liste: Kartenkarte[] | null; runde: KartenStand; onOeffn
         <Abschnittstitel>Splittermond Kartograph</Abschnittstitel><Marke klein>Experimentell</Marke>
         <p className="m-0 w-full text-sm text-schrift leading-relaxed">Lade eine Karte als Bild hoch, stell den Maßstab ein und trag Orte und Wege ein. Mit einem Code sieht eure Runde dieselbe Karte.</p>
       </div>
-      {runde.hinweis && <p role="alert" className="m-0 p-3 rounded-knopf border border-erschoepft bg-erschoepft-grund text-schrift text-sm">{runde.hinweis}</p>}
+      <Hinweis text={runde.hinweis} />
       {hostet && (
         <div className="flex flex-wrap items-center gap-3 p-3 rounded-knopf border border-unverletzt bg-unverletzt-grund text-schrift text-sm" role="status">
           <span className="flex-1 min-w-48">Runde {runde.code} läuft weiter, die anderen sehen „{runde.karte.name}“. Öffnest du eine andere Karte, wechselt sie bei allen.</span>
@@ -152,8 +154,9 @@ export const KartographView: React.FC = () => {
     <>
       <input ref={datei} type="file" accept=".json,application/json" className="hidden" aria-label="Kartendatei" onChange={(e) => { void laden(e.target.files?.[0]); e.target.value = ''; }} />
       {istGast && !karte ? (
-        <div className="p-6 flex flex-col items-center gap-3 text-sm text-schrift" role="status">
-          Karte wird geholt …
+        <div className="p-6 max-w-xl mx-auto flex flex-col items-center gap-3 text-sm text-schrift">
+          <Hinweis text={runde.hinweis} />
+          <span role="status">Karte wird geholt …</span>
           <Knopf onClick={() => kartenrunde.verlasse()}>Runde verlassen</Knopf>
         </div>
       ) : karte?.bild ? (

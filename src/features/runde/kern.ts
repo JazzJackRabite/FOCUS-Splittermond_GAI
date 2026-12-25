@@ -43,8 +43,8 @@ export interface KernStand {
 
 /** Zeiten in Millisekunden; ein Tab im Hintergrund meldet sich im ungünstigsten Fall nur einmal je Minute */
 export const ZEITEN = { suche: 20_000, antwort: 5_000, vorsprung: 8_000, nachschlag: 900, takt: 1_000, standAlle: 10_000, halloAlle: 15_000, stille: 100_000, nochmal: 3_000, aufgeben: 15_000, pause: [1_000, 2_000, 4_000, 8_000, 15_000] };
-const FREMDER_HOST = 'Jemand in dieser Runde gibt sich als Host aus. An deinem Brett ändert das nichts. Beende die Runde und eröffne eine neue, dann gilt ein neuer Code.';
-const ZWEI_HOSTS = 'In dieser Runde melden sich zwei Hosts. Frag nach, wessen Runde du siehst: Einer von beiden ist nicht echt.';
+const FREMDER_HOST = 'Jemand in dieser Runde gibt sich als Host aus. Bei dir ändert das nichts. Beende die Runde und eröffne eine neue, dann gilt ein neuer Code.';
+const ZWEI_HOSTS = 'In dieser Runde melden sich zwei Hosts, einer davon ist nicht echt. Bitte den Host, eine neue Runde zu eröffnen, dann gilt ein neuer Code.';
 /** eine Meldung an die Ansicht höchstens so oft (Millisekunden) */
 const SAMMELN_MS = 33;
 const KEIN_DIENST = 'Der Vermittlungsdienst ist gerade nicht erreichbar. Prüfe deine Internetverbindung und versuche es noch einmal. Manche Firmen- und Schulnetze lassen die Verbindung nicht zu.';

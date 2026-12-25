@@ -94,7 +94,7 @@ export const Kartentisch: React.FC<{ karte: Karte; adresse: string | null; runde
   const auge = useCallback((id: string) => { umschalten(id); if (!verborgen.has(id)) setAuswahl((a) => (a?.id === id ? null : a)); }, [umschalten, verborgen]);
   // was jemand anderes gelöscht hat, ist nicht mehr gewählt
   useEffect(() => { if (auswahl && !gewaehlt) setAuswahl(null); }, [auswahl, gewaehlt]);
-  useEffect(() => { if (runde.hinweis && inRunde) { toast.error(runde.hinweis); kartenrunde.hinweisWeg(); } }, [runde.hinweis, inRunde]);
+  useEffect(() => { if (runde.hinweis && inRunde) { toast.error(runde.hinweis, { duration: Math.max(4_000, runde.hinweis.length * 80) }); kartenrunde.hinweisWeg(); } }, [runde.hinweis, inRunde]);
   // Verbindung weg: angefangene Werkzeuge ablegen, sonst geht die Eingabe ins Leere
   useEffect(() => { if (!bereit) { setWerkzeugRoh('hand'); setTeilVon(null); } }, [bereit]);
 

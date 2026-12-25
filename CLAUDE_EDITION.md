@@ -2950,3 +2950,20 @@ Einstellungen) mit dem Archetyp Selesha Maradoh fotografiert und gegen das Mocku
 Offen (Geschmacksfragen, nicht geändert): Die EP-Plakette „Verfügbar“ schwebt unten über dem Inhalt; die Hinweise über der
 Inventarliste (Startvermögen, Handwerkszeug, Reserven) stehen ohne Karte; Wirkungsboni auf Fertigkeiten und „Kosten −1“ im
 Zauberdialog sind grün; ausgerüstete Waffen haben einen goldenen Rahmen; Sekundärknöpfe mit Goldrahmen gibt es je Karte einen.
+
+## Stand 147 (25.12.2026): Kartograph nach den Unterschriften noch einmal geprüft
+
+Auftrag: die offene Stelle aus Stand 143 schließen (ein umgebautes Programm gibt sich als jemand anderes oder als Host aus) und danach noch einmal umfangreich testen. Geschlossen hat
+sie schon Stand 144 im gemeinsamen Kern, auch für den Kartographen; hier ist das praktisch nachgeprüft und ein Rest behoben.
+
+- **Behoben:** Trifft jemand Neues zuerst auf einen falschen Host, kam die Warnung zwar an, der Kartograph zeigte sie beim Warten aber nicht: Man saß ohne Erklärung vor „Karte wird
+  geholt …“. Jetzt steht sie dort. Wer von zweien der echte ist, kann das Programm nicht wissen; schon Dabeigewesene behalten ihren Host.
+- Die Warnungen sagen, was zu tun ist (neue Runde, neuer Code), passen für Brett und Karte und bleiben auch im Kartographen lang genug stehen.
+- „Keine offene Runde gefunden“ nennt jetzt auch den Grund, der nach Stand 144 am häufigsten sein dürfte: Einer hat die Seite noch in der alten Fassung offen.
+- **Tests:** falscher Host gegen neue Gäste, „hostweg“, Ping und Abschied unter fremdem Namen, untergeschobene Bildstücke, Hinweis beim Warten. Gegenprobe: Schaltet man die jeweilige
+  Absicherung ab, schlägt jeweils ein Test an.
+
+Geprüft im Browser, Bau und Entwicklungsmodus, mit eigenem Dienst: 27 Schritte mit Host und zwei Mitspielern; alle Werkzeuge einzeln, am Handy auch mit dem Finger; umgebauter Client,
+umgebauter Host, Mithörer ohne Code, Nachrichtenflut, präparierte Dateien; dieselben Fälschungen am Spielbrett. Zufallstest zweimal drei Minuten (Host und drei Mitspieler, 3500 Änderungen,
+24-mal neu geladen, 30 gekappte Verbindungen, ein Störer durchgehend): am Ende überall dieselbe Karte, niemand hinausgeworfen. Unterschreiben und Prüfen kosten zusammen etwa 0,2 ms je
+Nachricht; unter Volllast ist gegenüber Stand 143 kein Unterschied messbar. Noch nicht: über die öffentlichen Dienste, Safari.

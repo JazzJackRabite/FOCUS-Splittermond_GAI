@@ -78,7 +78,7 @@ export class Runde extends Kern<Brett, Aktion, RundeStand> {
       gehoertEtwas: (b, id) => b.figuren.some((f) => f.besitzer === id),
       texte: {
         unsicher: 'Das Spielbrett braucht eine sichere Verbindung (https). Unter dieser Adresse kann der Browser nicht verschlüsseln.',
-        nichtGefunden: (code) => `Keine offene Runde mit dem Code ${code} gefunden. Stimmt der Code, und hat der Host das Spielbrett offen?`,
+        nichtGefunden: (code) => `Keine offene Runde mit dem Code ${code} gefunden. Stimmt der Code, und hat der Host das Spielbrett offen? Hat einer von euch die Seite schon länger offen, ladet sie beide neu.`,
         verloren: 'Ein Zug ist beim Host nicht angekommen und wurde zurückgenommen.',
       },
     }, AUS, adressen);
