@@ -878,8 +878,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                               <span
                                 className={`text-[11px] px-1.5 py-0.5 rounded-knopf font-bold ${
                                   isSelected
-                                    ? 'bg-unverletzt-grund text-schrift'
-                                    : 'bg-unverletzt-grund text-schrift border border-unverletzt'
+                                    ? 'bg-erhoeht text-gold-hell border border-gold'
+                                    : 'bg-erhoeht text-gold-hell border border-gold'
                                 }`}
                               >
                                 Ausgerüstet

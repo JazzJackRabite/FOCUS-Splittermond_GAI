@@ -37,11 +37,11 @@ import { aktiverKatalog, meisterschaftId } from '../../regelwerk/bruecke';
 import { erschaffungsVermoegen, startvermoegen } from '../../regelwerk/grwListen';
 import { bezahlen, geldInTelare, preisInTelare, telareText } from '../../regelwerk/geld';
 
-/** Münzen des Geldbeutels: je ein Feld mit − / Wert / + nebeneinander */
+/** Münzen des Geldbeutels: je ein Feld mit − / Wert / + nebeneinander. Ohne farbige Punkte: Rot hieße Schaden (FUNDAMENT §3, Regel 3) */
 const MUENZEN = [
-  { feld: 'solare', kurz: 'S', einzahl: 'Solar', titel: 'Solare (Goldmünzen, 1 S = 100 L)', punkt: 'bg-gold border-gold', farbe: 'text-schrift' },
-  { feld: 'lunare', kurz: 'L', einzahl: 'Lunar', titel: 'Lunare (Silbermünzen, 1 L = 100 T)', punkt: 'bg-leise border-leise', farbe: 'text-schrift' },
-  { feld: 'telare', kurz: 'T', einzahl: 'Telar', titel: 'Telare (Kupfermünzen)', punkt: 'bg-schaden border-schaden', farbe: 'text-schrift' },
+  { feld: 'solare', kurz: 'S', einzahl: 'Solar', titel: 'Solare (Goldmünzen, 1 S = 100 L)', farbe: 'text-schrift' },
+  { feld: 'lunare', kurz: 'L', einzahl: 'Lunar', titel: 'Lunare (Silbermünzen, 1 L = 100 T)', farbe: 'text-schrift' },
+  { feld: 'telare', kurz: 'T', einzahl: 'Telar', titel: 'Telare (Kupfermünzen)', farbe: 'text-schrift' },
 ] as const;
 
 /** Angaben, die auf der Karte schon als Marke stehen (Last, Preis, Schaden …), nicht noch einmal im Text wiederholen */
@@ -292,7 +292,7 @@ export const InventoryView: React.FC = () => {
   return (
     <div className="p-4 md:p-6 space-y-6 w-full">
       {/* ── HEADER & VERMÖGEN ── */}
-      <div className="bg-erhoeht text-schrift rounded-karte border border-gold p-4 lg:p-5 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+      <div className="bg-erhoeht text-schrift rounded-karte border border-rahmen p-4 lg:p-5 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
           <h2 className="font-bold text-[17px] fantasy-font text-gold-hell tracking-wide flex items-center gap-2">
             <Package size={24} className="text-gold" />
@@ -304,7 +304,7 @@ export const InventoryView: React.FC = () => {
         </div>
 
         {/* ── GELDBEUTEL (Solare, Lunare, Telare) ── */}
-        <div className="bg-erhoeht border border-gold rounded-karte p-2.5 flex flex-wrap items-center gap-1.5 w-full sm:w-auto lg:shrink-0">
+        <div className="bg-erhoeht border border-rahmen rounded-karte p-2.5 flex flex-wrap items-center gap-1.5 w-full sm:w-auto lg:shrink-0">
           <div className="flex items-center gap-1.5 text-xs shrink-0">
             <Coins size={16} className="text-gold" />
             <span className="font-bold uppercase tracking-wider text-schrift">Geld:</span>
@@ -315,7 +315,7 @@ export const InventoryView: React.FC = () => {
             return (
               <div
                 key={m.feld}
-                className="flex items-center justify-between gap-1 bg-flaeche border border-gold rounded-knopf p-1 w-full sm:w-auto"
+                className="flex items-center justify-between gap-1 bg-flaeche border border-rahmen rounded-knopf p-1 w-full sm:w-auto"
                 title={`${m.titel} · Shift+Klick auf − / +: 10er-Schritte`}
               >
                 <Knopf nurSymbol onClick={(e) => handleModifyMoney(m.feld, e.shiftKey ? -10 : -1)}
@@ -323,7 +323,6 @@ export const InventoryView: React.FC = () => {
                   <Minus size={14} aria-hidden="true" />
                 </Knopf>
                 <span className="flex items-center gap-1 select-none shrink-0 text-xs font-bold">
-                  <span className={`w-3 h-3 rounded-full border inline-block shrink-0 ${m.punkt}`} />
                   <span className={m.farbe}>{m.kurz}</span>
                 </span>
                 <input
@@ -380,7 +379,7 @@ export const InventoryView: React.FC = () => {
 
           <div className="flex items-center gap-2.5 flex-wrap">
             <label
-              className="flex items-center gap-1.5 cursor-pointer text-xs select-none bg-erhoeht hover:bg-rahmen text-schrift border border-gold px-2.5 py-1 rounded-knopf transition-colors"
+              className="flex items-center gap-1.5 cursor-pointer text-xs select-none bg-erhoeht hover:bg-rahmen text-schrift border border-rahmen px-2.5 py-1 rounded-knopf transition-colors"
               title="Optionalregel: Wer mehr trägt als seine Tragkraft, bekommt Behinderung"
             >
               <input
@@ -487,7 +486,7 @@ export const InventoryView: React.FC = () => {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-base text-schrift truncate">{item.name}</span>
                     {item.equipped && (
-                      <span className="text-[11px] bg-unverletzt-grund text-schrift font-bold px-2 py-0.5 rounded-knopf border border-unverletzt">
+                      <span className="text-[11px] bg-erhoeht text-gold-hell font-bold px-2 py-0.5 rounded-full border border-gold">
                         Ausgerüstet
                       </span>
                     )}

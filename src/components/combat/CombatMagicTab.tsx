@@ -88,8 +88,8 @@ const QuickSpellCard: React.FC<QuickSpellCardProps> = ({ spell, session }) => {
       title={`${spell.name} (Grad ${spell.grade}) zaubern`}
     >
       <span className="flex flex-wrap items-center gap-x-1.5 min-w-0 flex-1 basis-[180px]">
-        <Wand2 size={14} className="text-gold shrink-0" />
-        <span className="break-words min-w-0 group-hover:text-gold-hell">{spell.name}</span>
+        <Wand2 size={14} className="text-magie shrink-0" />
+        <span className="break-words min-w-0 font-bold group-hover:text-gold-hell">{spell.name}</span>
         <span className="text-[11px] text-leise shrink-0">(Grad {spell.grade})</span>
       </span>
       <span className="min-w-0 ml-auto flex flex-wrap justify-end items-center gap-1.5">
@@ -499,7 +499,7 @@ export const CombatMagicTab: React.FC = () => {
                             {skillName} (FW {getSkillValue(skillName)})
                           </span>
                           {w.equipped ? (
-                            <span className="text-[11px] bg-unverletzt-grund text-schrift font-bold px-1.5 py-0.5 rounded-knopf border border-unverletzt">
+                            <span className="text-[11px] bg-erhoeht text-gold-hell font-bold px-1.5 py-0.5 rounded-full border border-gold">
                               Ausgerüstet
                             </span>
                           ) : (
@@ -895,10 +895,10 @@ export const CombatMagicTab: React.FC = () => {
                   <div key={skill}>
                     <Knopf
                       onClick={() => session.openRollForCombat(skill)}
-                      className="w-full justify-between text-sm"
+                      className="w-full justify-between px-3 py-2 text-sm font-bold hover:bg-rahmen hover:border-gold"
                     >
                       <span className="flex items-center gap-1.5">
-                        <DiceIcon size={14} />
+                        <DiceIcon size={14} stroke="var(--color-leise)" />
                         <span>{skill}</span>
                       </span>
                       <span className="text-lg tabular-nums">{val}</span>
@@ -913,7 +913,7 @@ export const CombatMagicTab: React.FC = () => {
                           return (
                             <li
                               key={m.id}
-                              className="text-xs text-schrift flex items-center justify-between gap-1 py-0.5 border-b border-gold last:border-0"
+                              className="text-xs text-schrift flex items-center justify-between gap-1 py-0.5 border-b border-rahmen last:border-0"
                             >
                               <span className="break-words min-w-0" title={m.name}>
                                 · {m.name}
@@ -1015,11 +1015,11 @@ export const CombatMagicTab: React.FC = () => {
                       className="min-h-11 w-full flex justify-between items-center bg-erhoeht hover:bg-rahmen rounded-knopf px-3 py-2 text-sm font-bold text-schrift transition-all border border-rahmen hover:border-gold cursor-pointer"
                     >
                       <span className="flex items-center gap-1.5">
-                        <DiceIcon size={14} />
+                        <DiceIcon size={14} stroke="var(--color-leise)" />
                         <Sparkles size={14} className="text-magie" />
                         <span>{skill}</span>
                       </span>
-                      <span className="text-sm tabular-nums font-bold">{total}</span>
+                      <span className="text-lg tabular-nums">{total}</span>
                     </Knopf>
                     {skillMasteries.length > 0 && (
                       <ul className="ml-2 mt-1 space-y-1">
@@ -1031,7 +1031,7 @@ export const CombatMagicTab: React.FC = () => {
                           return (
                             <li
                               key={m.id}
-                              className="text-xs text-schrift flex items-center justify-between gap-1 py-0.5 border-b border-gold last:border-0"
+                              className="text-xs text-schrift flex items-center justify-between gap-1 py-0.5 border-b border-rahmen last:border-0"
                             >
                               <span className="break-words min-w-0" title={m.name}>
                                 · {m.name}

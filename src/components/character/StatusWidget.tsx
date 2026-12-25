@@ -34,7 +34,7 @@ export const StatusWidget: React.FC<StatusWidgetProps> = ({
   const hgRank = hgMatch ? hgMatch[2] : '';
 
   return (
-    <div className="bg-erhoeht p-4 rounded-knopf border border-gold text-schrift mb-6 print:hidden">
+    <div className="bg-erhoeht p-4 rounded-karte border border-rahmen text-schrift mb-6 print:hidden">
       <div className="flex flex-wrap justify-between items-start mb-4 gap-x-4 gap-y-2">
         {/* Left: Status & Heldengrad */}
         <div className="flex flex-col">
@@ -152,7 +152,7 @@ export const StatusWidget: React.FC<StatusWidgetProps> = ({
       </div>
     )}
 
-    <div className="space-y-1 text-sm border-t border-gold pt-2">
+    <div className="space-y-1 text-sm border-t border-rahmen pt-2">
       {mode === 'creation' && (
         <div className="flex justify-between">
           <span className="text-schrift">Start-Meisterschaften:</span>

@@ -162,7 +162,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
         <div className="hidden md:block print:block md:w-1/6 text-center text-sm text-leise print:text-black shrink-0">
           {totalValue !== null ? (
             <span title={tooltipText} className="cursor-help inline-flex items-center gap-1">
-              <span className="text-xs text-gold tabular-nums">∑</span>
+              <span className="text-xs text-leise tabular-nums">∑</span>
               <span className="font-bold text-schrift">{totalValue}</span>
             </span>
           ) : (
@@ -182,7 +182,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
             </Knopf>
             <span
               className={`w-6 text-center font-bold tabular-nums text-sm ${
-                val > 0 ? 'text-gold' : 'text-leise'
+                val > 0 ? 'text-schrift' : 'text-leise'
               }`}
             >
               {val}
@@ -197,7 +197,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
               +
             </Knopf>
           </div>
-          <span className="w-8 md:w-10 max-md:empty:hidden text-[11px] text-right text-gold font-bold shrink-0 whitespace-nowrap">
+          <span className="w-8 md:w-10 max-md:empty:hidden text-[11px] text-right text-leise font-bold shrink-0 whitespace-nowrap">
             {cost > 0 ? `${cost} EP` : ''}
           </span>
         </div>

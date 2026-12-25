@@ -2920,3 +2920,30 @@ Geprüft mit bis zu vier Browsern: alle Funktionen, drei Dauertests mit Zufallsz
 - Es zählt, wem eine Figur gehört: Was der Host jemandem zuweist, belegt dort einen Platz und wird beim Host frei. Zuweisen und Laden geht auch über die Grenze hinaus, nur
   aufstellen lässt sich dann nichts Neues.
 - Das Brett fasst jetzt 80 statt 60 Figuren. Mitspieler kommen zusammen nur bis 60, die 20 des Hosts bleiben immer frei.
+## Stand 146 (25.12.2026): Layout gegen das CD geprüft (FUNDAMENT §3)
+
+Alle fünf Reiter (Desktop 1440 px und Handy 390 px), der Charakterdialog und drei Dialoge (Fertigkeitsprobe, Zaubern,
+Einstellungen) mit dem Archetyp Selesha Maradoh fotografiert und gegen das Mockup und die Regeln aus §3 geprüft.
+
+- **Gold ist knapp (Regel 1):** Würfelsymbole auf Fertigkeits-, Attribut-, Kampf- und Magieschulknöpfen, Uhren in den
+  Tick-Marken, Attributwerte und -kürzel, Fertigkeitswerte, Summenzeichen und EP-Kosten im Reiter Charakter, „x Punkte
+  (Erschaffung)“ bei Stärken und Ressourcen, die SP-Anzeige und die Trennlinien zwischen Meisterschaften in den Magieschulen
+  sind nicht mehr gold. Rahmen der Status-Karte, der Inventar-Kopfkarte, des Geldbeutels, der Münzfelder, des Schalters
+  „Mit Traglast spielen“ und der Archetyp-Karten von Gold auf `rahmen`.
+- **Jede Farbe hat eine Bedeutung (Regel 3):** Der freie Fokus war türkis (`temporaer` = temporäre LP); jetzt ist er wie
+  im Mockup die leere Spur, die Leiste zeigt von links kanalisiert, erschöpft, verzehrt. Die Münzpunkte sind weg (Kupfer
+  war rot = Schaden), die Buchstaben S/L/T bleiben. „Ausgerüstet“ und „Muttersprache“ waren grün (= Gesundheit); jetzt
+  goldene bzw. neutrale Marke. „Ausgegeben“ im EP-Protokoll war orange (= erschöpft), jetzt `schrift`.
+- **Bedeutungsfarben nicht als Schrift (Regel 2):** „(liegend)“ bei der VTD in `leise` statt `erschoepft`.
+- **Keine Leuchteffekte (Regel 5):** Schatten um den ganzen App-Rahmen entfernt (er warf einen dunklen Streifen hinter das
+  Protokoll).
+- **Lesbarkeit (Regel 6):** Die kleinen Zusätze bei den abgeleiteten Werten („(Zustand)“, „(+1)“, „(liegend)“) standen in
+  Cinzel-Versalien in 11 px; jetzt Merriweather.
+- **Einheitlich:** Kampffertigkeiten und Magieschulen sehen aus wie die allgemeinen Fertigkeiten (fett, Wert groß, gleicher
+  Hover); Attributknöpfe mit Rahmen wie die Fertigkeiten; Zaubernamen im Schnellzugriff fett wie in den Magieschulen,
+  Zauberstab in `magie` statt Gold. Meisterschafts- und Zauberzeilen im Reiter Charakter mittig ausgerichtet, die EP-Spalte
+  steht mit und ohne Entfernen-Knopf an derselben Stelle. Untertitel „Handlungen im Kampf“ ausgeschrieben.
+
+Offen (Geschmacksfragen, nicht geändert): Die EP-Plakette „Verfügbar“ schwebt unten über dem Inhalt; die Hinweise über der
+Inventarliste (Startvermögen, Handwerkszeug, Reserven) stehen ohne Karte; Wirkungsboni auf Fertigkeiten und „Kosten −1“ im
+Zauberdialog sind grün; ausgerüstete Waffen haben einen goldenen Rahmen; Sekundärknöpfe mit Goldrahmen gibt es je Karte einen.

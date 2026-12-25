@@ -78,7 +78,7 @@ export const PlayTab: React.FC = () => {
                       className="flex justify-between items-center bg-erhoeht hover:bg-rahmen rounded-knopf min-h-11 px-3 py-2 text-sm font-bold text-schrift transition-all border border-rahmen hover:border-gold cursor-pointer w-full"
                     >
                       <span className="flex items-center gap-1 truncate mr-1">
-                        <DiceIcon size={14} /> {skill}
+                        <DiceIcon size={14} stroke="var(--color-leise)" /> {skill}
                       </span>
                       <span className="flex items-center gap-1 shrink-0 tabular-nums">
                         {getSkillBonus(skill) !== 0 && (
@@ -256,7 +256,7 @@ export const PlayTab: React.FC = () => {
                                 <span className="text-xs text-leise font-medium shrink-0">Stufe {s.level}</span>
                               )}
                               {s.desc === 'Muttersprache' && (
-                                <span className="text-[11px] text-schrift font-bold bg-unverletzt-grund px-1.5 py-0.5 rounded-knopf">
+                                <span className="text-[11px] text-leise font-bold bg-erhoeht border border-rahmen px-1.5 py-0.5 rounded-full">
                                   Muttersprache
                                 </span>
                               )}
@@ -289,11 +289,11 @@ export const PlayTab: React.FC = () => {
                 <Knopf
                   key={key}
                   onClick={() => session.openRollForAttr(key)}
-                  className="min-h-11 flex justify-between items-center bg-erhoeht hover:bg-rahmen rounded-knopf px-3 py-2 text-sm font-bold text-schrift transition-all border border-transparent hover:border-gold cursor-pointer"
+                  className="min-h-11 flex justify-between items-center bg-erhoeht hover:bg-rahmen rounded-knopf px-3 py-2 text-sm font-bold text-schrift transition-all border border-rahmen hover:border-gold cursor-pointer"
                   title={`${label}: Klick für Attributsprobe (2W10 + ${attributKuerzel(key)})`}
                 >
                   <span className="flex items-center gap-1.5">
-                    <DiceIcon size={14} /> {attributKuerzel(key)}
+                    <DiceIcon size={14} stroke="var(--color-leise)" /> {attributKuerzel(key)}
                   </span>
                   <span className="text-lg tabular-nums">{currentAttributes[key] ?? 0}</span>
                 </Knopf>

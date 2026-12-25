@@ -285,7 +285,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
             </div>
             <div className="flex flex-col">
               <span className="text-leise font-medium">Ausgegeben:</span>
-              <span className="font-bold text-sm text-erschoepft">{xpSpent} EP</span>
+              <span className="font-bold text-sm text-schrift">{xpSpent} EP</span>
             </div>
             <div className="flex flex-col">
               <span className="text-leise font-medium">Verfügbar:</span>
@@ -440,7 +440,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
               </span>
               <span className="text-schrift">•</span>
               <span>
-                Ausgegeben: <strong className="text-erschoepft font-bold">{xpSpent} EP</strong>
+                Ausgegeben: <strong className="text-schrift font-bold">{xpSpent} EP</strong>
               </span>
               <span className="text-schrift">•</span>
               <span>

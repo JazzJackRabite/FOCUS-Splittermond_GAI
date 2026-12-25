@@ -108,7 +108,7 @@ export const ItemList: React.FC<ItemListProps> = ({
                       Gratis{item.desc === 'Muttersprache' ? ': Muttersprache' : typeLabel.includes('Sprach') ? ' (Erschaffung)' : ''}
                     </span>
                   ) : item.source === 'creation' ? (
-                    <span className="text-gold font-bold">
+                    <span className="text-leise font-bold">
                       {anzahl(creationCost, 'Punkt', 'Punkte')} (Erschaffung)
                       {epStufen > 0 && <span className="text-leise font-normal"> · +{epStufen} Stufe{epStufen > 1 ? 'n' : ''} für {epStufen * itemPointCost * xpMultiplier} EP</span>}
                     </span>

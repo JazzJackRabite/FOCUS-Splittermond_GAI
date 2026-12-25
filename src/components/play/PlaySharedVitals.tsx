@@ -529,7 +529,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 <Wahlknopf gewaehlt={!!existing} mittig key={key} onClick={() => handleAddQuickCondition(key)} title={`${existing ? `${key} aktiv (Klick erhöht Stufe)` : `${key} hinzufügen`}\nQuelle: ${zustandQuelle(key)}`} className="rounded-full text-[11px] font-medium">
                   <span>{key}</span>
                   {existing && existing.level && (
-                    <span className="text-gold tabular-nums font-bold text-[11px]">
+                    <span className="text-schrift tabular-nums font-bold text-[11px]">
                       {existing.level}
                     </span>
                   )}
@@ -602,7 +602,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
             >
               <span>{c.key}</span>
               {c.level && c.level > 1 && (
-                <span className="text-gold tabular-nums font-bold text-[11px]">
+                <span className="text-schrift tabular-nums font-bold text-[11px]">
                   {c.level}
                 </span>
               )}
@@ -1042,25 +1042,20 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                   </div>
                 </div>
 
-                {/* Sleek continuous focus bar (smooth meter, NO individual Kästchen) */}
+                {/* Fokusleiste wie im Mockup: kanalisiert, erschöpft, verzehrt; der freie Fokus ist die leere Spur */}
                 <div className="h-[18px] w-full bg-erhoeht rounded-full overflow-hidden flex border border-rahmen">
-                  <div
-                    style={{ width: `${(Math.max(0, focusAvailable) / Math.max(1, maxFO)) * 100}%` }}
-                    className="bg-temporaer h-full transition-all duration-300"
-                    title={`Freier Fokus: ${focusAvailable}`}
-                  />
-                  {focus.exhausted > 0 && (
-                    <div
-                      style={{ width: `${(focus.exhausted / Math.max(1, maxFO)) * 100}%` }}
-                      className="bg-erschoepft h-full transition-all duration-300"
-                      title={`Erschöpfter Fokus: ${focus.exhausted}`}
-                    />
-                  )}
                   {focus.channeled + fokusGesperrt > 0 && (
                     <div
                       style={{ width: `${((focus.channeled + fokusGesperrt) / Math.max(1, maxFO)) * 100}%` }}
                       className="bg-kanalisiert h-full transition-all duration-300"
                       title={[`Kanalisierter Fokus: ${focus.channeled + fokusGesperrt}`, zustandsErklaerung('FO', zw)].filter(Boolean).join('\n')}
+                    />
+                  )}
+                  {focus.exhausted > 0 && (
+                    <div
+                      style={{ width: `${(focus.exhausted / Math.max(1, maxFO)) * 100}%` }}
+                      className="bg-erschoepft h-full transition-all duration-300"
+                      title={`Erschöpfter Fokus: ${focus.exhausted}`}
                     />
                   )}
                   {focus.consumed > 0 && (
@@ -1075,7 +1070,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 {/* Focus breakdown details */}
                 <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-leise pt-1">
                   <span className="flex items-center gap-1">
-                    <span className="w-3 h-3 rounded-[3px] border border-kanalisiert bg-kanalisiert-grund inline-block" />
+                    <span className="w-3 h-3 rounded-[3px] border border-rahmen bg-erhoeht inline-block" />
                     Frei: <strong className="tabular-nums text-schrift">{focusAvailable}</strong>
                   </span>
                   <span className="flex items-center gap-1">
@@ -1239,9 +1234,9 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 <span className="font-titel text-2xl font-bold text-schrift tabular-nums">
                   {effectiveGSW}
                   {zw.erklaerung.GSW ? (
-                    <span className="text-[11px] text-schrift font-bold ml-1 tabular-nums">(Zustand)</span>
+                    <span className="font-text text-[11px] text-schrift font-bold ml-1 tabular-nums">(Zustand)</span>
                   ) : totalHandicap > 0 && Math.trunc(totalHandicap / 2 + 0.5) > 0 ? (
-                    <span className="text-[11px] text-schrift font-bold ml-1 tabular-nums">
+                    <span className="font-text text-[11px] text-schrift font-bold ml-1 tabular-nums">
                       (-{Math.trunc(totalHandicap / 2 + 0.5)})
                     </span>
                   ) : null}
@@ -1254,7 +1249,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 <span className="text-[11px] uppercase tracking-widest text-leise block mb-1">INI</span>
                 <span className="font-titel text-2xl font-bold text-schrift tabular-nums">
                   {effectiveINI}
-                  {zw.plus.INI !== 0 && <span className="text-[11px] text-schrift font-bold ml-1 tabular-nums">({zw.plus.INI > 0 ? '+' : ''}{zw.plus.INI})</span>}
+                  {zw.plus.INI !== 0 && <span className="font-text text-[11px] text-schrift font-bold ml-1 tabular-nums">({zw.plus.INI > 0 ? '+' : ''}{zw.plus.INI})</span>}
                 </span>
               </div>
               <div
@@ -1272,14 +1267,14 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 <span className="font-titel text-2xl font-bold text-schrift tabular-nums">
                   {effectiveVTD}
                   {spMarke('VTD')}
-                  {zw.plus.VTD !== 0 && <span className="text-[11px] text-schrift font-bold ml-1">({zw.plus.VTD > 0 ? '+' : ''}{zw.plus.VTD})</span>}
-                  {zw.hinweise.length > 0 && <span className="text-[11px] text-erschoepft font-bold ml-1">(liegend)</span>}
+                  {zw.plus.VTD !== 0 && <span className="font-text text-[11px] text-schrift font-bold ml-1">({zw.plus.VTD > 0 ? '+' : ''}{zw.plus.VTD})</span>}
+                  {zw.hinweise.length > 0 && <span className="font-text text-[11px] text-leise font-bold ml-1">(liegend)</span>}
                   {zw.plus.VTD === 0 && zw.hinweise.length === 0 && (
                     <>
-                      {gearVtdBonus > 0 && <span className="text-[11px] text-leise font-bold ml-0.5" title={`+${gearVtdBonus} VTD durch Ausrüstung`}>+{gearVtdBonus}</span>}
+                      {gearVtdBonus > 0 && <span className="font-text text-[11px] text-leise font-bold ml-0.5" title={`+${gearVtdBonus} VTD durch Ausrüstung`}>+{gearVtdBonus}</span>}
                       {activeSpellMods.vtdBonus > 0 && (
                         <span
-                          className="text-[11px] text-schrift font-bold ml-0.5 bg-magie-grund px-1 py-0.2 rounded-knopf border border-magie"
+                          className="font-text text-[11px] text-schrift font-bold ml-0.5 bg-magie-grund px-1 py-0.2 rounded-knopf border border-magie"
                           title={`+${activeSpellMods.vtdBonus} VTD durch aktive Zauber (${activeSpellMods.breakdown.filter((b) => b.vtd).map((b) => b.spellName).join(', ')})`}
                         >
                           +{activeSpellMods.vtdBonus}
@@ -1296,10 +1291,10 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 <span className="text-[11px] uppercase tracking-widest text-leise block mb-1">SR</span>
                 <span className="font-titel text-2xl font-bold text-schrift tabular-nums">
                   {effectiveSR}
-                  {armorSR > 0 && <span className="text-[11px] text-gold font-bold ml-0.5">({armorSR})</span>}
+                  {armorSR > 0 && <span className="font-text text-[11px] text-leise font-bold ml-0.5">({armorSR})</span>}
                   {activeSpellMods.srBonus > 0 && (
                     <span
-                      className="text-[11px] text-schrift font-bold ml-0.5 bg-magie-grund px-1 py-0.2 rounded-knopf border border-magie"
+                      className="font-text text-[11px] text-schrift font-bold ml-0.5 bg-magie-grund px-1 py-0.2 rounded-knopf border border-magie"
                       title={`+${activeSpellMods.srBonus} SR durch aktive Zauber (${activeSpellMods.breakdown.filter((b) => b.sr).map((b) => b.spellName).join(', ')})`}
                     >
                       +{activeSpellMods.srBonus}
@@ -1311,9 +1306,9 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 <span className="text-[11px] uppercase tracking-widest text-leise block mb-1">GW</span>
                 <span className="font-titel text-2xl font-bold text-schrift tabular-nums">
                   {effectiveGW}{spMarke('GW')}
-                  {zw.plus.GW !== 0 && <span className="text-[11px] text-schrift font-bold ml-1">({zw.plus.GW})</span>}
+                  {zw.plus.GW !== 0 && <span className="font-text text-[11px] text-schrift font-bold ml-1">({zw.plus.GW})</span>}
                   {activeSpellMods.gwBonus > 0 && (
-                    <span className="text-[11px] text-schrift font-bold ml-0.5 bg-magie-grund px-1 py-0.2 rounded-knopf border border-magie">
+                    <span className="font-text text-[11px] text-schrift font-bold ml-0.5 bg-magie-grund px-1 py-0.2 rounded-knopf border border-magie">
                       +{activeSpellMods.gwBonus}
                     </span>
                   )}
@@ -1323,9 +1318,9 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 <span className="text-[11px] uppercase tracking-widest text-leise block mb-1">KW</span>
                 <span className="font-titel text-2xl font-bold text-schrift tabular-nums">
                   {effectiveKW}{spMarke('KW')}
-                  {zw.plus.KW !== 0 && <span className="text-[11px] text-schrift font-bold ml-1">({zw.plus.KW})</span>}
+                  {zw.plus.KW !== 0 && <span className="font-text text-[11px] text-schrift font-bold ml-1">({zw.plus.KW})</span>}
                   {activeSpellMods.kwBonus > 0 && (
-                    <span className="text-[11px] text-schrift font-bold ml-0.5 bg-magie-grund px-1 py-0.2 rounded-knopf border border-magie">
+                    <span className="font-text text-[11px] text-schrift font-bold ml-0.5 bg-magie-grund px-1 py-0.2 rounded-knopf border border-magie">
                       +{activeSpellMods.kwBonus}
                     </span>
                   )}
@@ -1354,7 +1349,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
                 <Sparkles size={18} className="text-gold shrink-0" />
                 <span>Splitterpunkte</span>
               </h3>
-              <span className="text-sm font-bold text-gold tabular-nums whitespace-nowrap shrink-0">
+              <span className="text-sm font-bold text-schrift tabular-nums whitespace-nowrap shrink-0">
                 {splitterPoints} / {maxSplitter} SP
               </span>
             </div>

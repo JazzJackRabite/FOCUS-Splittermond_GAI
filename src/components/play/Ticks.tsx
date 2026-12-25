@@ -54,7 +54,7 @@ export const TickMarke: React.FC<{ kosten: TickKosten | null; testid?: string; c
   return (
     <span data-testid={testid} title={`${tickText(kosten)} (${kosten.quelle})`}
       className={`inline-flex items-center gap-1 rounded-knopf border border-rahmen bg-flaeche px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-schrift whitespace-nowrap ${className ?? ''}`}>
-      <Clock size={11} className="text-gold shrink-0" aria-hidden="true" />
+      <Clock size={11} className="text-leise shrink-0" aria-hidden="true" />
       {haupt}
     </span>
   );
@@ -66,7 +66,7 @@ export const TickZeile: React.FC<{ kosten: TickKosten | null; testid?: string; t
   const teile = kosten.schritte.map((s) => `${s.name}: ${s.teile.join(' + ')}${s.teile.length > 1 ? ` = ${s.ticks}` : ''}`);
   return (
     <span data-testid={testid} title={kosten.quelle} className="inline-flex items-center gap-1 flex-wrap">
-      <Clock size={12} className="text-gold shrink-0" aria-hidden="true" />
+      <Clock size={12} className="text-leise shrink-0" aria-hidden="true" />
       <span>{titel}: <strong className="text-schrift tabular-nums">{kosten.gesamt !== null ? nTicks(kosten.gesamt) : `${kosten.sonst} + ${kosten.schritte.map((s) => s.ticks).join(' + ')} Ticks`}</strong></span>
       {(kosten.schritte.length > 1 || kosten.schritte[0]?.teile.length > 1) && <span className="text-leise">({teile.join('; ')})</span>}
       {kosten.varianten?.map((v) => (
@@ -97,7 +97,7 @@ export const HandlungenKarte: React.FC<{ kontext?: TickKontext }> = ({ kontext }
     <details className="bg-flaeche rounded-karte border border-rahmen p-4 group" data-testid="handlungen-karte">
       <summary className="cursor-pointer select-none flex flex-wrap items-center gap-x-2 font-bold text-[15px] fantasy-font text-gold-hell">
         <Clock size={16} className="text-gold" aria-hidden="true" /> Handlungen im Kampf: Ticks
-        <span className="ml-auto text-xs font-text font-normal tracking-normal text-leise">der Spielleitung ansagen</span>
+        <span className="ml-auto text-xs font-text font-normal tracking-normal text-leise">Kosten zum Ansagen an die Spielleitung</span>
       </summary>
       <div className="mt-3 space-y-3 text-xs">
         {(kx.zuschlag > 0 || kx.benommen > 0) && (

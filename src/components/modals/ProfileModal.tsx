@@ -328,7 +328,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose, onSelectPro
                   <div
                     key={preset.id}
                     data-testid={`archetyp-${preset.id}`}
-                    className="p-4 rounded-karte border border-gold bg-flaeche transition-all flex flex-col justify-between"
+                    className="p-4 rounded-karte border border-rahmen bg-flaeche transition-all flex flex-col justify-between"
                   >
                     <div>
                       <div className="font-bold text-schrift flex justify-between items-start">

@@ -23,7 +23,7 @@ export const AttributeRow: React.FC<AttributeRowProps> = ({
         {grwAttribute()[attrKey as keyof ReturnType<typeof grwAttribute>]}
       </span>
       <div className="flex items-center gap-1.5 text-xs text-leise">
-        <span className="uppercase font-semibold tracking-wider text-gold">{attributKuerzel(attrKey)}</span>
+        <span className="uppercase font-semibold tracking-wider text-leise">{attributKuerzel(attrKey)}</span>
         {mode === 'xp' && total > startValue && (
           <span className="text-[11px] text-schrift bg-seite border border-rahmen px-1.5 rounded-knopf tabular-nums font-medium">
             Start {startValue}
@@ -42,7 +42,7 @@ export const AttributeRow: React.FC<AttributeRowProps> = ({
         -
       </Knopf>
       <div className="flex flex-col items-center justify-center min-w-[2.25rem] sm:min-w-[2.5rem] px-0.5">
-        <div className="tabular-nums text-lg sm:text-xl font-bold text-gold leading-none">{total}</div>
+        <div className="tabular-nums text-lg sm:text-xl font-bold text-schrift leading-none">{total}</div>
         {cost > 0 && (
           <span className="text-[11px] text-leise font-semibold leading-none mt-1 whitespace-nowrap">
             {cost} EP

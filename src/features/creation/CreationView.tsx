@@ -609,7 +609,7 @@ export function CreationView() {
                               mode === 'creation' ||
                               (mode === 'xp' && !m.isCreationBonus && m.source !== 'Erschaffung');
                             return (
-                              <div key={idx} className="flex justify-between items-start text-xs border-b border-rahmen last:border-0 pb-1 last:pb-0">
+                              <div key={idx} className="flex justify-between items-center gap-2 min-h-11 text-xs border-b border-rahmen last:border-0 py-1 last:pb-0">
                                 <div className="min-w-0">
                                   <span className="font-bold text-schrift">
                                     {m.name} {!/\(S\d+\)/.test(m.name) && `(S${m.tier})`}
@@ -631,8 +631,10 @@ export function CreationView() {
                                 </div>
                                 <div className="text-leise no-print flex items-center gap-2 shrink-0">
                                   <span className="whitespace-nowrap">{m.cost} EP</span>
-                                  {canDeleteMastery && (
+                                  {canDeleteMastery ? (
                                     <Knopf art="gefahr" nurSymbol onClick={() => removeMasteryById(m.skill ?? '', m.id)} title="Entfernen" aria-label="Entfernen">×</Knopf>
+                                  ) : (
+                                    <span className="w-11 shrink-0" aria-hidden="true" />
                                   )}
                                 </div>
                               </div>
@@ -661,15 +663,17 @@ export function CreationView() {
                                   ? s.xpCost
                                   : (typeof s.cost === 'number' ? s.cost : calculateItemCost('spell', s.grade)));
                             return (
-                              <div key={idx} className="flex justify-between items-start text-xs border-b border-rahmen last:border-0 pb-1 last:pb-0">
+                              <div key={idx} className="flex justify-between items-center gap-2 min-h-11 text-xs border-b border-rahmen last:border-0 py-1 last:pb-0">
                                 <div className="min-w-0">
                                   <span className="font-bold text-schrift">{s.name} (Grad {s.grade})</span>
                                   <SourceBadge source={s.source} page={s.page} tooltipData={{ title: s.name, description: s.description }} />
                                 </div>
                                 <div className="text-leise no-print flex items-center gap-2 shrink-0">
                                   <span className="whitespace-nowrap" title={s.isFree ? 'Gratis-Zauber (0 EP)' : `${spellEpCost} EP`}>{spellEpCost} EP</span>
-                                  {canDeleteSpell && (
+                                  {canDeleteSpell ? (
                                     <Knopf art="gefahr" nurSymbol onClick={() => removeSpellByObj(s)} title="Entfernen" aria-label="Entfernen">×</Knopf>
+                                  ) : (
+                                    <span className="w-11 shrink-0" aria-hidden="true" />
                                   )}
                                 </div>
                               </div>
