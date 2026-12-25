@@ -2986,8 +2986,8 @@ Plätze, abgeleitete Werte und jede Zahl der Kämpfe nachgerechnet: Nahkampf 138
   Meisterschaften, die nur einen Bonus erhöhen (Tierexperte, Meisterjäger, Erzfeind …, in den Grimoires die Stufen II), geben jetzt diesen Bonus; die Art wird bei der Meisterschaft gewählt.
 - **Heilkunde, Wasser, Reise, Suche:** 3 Schaden weniger bei Misserfolg, „Heilung fördern“, Tierarzt, Arbeit und Kampf unter Wasser, Wildnisläufer, schnelle Suche, haltbare Kräuter.
 - **Licht, Sturz, Sterben, Einstellung:** Nachtsicht, Abrollen, Zäh (doppelte Zeit), Erwählter der [Wesen].
-- **Grimoires:** 19 Meisterschaften aus Die Magie (Schaden, Reichweite, Formel, Fokuskosten mit Mindestkosten 2), je zwei bis drei aus Jenseits, Schleier und Bestienmeister. Dafür die
-  Grimoires neu laden.
+- **Grimoires:** rund 20 Meisterschaften aus Die Magie (Schaden, Reichweite, Formel, Fokuskosten mit Mindestkosten 2), einzelne aus Bestienmeister, Jenseits der Grenzen, Hinter dem
+  Schleier und Selenia. Diese fünf neu laden; die übrigen acht sind unverändert.
 
 **Weitere Befunde, behoben:**
 
