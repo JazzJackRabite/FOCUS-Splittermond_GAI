@@ -222,7 +222,7 @@ export interface Leitung {
   sendeBytes(kanal: Kanal, bytes: Uint8Array): void;
   /** einen Kanal nachträglich abonnieren oder abbestellen */
   hoere(kanal: Kanal, an: boolean): void;
-  /** Der Browser kommt mit dem Hochladen nicht nach: mit Großem warten */
+  /** Die Bilder kommen beim Hochladen nicht nach: mit dem nächsten Block warten */
   voll(): boolean;
   /** `leise`: ohne Abschiedsnachricht */
   schliesse(leise?: boolean): void;
@@ -248,6 +248,44 @@ const FASSUNG: Record<Bereich, number> = { spielbrett: 3, karte: 2 };
 const LEBENSZEICHEN_S = 150;
 const PUFFER_VOLL = 256 * 1024;
 
+/** Bilder: so lange auf die eigene Verbindung warten, und so lange bleibt sie danach unbenutzt offen */
+export const BILDVERBINDUNG = { fristMs: 5_000, ruheMs: 30_000 };
+
+interface Sendeverbindung { bereit: Promise<boolean>; /** false: schon zu */ schicke(b: Uint8Array): boolean; voll(): boolean; schliesse(): void }
+/**
+ * Zweite Verbindung zum selben Dienst, nur zum Senden der Bilder. Auf einer gemeinsamen stünde jeder Zug hinter den schon abgeschickten
+ * Blöcken an (gemessen über HiveMQ: bis zu 8 Sekunden statt 0,1). `bufferedAmount` hilft dagegen nicht, der Stau liegt hinter dem Browser.
+ */
+function sendeverbindung(adresse: string): Sendeverbindung {
+  const ws = new WebSocket(adresse, 'mqtt');
+  ws.binaryType = 'arraybuffer';
+  let offen = false, zu = false, melde: (geht: boolean) => void = () => {};
+  const bereit = new Promise<boolean>((f) => { melde = f; });
+  const lies = paketleser(ANNAHME.bytes);
+  const beenden = () => { if (zu) return; zu = true; clearTimeout(frist); melde(false); try { ws.close(); } catch { /* schon zu */ } };
+  const frist = setTimeout(beenden, BILDVERBINDUNG.fristMs);
+  ws.onerror = beenden;
+  ws.onclose = beenden;
+  ws.onopen = () => ws.send(paket(0x10, text('MQTT'), new Uint8Array([4, 0b00000010, LEBENSZEICHEN_S >> 8, LEBENSZEICHEN_S & 255]), text(`focus${neueKennung()}`)) as BufferSource);
+  ws.onmessage = (e: MessageEvent) => {
+    try {
+      for (const p of lies(new Uint8Array(e.data as ArrayBuffer))) {
+        if (p.kopf >> 4 !== 2 || offen) continue;
+        if (p.rumpf[1] !== 0) { beenden(); return; }
+        offen = true;
+        clearTimeout(frist);
+        melde(true);
+      }
+    } catch { beenden(); }
+  };
+  return {
+    bereit,
+    schicke(b) { if (zu || !offen || ws.readyState !== 1) return false; ws.send(b as BufferSource); return true; },
+    voll: () => !zu && (!offen || ws.bufferedAmount > PUFFER_VOLL),
+    schliesse() { if (offen && ws.readyState === 1) ws.send(paket(0xe0) as BufferSource); beenden(); },
+  };
+}
+
 /** Verbindet mit einem Vermittlungsdienst; erfüllt, sobald die Kanäle abonniert sind */
 export async function verbinden(adresse: string, o: LeitungOptionen, fristMs = 15_000): Promise<Leitung> {
   const thema = (k: Kanal) => `focus-${o.raum.bereich}/${FASSUNG[o.raum.bereich]}/${o.raum.name}/${k}`;
@@ -267,10 +305,31 @@ export async function verbinden(adresse: string, o: LeitungOptionen, fristMs = 1
     let puls: ReturnType<typeof setInterval> | undefined;
     const hoert = new Set<Kanal>(o.empfange);
     let nummer = 1;
+    // Bilder laufen über eine eigene Verbindung; geht keine zweite auf, wie alles andere über diese
+    let bildweg: Sendeverbindung | null = null, zweiteGeht = true;
+    let bildschlange: Promise<void> = Promise.resolve();
+    let ruhe: ReturnType<typeof setTimeout> | undefined;
+    const bildwegZu = () => { clearTimeout(ruhe); bildweg?.schliesse(); bildweg = null; };
+    const sendeBild = (bytes: Uint8Array) => {
+      if (zu) return;
+      if (zweiteGeht) bildweg ??= sendeverbindung(adresse);
+      clearTimeout(ruhe);
+      bildschlange = bildschlange.then(async () => {
+        const b = senden(thema('bild'), await schreibe('bild', bytes)), weg = bildweg;
+        if (weg) {
+          const geht = await weg.bereit;
+          if (geht && weg.schicke(b)) return;
+          // nie aufgegangen: nicht bei jedem Block neu versuchen. Abgerissen: der nächste Block öffnet eine neue.
+          if (!geht) zweiteGeht = false;
+          if (weg === bildweg) bildwegZu();
+        }
+        roh(b);
+      }).catch(() => {}).then(() => { clearTimeout(ruhe); if (bildweg) ruhe = setTimeout(bildwegZu, BILDVERBINDUNG.ruheMs); });
+    };
     const beenden = () => {
       if (zu) return;
       zu = true;
-      clearTimeout(frist); clearInterval(puls);
+      clearTimeout(frist); clearInterval(puls); bildwegZu();
       try { ws.close(); } catch { /* schon zu */ }
       if (offen) o.getrennt(); else fehler(new Error(`Keine Verbindung zu ${adresse}`));
     };
@@ -284,7 +343,7 @@ export async function verbinden(adresse: string, o: LeitungOptionen, fristMs = 1
       adresse,
       // Verschlüsseln ist asynchron: über die Schlange bleibt die Reihenfolge erhalten
       sende(kanal, inhalt) { schlange = schlange.then(async () => roh(senden(thema(kanal), await schreibe(kanal, alsText(inhalt))))).catch(() => {}); },
-      sendeBytes(kanal, bytes) { schlange = schlange.then(async () => roh(senden(thema(kanal), await schreibe(kanal, bytes)))).catch(() => {}); },
+      sendeBytes(kanal, bytes) { if (kanal === 'bild') { sendeBild(bytes); return; } schlange = schlange.then(async () => roh(senden(thema(kanal), await schreibe(kanal, bytes)))).catch(() => {}); },
       hoere(kanal, an) {
         if (an === hoert.has(kanal)) return;
         if (an) hoert.add(kanal); else hoert.delete(kanal);
@@ -292,8 +351,9 @@ export async function verbinden(adresse: string, o: LeitungOptionen, fristMs = 1
         const n = new Uint8Array([nummer >> 8, nummer & 255]);
         roh(an ? paket(0x82, n, text(thema(kanal)), new Uint8Array([0])) : paket(0xa2, n, text(thema(kanal))));
       },
-      voll: () => ws.bufferedAmount > PUFFER_VOLL,
+      voll: () => (bildweg ? bildweg.voll() : ws.bufferedAmount > PUFFER_VOLL),
       schliesse(leise = true) {
+        bildwegZu();
         void schlange.then(() => { if (leise) roh(paket(0xe0)); offen = false; if (!zu) { zu = true; clearTimeout(frist); clearInterval(puls); try { ws.close(); } catch { /* schon zu */ } } });
       },
     };

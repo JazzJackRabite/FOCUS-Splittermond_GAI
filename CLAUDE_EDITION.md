@@ -3001,3 +3001,19 @@ Plätze, abgeleitete Werte und jede Zahl der Kämpfe nachgerechnet: Nahkampf 138
 - Wundschock: Das Würfelergebnis wird mit einem Klick übernommen. Bedingte Boni ohne Bedingung zeigen den ganzen Satz statt nur „−3 auf Proben“.
 
 Geprüft: 1333 Tests, Prüfsuite ohne neue Befunde, Klicktest über alle fünf Helden (Handy 390 und 320 px, Desktop), PDF und JSON (Ausgabe, Einlesen, gleiche Werte). Nicht: Safari.
+
+## Stand 149 (25.12.2026): Spielbrett und Kartograph – Bilder halten die Züge nicht mehr auf
+
+Auftrag: die offene Prüfung aus Stand 147 und 144 über die öffentlichen Dienste. Veröffentlichte Fassung (mindestens Stand 147), Host und Gast als zwei Tabs an einem Rechner; der Gast ohne den
+gemeinsamen Bildspeicher, damit die Bilder wirklich übers Netz gehen.
+
+- **Befund:** Solange beim Host ein Bild hochlädt, kamen seine Änderungen erst nach bis zu 8 Sekunden an (sonst 0,1): Sie standen auf derselben Verbindung hinter den schon abgeschickten Blöcken
+  an. Eine kleinere Puffergrenze hilft nicht, der Stau liegt hinter dem Browser (`bufferedAmount` sieht ihn nicht).
+- **Behoben** (`runde/vermittlung.ts`): Bilder gehen beim Senden über eine zweite Verbindung zum selben Dienst. Sie öffnet sich mit dem ersten Block und schließt sich nach 30 Sekunden Ruhe. Lässt der
+  Dienst keine zweite zu, laufen Bilder wie bisher; reißt sie ab, bleibt die Runde bestehen. Thema, Verschlüsselung und Unterschrift sind gleich geblieben, ältere Fassungen verstehen sich damit.
+- **Gemessen** mit dem neuen Code über HiveMQ und EMQX, 1,5 MB: alle Blöcke unversehrt, Änderungen währenddessen im Mittel nach 0,2, höchstens nach 0,5 Sekunden.
+- Tests: `runde/__tests__/bildverbindung.test.ts`.
+
+Sonst ohne Befund: Hosten und Beitreten, Figurengrenzen 20 und 5, Ziehen, Zeichnen, Geiststift, Zuweisen, neuer Kampf, Speichern und Laden, Neuladen auf beiden Seiten, Beenden; Maßstab, Orte, Linien,
+Rechte, Ping, „Alles von … löschen“, Importieren. Noch nicht: zwei verschiedene Netze, Safari. Offen: Im eingebauten Browser der Claude-App ließ sich der Service Worker nicht anmelden
+(`sw.js` selbst ist erreichbar); ob das nur dort so ist, ist nicht geprüft.
