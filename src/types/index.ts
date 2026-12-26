@@ -209,6 +209,10 @@ export interface PlayState {
   krankheiten?: { id: string; name: string; phase: number | null; ruhephasen: number; anteile: { id: string; stufe?: number }[]; lpKanalisiert: number; heilkunde?: boolean; auskurierenBonus?: number }[];
   /** Heilkunde (GRW S. 139–141): heute schon behandelt (Schaden, Zustände nach Name) und Bonus für die nächste Ruhephase */
   heilkunde?: { schaden?: boolean; zustaende?: string[]; ruhephaseBonus?: number; /** „Heilung fördern“ schon im Bonus enthalten (einmal je Ruhephase) */ gefoerdert?: boolean };
+  /** Kampfposition „Kniend“ (GRW S. 170); Liegend steht bei den Zuständen, ohne beides steht der Held */
+  haltung?: string;
+  /** Atemholen schon benutzt (GRW S. 165): wieder nach einer Verschnaufpause oder Ruhephase */
+  atemGeholt?: boolean;
   /** Umgebung (GRW S. 169–170): Lichtstufe, Lichtquelle, Sichthindernis, Wasser */
   umgebung?: { licht?: number; lichtquelle?: string; hindernis?: number; wasser?: 'huefthoch' | 'unter_wasser'; gelaende?: 'schwierig' | 'sehr_schwierig'; zone?: string };
 }
@@ -562,6 +566,10 @@ export type CharacterAction =
   /** so viele Splitterpunkte weniger, egal was im selben Augenblick sonst geschieht */
   | { type: 'PLAY_SPLITTER_AUSGEBEN'; payload: number }
   | { type: 'PLAY_ADD_CONDITION'; payload: StatusCondition }
+  /** Kampfposition einnehmen: Name aus dem Paket, null = aufstehen; `id` für den Eintrag „Liegend“ */
+  | { type: 'PLAY_HALTUNG'; payload: { haltung: string | null; id: string } }
+  /** Atemholen (GRW S. 165): Betäubungsschaden heilen, bis zur nächsten Pause nicht noch einmal */
+  | { type: 'PLAY_ATEMHOLEN'; payload: { menge: number } }
   /** Einzelne Felder des Spielzustands setzen (Zaubersperre, Widerstand, beiseitegelegte Würfel …) */
   | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung' | 'heilkunde' | 'alchemikaSeitRuhe' | 'tagesmali' | 'vorgemerkteBoni' | 'reservenGepluendert' | 'ueberrascht'>> }
   | { type: 'PLAY_REMOVE_CONDITION'; payload: { id: string } }

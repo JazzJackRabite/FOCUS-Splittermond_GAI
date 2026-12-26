@@ -23,11 +23,10 @@ import { SourceBadge } from '../ui/SourceBadge';
 
 import type { WeaponItem, ArmorItem, ShieldItem } from '../../types/regeldaten';
 import { beschaedigungsMalus } from '../../regelwerk/patzer';
-import { falscheHandAufschlag, istZweihaendig, sonderlagen } from '../../regelwerk/kampflage';
+import { falscheHandAufschlag, istZweihaendig, sonderlagen, ziehenGesperrt } from '../../regelwerk/kampflage';
 import { parierBehinderung, ruestungsHinweise, schildstoss, zweiteWaffeSperre } from '../../regelwerk/spieltisch';
 import { alleAusruestung, mindestattributeVon, mindestFehlbetrag, waffenAttribute, waffenlosImPaket } from '../../regelwerk/ausruestung';
 import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
-import { bausteineAktiv, reliktZauber, zauberZumWirken } from '../../regelwerk/relikte';
 import { artefaktRegeln } from '../../regelwerk/handwerk';
 import { getMasteryDetails } from '../../utils/gameResourceManager';
 import {
@@ -45,7 +44,10 @@ import { angriffsTicks } from '../../regelwerk/tickkosten';
 import { regelIdsErmitteln } from '../../regelwerk/ids';
 import { isMeleeWeapon } from '../../utils/combatRules';
 import { VorbereitungHinweis } from '../play/FigurBewegen';
-import { HandlungenKarte, TickZeile, ZauberTickMarke, useTickKontext } from '../play/Ticks';
+import { useAngreifen } from '../play/useAngreifen';
+import { useZauberliste } from '../play/useZauberliste';
+import { HandlungenKarte } from '../play/Handlungsliste';
+import { TickZeile, ZauberTickMarke, useTickKontext } from '../play/Ticks';
 
 // Helper to resolve authentic source & page for any item
 const getItemSource = (item: { name: string; source?: string; page?: number | string }) => {
@@ -112,20 +114,8 @@ export const CombatMagicTab: React.FC = () => {
   const { katalog } = useRegelwerk();
   /** belegte Hände: gezogene Waffen (zweihändige doppelt) und angelegte Schilde */
   const haendeBelegt = () => (state.inventory ?? []).reduce((n, i) => n + (!i.equipped ? 0 : i.type === 'shield' ? 1 : i.type === 'weapon' ? (istZweihaendig(i.attributes, katalog) ? 2 : 1) : 0), 0);
-  // Zauberverankerungen in Relikten im Besitz (GRW S. 255: Probe auf Arkane Kunde, Relikt in der Hand)
-  const zauberAusRelikten = useMemo(
-    () => reliktZauber(katalog, state.relikte ?? [], state.inventory ?? [], bausteineAktiv(katalog)),
-    [katalog, state.relikte, state.inventory],
-  );
-  // selbst gefertigte Strukturgeber (Werkstatt, GRW S. 254–255): Probe auf Arkane Kunde, einmalige nach dem Wirken verbraucht
-  const zauberAusArtefakten = useMemo(() => {
-    const fert = artefaktRegeln(katalog)?.ausloesen ?? '';
-    if (!katalog || !fert) return [];
-    return (state.inventory ?? []).flatMap((i) => (i.artefakt?.zauber ?? []).map((z) => {
-      const sp = zauberZumWirken(katalog, z.id, z.grad, fert, i.name);
-      return sp ? { item: i, spell: i.artefakt?.art === 'einmalig' ? { ...sp, verbrauchtNachWirken: i.id } : sp } : null;
-    }).filter((x): x is { item: typeof i; spell: Spell } => !!x));
-  }, [katalog, state.inventory]);
+  const { ausRelikten: zauberAusRelikten, ausArtefakten: zauberAusArtefakten } = useZauberliste();
+  const angreifen = useAngreifen();
   // Waffen, Rüstungen und Schilde aus GRW und hochgeladenen Regelpaketen
   const ausruestung = useMemo(() => alleAusruestung(katalog), [katalog]);
   const WEAPONS_DATA = useMemo(() => ausruestung.filter((i): i is WeaponItem => i.type === 'weapon'), [ausruestung]);
@@ -353,7 +343,7 @@ export const CombatMagicTab: React.FC = () => {
       <PlaySharedVitals />
 
       <VorbereitungHinweis className="p-3 rounded-knopf border border-gold bg-erhoeht" />
-      {/* ── Ticks jeder Handlung ── */}
+      {/* ── Alle Handlungen: Ticks und Knopf zum Ausführen ── */}
       <HandlungenKarte kontext={tickKx} />
 
       {/* ── KAMPF & MAGIE GRID ── */}
@@ -434,7 +424,7 @@ export const CombatMagicTab: React.FC = () => {
                 {/* Primary Action Buttons */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-rahmen">
                   <Knopf art="sekundaer"
-                    onClick={() => session.openRollForWeapon('Waffenlos', 'Handgemenge', 0, { id: 'waffenlos', damage: waffenlosSchaden, wgs: Number(waffenlos?.wgs) || undefined, attributes: waffenlos?.attributes ?? '' })}
+                    onClick={() => angreifen.waffenlos()}
                     className="w-full text-xs gap-1.5 active:scale-95"
                     title="Angriffsprobe & Manöver öffnen (2W10 + AT vs. VTD)"
                   >
@@ -552,12 +542,8 @@ export const CombatMagicTab: React.FC = () => {
                       {/* Secondary Management Controls (Ziehen/Ablegen & Löschen) */}
                       <div className="flex items-center justify-end gap-1.5 shrink-0">
                         <Wahlknopf gewaehlt={!!w.equipped} mittig onClick={() => {
-                          // Zweihändige Waffe und Schild schließen sich aus (GRW S. 171)
-                          if (!w.equipped && zweihaendig && inventory.some((i) => i.type === 'shield' && i.equipped)
-                            && regelverstoss(`${w.name} ist zweihändig: erst den Schild ablegen (${sonderlagen(katalog).quellen.zweihaendig}).`)) return;
-                          // höchstens zwei Hände: gezogene Waffen (zweihändig zählt doppelt) und Schild
-                          if (!w.equipped && haendeBelegt() + (zweihaendig ? 2 : 1) > 2
-                            && regelverstoss(`Beide Hände sind belegt: erst eine Waffe wegstecken oder den Schild ablegen (${sonderlagen(katalog).quellen.zweihaendig}).`)) return;
+                          const grund = w.equipped ? null : ziehenGesperrt(w, inventory, katalog);
+                          if (grund && regelverstoss(grund)) return;
                           dispatch({ type: 'TOGGLE_EQUIP_ITEM', payload: { id: w.id } });
                         }} title={w.equipped ? 'Waffe wegstecken (in Rucksack)' : 'Waffe ziehen / ausrüsten'} className="text-xs whitespace-nowrap font-medium">
                           {w.equipped ? 'Wegstecken' : 'Ziehen'}
@@ -655,7 +641,7 @@ export const CombatMagicTab: React.FC = () => {
                     {/* Primary Combat Action Buttons (Roll Attack & Roll Damage) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-rahmen">
                       <Knopf art="sekundaer"
-                        onClick={() => session.openRollForWeapon(w.name, skillName, 0, fhWgs ? { ...w, wgs: (Number(w.wgs) || 7) + fhWgs } : w)}
+                        onClick={() => angreifen.mitWaffe(w)}
                         className="w-full text-xs gap-1.5 active:scale-95"
                         title={`Angriff & Manöver mit ${w.name} öffnen (2W10 + AT vs. VTD)`}
                       >

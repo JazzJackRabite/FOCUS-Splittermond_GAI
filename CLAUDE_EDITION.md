@@ -3182,3 +3182,40 @@ gelten, erscheinen nicht mehr als Hinweis im Angriffsfenster. Zauber und Geschos
 
 Tests: `stand158.test.tsx` mit erfundenen Einträgen, `eigener.test.tsx` erweitert. Mit allen Grimoires: 48 Meisterschaften mit fester Dauer im Text und 1173 Zauberfälle gegen eine eigene Rechnung, dazu
 der Ablauf im Browser mit Figur auf dem Rad, bei 1500 und 390 Pixel Breite.
+
+## Stand 159 (26.12.2026): Alle Handlungen im Kampf ausführbar, Bewegen mit Reichweite, Unterbrechen
+
+Mit Johann abgestimmt (Bild der Übersicht „Handlungsmöglichkeiten im Kampf“, alle drei Schritte des Konzepts). Aufteilung: Was die Figur im Raum bewegt, geschieht auf dem Spielbrett; was gewürfelt wird
+oder Werte des Helden ändert, in Kampf & Magie. Dieselben Fenster öffnen sich von beiden Seiten.
+
+**Kampf & Magie** (`Handlungsliste.tsx`, `Kampfhandlung.tsx`)
+
+- „Handlungen im Kampf“: Jede Zeile der Übersicht ist ein Knopf, dazu die Aktionen aus Meisterschaften. Was gerade nicht geht, ist gesperrt und nennt den Grund; Regelverstöße lassen Hausregeln zu.
+- Neu: Aus dem Kampf lösen (Probe gegen den GW mit allen Wegen aus Meisterschaften und dem Merkmal Lange Waffe), Atemholen (heilt Betäubungsschaden, danach erst wieder nach einer Pause), Fallenlassen,
+  Hinknien und Aufstehen, Gegenstand verwenden und fallen lassen (zieht Waffen aus dem Inventar), Umklammerung lösen. Lücke suchen, Zielen und Gelegenheitsangriff öffnen den Angriff fertig eingestellt.
+- Haltung: Der Held kniet oder liegt auch außerhalb des Angriffsfensters; Angriff und Bewegung kennen sie. Neue Felder im Spielstand: `haltung`, `atemGeholt`.
+- Ohne Spielbrett nennen Laufen, Sprinten und Kriechen nur Strecke und Ticks.
+
+**Spielbrett** (`features/spielbrett/Bewegen.tsx`, `bewegung.ts`)
+
+- Menü der eigenen Figur: Laufen, Sprinten, Kriechen, freie Bewegung (auch aus Meisterschaften), Fallenlassen oder Aufstehen, Lösen, Angriff, Zauber, Abwehr und die ganze Liste. Gelände teilt die Strecke.
+- Ein Kreis zeigt die Reichweite, die Figur kommt nicht weiter (außer mit Hausregeln). Der Rest der Strecke lässt sich weiterziehen, etwa um eine Ecke. Ort und Ticks sind ein Schritt für „Rückgängig“, das jetzt
+  auch auf dem Spielbrett in der Kopfzeile geht. Ziehen ohne gewählte Handlung bleibt frei.
+
+**Unterbrechen** (`eigener.ts`, `FigurBewegen.tsx`, `useHandlungsende.ts`)
+
+- Kontinuierliche Handlungen wirken erst am Ende: mit „Abschließen“ oder von selbst mit der nächsten Aktion. „Unterbrochen“ setzt die Figur ohne Wirkung aufs Abwartefeld.
+- Laufen und Sprinten: Nach einem Abbruch steht die Figur auf der gewählten Teilstrecke, die Ticks bleiben gezogen (GRW S. 166). Während des Sprintens keine Reaktionen.
+- Schaden schlägt die Probe auf Entschlossenheit von selbst vor, solange etwas läuft; misslingt sie, bricht die Handlung ab. Eine Reaktion bricht ab, außer das Häkchen „läuft weiter“ ist gesetzt.
+- Einzeln vorgezogenes Zielen oder Lücke suchen bleibt gemerkt, der Bonus steht beim Angriff wieder da.
+
+**Behoben:** „… bleibt vorbereitet“ bei Reaktionen hatte keine Wirkung, die Vorbereitung war trotzdem weg. „Rückgängig“ nahm nach einer Probe und nach „Erst nur: …“ die Figur nicht mit.
+
+**Auslegung:** Wer liegt oder kniet, muss vor Laufen und Sprinten aufstehen. Die Figur steht sofort am Ziel, nicht erst nach Ablauf der Ticks.
+
+**Datenseite:** Kennungen, Strecken, Teilstrecken, Atemholen, Aufstehen, Lösen und Handgriffe stehen mit Belegsatz im GRW-Paket (12 Einträge). Kein Grimoire ist neu zu laden.
+
+**Weiter von Hand:** Gelegenheitsangriffe der Gegner stehen als Hinweis da; das Brett kennt keine Wände; Bewegen und Handeln gibt es nur für die Figur des eigenen Charakters; Reaktionen sind nicht auf 30 Ticks
+Vorlauf begrenzt; Bewegung durch Zauber und die Meisterschaften für Berittene rechnen nicht mit.
+
+Tests: `stand159.test.tsx`, `features/spielbrett/__tests__/bewegen.test.tsx`. Im Browser mit Host und Gast über einen eigenen Testvermittler, bei 1440, 1100 und 390 Pixel Breite.

@@ -249,3 +249,14 @@ export function istZweihaendig(merkmale: string | undefined, k: Katalog | null =
   const name = z ? k?.get(z.merkmal)?.name : undefined;
   return !!name && !!merkmale && new RegExp(`(^|[,;\\s])${name}($|[,;\\s])`, 'i').test(merkmale);
 }
+
+/**
+ * Grund, warum der Held diese Waffe nicht ziehen kann; null: geht. Höchstens zwei Hände: gezogene Waffen (zweihändige zählen
+ * doppelt) und Schild; eine zweihändige Waffe und ein Schild schließen sich aus (GRW S. 171).
+ */
+export function ziehenGesperrt(waffe: { name: string; attributes?: string }, inventar: { type: string; equipped?: boolean; attributes?: string }[] = [], k: Katalog | null = aktiverKatalog()): string | null {
+  const beide = istZweihaendig(waffe.attributes, k), an = inventar.filter((i) => i.equipped), quelle = sonderlagen(k).quellen.zweihaendig;
+  if (beide && an.some((i) => i.type === 'shield')) return `${waffe.name} ist zweihändig: erst den Schild ablegen (${quelle}).`;
+  const belegt = an.reduce((n, i) => n + (i.type === 'shield' ? 1 : i.type === 'weapon' ? (istZweihaendig(i.attributes, k) ? 2 : 1) : 0), 0);
+  return belegt + (beide ? 2 : 1) > 2 ? `Beide Hände sind belegt: erst eine Waffe wegstecken oder den Schild ablegen (${quelle}).` : null;
+}

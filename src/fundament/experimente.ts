@@ -14,7 +14,7 @@ export const EXPERIMENTE: Experiment[] = [
   {
     id: 'spielbrett',
     name: 'Spielbrett',
-    beschreibung: 'Rad der Zeit und Spielfeld für die ganze Runde: Einer hostet, die anderen treten mit einem Code bei. Eigener Reiter ganz rechts, für den Rechner gemacht. Eine Figur kann für deinen Charakter stehen: Dann rücken seine Angriffe und Zauber sie weiter.',
+    beschreibung: 'Rad der Zeit und Spielfeld für die ganze Runde: Einer hostet, die anderen treten mit einem Code bei. Eigener Reiter ganz rechts, für den Rechner gemacht. Eine Figur kann für deinen Charakter stehen: Dann rücken seine Handlungen sie weiter, und Laufen, Sprinten oder Kriechen ziehst du mit Reichweite und Ticks.',
     seit: '2026-12-23',
   },
   {

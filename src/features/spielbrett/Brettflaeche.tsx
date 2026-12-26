@@ -23,6 +23,7 @@ import { begradigt, ecken, istDing, istStrich, mass, trifft, vereinfachen, type 
 import { Rahmen, ZIEHTYP, masse } from './Bildwerkzeuge';
 import { gedrehtZu, groesserBis, type Ding } from './bilder';
 import { neueKennung } from '../runde/vermittlung';
+import { hoechstens } from './bewegung';
 
 interface BrettflaecheProps {
   brett: Brett;
@@ -41,6 +42,8 @@ interface BrettflaecheProps {
   onTicks: (id: string, ticks: number) => void;
   onGehen: (id: string, p: Punkt) => void;
   onZiehen: (id: string, ziel?: Zugziel) => void;
+  /** Bewegungshandlung der eigenen Figur: so weit reicht sie von hier aus; `fest`: weiter lässt sie sich nicht ziehen */
+  reichweite?: { id: string; nr: number; von: Punkt; weit: number; fest: boolean } | null;
   /** Striche und Bilder, unterste zuerst */
   zeichnung: Feldelement[];
   /** ändert sich, wenn ein gespeichertes Brett geladen wurde: dann alles zeigen */
@@ -214,7 +217,7 @@ type Geste =
 /** was gerade gezogen wird: auf dem Rad in Bildpunkten, auf dem Spielfeld in Metern */
 interface Zug { id: string; bereich: Bereich; p: Punkt }
 
-export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, nameVon, gewaehlt, onWaehlen, darfZiehen, istMeine, eigeneZeigen, onZug, onOrdnen, onTicks, onGehen, onZiehen, zeichnung, szene, stifte, zeichnen, bilder }) => {
+export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, nameVon, gewaehlt, onWaehlen, darfZiehen, istMeine, eigeneZeigen, onZug, onOrdnen, onTicks, onGehen, onZiehen, reichweite, zeichnung, szene, stifte, zeichnen, bilder }) => {
   const kasten = useRef<HTMLDivElement>(null), svg = useRef<SVGSVGElement>(null);
   const { b, h } = useGroesse(kasten);
   const a = useMemo(() => aufteilen(b, h), [b, h]);
@@ -435,6 +438,7 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
       // die Mitte des Markers bleibt im Spielfeld, auch in den runden Ecken
       const q = zuMeter(a.karte, sicht, p);
       ziel = zuMeter(a.karte, sicht, hinein(zuBild(a.karte, sicht, { x: q.x + g.griff.x, y: q.y + g.griff.y }), a.karte));
+      if (reichweite?.fest && reichweite.id === g.id) ziel = hoechstens(reichweite.von, ziel, reichweite.weit);
     } else ziel = { x: Math.min(a.b, Math.max(0, p.x + g.griff.x)), y: Math.min(a.h, Math.max(0, p.y + g.griff.y)) };
     const neu: Zug = { id: g.id, bereich: g.bereich, p: ziel };
     setZug(neu);
@@ -491,6 +495,21 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
     svg.current?.querySelector<SVGGElement>(`[data-figur="${z.id}"][data-bereich="${z.bereich}"]`)?.focus({ preventScroll: true });
   });
 
+  // Der ganze Kreis soll zu sehen sein, sobald eine Bewegung gewählt ist. Wird sie ohne Zug beendet, gilt wieder die Sicht von vorher
+  const angepasst = useRef<{ vorher: Sicht | null; jetzt: Sicht; figur: string; bei: Punkt } | null>(null);
+  useEffect(() => {
+    const x = angepasst.current, f = x && gewollt === x.jetzt ? brett.figuren.find((y) => y.id === x.figur) : undefined;
+    const zurueck = !!f && abstand(f, x!.bei) < 0.02, basis = zurueck ? x!.vorher : gewollt, sicht = basis ?? ersteSicht(a.karte);
+    angepasst.current = null;
+    if (zurueck) setSicht(basis);
+    if (!reichweite) return;
+    const { von, weit } = reichweite, rand = [[weit, 0], [-weit, 0], [0, weit], [0, -weit]].map(([x, y]) => ({ x: von.x + x, y: von.y + y }));
+    if (!rand.some((p) => !imRundeck(zuBild(a.karte, sicht, p), a.karte))) return;
+    const jetzt = allesZeigen(a.karte, rand);
+    angepasst.current = { vorher: basis, jetzt, figur: reichweite.id, bei: von };
+    setSicht(jetzt);
+  }, [reichweite?.nr]);
+
   const zuletztGezeigt = useRef(szene);
   useEffect(() => { if (szene === zuletztGezeigt.current) return; zuletztGezeigt.current = szene; setSicht(allesZeigen(a.karte, [...brett.figuren, ...ecken(zeichnung)])); }, [szene]);
 
@@ -537,7 +556,7 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
   const mitSchild = zeige ? [...brett.figuren].sort((x, y) => Number(x.id === zeige.id) - Number(y.id === zeige.id)) : brett.figuren;
   const schilder = mitSchild.flatMap((f) => {
     const g = fremd(f), weg = wege.find((w) => w.f.id === f.id);
-    if (weg) return [<Schild key={`${f.id}k`} bei={weg.nach} hoehe={rk} a={a} stark text={meterText(weg.weite) + (weg.wer ? ` · ${nameVon(weg.wer)}` : '')} />];
+    if (weg) return [<Schild key={`${f.id}k`} bei={weg.nach} hoehe={rk} a={a} stark text={meterText(weg.weite) + (reichweite?.id === f.id && !weg.wer ? ` von ${meterText(reichweite.weit)}${weg.weite > reichweite.weit + 0.005 ? ' (zu weit)' : ''}` : '') + (weg.wer ? ` · ${nameVon(weg.wer)}` : '')} />];
     if (zug?.id === f.id) return [<Schild key={`${f.id}r`} bei={zug.p} hoehe={a.stein} a={a} ort={radZiel ?? undefined} stark text={radZiel === null ? 'zurück' : stelleText(f, radZiel)} />];
     if (g && 'ort' in g) return [<Schild key={`${f.id}r`} bei={aufRad(f)} hoehe={a.stein} a={a} ort={g.ort} text={`${f.name} · ${nameVon(g.von)}`} />];
     if (zeige?.id !== f.id && (gewaehlt !== f.id || malt)) return [];
@@ -590,6 +609,10 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
               <Zeichenebene name="zeichnung" elemente={oben} laden={bilder.laden} greifbar={greifbar} />
               <g className="pointer-events-none">{laufend.filter(([, s]) => s.art !== 'geist').map(([id, s]) => <Laufend key={id} s={s} />)}</g>
             </g>
+            {reichweite && (() => {
+              const m = zuBild(k, sicht, reichweite.von);
+              return <circle data-testid="reichweite" cx={m.x} cy={m.y} r={reichweite.weit * sicht.s} strokeWidth={2} strokeDasharray="8 6" className="fill-gold/10 stroke-gold-hell pointer-events-none" />;
+            })()}
             {wege.map(({ f, von, nach }) => (
               <g key={f.id} className="pointer-events-none">
                 <circle cx={von.x} cy={von.y} r={rk} fill="none" strokeWidth={1.5} strokeDasharray="4 4" strokeOpacity={0.6} className="stroke-schrift" />

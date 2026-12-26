@@ -163,7 +163,7 @@ const SPIELFELDER: Partial<Record<keyof PlayState, 'liste' | 'zahlen' | 'objekt'
   tagesmali: 'liste', vorgemerkteBoni: 'liste', erweiterteProben: 'liste', vergiftungen: 'liste', krankheiten: 'liste', beiseiteWuerfel: 'zahlen', kanalProbe: 'texte',
   umgebung: 'objekt', heilkunde: 'objekt', widerstandBonus: 'objekt', wundschock: 'objekt', tiergestalt: 'objekt',
   alchemikaSeitRuhe: 'zahl', ruhephasenTag: 'zahl', wundabzugUebernommen: 'zahl', segenRegenerationen: 'zahl',
-  wundabzugGetragen: 'ja', reservenGepluendert: 'ja', ueberrascht: 'ja', zauberGesperrtBis: 'text',
+  wundabzugGetragen: 'ja', reservenGepluendert: 'ja', ueberrascht: 'ja', zauberGesperrtBis: 'text', haltung: 'text', atemGeholt: 'ja',
 };
 function weitereSpielfelder(v: Record<string, unknown>): Partial<PlayState> {
   const out: Record<string, unknown> = {};

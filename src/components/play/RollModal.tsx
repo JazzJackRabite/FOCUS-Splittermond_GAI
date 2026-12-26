@@ -35,6 +35,7 @@ import { abwehrErhoehung, type AbwehrAnzeige } from '../../regelwerk/abwehr';
 import { fertigkeitsTicks, tickregeln } from '../../regelwerk/tickkosten';
 import { useTickKontext } from './Ticks';
 import { AbwehrFolgen, abwehrDauer, abwehrStufe, knappBonus } from './AbwehrFolgen';
+import { usePlaySessionOptional } from '../../context/PlaySessionContext';
 import { FigurHaken, useFigurBewegen } from './FigurBewegen';
 import { patzerTicks, type PatzerErgebnis } from '../../regelwerk/patzer';
 import { AuswirkungAnzeige } from './AuswirkungAnzeige';
@@ -164,7 +165,7 @@ export const RollModal: React.FC<RollModalProps> = ({
   // Kreaturen ohne Taktiker würfeln nur Standardwürfe (GRW S. 263)
   const wurfZwang = useMemo(() => erzwungeneWurfart(conditions) ?? (kreatur?.nurStandardwurf ? { art: 'standard' as const, zustand: kreatur.nurStandardwurf } : null), [conditions, kreatur]);
   const rollType: RollType = wurfZwang?.art ?? rollTypeWahl;
-  const charCtx = useContext(CharacterContext);
+  const charCtx = useContext(CharacterContext), session = usePlaySessionOptional();
   const hg = charCtx?.calc?.heldengrad?.nr ?? 1;
   const res = wuerfelnder === 'held' ? resonanzFuer(hg) : null;
   const eigeneGabe = wuerfelnder === 'held' ? mondgabe(charCtx?.state?.moonSign) : null;
@@ -462,7 +463,7 @@ export const RollModal: React.FC<RollModalProps> = ({
     ticks: ticks ?? (abwehr ? abwehrDauer(abwehr, stufeAbwehr ?? 'gelungen') : imKampf.find((a) => a.text === anwendungTitel)?.ticks ?? null),
     varianten: abwehr ? tickKx.aenderungen.filter((a) => abwehr.nahkampf && a.ziel === 'handlung' && a.nur && a.ticks !== undefined && a.handlung === 'Aktive Abwehr').map((a) => ({ text: a.quelle, ticks: a.ticks! + tickKx.benommen })) : imKampf,
   });
-  const ziehen = () => { if (result) figur.bewege(); };
+  const ziehen = () => { const zug = result ? figur.bewege() : null; if (zug) session?.figurAnhaengen?.(zug); };
   const schliessen = () => { ziehen(); onClose(); };
   const abschliessen = (aktion: () => void) => { ziehen(); aktion(); onClose(); };
 

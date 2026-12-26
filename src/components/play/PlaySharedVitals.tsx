@@ -4,7 +4,11 @@ import { meisterschaftsIdsVon } from '../../regelwerk/merkmale';
 import { KanalHinweis } from './KanalHinweis';
 import { standardGesundheitsstufen, sterberegeln } from '../../regelwerk/schadenUndHeilung';
 import { fokusDurchZustaende, mitZustaenden, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
-import { alchemikaGrenze, bedingteSchadensreduktion, gswImGelaende, schadensResistenzen } from '../../regelwerk/spieltisch';
+import { useKampfwerte } from './useKampfwerte';
+import { useBefreien } from './Kampfhandlung';
+import { useEigeneFigur } from '../../features/spielbrett/eigener';
+import { handlungMit, haltungVon } from '../../regelwerk/kampfhandlungen';
+import { alchemikaGrenze, bedingteSchadensreduktion, schadensResistenzen } from '../../regelwerk/spieltisch';
 import { DAUER } from './SituativeBoni';
 import { alleZustaende, zustandHatStufe, zustandQuelle, zustandsverlauf } from '../../regelwerk/zustaende';
 import { Rauten, Knopf, Wahlknopf, Leistenknopf, Feldknopf } from '../../fundament';
@@ -23,12 +27,11 @@ import {
 } from 'lucide-react';
 import { useCharacter } from '../../context/CharacterContext';
 import { usePlaySession } from '../../context/PlaySessionContext';
-import { AktiveAbwehr } from './AktiveAbwehr';
 import { InitiativWurf } from './InitiativWurf';
 import { useInitiative } from './useInitiative';
 import { MitFigur } from './FigurBewegen';
 import { useTickKontext } from './Ticks';
-import { abschuettelnTicks, ticksFuer } from '../../regelwerk/tickkosten';
+import { abschuettelnTicks } from '../../regelwerk/tickkosten';
 import { nTicks } from '../../regelwerk/tickText';
 import { tiergestaltLage } from '../../regelwerk/tiergestalt';
 import { initiativRegel } from '../../regelwerk/kampfbeginn';
@@ -42,7 +45,7 @@ import { TakeDamageModal } from './TakeDamageModal';
 import { AussenSchaden } from './AussenSchaden';
 import { useGepaeckTraenke } from './useGepaeckTraenke';
 import { Umgebung } from './Umgebung';
-import { sonderlagen, unterbrechenSchwierigkeit } from '../../regelwerk/kampflage';
+import { positionsText, unterbrechenSchwierigkeit } from '../../regelwerk/kampflage';
 import { HealModal } from './HealModal';
 import type { HeilkundeAnwendung } from './HeilkundeProbe';
 import { staerkenFeld } from '../../regelwerk/staerkenfelder';
@@ -230,7 +233,6 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
   const tier = tiergestaltLage(playState.tiergestalt);
   const healthSlots = tier?.felder ?? playState.healthSlots;
   const lpJeStufe = tier?.lp ?? maxLP;
-  const [abwehrOffen, setAbwehrOffen] = useState(false);
   const [initiativeOffen, setInitiativeOffen] = useState(false);
   const conditions = playState.conditions ?? [];
   const tempHP = playState.tempHP ?? 0;
@@ -279,17 +281,15 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
 
   // Zustände wirken auf die abgeleiteten Werte (Zahlen aus den Paketeinträgen, regelwerk/zustandswerte.ts)
   const zw = useMemo(() => zustandswerte(zustaendeFuerAbzuege(state, conditions)), [conditions, state.strengthsList]);
-  // Wundabzüge gelten auch für Initiative und Geschwindigkeit (GRW S. 157, 172): GSW sinkt, INI steigt (kleiner ist besser)
-  // Gelände halbiert bzw. drittelt die Geschwindigkeit (GRW S. 160)
-  // Zu- und Abschläge (Zauber, Wundabzug) vor dem Halbieren durch Zustände wie Lahm (Kernregel Rundung, GRW S. 11)
-  const effectiveGSW = gswImGelaende(Math.max(0, mitZustaenden('GSW', derived.GSW + activeSpellMods.gswBonus + effectiveWoundPenalty, zw)), playState.umgebung?.gelaende);
+  const werte = useKampfwerte(), befreien = useBefreien(), haltung = haltungVon(playState), { vorbereitung: laeuft } = useEigeneFigur();
+  const effectiveGSW = werte?.GSW ?? derived.GSW;
   const effectiveINI = useInitiative() ?? derived.INI;
   // Splittergabe Widerstand gegen eine Probe (GRW S. 81), solange sie gilt
   const spW = (w: 'VTD' | 'KW' | 'GW') => (playState.widerstandBonus?.wert === w ? playState.widerstandBonus.punkte : 0);
-  const effectiveVTD = mitZustaenden('VTD', derived.VTD + activeSpellMods.vtdBonus, zw) + spW('VTD');
+  const effectiveVTD = werte?.VTD ?? derived.VTD;
   const effectiveSR = mitZustaenden('SR', (derived.SR || 0) + activeSpellMods.srBonus, zw);
-  const effectiveGW = mitZustaenden('GW', (derived.GW || 0) + activeSpellMods.gwBonus, zw) + spW('GW');
-  const effectiveKW = mitZustaenden('KW', (derived.KW || 0) + activeSpellMods.kwBonus, zw) + spW('KW');
+  const effectiveGW = werte?.GW ?? derived.GW;
+  const effectiveKW = werte?.KW ?? derived.KW;
   const spMarke = (w: 'VTD' | 'KW' | 'GW') => spW(w) > 0 && (
     <span className="text-[11px] text-schrift font-bold ml-1 px-1 rounded-knopf border border-gold" data-testid={`widerstand-sp-${w}`}
       title="Splittergabe Widerstand gegen eine Probe (GRW S. 81)">+{spW(w)} SP</span>
@@ -706,23 +706,18 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           </div>
         );
       })}
-      {(() => {
-        const u = sonderlagen().umklammerung;
-        const ringend = u ? conditions.find((c) => c.key === u.zustand) : undefined;
-        if (!u || !ringend) return null;
-        return (
-          <div className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="ringend-befreien" title={`Aus Umklammerung befreien (${sonderlagen().quellen.abwehr})`}>
-            <span className="text-leise">Befreien (vergleichende Probe gegen den Haltenden):</span>
-            {u.fertigkeiten.map((f) => (
-              <Knopf key={f} eng className="text-xs" data-testid={`befreien-${f}`} onClick={() => session.setRollConfig({
-                skillName: f, baseValue: calc.getSkillTotal(f) ?? 0, probenArt: 'vergleichend', ticks: ticksFuer('Aus Umklammerung befreien', tickKx),
-                beiSieg: { label: `Befreit: ${u.zustand} aufheben`, aktion: () => session.logAndDispatch({ type: 'PLAY_REMOVE_CONDITION', payload: { id: ringend.id } },
-                  { category: 'condition', title: 'Aus der Umklammerung befreit', description: `${u.zustand} aufgehoben (${f})`, badge: { text: `${u.zustand} weg`, variant: 'success' } }) },
-              })}>{f}</Knopf>
-            ))}
-          </div>
-        );
-      })()}
+      {befreien && (
+        <div className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="ringend-befreien" title={`Aus Umklammerung befreien (${befreien.quelle})`}>
+          <span className="text-leise">Befreien (vergleichende Probe gegen den Haltenden):</span>
+          {befreien.fertigkeiten.map((f) => <Knopf key={f} eng className="text-xs" data-testid={`befreien-${f}`} onClick={() => befreien.wuerfle(f)}>{f}</Knopf>)}
+        </div>
+      )}
+      {handlungMit('fallenlassen') && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" data-testid="haltung">
+          <span className="text-leise">Haltung:</span><strong>{haltung ?? 'Stehend'}</strong>
+          <Knopf eng className="text-xs" title={haltung ? positionsText(haltung) : 'Fallenlassen oder hinknien'} onClick={() => session.oeffneHandlung('haltung')}>{haltung ? 'Aufstehen …' : 'Ändern …'}</Knopf>
+        </div>
+      )}
       <details className="text-xs" open={!!playState.umgebung}>
         <summary className="cursor-pointer text-leise font-semibold">Umgebung: Licht, Wasser, Gelände{playState.umgebung ? ' (aktiv)' : ''}</summary>
         <div className="pt-1.5"><Umgebung /></div>
@@ -1338,7 +1333,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
               </Knopf>
             )}
             {session.abwehrOptionen().length > 0 && (
-              <Knopf data-testid="aktive-abwehr" className="w-full mt-3 text-xs" onClick={() => setAbwehrOffen(true)}>
+              <Knopf data-testid="aktive-abwehr" className="w-full mt-3 text-xs" onClick={() => session.oeffneHandlung('aktive_abwehr')}>
                 <Shield size={14} /> Aktive Abwehr …
               </Knopf>
             )}
@@ -1477,11 +1472,6 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
         </div>
       </div>
 
-      {abwehrOffen && (
-        <AktiveAbwehr optionen={session.abwehrOptionen()} widerstand={{ VTD: effectiveVTD, KW: effectiveKW, GW: effectiveGW }}
-          onWahl={session.openAktiveAbwehr} onClose={() => setAbwehrOffen(false)} />
-      )}
-
       {initiativeOffen && <InitiativWurf initiative={effectiveINI} onClose={() => setInitiativeOffen(false)} />}
 
       {aussenOffen && <AussenSchaden kw={effectiveKW} onClose={() => setAussenOffen(false)} />}
@@ -1577,6 +1567,8 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
             const ub = unterbrechung ? unterbrechenSchwierigkeit(amount) : null;
             if (ub && amount > 0) {
               session.setRollConfig({ skillName: ub.fertigkeit, baseValue: calc.getSkillTotal(ub.fertigkeit) ?? 0, initialSchwierigkeit: ub.schwierigkeit,
+                // läuft sie auf dem Spielbrett, bricht ein Misslingen sie dort ab
+                ...(laeuft && !laeuft.abgebrochen ? { uebernehmen: (e) => { if (!e.gelungen) session.oeffneHandlung('unterbrochen'); } } : {}),
                 probeOutcomeLabels: { success: 'Die Aktion geht weiter.', failure: 'Die Aktion ist unterbrochen: weiter als Abwartender.' } });
             }
           }}

@@ -32,6 +32,8 @@ export interface Handlung {
   /** Überschrift des Abschnitts im Paket (z. B. „Bewegungshandlungen“) */
   gruppenName: string;
   name: string;
+  /** Kennung aus dem Paket („laufen“, „atemholen“ …): Daran hängt der Editor, was der Knopf tut */
+  schluessel: string;
   /** „Sofortige Aktion“, „Kontinuierliche Aktion“, „Sofortige Reaktion“ */
   art: string;
   /** feste Dauer laut Tabelle; sonst steht die Dauer in `text` (z. B. „Waffengeschwindigkeit“) */
@@ -46,9 +48,9 @@ export function handlungen(k: Katalog | null = aktiverKatalog()): Handlung[] {
   const out: Handlung[] = [];
   for (const g of GRUPPEN) {
     const e = k.get(ID[g]);
-    const l = e?.daten.strukturiert?.handlungen as { name: string; art: string; ticks?: number; text?: string }[] | undefined;
+    const l = e?.daten.strukturiert?.handlungen as { name: string; schluessel?: string; art: string; ticks?: number; text?: string }[] | undefined;
     if (!e || !Array.isArray(l)) continue;
-    for (const h of l) out.push({ gruppe: g, gruppenName: e.name, name: h.name, art: h.art, ticks: typeof h.ticks === 'number' ? h.ticks : null, text: h.text ?? null, quelle: q(ID[g], k) });
+    for (const h of l) out.push({ gruppe: g, gruppenName: e.name, name: h.name, schluessel: h.schluessel ?? '', art: h.art, ticks: typeof h.ticks === 'number' ? h.ticks : null, text: h.text ?? null, quelle: q(ID[g], k) });
   }
   return out;
 }
@@ -417,7 +419,7 @@ export function fertigkeitsTicks(fertigkeit: string, k: Katalog | null = aktiver
 export function meisterschaftsAktionen(kx: TickKontext): Handlung[] {
   return kx.aenderungen.filter((a) => a.ziel === 'aktion' && typeof a.ticks === 'number' && a.name).map((a) => {
     const kuerzer = kx.aenderungen.find((x) => x.ziel === 'aktion_dauer' && x.name === a.name && x.ticks !== undefined);
-    return { gruppe: 'weitere' as const, gruppenName: 'Aus deinen Meisterschaften', name: a.name!, art: a.art ?? '', ticks: kuerzer?.ticks ?? a.ticks!, text: null, quelle: kuerzer?.quelle ?? a.quelle };
+    return { gruppe: 'weitere' as const, gruppenName: 'Aus deinen Meisterschaften', name: a.name!, schluessel: `aktion:${a.name}`, art: a.art ?? '', ticks: kuerzer?.ticks ?? a.ticks!, text: null, quelle: kuerzer?.quelle ?? a.quelle };
   });
 }
 

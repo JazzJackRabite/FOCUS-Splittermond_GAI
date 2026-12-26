@@ -346,7 +346,8 @@ export const HealModal: React.FC<HealModalProps> = ({
             )}
             <p className="text-[11px] text-leise m-0" data-testid="heil-regel">
               Heilkunde, Heilzauber und Heiltränke heilen echten Schaden. Betäubungsschaden heilt die Verschnaufpause, echten
-              Schaden auch die Ruhephase: beides im Abschnitt „Rast“ (GRW S. 173–174).
+              Schaden auch die Ruhephase: beides im Abschnitt „Rast“ (GRW S. 173–174). Im Kampf heilt Atemholen einen Teil des
+              Betäubungsschadens: Kampf &amp; Magie, „Handlungen im Kampf“ (GRW S. 165).
             </p>
           </div>
 

@@ -27,6 +27,8 @@ import { PlaySessionProvider, usePlaySession } from './context/PlaySessionContex
 import { ReliktAbgleich } from './components/relikte/ReliktKarte';
 import { SpielbrettView } from './features/spielbrett/SpielbrettView';
 import { runde } from './features/spielbrett/runde';
+import { beiBewegung } from './features/spielbrett/bewegung';
+import { useEigeneFigur } from './features/spielbrett/eigener';
 import { useExperiment } from './fundament/experimente';
 import { Bereichsgrenze } from './app/Bereichsgrenze';
 import { VERSION } from './version';
@@ -44,15 +46,18 @@ const REITER_KLASSE = 'flex-auto sm:flex-1 min-w-0 leading-tight py-2 sm:py-2.5 
 // Header Undo Button
 // ---------------------------------------------------------------
 
-const HeaderUndoButton: React.FC<{ gesperrt?: boolean }> = ({ gesperrt }) => {
+const HeaderUndoButton: React.FC<{ /** Bereich neben dem Helden, der gerade offen ist */ daneben: 'spielbrett' | 'kartograph' | null }> = ({ daneben }) => {
   const { state, dispatch } = useCharacter();
   const session = usePlaySession();
+  // auf dem Spielbrett handelt der Held nur, wenn dort seine Figur steht
+  const { figur } = useEigeneFigur();
+  const gesperrt = daneben === 'kartograph' || (daneben === 'spielbrett' && !figur);
 
   // Im Spiel (auch im Inventar und bei den Begleitern) der letzte Schritt am Tisch, im Reiter Charakter die letzte Steigerung –
   // nie das eine, während man auf das andere schaut
   const steigern = state.mode === 'xp';
-  const canUndoPlay = !steigern && state.mode !== 'creation' && session.playHistory.length > 0;
-  const canUndoAdvancement = steigern && (state.advancementHistory?.length ?? 0) > 0;
+  const canUndoPlay = (daneben === 'spielbrett' || (!steigern && state.mode !== 'creation')) && session.playHistory.length > 0;
+  const canUndoAdvancement = !daneben && steigern && (state.advancementHistory?.length ?? 0) > 0;
   const canUndo = !gesperrt && (canUndoPlay || canUndoAdvancement);
 
   const handleUndo = () => {
@@ -176,6 +181,8 @@ const App: React.FC = () => {
     } catch { /* gilt dann bis zum Neuladen */ }
   };
   useEffect(() => { if (mitSpielbrett) void runde.nimmWiederAuf(); else runde.trenne(); }, [mitSpielbrett]);
+  // Laufen, Sprinten … aus der Handlungsliste: Gezogen wird auf dem Spielbrett
+  useEffect(() => (mitSpielbrett ? beiBewegung(() => zeigeDaneben('spielbrett')) : undefined), [mitSpielbrett]);
   useEffect(() => {
     // Der Kartograph wird nur geladen, wenn dieser Tab in einer Kartenrunde ist: dann dorthin zurück oder sie trennen
     try { if (!sessionStorage.getItem('fokus_kartograph_tab')) return; } catch { return; }
@@ -312,7 +319,7 @@ const App: React.FC = () => {
                   <Settings size={19} />
                 </Knopf>
 
-                <HeaderUndoButton gesperrt={!heldOffen} />
+                <HeaderUndoButton daneben={heldOffen ? null : brettOffen ? 'spielbrett' : 'kartograph'} />
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import { anteilig, tiergestaltLage } from '../regelwerk/tiergestalt';
 import { lpKaestchen, standardGesundheitsstufen, sterbestand, sterberegeln } from '../regelwerk/schadenUndHeilung';
-import { istZustand, zustandHatStufe, nachPause, ohneNatuerlicheHeilung } from '../regelwerk/zustaende';
+import { istZustand, zustandHatStufe, nachPause, ohneNatuerlicheHeilung, KAMPFPOSITION_LIEGEND } from '../regelwerk/zustaende';
 import { useReducer, useEffect } from 'react';
 import type {
   CharacterState,
@@ -144,7 +144,7 @@ const ADVANCEMENT_ACTION_TYPES = new Set([
 ]);
 
 /** Aktionen, die Lebenspunkte ändern: in Tiergestalt treffen sie das Tier (GRW S. 218) */
-const LP_AKTIONEN = new Set<string>(['PLAY_TAKE_DAMAGE', 'PLAY_UNDO_DAMAGE', 'PLAY_KANALISIERT_FREIGEBEN', 'PLAY_HEAL_EXHAUSTED', 'PLAY_REST_HEAL']);
+const LP_AKTIONEN = new Set<string>(['PLAY_TAKE_DAMAGE', 'PLAY_UNDO_DAMAGE', 'PLAY_KANALISIERT_FREIGEBEN', 'PLAY_HEAL_EXHAUSTED', 'PLAY_ATEMHOLEN', 'PLAY_REST_HEAL']);
 
 /**
  * Schaden und Heilung in Tiergestalt: dieselben Regeln (Betäubung, Sterben, Pausen) auf der Leiste des Tieres. Hat das Tier weniger
@@ -1028,8 +1028,17 @@ export function baseCharacterReducer(
           focus: { ...currentFocus, exhausted: newExhausted, channeled: newChanneled },
           channeledSpells: newChanneledSpells,
           conditions: newConditions,
+          atemGeholt: undefined,
         },
       };
+    }
+
+    case 'PLAY_ATEMHOLEN': {
+      // nur Betäubungsschaden (GRW S. 165); was natürliche Heilung verhindert, verhindert auch das
+      let rest = ohneNatuerlicheHeilung(state.playState.conditions ?? []).length ? 0 : action.payload.menge;
+      const slots = [...state.playState.healthSlots];
+      for (let i = slots.length - 1; i >= 0 && rest > 0; i--) if (slots[i].type === 'exhausted') { slots[i] = { type: 'empty' }; rest--; }
+      return { ...state, playState: { ...state.playState, healthSlots: normalizeHealthSlots(slots), atemGeholt: true } };
     }
 
     case 'PLAY_REST_HEAL': {
@@ -1079,6 +1088,7 @@ export function baseCharacterReducer(
           ruhephasenTag: (state.playState.ruhephasenTag ?? 0) + 1,
           zauberGesperrtBis: state.playState.zauberGesperrtBis === 'Ruhephase' ? undefined : state.playState.zauberGesperrtBis,
           segenRegenerationen: undefined,
+          atemGeholt: undefined,
           // Begrenzung hilfreicher Alchemika wird mit der Ruhephase zurückgesetzt (GRW S. 144)
           alchemikaSeitRuhe: undefined,
         },
@@ -1268,8 +1278,17 @@ export function baseCharacterReducer(
         playState: {
           ...state.playState,
           conditions: [...currentConditions, action.payload],
+          // wer hinfällt, kniet nicht mehr
+          ...(key === KAMPFPOSITION_LIEGEND ? { haltung: undefined } : {}),
         },
       };
+    }
+
+    case 'PLAY_HALTUNG': {
+      const { haltung, id } = action.payload;
+      const ohne = (state.playState.conditions ?? []).filter((c) => c.key !== KAMPFPOSITION_LIEGEND);
+      return { ...state, playState: { ...state.playState, haltung: haltung && haltung !== KAMPFPOSITION_LIEGEND ? haltung : undefined,
+        conditions: haltung === KAMPFPOSITION_LIEGEND ? [...ohne, { id, key: KAMPFPOSITION_LIEGEND }] : ohne } };
     }
 
     case 'PLAY_FELDER': {

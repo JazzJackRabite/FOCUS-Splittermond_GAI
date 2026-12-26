@@ -51,6 +51,7 @@ import {
   type ActionLogEntry,
 } from '../components/play/DiceLog';
 import { RollModal } from '../components/play/RollModal';
+import { Kampfhandlung } from '../components/play/Kampfhandlung';
 import {
   CastSpellModal,
   type CastSpellSuccessResult,
@@ -126,6 +127,8 @@ export interface PlaySessionContextType {
   gepaeckSichern: (item: InventoryItem, menge?: number) => void;
   /** vor einem Ereignis, das die eigene Figur auf dem Spielbrett bewegt hat: Rückgängig stellt sie zurück */
   figurSichern?: (zug: Figurenzug) => void;
+  /** Zug, der erst nach dem Ereignis kommt (Probe gewürfelt, beim Schließen rückt die Figur): gehört zum letzten Schritt */
+  figurAnhaengen?: (zug: Figurenzug) => void;
   /** nimmt das letzte Ereignis zurück, wenn es noch das mit diesem Titel ist (für Knöpfe in Meldungen; die Funktion bleibt gleich) */
   nimmZurueck: (titel: string) => void;
   dispatchWithHistory: (action: CharacterAction) => void;
@@ -161,7 +164,7 @@ export interface PlaySessionContextType {
   /** Probe mit einer Anwendung (Überlandreise) */
   openAnwendung: (skill: string, anwendung: string) => void;
   /** Probe, deren Ergebnis der Aufrufer weiterverwendet (Werkstatt, Heilkunde, Gifte …); `wert`: anderer Basiswert, z. B. mit anderen Attributen */
-  openErgebnisProbe: (skill: string, schwierigkeit: number, onErgebnis: (e: ProbenErgebnis) => void, opt?: { wert?: number; titel?: string; schwerpunkt?: string }) => void;
+  openErgebnisProbe: (skill: string, schwierigkeit: number | undefined, onErgebnis: (e: ProbenErgebnis) => void, opt?: { wert?: number; titel?: string; schwerpunkt?: string; /** feste Dauer im Kampf */ ticks?: number | null; ergebnis?: RollModalConfig['probeOutcomeLabels'] }) => void;
   /** Aktive Abwehr bzw. Ausweichsprung: Möglichkeiten nach Ausrüstung und Fertigkeiten (GRW S. 163–164) */
   abwehrOptionen: () => AbwehrOption[];
   openAktiveAbwehr: (o: AbwehrOption, aktuellerWiderstand: number) => void;
@@ -173,8 +176,12 @@ export interface PlaySessionContextType {
     weaponName: string,
     skill: string,
     customBonus?: number,
-    weaponData?: Partial<AttackWeaponData>
+    weaponData?: Partial<AttackWeaponData>,
+    vorgabe?: AttackTargetConfig['vorgabe']
   ) => void;
+  /** Handlung im Kampf mit eigenem Fenster (Kennung aus dem Paket: „atemholen“, „loesen“ …; „haltung“, „alle“); null schließt es */
+  handlung: string | null;
+  oeffneHandlung: (schluessel: string | null) => void;
 
   // Spell handlers
   handleOpenCastSpell: (spell: Spell) => void;
@@ -275,10 +282,12 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     setRollConfig(null);
     setCastSpellTarget(null);
     setAttackTarget(null);
+    setHandlung(null);
   }, [profilId]);
   const [rollConfig, setRollConfig] = useState<RollModalConfig | null>(null);
   const [castSpellTarget, setCastSpellTarget] = useState<Spell | null>(null);
   const [attackTarget, setAttackTarget] = useState<AttackTargetConfig | null>(null);
+  const [handlung, setHandlung] = useState<string | null>(null);
   // Werte für Zusatzschaden aus Manövern (Stärke, Intuition, Geschwindigkeit)
   const angreiferWerte = useMemo(
     () => ({ STA: currentAttributes.STA ?? 0, INT: currentAttributes.INT ?? 0, GSW: calc.derived?.GSW ?? 0 }),
@@ -322,6 +331,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
   };
   const gepaeckSichern = (item: InventoryItem, menge = 0) => vormerken({ item, menge });
   const figurSichern = (zug: Figurenzug) => vormerken({ zug });
+  const figurAnhaengen = (zug: Figurenzug) => setPlayHistory(([oben, ...rest]) => (oben ? [{ ...oben, gepaeck: [...(oben.gepaeck ?? []), { zug }] }, ...rest] : []));
 
   const handleUndoPlay = () => {
     if (playHistory.length === 0) return;
@@ -539,7 +549,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     if (total === null) return;
     const beh = isSkillAffectedByBehinderung(skill) ? (totalHandicap ?? 0) : 0;
     setRollConfig({ skillName: opt.titel ?? skill, ...(opt.titel ? { fertigkeit: skill } : {}), baseValue: total, initialSchwierigkeit: schwierigkeit, behinderung: beh,
-      grossmeister: hatGrossmeister(state.masteries, skill), uebernehmen: onErgebnis, gruppiertSchwerpunkt: opt.schwerpunkt ?? '', schluessel: generateId() });
+      grossmeister: hatGrossmeister(state.masteries, skill), uebernehmen: onErgebnis, gruppiertSchwerpunkt: opt.schwerpunkt ?? '', ...(opt.ticks !== undefined ? { ticks: opt.ticks } : {}), probeOutcomeLabels: opt.ergebnis, schluessel: generateId() });
   };
 
   const openAnwendung = (skill: string, anwendung: string) => {
@@ -652,7 +662,8 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     weaponName: string,
     skill: string,
     customBonus: number = 0,
-    weaponData?: Partial<AttackWeaponData>
+    weaponData?: Partial<AttackWeaponData>,
+    vorgabe?: AttackTargetConfig['vorgabe']
   ) => {
     const characterWeapons = (state.inventory || []).filter((item) => item.type === 'weapon');
     const foundWeapon = characterWeapons.find((w) => w.name === weaponName);
@@ -689,6 +700,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
       fertigkeitspunkte: getSkillValue(skill),
       customBonus,
       grossmeister: hatGrossmeister(state.masteries, skill),
+      ...(vorgabe ? { vorgabe } : {}),
     });
   };
 
@@ -722,7 +734,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     if (r.benommen && zustand) logAndDispatch(
       { type: 'PLAY_ADD_CONDITION', payload: { id: generateId(), key: zustand, level: r.benommen.stufe, note: r.benommen.quelle } },
       { category: 'condition', title: `${zustand} ${r.benommen.stufe} durch die eigene Waffe`, description: r.benommen.quelle, badge: { text: zustand, variant: 'warning' } });
-    setAttackTarget((t) => (t && r.weiter ? { ...t, folge: r.weiter } : null));
+    setAttackTarget((t) => (t && r.weiter ? { ...t, vorgabe: undefined, folge: r.weiter } : null));
   };
 
   const handleAttackSuccess = (result: AttackSuccessResult) => {
@@ -1202,6 +1214,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
         handleUndoPlay,
         gepaeckSichern,
         figurSichern,
+        figurAnhaengen,
         nimmZurueck,
         dispatchWithHistory,
         logAndDispatch,
@@ -1226,6 +1239,8 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
         patzerAnwenden,
         openSchildstoss,
         openRollForWeapon,
+        handlung,
+        oeffneHandlung: setHandlung,
         handleOpenCastSpell,
         handleCastSpellSuccess,
         handleCastSpellFailure,
@@ -1250,6 +1265,8 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
       }}
     >
       {children}
+
+      {handlung && <Kampfhandlung key={handlung} schluessel={handlung} onClose={() => setHandlung(null)} />}
 
       {/* Global Roll Modal */}
       {rollConfig && (

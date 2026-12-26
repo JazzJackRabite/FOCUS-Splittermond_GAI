@@ -86,6 +86,8 @@ export interface AttackTargetConfig {
   nurFreieManoever?: string;
   /** Kampffertigkeit für Meisterschaften, wenn `skillName` nur die Beschriftung ist (Kreaturen: „Bär: Körper“ → Handgemenge) */
   regelFertigkeit?: string;
+  /** was beim Öffnen schon gewählt ist (Knopf in „Handlungen im Kampf“): Gelegenheitsangriff, Ticks für Lücke suchen oder Zielen */
+  vorgabe?: { gelegenheit?: boolean; vorbereitung?: number };
   /** feste Schwierigkeiten der Gegenproben je Meisterschaft (Kreaturen, GRW S. 263: „Umreißen [Schwierigkeit 20]“) */
   schwierigkeiten?: Record<string, number>;
   /** weiterer Angriff nach einem gelungenen Manöver (Klingenwirbel, Mehrfachwurf): ohne eigene Ticks, nur freie Manöver */
@@ -170,6 +172,8 @@ import { Mondgabe } from './Mondgabe';
 import { useProbenbonus } from './useProbenbonus';
 import { PatzerWurf, type PatzerErgebnis } from './PatzerWurf';
 import { FigurHaken, useFigurBewegen } from './FigurBewegen';
+import { useEigeneFigur } from '../../features/spielbrett/eigener';
+import { haltungVon } from '../../regelwerk/kampfhandlungen';
 import { patzerTicks } from '../../regelwerk/patzer';
 import { istVerheerend, kampfPatzertabelle } from '../../regelwerk/patzer';
 import { SituativeBoni, useSituativeBoni } from './SituativeBoni';
@@ -243,7 +247,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
 
   // Gelegenheitsangriff bzw. Schildstoß: keine Meisterschafts-Manöver, freie schon (GRW S. 160–161)
   const gelegenheitRegel = useMemo(() => gelegenheitsangriff(), []);
-  const [gelegenheit, setGelegenheit] = useState(false);
+  const [gelegenheit, setGelegenheit] = useState(!!target.vorgabe?.gelegenheit);
   // Zusammenarbeit im Kampf (GRW S. 167): Hilfsangriff (feste Dauer, gesenkte Verteidigung, kein Schaden) bzw. gesammelter Modifikator der Helfenden
   const hilfeRegel = useMemo(() => helferRegel(), []);
   const [helfen, setHelfen] = useState(false);
@@ -321,11 +325,17 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const art = nahkampf ? 'nahkampf' as const : 'fernkampf' as const;
   // Liegt der Charakter laut Zuständen, ist „Liegend“ als eigene Position vorausgewählt (statt als Abzug auf die Probe)
   const liegtSchon = useMemo(() => liegtLautZustaenden(conditions) && positionen.includes(KAMPFPOSITION_LIEGEND), [conditions, positionen]);
-  const [eigenePosition, setEigenePosition] = useState<string>(liegtSchon ? KAMPFPOSITION_LIEGEND : (positionen[0] ?? ''));
+  // Haltung des Helden (Stand 159). Läuft gerade das Aufstehen, ist es bei der nächsten Aktion fertig, bei einem Gelegenheitsangriff nicht
+  const { vorbereitung: laeuft } = useEigeneFigur();
+  const haltungJetzt = angreifer === 'begleiter' ? (liegtSchon ? KAMPFPOSITION_LIEGEND : null) : haltungVon({ conditions, haltung: charCtxAt?.state?.playState?.haltung });
+  const haltungDanach = angreifer !== 'begleiter' && laeuft?.wirkung?.art === 'haltung' ? laeuft.wirkung.haltung : haltungJetzt;
+  const alsPosition = (h: string | null) => (h && positionen.includes(h) ? h : positionen[0] ?? '');
+  const [eigenePosition, setEigenePosition] = useState<string>(alsPosition(target.vorgabe?.gelegenheit ? haltungJetzt : haltungDanach));
   const [zielPosition, setZielPosition] = useState<string>(positionen[0] ?? '');
   const [taktischeVorteile, setTaktischeVorteile] = useState<number>(0);
   const [ueberzahl, setUeberzahl] = useState<number>(0);
-  const [vorbereitungTicks, setVorbereitungTicks] = useState<number>(0);
+  // einzeln vorgezogen („Erst nur: Zielen“): Der Bonus gilt weiter, wenn das Fenster zum Angriff wieder aufgeht
+  const [vorbereitungTicks, setVorbereitungTicks] = useState<number>(() => (angreifer !== 'begleiter' && laeuft?.art === 'waffe' && laeuft.id === (weapon.id ?? weapon.name) ? laeuft.lage : undefined) ?? target.vorgabe?.vorbereitung ?? 0);
   const [deckung, setDeckung] = useState<'keine' | 'leicht' | 'schwer'>('keine');
   // Entfernung zum Ziel in Metern (Fernkampf, GRW S. 162); leer = innerhalb der Grundreichweite
   const [entfernung, setEntfernung] = useState<string>('');
@@ -559,7 +569,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const figur = useFigurBewegen({
     // der weitere Angriff kostet nichts; die Figur rückt dabei nur durch einen Patzer
     aktiv: angreifer !== 'begleiter' && (!folge || patzerT > 0), reaktion: nahkampf && gelegenheit, kosten: tickKosten, ...(folge ? { ticks: 0 } : {}), weniger: -(dauerEnde?.mehr ?? 0), patzer: patzerT,
-    varianten: tickKosten?.varianten?.map((v) => ({ text: v.text, ticks: v.gesamt })), fuer: { art: 'waffe', id: weapon.id ?? weapon.name, name: weapon.name },
+    varianten: tickKosten?.varianten?.map((v) => ({ text: v.text, ticks: v.gesamt })), fuer: { art: 'waffe', id: weapon.id ?? weapon.name, name: weapon.name, ...(vorbereitungTicks > 0 ? { lage: vorbereitungTicks } : {}) },
   });
   // Die eigene Waffe macht benommen: nach dem Angriff, ob er trifft oder nicht
   const benommen = useMemo(() => {
@@ -1000,7 +1010,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
               {positionen.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <label className="flex flex-col gap-1" title={lage.quellen.positionen}>
-                    <span className="text-leise">Eigene Position{liegtSchon && <span data-testid="position-aus-zustand"> · liegt laut Zuständen</span>}</span>
+                    <span className="text-leise">Eigene Position{haltungJetzt !== haltungDanach && !gelegenheit ? <span data-testid="position-danach"> · nach „{laeuft!.name}“</span> : liegtSchon && <span data-testid="position-aus-zustand"> · liegt laut Zuständen</span>}</span>
                     <select value={eigenePosition} onChange={(e) => setEigenePosition(e.target.value)} data-testid="position-eigene"
                       className="min-h-11 bg-seite border border-rahmen rounded-knopf px-2 text-schrift">
                       {positionen.map((p) => { const w = positionsModifikator(p, art, 'eigene', weapon.name); return <option key={p} value={p}>{p}{w ? ` (${w > 0 ? '+' : ''}${w})` : ''}</option>; })}
@@ -1121,7 +1131,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
               </span>
             </div>
             {nahkampf && gelegenheitRegel && !nurFreiVorgabe && !helfen && (
-              <Wahlknopf gewaehlt={gelegenheit} className="text-xs" data-testid="gelegenheitsangriff" onClick={() => setGelegenheit(!gelegenheit)}
+              <Wahlknopf gewaehlt={gelegenheit} className="text-xs" data-testid="gelegenheitsangriff" onClick={() => { setGelegenheit(!gelegenheit); if (haltungJetzt !== haltungDanach) setEigenePosition(alsPosition(gelegenheit ? haltungDanach : haltungJetzt)); }}
                 title={`Reaktion auf eine Handlung des Gegners in Nahkampfdistanz (${gelegenheitRegel.quelle})`}>
                 Gelegenheitsangriff
               </Wahlknopf>

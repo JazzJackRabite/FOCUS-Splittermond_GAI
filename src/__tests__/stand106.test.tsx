@@ -8,7 +8,7 @@ import { render, screen } from '@testing-library/react';
 import { Katalog } from '../regelwerk/katalog';
 import { basisAusDateien } from '../regelwerk/__tests__/hilfen';
 import { angriffsTicks, fertigkeitsTicks, handlungen, handlungFuer, tickAenderungen, tickregeln, zauberTicks, zustandsTicks, type TickKontext } from '../regelwerk/tickkosten';
-import { HandlungenKarte } from '../components/play/Ticks';
+import { HandlungenKarte } from '../components/play/Handlungsliste';
 import type { Mastery } from '../types';
 
 const b = basisAusDateien();

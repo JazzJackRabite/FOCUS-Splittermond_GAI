@@ -17931,6 +17931,19 @@
       "text": "Ausweichen II"
      }
     },
+    "strukturiert": {
+     "eigene_bewegung": {
+      "wie": "sprinten",
+      "gsw_anteil": 0.75,
+      "ohne_gelegenheitsangriff": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:akrobatik:ausweichbewegungen",
+       "text": "Eine Ausweichbewegung zählt als Sprint (siehe S. 159), wobei der Akrobat nur drei Viertel seiner Geschwindigkeit nutzen und keine weiteren Handlungen ausführen kann. Dafür sind Gelegenheitsangriffe gegen ihn nicht möglich."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -19557,6 +19570,15 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Abenteurer hat gelernt, sich aus dem Kampf zu lösen (S. 159), indem er sich den Weg frei kämpft. Er kann zu diesem Zweck statt der üblichen Akrobatik-Probe eine Probe auf seine entsprechende Waffenfertigkeit ablegen, sofern er gerade eine zugehörige Waffe führt.",
+    "strukturiert": {
+     "loesen_fertigkeit": "waffe",
+     "belege": [
+      {
+       "id": "grw:meisterschaft:allgemeine-nahkampfmeisterschaften:rueckzugsgefecht",
+       "text": "Er kann zu diesem Zweck statt der üblichen Akrobatik-Probe eine Probe auf seine entsprechende Waffenfertigkeit ablegen, sofern er gerade eine zugehörige Waffe führt."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -30679,6 +30701,15 @@
     "schwelle": 1,
     "manoever": false,
     "beschreibung": "Der Abenteurer hat gelernt, sich aus dem Kampf zu lösen (S. 159), indem er seinen Gegner kurzzeitig ablenkt. Er kann zu diesem Zweck statt der üblichen Akrobatik-Probe eine Probe auf Redegewandtheit ablegen.",
+    "strukturiert": {
+     "loesen_fertigkeit": "grw:fertigkeit:redegewandtheit",
+     "belege": [
+      {
+       "id": "grw:meisterschaft:redegewandtheit:ablenken",
+       "text": "Er kann zu diesem Zweck statt der üblichen Akrobatik-Probe eine Probe auf Redegewandtheit ablegen."
+      }
+     ]
+    },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false
    }
@@ -33504,6 +33535,25 @@
     "schwelle": 3,
     "manoever": false,
     "beschreibung": "Solange der Abenteurer eine Stangenwaffe mit dem Merkmal Lange Waffe führt, gelingt sein etwaiges Lösen aus dem Kampf (S. 159) automatisch und seine Gegner können die entsprechende Aktion nicht nutzen. Zudem lösen seine Laufen-Aktionen und die freie Bewegung keine Gelegenheitsangriffe aus. Dies gilt nicht, wenn der betroffene Gegner auch eine Lange Waffe führt, allerdings erhöht sich dann der Bonus der eigenen Langen Waffe zum Lösen aus dem Kampf auf 5 Punkte.",
+    "strukturiert": {
+     "loesen_gelingt": true,
+     "mit_merkmal": "grw:merkmal:lange-waffe",
+     "loesen_bonus_gegen_merkmal": 5,
+     "ohne_gelegenheitsangriff": [
+      "laufen",
+      "freie_bewegung"
+     ],
+     "belege": [
+      {
+       "id": "grw:meisterschaft:stangenwaffen:auf-abstand-halten",
+       "text": "Solange der Abenteurer eine Stangenwaffe mit dem Merkmal Lange Waffe führt, gelingt sein etwaiges Lösen aus dem Kampf (S. 159) automatisch"
+      },
+      {
+       "id": "grw:meisterschaft:stangenwaffen:auf-abstand-halten",
+       "text": "Zudem lösen seine Laufen-Aktionen und die freie Bewegung keine Gelegenheitsangriffe aus. Dies gilt nicht, wenn der betroffene Gegner auch eine Lange Waffe führt, allerdings erhöht sich dann der Bonus der eigenen Langen Waffe zum Lösen aus dem Kampf auf 5 Punkte."
+      }
+     ]
+    },
     "wirkungen_text_bleibt": [
      {
       "satz_nr": 2,
@@ -68506,6 +68556,18 @@
     "original_ueberschrift": "Lange Waffe",
     "mit_stufe": false,
     "regeltext": "Die Waffe ermöglicht es, aus einer größeren Distanz anzugreifen. Ein gegnerisches Lösen aus dem Kampf erhält einen Malus in Höhe von 3 Punkten, ein eigenes einen Bonus in Höhe von 3 Punkten.",
+    "strukturiert": {
+     "loesen": {
+      "eigenes": 3,
+      "gegnerisches": -3
+     },
+     "belege": [
+      {
+       "id": "grw:merkmal:lange-waffe",
+       "text": "Ein gegnerisches Lösen aus dem Kampf erhält einen Malus in Höhe von 3 Punkten, ein eigenes einen Bonus in Höhe von 3 Punkten."
+      }
+     ]
+    },
     "regelgruppe": "grw:merkmal:lange-waffe"
    }
   },
@@ -80892,6 +80954,15 @@
     "hinweise": [
      "Ergänzt am 02.11.2026 (Zustände als Verweisziel; „Liste der Zustände“)."
     ],
+    "strukturiert": {
+     "keine_bewegungshandlungen": true,
+     "belege": [
+      {
+       "id": "grw:zustand:ringend",
+       "text": "er kann keine Bewegungshandlungen oder die freie Bewegung nutzen."
+      }
+     ]
+    },
     "zustandswirkung": {
      "probe": {
       "bereiche": [
@@ -91726,37 +91797,44 @@
       {
        "name": "Aufstehen (liegend)",
        "art": "Kontinuierliche Aktion",
-       "ticks": 6
+       "ticks": 6,
+       "schluessel": "aufstehen_liegend"
       },
       {
        "name": "Aufstehen (sitzend/knieend)",
        "art": "Kontinuierliche Aktion",
-       "ticks": 3
+       "ticks": 3,
+       "schluessel": "aufstehen_kniend"
       },
       {
        "name": "Aus dem Kampf lösen",
        "art": "Sofortige Aktion",
-       "ticks": 5
+       "ticks": 5,
+       "schluessel": "loesen"
       },
       {
        "name": "Fallenlassen",
        "art": "Sofortige Reaktion",
-       "ticks": 2
+       "ticks": 2,
+       "schluessel": "fallenlassen"
       },
       {
        "name": "Kriechen",
        "art": "Kontinuierliche Aktion",
-       "ticks": 5
+       "ticks": 5,
+       "schluessel": "kriechen"
       },
       {
        "name": "Laufen",
        "art": "Kontinuierliche Aktion",
-       "ticks": 5
+       "ticks": 5,
+       "schluessel": "laufen"
       },
       {
        "name": "Sprinten",
        "art": "Kontinuierliche Aktion",
-       "ticks": 10
+       "ticks": 10,
+       "schluessel": "sprinten"
       }
      ],
      "quelle": "Tabelle im Abschnitt",
@@ -91772,8 +91850,26 @@
       {
        "id": "grw:regel:kampf-regeln:bewegungshandlungen",
        "text": "zählen sogar als Sehr Schwieriges Gelände, hier wird die Geschwindigkeit gedrittelt."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:bewegungshandlungen",
+       "text": "Ein liegender, sitzender oder kniender Kämpfer begibt sich in eine stehende Haltung. Dies dauert je nach Ausgangsposition unterschiedlich lange."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:bewegungshandlungen",
+       "text": "Hierzu ist eine Akrobatik-Probe gegen den Geistigen Widerstand seines Gegners erforderlich. Gelingt diese, kann sich der Kämpfer mit einer freien Bewegung (also bis zu 2 Meter) wegbewegen, ohne wie üblich Gelegenheitsangriffe"
       }
-     ]
+     ],
+     "aufstehen": {
+      "Liegend": "aufstehen_liegend",
+      "Kniend": "aufstehen_kniend"
+     },
+     "loesen": {
+      "fertigkeit": "grw:fertigkeit:akrobatik",
+      "gegen": "GW",
+      "meter": 2,
+      "keine_gelegenheitsangriffe": true
+     }
     }
    },
    "hinweise": [
@@ -91937,17 +92033,20 @@
       {
        "name": "Fernkampfwaffe bereitmachen",
        "art": "Kontinuierliche Aktion",
-       "text": "Waffengeschwindigkeit"
+       "text": "Waffengeschwindigkeit",
+       "schluessel": "bereitmachen"
       },
       {
        "name": "Zielen",
        "art": "Kontinuierliche Aktion",
-       "text": "2-6 Ticks"
+       "text": "2-6 Ticks",
+       "schluessel": "zielen"
       },
       {
        "name": "Fernkampfangriff",
        "art": "Sofortige Aktion",
-       "ticks": 3
+       "ticks": 3,
+       "schluessel": "fernkampfangriff"
       }
      ],
      "quelle": "Tabelle im Abschnitt"
@@ -92095,7 +92194,53 @@
     "hinweise": [
      "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
     ],
-    "regelbereich": "kampf_regeln"
+    "regelbereich": "kampf_regeln",
+    "strukturiert": {
+     "bewegung": {
+      "laufen": {
+       "gsw_faktor": 1
+      },
+      "sprinten": {
+       "gsw_faktor": 3,
+       "keine_reaktionen": true,
+       "angreifer_taktischer_vorteil": true
+      },
+      "kriechen": {
+       "meter": 1,
+       "position": "Liegend"
+      },
+      "freie_bewegung": {
+       "meter": 2,
+       "mindestens_ticks": 3
+      }
+     },
+     "belege": [
+      {
+       "id": "grw:regel:kampf-regeln:handlungsmoeglichkeiten",
+       "text": "Er überwindet bis zu seine Geschwindigkeit in Metern"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:handlungsmoeglichkeiten",
+       "text": "legt bis zu seine dreifache Geschwindigkeit in Metern zurück."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:handlungsmoeglichkeiten",
+       "text": "sodass er währenddessen nicht einmal Reaktionen ausführen kann. Zudem gilt er für Nahkampfangriffe als leichtes Ziel, sodass Angreifer ihm gegenüber einen Taktischen Vorteil genießen."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:handlungsmoeglichkeiten",
+       "text": "kann sich lediglich einen einzigen Meter pro Handlung voran bewegen. Zudem gelten die Modifikatoren für die Kampfposition liegend."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:handlungsmoeglichkeiten",
+       "text": "kann er sich einmalig, sofortig und ohne zusätzlichen Tickaufwand bis zu zwei Meter bewegen."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:handlungsmoeglichkeiten",
+       "text": "Sollte die Aktion ursprünglich weniger als 3 Ticks dauern, wird sie durch eine freie Bewegung auf 3 Ticks verlängert."
+      }
+     ]
+    }
    },
    "hinweise": [
     "Ergänzt am 04.11.2026 (Kernregeln für Proben, Kampf und Zauberei; Anlass: Simulationstest)."
@@ -92956,27 +93101,32 @@
       {
        "name": "Nahkampfangriff",
        "art": "Sofortige Aktion",
-       "text": "Waffengeschwindigkeit"
+       "text": "Waffengeschwindigkeit",
+       "schluessel": "nahkampfangriff"
       },
       {
        "name": "Gelegenheitsangriff",
        "art": "Sofortige Reaktion",
-       "text": "Waffengeschwindigkeit"
+       "text": "Waffengeschwindigkeit",
+       "schluessel": "gelegenheitsangriff"
       },
       {
        "name": "Lücke suchen",
        "art": "Kontinuierliche Aktion",
-       "text": "2-6 Ticks"
+       "text": "2-6 Ticks",
+       "schluessel": "luecke_suchen"
       },
       {
        "name": "Meisterschafts-Manöver",
        "art": "Sofortige Aktion",
-       "text": "meist Waffengeschwindigkeit"
+       "text": "meist Waffengeschwindigkeit",
+       "schluessel": "manoever"
       },
       {
        "name": "Schildstoß",
        "art": "Sofortige Aktion",
-       "ticks": 7
+       "ticks": 7,
+       "schluessel": "schildstoss"
       }
      ],
      "quelle": "Tabelle im Abschnitt",
@@ -94395,22 +94545,26 @@
       {
        "name": "Aktive Abwehr",
        "art": "Sofortige Reaktion",
-       "ticks": 3
+       "ticks": 3,
+       "schluessel": "aktive_abwehr"
       },
       {
        "name": "Ausweichsprung",
        "art": "Sofortige Reaktion",
-       "ticks": 3
+       "ticks": 3,
+       "schluessel": "ausweichsprung"
       },
       {
        "name": "Aus Umklammerung befreien",
        "art": "Sofortige Aktion",
-       "ticks": 5
+       "ticks": 5,
+       "schluessel": "umklammerung_befreien"
       },
       {
        "name": "Umklammerung lösen",
        "art": "Sofortige Reaktion",
-       "ticks": 3
+       "ticks": 3,
+       "schluessel": "umklammerung_loesen"
       }
      ],
      "quelle": "Tabelle im Abschnitt"
@@ -94552,27 +94706,32 @@
       {
        "name": "Atemholen",
        "art": "Kontinuierliche Aktion",
-       "ticks": 8
+       "ticks": 8,
+       "schluessel": "atemholen"
       },
       {
        "name": "Magie fokussieren",
        "art": "Kontinuierliche Aktion",
-       "text": "je nach Zauber"
+       "text": "je nach Zauber",
+       "schluessel": "magie_fokussieren"
       },
       {
        "name": "Zauber auslösen",
        "art": "Sofortige Aktion",
-       "ticks": 3
+       "ticks": 3,
+       "schluessel": "zauber_ausloesen"
       },
       {
        "name": "Gegenstand fallen lassen",
        "art": "Sofortige Aktion",
-       "ticks": 0
+       "ticks": 0,
+       "schluessel": "gegenstand_fallenlassen"
       },
       {
        "name": "Gegenstand verwenden",
        "art": "Kontinuierliche Aktion",
-       "ticks": 5
+       "ticks": 5,
+       "schluessel": "gegenstand_verwenden"
       }
      ],
      "quelle": "Tabelle im Abschnitt",
@@ -94604,13 +94763,167 @@
       {
        "id": "grw:regel:kampf-regeln:weitere-handlungen",
        "text": "einem Gefährten einen Heiltrank einflößen (dreimal)"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "gilt der Handelnde erst dann als abwartend, wenn der eigentliche Zeitaufwand der Handlung auch abgelaufen wäre."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "Bei einer Laufen-Aktion hat er entweder gar keine Strecke zurückgelegt (Abbruch zu Beginn), grob die Hälfte der Strecke (bei Abbruch zum 3. Tick) oder grob die volle Strecke (bei Abbruch zum Ende) zurückgelegt."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "Bei einer Sprinten-Aktion hat er gar keine Strecke (Abbruch zu Beginn), grob ein Viertel (3. Tick), die Hälfte (5. Tick), Dreiviertel (7. Tick) oder die volle Strecke (Ende) seines beabsichtigten Laufwegs zurückgelegt."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "Dabei heilt er am Ende der kontinuierlichen Aktion 10 + Konstitution Punkte Betäubungsschaden. Nach einem erfolgreichen Atemholen kann er diese Handlung erst wieder einsetzen, wenn er sich in einer Verschnaufpause oder Ruhephase erholt hat."
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "ein Leuchtmittel entzünden (zwei- bis dreimal)"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "eine Waffe ziehen"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "einen Gegenstand (wie eine Waffe) aufheben"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "einen Gegenstand in einer Gürteltasche verstauen"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "einen Gegenstand aus der Gürteltasche hervorholen"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "einen Hebel umlegen"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "von einem Reittier absitzen"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "eine Tür öffnen"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "einem Gefährten einen Heiltrank einflößen (dreimal)"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "einen Gegenstand aus dem Rucksack hervorholen (zweimal)"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "einen Gegenstand im Rucksack verstauen (zweimal)"
+      },
+      {
+       "id": "grw:regel:kampf-regeln:weitere-handlungen",
+       "text": "auf ein Reittier steigen (zweimal)"
       }
      ],
      "trank": {
       "aus_der_hand": 1,
       "aus_der_guerteltasche": 2,
       "einfloessen": 3
-     }
+     },
+     "teilstrecken": {
+      "laufen": [
+       {
+        "ticks": 0,
+        "anteil": 0
+       },
+       {
+        "ticks": 3,
+        "anteil": 0.5
+       }
+      ],
+      "sprinten": [
+       {
+        "ticks": 0,
+        "anteil": 0
+       },
+       {
+        "ticks": 3,
+        "anteil": 0.25
+       },
+       {
+        "ticks": 5,
+        "anteil": 0.5
+       },
+       {
+        "ticks": 7,
+        "anteil": 0.75
+       }
+      ]
+     },
+     "atemholen": {
+      "heilt": 10,
+      "attribut": "KON",
+      "wieder_nach": [
+       "verschnaufpause",
+       "ruhephase"
+      ]
+     },
+     "handgriffe": [
+      {
+       "text": "eine Waffe ziehen",
+       "anzahl": 1,
+       "waffe": true
+      },
+      {
+       "text": "einen Gegenstand (wie eine Waffe) aufheben",
+       "anzahl": 1
+      },
+      {
+       "text": "einen Gegenstand in einer Gürteltasche verstauen",
+       "anzahl": 1
+      },
+      {
+       "text": "einen Gegenstand aus der Gürteltasche hervorholen",
+       "anzahl": 1
+      },
+      {
+       "text": "einen Hebel umlegen",
+       "anzahl": 1
+      },
+      {
+       "text": "von einem Reittier absitzen",
+       "anzahl": 1
+      },
+      {
+       "text": "eine Tür öffnen",
+       "anzahl": 1
+      },
+      {
+       "text": "einem Gefährten einen Heiltrank einflößen",
+       "anzahl": 3
+      },
+      {
+       "text": "einen Gegenstand aus dem Rucksack hervorholen",
+       "anzahl": 2
+      },
+      {
+       "text": "einen Gegenstand im Rucksack verstauen",
+       "anzahl": 2
+      },
+      {
+       "text": "auf ein Reittier steigen",
+       "anzahl": 2
+      },
+      {
+       "text": "ein Leuchtmittel entzünden",
+       "anzahl": 2,
+       "bis": 3
+      }
+     ]
     }
    },
    "hinweise": [

@@ -24,6 +24,9 @@ export function gelernteMeisterschaften(state: MitMeisterschaften | null | undef
   return raus;
 }
 
+/** Regeltext einer gelernten Meisterschaft, zum Nachlesen beim Ausführen */
+export const meisterschaftstext = (ms: Gelernt[], name: string): string | null => { const t = ms.find((g) => g.e.name === name)?.e.daten.beschreibung; return typeof t === 'string' && t ? t : null; };
+
 const feld = <T,>(e: Eintrag, name: string): T | undefined => (e.daten.strukturiert as Record<string, T> | undefined)?.[name];
 /** gilt für Zauber dieser Schule: Meisterschaft der Schule selbst oder allgemeine Magiemeisterschaft, die in ihr gelernt ist */
 const fuerSchule = (g: Gelernt, schule: string, k: Katalog) =>
@@ -147,7 +150,7 @@ export function aufladungSchaden(id: string, grad: number, k: Katalog | null = a
 }
 
 /** Meisterschaft, mit der eine Reaktion die Vorbereitung nicht abbricht: für vorbereitete Zauber bzw. bei einer bestimmten Aktiven Abwehr */
-export function vorbereitungBleibt(ms: Gelernt[], art: 'zauber' | 'waffe', abwehr?: string): string | null {
+export function vorbereitungBleibt(ms: Gelernt[], art: 'zauber' | 'waffe' | 'handlung', abwehr?: string): string | null {
   return ms.find((g) => {
     const b = feld<{ art: string; abwehr?: string }>(g.e, 'vorbereitung_bleibt');
     return !!b && (b.art === 'alle' || b.art === art) && (!b.abwehr || b.abwehr === abwehr);

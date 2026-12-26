@@ -5,14 +5,19 @@
  * Ticks sind ausgerechnet und lassen sich ändern. Schließt das Fenster ab, rückt die Figur weiter. Zauber und Schüsse
  * bestehen aus einer kontinuierlichen und einer sofortigen Handlung (GRW S. 166–167): Der erste Schritt lässt sich einzeln
  * ziehen, danach kostet der Abschluss nur noch den Rest. Verkürzt das Mondzeichen eine Kampfhandlung, steht die Gabe daneben.
+ *
+ * Andere kontinuierliche Handlungen (`laufend`: Atemholen, Aufstehen, Laufen …) laufen nach dem Zug weiter und wirken am Ende: mit
+ * „Abschließen“ oder von selbst, sobald der Held die nächste Aktion beginnt. Eine Reaktion bricht sie in der Regel ab.
  */
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Knopf, Wahlknopf } from '../../fundament';
 import { CharacterContext } from '../../context/CharacterContext';
 import { usePlaySessionOptional } from '../../context/PlaySessionContext';
 import { FELDER, feldNach, ortName, type Figur } from '../../features/spielbrett/brett';
-import { aktuellesFeld, bewege, brichAb, nimmZugZurueck, setzeVorbereitung, useEigeneFigur, type Figurenzug, type Vorbereitung } from '../../features/spielbrett/eigener';
+import { aktuellesFeld, beendeVorbereitung, bewege, brichAb, nimmZugZurueck, setzeVorbereitung, unterbrichLauf, useEigeneFigur, wegLaenge, type Figurenzug, type Vorbereitung } from '../../features/spielbrett/eigener';
+import { meterText, type Punkt } from '../../features/spielbrett/geometrie';
+import { useHandlungsende } from './useHandlungsende';
 import { kampfhandlungKuerzer, type Kuerzung } from '../../regelwerk/grwListen';
 import { gelernteMeisterschaften, vorbereitungBleibt } from '../../regelwerk/meisterschaftswerte';
 import { nTicks } from '../../regelwerk/tickText';
@@ -45,6 +50,10 @@ export interface FigurVorgang {
   varianten?: { text: string; ticks: number }[];
   /** Reaktion: bricht eine Vorbereitung in der Regel ab und zählt dann vom aktuellen Tick aus (GRW S. 158) */
   reaktion?: boolean;
+  /** kontinuierliche Handlung, die nach dem Zug läuft und erst am Ende wirkt */
+  laufend?: Omit<Vorbereitung, 'ticks' | 'art'>;
+  /** wechselt er, gelten wieder die ausgerechneten Ticks statt der eingetragenen */
+  anlass?: string;
   /** Reaktion ist diese Aktive Abwehr (Meisterschaften, mit denen sie die Vorbereitung nicht abbricht) */
   abwehr?: 'ausweichen';
   /** Zauber oder Waffe dieses Fensters: ob dafür schon etwas vorbereitet ist */
@@ -71,8 +80,8 @@ export interface FigurHakenStand {
   gaben: (Kuerzung & { bringt: number; bezahlbar: boolean })[];
   gabe: (Kuerzung & { bringt: number }) | null; setGabe: (stufe: string | null) => void;
   vorgang: FigurVorgang;
-  /** beim Abschließen des Fensters; tut nichts, wenn das Häkchen fehlt oder keine Ticks feststehen */
-  bewege: () => void;
+  /** beim Abschließen des Fensters; null: nichts gezogen, weil das Häkchen fehlt oder keine Ticks feststehen. `feld`: dazu auf dem Spielfeld dorthin */
+  bewege: (mehr?: { feld?: Punkt; laufend?: FigurVorgang['laufend'] }) => Figurenzug | null;
   /** nur den vorderen Teil ziehen; true: gezogen */
   beginne: () => boolean;
 }
@@ -84,9 +93,11 @@ export function useFigurBewegen(vorgang: FigurVorgang): FigurHakenStand {
   const session = usePlaySessionOptional();
   const held = useContext(CharacterContext);
   const { figur: eigene, imKampf, vorbereitung, brett } = useEigeneFigur();
+  const ende = useHandlungsende();
   const figur = aktiv && imKampf ? eigene : null;
   const [an, setAn] = useState(true);
   const [eigen, setTicks] = useState<string | null>(null);
+  useEffect(() => setTicks(null), [vorgang.anlass]);
   const [abEigen, setAb] = useState<string | null>(null);
   const [bleibtEigen, setBleibt] = useState<boolean | null>(null);
   const [gabenStufe, setGabe] = useState<string | null>(null);
@@ -116,32 +127,45 @@ export function useFigurBewegen(vorgang: FigurVorgang): FigurHakenStand {
   const netto = ticks === null ? null : ticks - (gabe?.bringt ?? 0);
 
   // Wer wartet oder seine Vorbereitung durch eine Reaktion verliert, zählt vom aktuellen Tick aus
-  const vomTick = !!figur && (typeof figur.ort !== 'number' || (!!reaktion && !!vorbereitung && !bleibt));
+  // (eine abgebrochene Bewegung kostet ihre ganze Dauer, Reaktionen kommen dazu, GRW S. 166–167)
+  const vomTick = !!figur && (typeof figur.ort !== 'number' || (!!reaktion && !!vorbereitung && !vorbereitung.lauf && !bleibt));
   const ab = vomTick ? abEigen ?? String(aktuellesFeld(brett) ?? 0) : null;
   const start = ab === null ? (figur && typeof figur.ort === 'number' ? figur.ort : null) : ((n) => (n !== null && n < FELDER ? n : null))(ganz(ab));
   const ziel = figur && an && netto !== null && start !== null && (netto > 0 || vomTick) ? feldNach(start, netto) : null;
   const erst = figur && an && fuer && vornTicks > gezogen ? { name: vorne.filter((s) => s.ticks > 0).map((s) => s.name).join(' und '), ticks: vornTicks - gezogen } : null;
 
-  const ziehe = (n: number, gespart: number, danach: Vorbereitung | null | undefined, text: (zug: Figurenzug) => string): boolean => {
-    const zug = bewege(n - gespart, { ...(vomTick && start !== null ? { ab: start } : {}), danach });
-    if (!zug) { toast.error(FEHLT); return false; }
+  const ziehe = (n: number, gespart: number, danach: Vorbereitung | null | 'bleibt', text: (zug: Figurenzug) => string, feldZiel?: Punkt): Figurenzug | null => {
+    const zug = bewege(n - gespart, { ...(vomTick && start !== null ? { ab: start } : {}), danach, feld: feldZiel });
+    if (!zug) { toast.error(FEHLT); return null; }
     session?.figurSichern?.(zug);
+    // die nächste Aktion beginnt erst, wenn die vorige fertig ist: Dann wirkt sie auch
+    if (zug.vorbereitung?.wirkung && !reaktion) ende.anwenden(zug.vorbereitung.wirkung, zug.vorbereitung.name);
     if (gabe && gespart > 0) {
       session?.logAndDispatch({ type: 'PLAY_SPLITTER_AUSGEBEN', payload: gabe.kosten },
         { category: 'splitter', title: `Mondzeichen ${gabe.name}`, description: `Kampfhandlung ${nTicks(gespart)} kürzer · ${sp - gabe.kosten} SP übrig`, badge: { text: `-${gabe.kosten} SP`, variant: 'gold' } });
       setGabe(null);
     }
     meldeZug(zug, text(zug));
-    return true;
+    return zug;
   };
   return {
     figur, an, setAn, feld, setTicks, ticks, ab, setAb, ziel, vorbereitung, passt, bleibt, setBleibt, bleibtDurch, erst, gaben, gabe, setGabe, vorgang,
-    bewege: () => {
-      if (ziel !== null) ziehe(ticks!, gabe?.bringt ?? 0, reaktion && bleibt ? undefined : null, (z) => `${nTicks(netto!)}, ${ortName(z.von)} → ${ortName(z.nach)}`);
+    bewege: ({ feld: feldZiel, laufend = vorgang.laufend } = {}) => {
+      if (ziel !== null) {
+        const v = vorbereitung;
+        const danach = reaktion ? (bleibt ? 'bleibt' as const : v?.lauf ? { ...v, abgebrochen: true as const } : null) : laufend ? { ...laufend, art: 'handlung' as const, ticks: netto! } : null;
+        const abbruch = reaktion && v && !bleibt ? ` · ${v.name} abgebrochen` : '';
+        return ziehe(ticks!, gabe?.bringt ?? 0, danach, (z) => `${laufend ? `${laufend.name}, ` : ''}${nTicks(netto!)}, ${ortName(z.von)} → ${ortName(z.nach)}${abbruch}`, feldZiel);
+      }
       // von Hand gezogen: Gezaubert oder geschossen ist trotzdem
-      else if (figur && passt) setzeVorbereitung(figur.id, null);
+      if (figur && passt) setzeVorbereitung(figur.id, null);
+      return null;
     },
-    beginne: () => !!erst && start !== null && ziehe(erst.ticks, gabe ? bringt(gabe, vorneOffen) : 0, { ...fuer!, ticks: gezogen + erst.ticks }, (z) => `${erst.name} (${fuer!.name}) bis ${ortName(z.nach)}`),
+    beginne: () => {
+      const zug = erst && start !== null ? ziehe(erst.ticks, gabe ? bringt(gabe, vorneOffen) : 0, { ...fuer!, ticks: gezogen + erst.ticks }, (z) => `${erst.name} (${fuer!.name}) bis ${ortName(z.nach)}`) : null;
+      if (zug) session?.logEintrag?.({ category: fuer!.art === 'zauber' ? 'spell' : 'combat', title: erst!.name, description: `${fuer!.name}, ${ortName(zug.von)} → ${ortName(zug.nach)}` });
+      return !!zug;
+    },
   };
 }
 
@@ -149,8 +173,8 @@ const ZAHL = 'w-14 px-2 py-1 rounded-knopf border border-rahmen bg-seite text-sc
 
 export const FigurHaken: React.FC<{
   f: FigurHakenStand;
-  /** über der Fußzeile eines Fensters (`leiste`) oder darin (`fuss`) statt als Kasten: So steht es immer im Blick */
-  lage?: 'kasten' | 'leiste' | 'fuss';
+  /** über der Fußzeile eines Fensters (`leiste`) oder darin (`fuss`) statt als Kasten: So steht es immer im Blick; `zug`: ohne Häkchen, die Figur bewegt sich auf jeden Fall */
+  lage?: 'kasten' | 'leiste' | 'fuss' | 'zug';
   /** schließt das Fenster, nachdem der vordere Teil gezogen ist */
   onBegonnen?: () => void;
   children?: React.ReactNode;
@@ -158,10 +182,10 @@ export const FigurHaken: React.FC<{
   const { figur, an, vorbereitung: v, vorgang } = f;
   if (!figur) return null;
   return (
-    <div data-testid="figur-haken" className={`text-xs text-schrift text-left flex flex-wrap items-center gap-x-3 gap-y-1.5 shrink-0 ${{ leiste: 'px-3.5 sm:px-4 py-2 border-t border-rahmen bg-erhoeht', fuss: 'w-full', kasten: 'p-3 rounded-knopf border border-rahmen bg-erhoeht' }[lage]}`}>
-      <label className="flex items-center gap-2 min-h-11 sm:min-h-8 text-sm cursor-pointer select-none">
+    <div data-testid="figur-haken" className={`text-xs text-schrift text-left flex flex-wrap items-center gap-x-3 gap-y-1.5 ${lage === 'zug' ? '' : 'shrink-0 '}${{ leiste: 'px-3.5 sm:px-4 py-2 border-t border-rahmen bg-erhoeht', fuss: 'w-full', zug: 'min-w-0 justify-center', kasten: 'p-3 rounded-knopf border border-rahmen bg-erhoeht' }[lage]}`}>
+      {lage !== 'zug' && <label className="flex items-center gap-2 min-h-11 sm:min-h-8 text-sm cursor-pointer select-none">
         <input type="checkbox" className="w-4 h-4 shrink-0" checked={an} onChange={(e) => f.setAn(e.target.checked)} />Figur auf dem Spielbrett bewegen
-      </label>
+      </label>}
       {an && <>
         <label className="flex items-center gap-1.5">um
           <input type="number" inputMode="numeric" min={0} max={999} value={f.feld} onChange={(e) => f.setTicks(e.target.value)} className={ZAHL} data-testid="figur-ticks" />Ticks
@@ -183,10 +207,10 @@ export const FigurHaken: React.FC<{
             onClick={() => f.setGabe(f.gabe?.stufe === k.stufe ? null : k.stufe)}>{k.name}{k.stufe === 'Gabe' ? '' : ' verstärkt'}: {nTicks(k.bringt)} kürzer ({k.kosten} SP)</Wahlknopf>
         ))}
         {v && f.passt && <span className="basis-full text-leise" data-testid="figur-vorbereitet">Schon vorbereitet: {nTicks(v.ticks)} sind gezogen und hier abgerechnet.</span>}
-        {v && !f.passt && vorgang.reaktion && (
+        {v && !f.passt && vorgang.reaktion && !v.abgebrochen && (
           <label className="basis-full flex items-center gap-2 cursor-pointer select-none">
             <input type="checkbox" className="w-4 h-4 shrink-0" checked={f.bleibt} onChange={(e) => f.setBleibt(e.target.checked)} data-testid="figur-bleibt" />
-            {v.name} bleibt vorbereitet ({f.bleibtDurch ?? 'sonst bricht die Reaktion das ab, GRW S. 158'})
+            {v.art === 'handlung' ? `${v.name} läuft weiter` : `${v.name} bleibt vorbereitet`} ({f.bleibtDurch ?? `sonst bricht die Reaktion das ab, GRW S. ${v.lauf ? '158, 166' : '158'}`})
           </label>
         )}
         {f.erst && onBegonnen && (
@@ -205,15 +229,62 @@ export const MitFigur: React.FC<{ vorgang: FigurVorgang; children: (bewege: () =
   return <>{children(f.bewege)}<FigurHaken f={f} /></>;
 };
 
-/** Was gerade vorbereitet ist, mit Abbrechen (danach wartet die Figur ab, GRW S. 167) */
-export const VorbereitungHinweis: React.FC<{ className?: string }> = ({ className = '' }) => {
-  const { figur, bereit, vorbereitung: v } = useEigeneFigur();
+/** Bricht ab, was gerade läuft; bei einer Bewegung ist danach noch offen, wie weit sie kam (GRW S. 166–167). null: Es läuft nichts */
+export function useAbbruch(): (() => void) | null {
+  const { figur, vorbereitung: v } = useEigeneFigur(), session = usePlaySessionOptional();
   if (!figur || !v) return null;
+  return () => {
+    if (v.lauf) { setzeVorbereitung(figur.id, { ...v, abgebrochen: true }); toast(`${v.name} abgebrochen: Wähle bei deiner Figur, wie weit sie kam.`); return; }
+    const zug = brichAb();
+    if (!zug) { toast.error(FEHLT); return; }
+    session?.figurSichern?.(zug); session?.logEintrag?.({ category: 'combat', title: `${v.name} abgebrochen`, description: 'weiter als Abwartender (GRW S. 167)' });
+    meldeZug(zug, `${v.name} abgebrochen, ${ortName(zug.nach)}`);
+  };
+}
+
+/** Was gerade vorbereitet ist oder läuft: abschließen, abbrechen oder eine Bewegung unterbrechen (GRW S. 158, 166–167) */
+export const VorbereitungHinweis: React.FC<{ className?: string }> = ({ className = '' }) => {
+  const { figur, bereit, vorbereitung: v, brett } = useEigeneFigur();
+  const ende = useHandlungsende(), session = usePlaySessionOptional(), abbrechen = useAbbruch();
+  const [wieWeit, setWieWeit] = useState(false);
+  if (!figur || !v) return null;
+  const klasse = `flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-schrift ${className}`;
+  if (v.lauf) {
+    // zu Beginn, nach 3 Ticks …, am Ende: nur dort lässt sich eine Bewegung unterbrechen
+    const strecke = wegLaenge(v.lauf.weg), offen = wieWeit || !!v.abgebrochen;
+    const unterbrich = (anteil: number, wann: string) => {
+      const zug = unterbrichLauf(anteil);
+      setWieWeit(false);
+      if (!zug) { toast.error(FEHLT); return; }
+      const text = `${v.name} unterbrochen ${wann}: ${meterText(strecke * anteil)} von ${meterText(strecke)}`;
+      session?.figurSichern?.(zug); session?.logEintrag?.({ category: 'combat', title: `${v.name} unterbrochen`, description: `${wann}: ${meterText(strecke * anteil)} von ${meterText(strecke)}. Die Dauer läuft trotzdem ab (GRW S. 166).` });
+      meldeZug(zug, text);
+    };
+    return (
+      <div data-testid="figur-vorbereitung" className={klasse}>
+        <span><strong>{v.name}</strong> {v.abgebrochen ? 'ist abgebrochen.' : `dauert bis ${ortName(figur.ort)} (${meterText(strecke)}).`}{v.lauf.ohneReaktion && !v.abgebrochen ? ' Bis dahin keine Reaktionen.' : ''}{offen ? ' Wie weit kam die Figur?' : ''}</span>
+        {!offen ? <Knopf eng className="text-xs" disabled={!bereit} title="Bei einem Treffer oder einem Hindernis: Die Figur steht dann auf der Teilstrecke, ihre Ticks bleiben gezogen (GRW S. 166)" onClick={() => setWieWeit(true)}>Unterbrochen …</Knopf> : <>
+          {v.lauf.teile.map((t) => { const wann = t.ticks ? `nach ${nTicks(t.ticks)}` : 'zu Beginn'; return <Knopf key={t.ticks} eng className="text-xs" disabled={!bereit} onClick={() => unterbrich(t.anteil, wann)}>{wann}: {meterText(strecke * t.anteil)}</Knopf>; })}
+          <Knopf eng className="text-xs" onClick={() => { setWieWeit(false); setzeVorbereitung(figur.id, v.abgebrochen ? null : v); }}>{v.abgebrochen ? 'ganze Strecke' : 'doch nicht'}</Knopf>
+        </>}
+      </div>
+    );
+  }
+  if (v.art === 'handlung') {
+    const dran = aktuellesFeld(brett) === figur.ort, wirkt = v.wirkung ? ende.text(v.wirkung) : '';
+    const fertig = () => { const zug = beendeVorbereitung(); if (!zug || !v.wirkung) return; session?.figurSichern?.(zug); ende.anwenden(v.wirkung, v.name); };
+    return (
+      <div data-testid="figur-vorbereitung" className={klasse}>
+        <span><strong>{v.name}</strong> {dran ? 'ist fertig' : `läuft bis ${ortName(figur.ort)}`}{wirkt ? `, ${wirkt}` : ''}.</span>
+        {v.wirkung && <Knopf eng art={dran ? 'sekundaer' : 'neutral'} className="text-xs" data-testid="handlung-abschliessen" title="Geschieht von selbst, sobald du die nächste Aktion beginnst" onClick={fertig}>Abschließen</Knopf>}
+        <Knopf eng className="text-xs" disabled={!bereit} title="Ohne Wirkung; die Figur kommt aufs Abwartefeld (GRW S. 167)" onClick={abbrechen ?? undefined}>Unterbrochen</Knopf>
+      </div>
+    );
+  }
   return (
-    <div data-testid="figur-vorbereitung" className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-schrift ${className}`}>
+    <div data-testid="figur-vorbereitung" className={klasse}>
       <span><strong>{v.name}</strong> ist vorbereitet ({nTicks(v.ticks)} gezogen). {v.art === 'zauber' ? 'Zum Auslösen den Zauber öffnen.' : 'Zum Angreifen die Waffe öffnen.'}</span>
-      <Knopf eng className="text-xs" disabled={!bereit} title="Die Figur kommt aufs Abwartefeld (GRW S. 167)"
-        onClick={() => { const zug = brichAb(); if (zug) meldeZug(zug, `${v.name} abgebrochen, ${ortName(zug.nach)}`); else toast.error(FEHLT); }}>Abbrechen</Knopf>
+      <Knopf eng className="text-xs" disabled={!bereit} title="Die Figur kommt aufs Abwartefeld (GRW S. 167)" onClick={abbrechen ?? undefined}>Abbrechen</Knopf>
     </div>
   );
 };

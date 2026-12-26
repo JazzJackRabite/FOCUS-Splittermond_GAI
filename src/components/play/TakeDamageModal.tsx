@@ -1,6 +1,7 @@
 import { wattiertMinderung, type BedingteSr, type Resistenz } from '../../regelwerk/spieltisch';
 import { wundstufenVerschiebung } from '../../regelwerk/zustaende';
 import { splitterSchadensminderung, standardGesundheitsstufen, sterberegeln, zustaendeFuerSchaden } from '../../regelwerk/schadenUndHeilung';
+import { useEigeneFigur } from '../../features/spielbrett/eigener';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf, useEscape } from '../../fundament';
 import { sonderlagen } from '../../regelwerk/kampflage';
 import React, { useContext, useId, useMemo, useState } from 'react';
@@ -107,7 +108,9 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
 
   // Optional note / source
   const [damageNote, setDamageNote] = useState<string>('');
-  const [kontinuierlich, setKontinuierlich] = useState(false);
+  // läuft auf dem Spielbrett gerade etwas (Magie fokussieren, Laufen …), ist es vorausgewählt
+  const { vorbereitung: laeuft } = useEigeneFigur();
+  const [kontinuierlich, setKontinuierlich] = useState(!begleiter && !!laeuft && !laeuft.abgebrochen);
   const unterbr = sonderlagen().unterbrechen;
 
   // Calculations
@@ -616,7 +619,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
           {unterbr && !begleiter && (
             <label className="flex items-center gap-2 text-xs" title={`Kontinuierliche Aktionen unterbrechen (${sonderlagen().quellen.unterbrechen})`}>
               <input type="checkbox" checked={kontinuierlich} onChange={(e) => setKontinuierlich(e.target.checked)} data-testid="kontinuierlich" />
-              Ich führe eine kontinuierliche Aktion aus (z. B. Magie fokussieren): danach {unterbr.fertigkeit} gegen {unterbr.grund} + Schaden
+              Ich führe eine kontinuierliche Aktion aus ({laeuft && !laeuft.abgebrochen ? laeuft.name : 'z. B. Magie fokussieren'}): danach {unterbr.fertigkeit} gegen {unterbr.grund} + Schaden
             </label>
           )}
 
