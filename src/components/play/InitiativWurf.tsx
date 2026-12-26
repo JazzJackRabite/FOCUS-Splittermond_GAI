@@ -1,5 +1,6 @@
 /**
- * Initiativwurf beim Kampfbeginn (GRW S. 157–158): Initiative − 1W6 ergibt das Startfeld auf der Tickleiste, die die Spielleitung führt.
+ * Initiativwurf beim Kampfbeginn (GRW S. 157–158): Initiative − 1W6 ergibt das Startfeld auf der Tickleiste. Hat der Held eine Figur
+ * auf dem Spielbrett, stellt der Wurf sie dort auf; ist sie noch nicht angelegt, beginnt sie dort, sobald es sie gibt.
  * Überrascht (Hinterhalt), Lagen aus Meisterschaften und die Mondzeichen-Gabe gegen Überraschung sind wählbar. Zahlen aus dem Paket.
  */
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -9,6 +10,9 @@ import { WuerfelFlaeche, WuerfelRollen, WURF_DAUER_MS } from '../ui/WuerfelFlaec
 import { CharacterContext } from '../../context/CharacterContext';
 import { usePlaySessionOptional } from '../../context/PlaySessionContext';
 import { mondgabe } from '../../regelwerk/grwListen';
+import { FELDER, feldNach } from '../../features/spielbrett/brett';
+import { aktuellesFeld, merkeInitiative, stelleAuf, useEigeneFigur, vergissInitiative } from '../../features/spielbrett/eigener';
+import { meldeZug } from './FigurBewegen';
 import { initiativeInLage, initiativRegel, initiativWuerfel, startfeld } from '../../regelwerk/kampfbeginn';
 
 const vz = (n: number) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
@@ -34,6 +38,11 @@ export const InitiativWurf: React.FC<{
   const [augen, setAugen] = useState<number[] | null>(null);
   const [rollt, setRollt] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const eigene = useEigeneFigur();
+  const figur = !begleiter && eigene.bereit ? eigene.figur : null;
+  const [aufstellen, setAufstellen] = useState(true);
+  // Kampf läuft schon: das Ergebnis zählt ab diesem Feld (GRW S. 157, Beispiel); null: Kampfbeginn
+  const [ab, setAb] = useState<string | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   if (!r) return null;
 
@@ -70,8 +79,16 @@ export const InitiativWurf: React.FC<{
   const rechnung = wurf === null ? '' : `Initiative ${feld(initiative)} − ${wurf}${teile.map((t) => ` ${vz(t.wert)} (${t.text})`).join('')}`;
   const ansage = start === null ? '' : `Start auf Tick ${feld(start)}`;
 
+  const abFeld = ab === null ? 0 : /^\d+$/.test(ab) && Number(ab) < FELDER ? Number(ab) : null;
+  const startAufRad = figur && aufstellen && start !== null && abFeld !== null ? feldNach(abFeld, start) : null;
+
   const fertig = () => {
     if (start !== null) {
+      if (startAufRad !== null) {
+        const zug = stelleAuf(start, abFeld!);
+        if (zug) { session?.figurSichern?.(zug); meldeZug(zug, `beginnt auf Feld ${startAufRad}`); }
+        vergissInitiative();
+      } else if (!begleiter && !eigene.figur) merkeInitiative(start);
       const eintrag = { category: 'combat' as const, title: `${begleiter ? `${begleiter}: ` : ''}Initiative: ${ansage}`, description: `${rechnung} (${r.quelle})`, badge: { text: `Tick ${feld(start)}`, variant: 'gold' as const } };
       if (!begleiter && ps?.ueberrascht && session) session.logAndDispatch({ type: 'PLAY_FELDER', payload: { ueberrascht: undefined } }, eintrag);
       else session?.logEintrag(eintrag);
@@ -84,7 +101,7 @@ export const InitiativWurf: React.FC<{
       untertitel={`Initiative − ${r.anzahl}W${r.seiten} = Startfeld auf der Tickleiste (${r.quelle})`}
       fuss={<>
         <Knopf onClick={onClose}>Abbrechen</Knopf>
-        <Knopf art="primaer" disabled={start === null} onClick={fertig} data-testid="initiative-fertig">Ins Protokoll</Knopf>
+        <Knopf art="primaer" disabled={start === null} onClick={fertig} data-testid="initiative-fertig">{figur && aufstellen ? 'Figur aufstellen' : 'Ins Protokoll'}</Knopf>
       </>}>
       <div className="flex flex-wrap gap-1.5">
         {r.ueberraschtTicks !== null && (
@@ -128,7 +145,25 @@ export const InitiativWurf: React.FC<{
           <div className="font-titel text-2xl text-schrift tabular-nums">{ansage}</div>
           <div className="text-xs text-leise">{rechnung}</div>
           {start < 0 && <div className="text-xs text-leise">{Math.abs(start)} {Math.abs(start) === 1 ? 'Feld' : 'Felder'} vor Position 0.</div>}
-          <div className="text-xs text-leise">Kommst du erst später in den Kampf, zählt das Ergebnis ab dem aktuellen Tick.</div>
+          {!figur && <div className="text-xs text-leise">Kommst du erst später in den Kampf, zählt das Ergebnis ab dem aktuellen Tick.</div>}
+        </div>
+      )}
+      {figur && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 p-3 rounded-knopf border border-rahmen bg-erhoeht text-xs text-schrift" data-testid="initiative-figur">
+          <label className="basis-full flex items-center gap-2 min-h-11 sm:min-h-8 text-sm cursor-pointer select-none">
+            <input type="checkbox" className="w-4 h-4 shrink-0" checked={aufstellen} onChange={(e) => setAufstellen(e.target.checked)} />Figur auf dem Spielbrett aufstellen
+          </label>
+          {aufstellen && <>
+            <Wahlknopf gewaehlt={ab !== null} className="text-xs" data-testid="initiative-spaeter" title="Wer später dazukommt, zählt sein Ergebnis ab dem aktuellen Tick (GRW S. 157)"
+              onClick={() => setAb((x) => (x === null ? String(aktuellesFeld(eigene.brett) ?? 0) : null))}>Der Kampf läuft schon</Wahlknopf>
+            {ab !== null && (
+              <label className="flex items-center gap-1.5">aktuelles Feld
+                <input type="number" inputMode="numeric" min={0} max={FELDER - 1} value={ab} onChange={(e) => setAb(e.target.value)} data-testid="initiative-ab"
+                  className="w-14 px-2 py-1 rounded-knopf border border-rahmen bg-seite text-schrift tabular-nums text-center" />
+              </label>
+            )}
+            <span className="text-leise" aria-live="polite">{startAufRad !== null ? `${figur.name} beginnt auf Feld ${startAufRad}.` : abFeld === null ? `Feld 0 bis ${FELDER - 1}` : 'Nach dem Wurf kommt sie auf ihr Startfeld.'}</span>
+          </>}
         </div>
       )}
     </Dialog>

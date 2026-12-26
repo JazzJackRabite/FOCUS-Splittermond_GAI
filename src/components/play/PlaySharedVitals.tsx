@@ -25,6 +25,10 @@ import { useCharacter } from '../../context/CharacterContext';
 import { usePlaySession } from '../../context/PlaySessionContext';
 import { AktiveAbwehr } from './AktiveAbwehr';
 import { InitiativWurf } from './InitiativWurf';
+import { useInitiative } from './useInitiative';
+import { MitFigur } from './FigurBewegen';
+import { useTickKontext } from './Ticks';
+import { ticksFuer } from '../../regelwerk/tickkosten';
 import { tiergestaltLage } from '../../regelwerk/tiergestalt';
 import { initiativRegel } from '../../regelwerk/kampfbeginn';
 import { Splittergaben } from './Splittergaben';
@@ -260,6 +264,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
   const totalDamage = consumedLP + exhaustedLP + channeledLP;
 
   const gepaeckTraenke = useGepaeckTraenke();
+  const tickKx = useTickKontext();
   const zwFokus = useMemo(() => zustandswerte(conditions), [conditions]);
   const fokusGesperrt = fokusDurchZustaende(maxFO, zwFokus);
   const focusAvailable = Math.max(0, maxFO - focus.exhausted - focus.channeled - focus.consumed - fokusGesperrt);
@@ -277,7 +282,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
   // Gelände halbiert bzw. drittelt die Geschwindigkeit (GRW S. 160)
   // Zu- und Abschläge (Zauber, Wundabzug) vor dem Halbieren durch Zustände wie Lahm (Kernregel Rundung, GRW S. 11)
   const effectiveGSW = gswImGelaende(Math.max(0, mitZustaenden('GSW', derived.GSW + activeSpellMods.gswBonus + effectiveWoundPenalty, zw)), playState.umgebung?.gelaende);
-  const effectiveINI = mitZustaenden('INI', derived.INI + activeSpellMods.iniBonus, zw) - effectiveWoundPenalty;
+  const effectiveINI = useInitiative() ?? derived.INI;
   // Splittergabe Widerstand gegen eine Probe (GRW S. 81), solange sie gilt
   const spW = (w: 'VTD' | 'KW' | 'GW') => (playState.widerstandBonus?.wert === w ? playState.widerstandBonus.punkte : 0);
   const effectiveVTD = mitZustaenden('VTD', derived.VTD + activeSpellMods.vtdBonus, zw) + spW('VTD');
@@ -702,7 +707,11 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           <div key={`verlauf-${c.id}`} className="flex flex-wrap items-center gap-1.5 text-xs" data-testid={`${id}-intervall`}>
             <span className="text-leise">{c.key} {stufe}: alle {v.ticks} Ticks {schadenText} ({v.quelle})</span>
             <Knopf eng art="gefahr" className="text-xs" data-testid={`${id}-intervall-knopf`} onClick={intervall}>{v.ticks} Ticks verstrichen</Knopf>
-            {v.loeschen && <Knopf eng className="text-xs" data-testid={`${id}-loeschen-knopf`} onClick={loeschen}>Löschen ({v.loeschen.ticks} Ticks): −{v.loeschen.stufen} Stufe</Knopf>}
+            {v.loeschen && (
+              <MitFigur vorgang={{ ticks: v.loeschen.ticks + tickKx.benommen }}>{(bewege) => (
+                <Knopf eng className="text-xs" data-testid={`${id}-loeschen-knopf`} onClick={() => { bewege(); loeschen(); }}>Löschen ({v.loeschen!.ticks} Ticks): −{v.loeschen!.stufen} Stufe</Knopf>
+              )}</MitFigur>
+            )}
           </div>
         );
       })}
@@ -715,7 +724,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
             <span className="text-leise">Befreien (vergleichende Probe gegen den Haltenden):</span>
             {u.fertigkeiten.map((f) => (
               <Knopf key={f} eng className="text-xs" data-testid={`befreien-${f}`} onClick={() => session.setRollConfig({
-                skillName: f, baseValue: calc.getSkillTotal(f) ?? 0, probenArt: 'vergleichend',
+                skillName: f, baseValue: calc.getSkillTotal(f) ?? 0, probenArt: 'vergleichend', ticks: ticksFuer('Aus Umklammerung befreien', tickKx),
                 beiSieg: { label: `Befreit: ${u.zustand} aufheben`, aktion: () => session.logAndDispatch({ type: 'PLAY_REMOVE_CONDITION', payload: { id: ringend.id } },
                   { category: 'condition', title: 'Aus der Umklammerung befreit', description: `${u.zustand} aufgehoben (${f})`, badge: { text: `${u.zustand} weg`, variant: 'success' } }) },
               })}>{f}</Knopf>

@@ -22,9 +22,11 @@ export interface PatzerWurfProps {
   onErgebnis: (e: PatzerErgebnis) => void;
   /** Stufen, die Stärken und Meisterschaften abziehen (GRW S. 73, 201) */
   senkung?: PatzerSenkung;
+  /** Die Ticks kommen beim Häkchen „Figur auf dem Spielbrett bewegen“ dazu */
+  mitFigur?: boolean;
 }
 
-export const PatzerWurf: React.FC<PatzerWurfProps> = ({ tabelle, titel, summe = (w) => w, formel = '2W10', ergebnis, onErgebnis, senkung }) => (
+export const PatzerWurf: React.FC<PatzerWurfProps> = ({ tabelle, titel, summe = (w) => w, formel = '2W10', ergebnis, onErgebnis, senkung, mitFigur }) => (
   <div className="mt-2 p-2.5 text-left rounded-knopf border border-schaden bg-schaden-grund text-xs text-schrift" data-testid="patzertabelle" title={tabelle.quelle}>
     <div className="font-bold flex items-center gap-1.5"><AlertTriangle size={13} /> Verheerender Misserfolg: {titel} ({tabelle.quelle})</div>
     {ergebnis ? (
@@ -50,7 +52,7 @@ export const PatzerWurf: React.FC<PatzerWurfProps> = ({ tabelle, titel, summe = 
           onClick={() => onErgebnis({ ...ergebnis, ohneFolgen: !ergebnis.ohneFolgen })}>
           Eigene Auswirkung mit der Spielleitung (Folgen nicht anwenden)
         </Wahlknopf>
-        {ergebnis.zeile.folgen?.ticks ? <div className="text-[11px] text-leise">Die Ticks auf dem Zeitstrahl hältst du selbst nach.</div> : null}
+        {ergebnis.zeile.folgen?.ticks ? <div className="text-[11px] text-leise">{mitFigur ? 'Die Ticks sind bei der Figur auf dem Spielbrett eingerechnet.' : 'Die Ticks auf dem Zeitstrahl hältst du selbst nach.'}</div> : null}
       </div>
     ) : (
       <Knopf className="mt-1.5 text-xs" data-testid="patzer-wuerfeln" onClick={() => {

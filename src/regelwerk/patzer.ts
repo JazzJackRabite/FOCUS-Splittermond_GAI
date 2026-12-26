@@ -109,6 +109,9 @@ export interface PatzerErgebnis {
   ohneFolgen?: boolean;
 }
 
+/** Ticks, um die ein Patzer den Marker auf dem Zeitstrahl weiterrückt; 0 ohne Wurf oder ohne Folgen */
+export const patzerTicks = (e: PatzerErgebnis | null | undefined): number => (e && !e.ohneFolgen ? e.zeile.folgen?.ticks ?? 0 : 0);
+
 /** Zustände, die angewandt werden (feste und gewählter); „liegend“ als Kampfposition */
 export function patzerZustaende(e: PatzerErgebnis, liegendName: string): { name: string; stufe?: number; dauer_ticks?: number }[] {
   const f = e.zeile.folgen ?? {};

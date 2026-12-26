@@ -7,7 +7,7 @@
  * Wer eine andere hat, holt sich das Ganze. Ändern kann sie nur der Host; was Gäste schicken, wird gar nicht erst gelesen.
  * Stifte zeigen allen live, was gerade gezeichnet wird; der Geiststift hinterlässt sonst nichts.
  *
- * Für später (Kampf & Magie, Spielen): `runde.fuehreAus({ art: 'vor', id, ticks })` rückt eine Figur um Ticks weiter.
+ * Die Figur des eigenen Charakters bewegen seine Handlungen (eigener.ts) mit denselben Aktionen, die auch das Brett benutzt.
  */
 import { useSyncExternalStore } from 'react';
 import { LEERES_BRETT, aktionLesen, anwenden, brettLesen, istKoordinate, istOrt, meter, type Aktion, type Brett, type Ort } from './brett';

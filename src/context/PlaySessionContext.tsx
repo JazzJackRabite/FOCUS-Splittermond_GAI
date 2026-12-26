@@ -6,7 +6,8 @@ import { mindestFehlbetrag, waffeImPaket, waffenlosImPaket } from '../regelwerk/
 import { beschaedigungsMalus, patzerFolgenText, patzerZustaende, priesterPatzertabelle, type PatzerErgebnis } from '../regelwerk/patzer';
 import { sonderlagen } from '../regelwerk/kampflage';
 import { abwehrFolgen, abwehrTicksMeisterschaft, schildstoss } from '../regelwerk/spieltisch';
-import { zustandsTicks } from '../regelwerk/tickkosten';
+import { ticksFuer, zustandsTicks } from '../regelwerk/tickkosten';
+import { useTickKontext } from '../components/play/Ticks';
 import { regelIdsErmitteln } from '../regelwerk/ids';
 import { KAMPFPOSITION_LIEGEND } from '../regelwerk/zustaende';
 import { abwehrBewaffnet, abwehrErfolgsgrade, gelernteMeisterschaften, heilerWerte } from '../regelwerk/meisterschaftswerte';
@@ -68,6 +69,7 @@ import {
 } from '../components/play/RestResultModal';
 import { grwFertigkeitsattribute, grwFertigkeiten } from '../regelwerk/grwListen';
 import { isMeleeWeapon, istNahkampffertigkeit } from '../utils/combatRules';
+import { eigeneFigur, nimmZugZurueck, type Figurenzug } from '../features/spielbrett/eigener';
 
 export interface RollModalConfig {
   skillName: string;
@@ -94,6 +96,8 @@ export interface RollModalConfig {
   beiSieg?: { label: string; aktion: () => void };
   /** Ergebnis der Probe an den Aufrufer zurückgeben (Werkstatt, Heilkunde, Gifte …) */
   uebernehmen?: (e: ProbenErgebnis) => void;
+  /** feste Dauer im Kampf in Ticks, falls bekannt */
+  ticks?: number | null;
   /** Schwerpunkt der Probe bei Gruppierten Fertigkeiten (siehe RollModal) */
   gruppiertSchwerpunkt?: string;
 }
@@ -108,8 +112,8 @@ interface GepaeckRueckgabe {
   /** weitere geänderte Felder des Gegenstands, die „Rückgängig“ auf den Stand von `item` setzt */
   felder?: (keyof InventoryItem)[];
 }
-/** Was ein Ereignis außerhalb des Spielzustands bewegt hat: Gegenstände, Geld, neue Gegenstände */
-type Begleitung = GepaeckRueckgabe | { geld: { vorher: Money; nachher: Money } } | { neu: string };
+/** Was ein Ereignis außerhalb des Spielzustands bewegt hat: Gegenstände, Geld, neue Gegenstände, die Figur auf dem Spielbrett */
+type Begleitung = GepaeckRueckgabe | { geld: { vorher: Money; nachher: Money } } | { neu: string } | { zug: Figurenzug };
 
 /** Stand vor einem Spiel-Ereignis für „Rückgängig“ */
 interface SpielSchnappschuss {
@@ -128,6 +132,8 @@ export interface PlaySessionContextType {
   handleUndoPlay: () => void;
   /** vor einem Ereignis, das einen Gegenstand verbraucht (`menge`) oder beschädigt: Rückgängig stellt ihn wieder her */
   gepaeckSichern: (item: InventoryItem, menge?: number) => void;
+  /** vor einem Ereignis, das die eigene Figur auf dem Spielbrett bewegt hat: Rückgängig stellt sie zurück */
+  figurSichern?: (zug: Figurenzug) => void;
   /** nimmt das letzte Ereignis zurück, wenn es noch das mit diesem Titel ist (für Knöpfe in Meldungen; die Funktion bleibt gleich) */
   nimmZurueck: (titel: string) => void;
   dispatchWithHistory: (action: CharacterAction) => void;
@@ -256,6 +262,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
   } = calc;
 
   const { focus, splitterPoints, conditions = [] } = playState;
+  const tickKx = useTickKontext();
   // In Tiergestalt gelten die Lebenspunkte des Tieres (GRW S. 218)
   const healthSlots = tiergestaltLage(playState.tiergestalt)?.felder ?? playState.healthSlots;
 
@@ -327,6 +334,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     queueMicrotask(() => { gepaeckVormerkung.current = []; });
   };
   const gepaeckSichern = (item: InventoryItem, menge = 0) => vormerken({ item, menge });
+  const figurSichern = (zug: Figurenzug) => vormerken({ zug });
 
   const handleUndoPlay = () => {
     if (playHistory.length === 0) return;
@@ -345,6 +353,8 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
         continue;
       }
       if ('neu' in x) { dispatch({ type: 'REMOVE_INVENTORY_ITEM', payload: { id: x.neu } }); continue; }
+      // steht sie inzwischen woanders, bleibt sie dort
+      if ('zug' in x) { nimmZugZurueck(x.zug); continue; }
       const { item, menge, felder } = x;
       const da = (state.inventory ?? []).find((i) => i.id === item.id);
       if (da) dispatch({ type: 'UPDATE_INVENTORY_ITEM', payload: { id: item.id, updates: { ...Object.fromEntries((felder ?? []).map((f) => [f, item[f]])), quantity: (da.quantity ?? 1) + menge, beschaedigung: item.beschaedigung } } });
@@ -632,6 +642,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
       initialSchwierigkeit: sprung ? sp.schwierigkeit : r.schwierigkeit,
       behinderung: beh,
       grossmeister: hatGrossmeister(state.masteries, o.fertigkeit),
+      ...(sprung ? { ticks: ticksFuer('Ausweichsprung', tickKx) } : {}),
       abwehr: sprung
         ? { widerstand: 'Schaden', wert: 0, defensivEg: 0, bonusBeiGelingen: sp.minderungBeiGelingen, bonusJeEg: sp.minderungJeEg, quelle: sp.quelle }
         : { widerstand: o.gegen === 'kw' ? 'KW' : o.gegen === 'gw' ? 'GW' : 'VTD', wert: aktuellerWiderstand, defensivEg: o.defensivEg, ...(o.egQuelle ? { egQuelle: o.egQuelle } : {}),
@@ -764,6 +775,9 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
   const priesterTabelle = priesterPatzertabelle();
   const hatPriesterStaerke = !!priesterTabelle && (state.strengthsList || []).some((st) => st.name === priesterTabelle.staerke);
 
+  // mit einer eigenen Figur auf dem Rad stehen die Ticks beim Häkchen des Fensters
+  const figurAufRad = () => { const f = eigeneFigur(); return !!f && f.ort !== 'vorrat'; };
+
   const patzerAnwenden = (e: PatzerErgebnis, waffeId?: string) => {
     if (e.ohneFolgen) return;
     const f = e.zeile.folgen ?? {};
@@ -782,7 +796,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     }
     if (f.keine_zauber_bis) acts.push({ type: 'PLAY_FELDER', payload: { zauberGesperrtBis: f.keine_zauber_bis } });
     if (!acts.length) {
-      if (f.ticks) toast(`Patzertabelle: ${f.ticks} Ticks auf dem Zeitstrahl nachhalten.`);
+      if (f.ticks && !figurAufRad()) toast(`Patzertabelle: ${f.ticks} Ticks auf dem Zeitstrahl nachhalten.`);
       return;
     }
     logAndDispatch(acts[0], {
@@ -1209,6 +1223,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
         pushPlayHistory,
         handleUndoPlay,
         gepaeckSichern,
+        figurSichern,
         nimmZurueck,
         dispatchWithHistory,
         logAndDispatch,
@@ -1301,6 +1316,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
           initialProbenArt={rollConfig.probenArt}
           beiSieg={rollConfig.beiSieg}
           onUebernehmen={rollConfig.uebernehmen}
+          ticks={rollConfig.ticks}
           gruppiertSchwerpunkt={rollConfig.gruppiertSchwerpunkt}
           attributsumme={(() => { const at = grwFertigkeitsattribute()[rollConfig.fertigkeit ?? rollConfig.skillName]; return at ? (currentAttributes[at[0]] ?? 0) + (currentAttributes[at[1]] ?? 0) : undefined; })()}
         />

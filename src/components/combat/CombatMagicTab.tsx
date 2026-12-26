@@ -44,6 +44,7 @@ import { grwFertigkeitsKategorien } from '../../regelwerk/grwListen';
 import { angriffsTicks } from '../../regelwerk/tickkosten';
 import { regelIdsErmitteln } from '../../regelwerk/ids';
 import { isMeleeWeapon } from '../../utils/combatRules';
+import { VorbereitungHinweis } from '../play/FigurBewegen';
 import { HandlungenKarte, TickZeile, ZauberTickMarke, useTickKontext } from '../play/Ticks';
 
 // Helper to resolve authentic source & page for any item
@@ -351,7 +352,8 @@ export const CombatMagicTab: React.FC = () => {
       {/* ── SHARED VITALS: Live-Status, LP, Fokus, Abgeleitete Werte, Splitterpunkte ── */}
       <PlaySharedVitals />
 
-      {/* ── Ticks jeder Handlung (die Tickleiste führt die Spielleitung) ── */}
+      <VorbereitungHinweis className="p-3 rounded-knopf border border-gold bg-erhoeht" />
+      {/* ── Ticks jeder Handlung ── */}
       <HandlungenKarte kontext={tickKx} />
 
       {/* ── KAMPF & MAGIE GRID ── */}

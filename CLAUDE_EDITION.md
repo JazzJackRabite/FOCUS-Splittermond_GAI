@@ -3042,3 +3042,21 @@ Wunsch von Johann: das Brett auf voller Breite.
 - Test: `seitenleiste.test.tsx`; im Browser bei 1600, 1100 und 800 Pixel Breite angesehen.
 
 Vorher Stand 150 in der veröffentlichten Fassung über den öffentlichen Dienst geprüft, ohne Befund: Hosten, Beitreten, Bild während des Ziehens, Grenzen für Pings und Geiststriche mit Hinweis, Beenden.
+
+## Stand 152 (26.12.2026): Spielbrett – eine Figur für den eigenen Charakter
+
+Wunsch und Vorgaben von Johann. Ersetzt für diese eine Figur die Entscheidung, dass nur die Spielleitung die Tickleiste führt; alle anderen Figuren bleiben, wie sie waren.
+
+- **Verknüpfen** (`FigurDialog.tsx`): Häkchen „Mein Charakter“ neben dem Namen, beim Aufstellen und beim Ändern eigener Figuren. Trägt den Namen ein und merkt sich Symbol und Farbe je Charakter. Je
+  Charakter eine Figur in einer Runde. Die Verknüpfung liegt nur in diesem Browser (`eigener.ts`, `fokus_spielbrett_held`), nicht im Charakter; an die Runde geht nichts Neues, ältere Fassungen
+  verstehen sich damit.
+- **Initiative:** im Menü der Figur (bei eingeklappter Leiste als Knopf in der Ecke) und wie bisher in Spielen und Kampf & Magie. Der Wurf stellt die Figur auf ihr Startfeld. Ist sie noch nicht angelegt,
+  beginnt sie dort, sobald es sie gibt (30 Minuten lang). „Der Kampf läuft schon“ zählt ab dem aktuellen Feld (GRW S. 157).
+- **Häkchen „Figur auf dem Spielbrett bewegen“** (`components/play/FigurBewegen.tsx`) in Angriff samt Schildstoß und Hilfsangriff, Zauber, Aktiver Abwehr, Ausweichsprung, Fertigkeitsproben, Trinken,
+  Heiltrank im Heildialog, neben „Löschen“. Es erscheint nur, wenn die Figur auf dem Rad steht oder dort wartet, und ist dann gesetzt. Die Ticks sind ausgerechnet (herausragend, Patzer, Benommen,
+  Meisterschaften) und änderbar. Bei Proben ohne feste Dauer bleibt das Feld leer, dann bleibt die Figur stehen. Proben ziehen beim Schließen nach dem Wurf, alles andere beim Abschließen.
+- **Zwei Schritte** bei Zaubern und Fernkampf: „Erst nur: Magie fokussieren (4 Ticks)“ zieht den kontinuierlichen Teil und schließt das Fenster; beim nächsten Öffnen bleibt nur der Rest. Eine Reaktion
+  dazwischen bricht das in der Regel ab und zählt vom aktuellen Tick aus (GRW S. 158), Abbrechen führt aufs Abwartefeld (S. 167). Das aktuelle Feld ist ein Vorschlag: die Figur hinter der größten Lücke.
+- **Rückgängig** stellt auch die Figur zurück, solange sie noch dort steht; dazu „Figur zurück“ in der Meldung.
+- Begleiter bewegen nichts. Weggelassen gegenüber dem Vorschlag: ein Schalter des Hosts für die ganze Runde und ein Zeichen „fokussiert“, das alle sehen; beides bräuchte neue Nachrichten zwischen den Browsern.
+- Tests: `eigener.test.tsx` (mit den Buchbeispielen von S. 157 und 158). Im Browser mit Host und Mitspielerin, je einem Archetyp, bei 1500 und 390 Pixel Breite durchgespielt, auch nach dem Neuladen.

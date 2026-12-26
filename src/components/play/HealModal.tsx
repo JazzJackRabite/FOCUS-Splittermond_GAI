@@ -7,6 +7,10 @@ import type { HealthSlot, StatusCondition } from '../../types';
 import { heilkundeAuswirkungen, heiltraenke, standardGesundheitsstufen, sterberegeln, rueckholZauber, type Heiltrank } from '../../regelwerk/schadenUndHeilung';
 import { regelverstoss, useHausregeln } from '../../fundament/hausregeln';
 import { HeilkundeProbe, type HeilkundeAnwendung } from './HeilkundeProbe';
+import { FigurHaken, useFigurBewegen } from './FigurBewegen';
+import { useTickKontext } from './Ticks';
+import { trankTicks } from '../../regelwerk/tickkosten';
+import { trankHandgriffe } from '../../regelwerk/traenke';
 
 export interface HealModalProps {
   onClose: () => void;
@@ -193,6 +197,10 @@ export const HealModal: React.FC<HealModalProps> = ({
     };
   }, [consumedCount, actualConsumed, maxLP, stufen, activeConditions, conditionsToRemove]);
 
+  // Einen Trank trinken kostet im Kampf Ticks; Heilzauber und Heilkunde haben eigene Fenster
+  const dauer = trankTicks(useTickKontext(), trankHandgriffe());
+  const figur = useFigurBewegen({ aktiv: !begleiter && method === 'heiltrank', ticks: dauer[0]?.ticks ?? null, varianten: dauer });
+
   // Submit healing
   const alchemikaVoll = method === 'heiltrank' && !!trank && !!alchemika && alchemika.genutzt >= alchemika.grenze;
   const handleSubmit = (e?: React.FormEvent) => {
@@ -210,6 +218,7 @@ export const HealModal: React.FC<HealModalProps> = ({
       heiltrank: 'Heiltrank / Elixier',
     };
 
+    figur.bewege();
     onApplyHeal({
       consumedHealed: actualConsumed,
       exhaustedHealed: actualExhausted,
@@ -591,6 +600,7 @@ export const HealModal: React.FC<HealModalProps> = ({
           </label>
         </form>
 
+        <FigurHaken f={figur} lage="leiste" />
         {/* Footer Actions */}
         <div className="px-4 sm:px-5 py-3 border-t border-unverletzt bg-seite flex items-center justify-between gap-3 shrink-0">
           <Knopf

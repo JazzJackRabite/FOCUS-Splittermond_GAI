@@ -30,7 +30,15 @@ export function knappBonus(stufe: AbwehrStufe): number {
   return stufe === 'knapp' ? (abwehrFolgen()?.knappMisslungen?.bonus ?? 0) : 0;
 }
 
-export const AbwehrFolgen: React.FC<{ abwehr: AbwehrAnzeige; stufe: AbwehrStufe }> = ({ abwehr, stufe }) => {
+/** Dauer der Reaktion. Herausragend: höchstens die Ticks aus dem Paket; Benommen kommt danach dazu (GRW S. 168) */
+export function abwehrDauer(abwehr: AbwehrAnzeige, stufe: AbwehrStufe): number | null {
+  const f = abwehrFolgen();
+  if (!abwehr.ticks || !f) return null;
+  return (stufe === 'herausragend' ? Math.min(abwehr.ticks.wert, f.herausragendTicks) : abwehr.ticks.wert) + (abwehr.ticks.zusatz ?? 0);
+}
+
+export const AbwehrFolgen: React.FC<{ abwehr: AbwehrAnzeige; stufe: AbwehrStufe;
+  /** Ergebnis der Patzertabelle, für die Ticks der Figur auf dem Spielbrett */ onPatzer?: (p: PatzerErgebnis) => void; mitFigur?: boolean }> = ({ abwehr, stufe, onPatzer, mitFigur }) => {
   const ctx = useContext(CharacterContext);
   const session = usePlaySessionOptional();
   const f = abwehrFolgen();
@@ -42,8 +50,7 @@ export const AbwehrFolgen: React.FC<{ abwehr: AbwehrAnzeige; stufe: AbwehrStufe 
   const ps = ctx.state.playState;
   const log = (titel: string, text: string, badge?: string) => ({ category: 'damage' as const, title: titel, description: `${text} (${f.quelle})`, badge: badge ? { text: badge, variant: 'danger' as const } : undefined });
   const gespart = abwehr.ticks && stufe === 'herausragend' ? Math.max(0, abwehr.ticks.wert - f.herausragendTicks) : 0;
-  // herausragend: höchstens die Ticks aus dem Paket; Benommen kommt danach dazu (GRW S. 168)
-  const ticks = abwehr.ticks ? (stufe === 'herausragend' ? Math.min(abwehr.ticks.wert, f.herausragendTicks) : abwehr.ticks.wert) + (abwehr.ticks.zusatz ?? 0) : null;
+  const ticks = abwehrDauer(abwehr, stufe);
 
   const v = stufe === 'verheerend' ? (abwehr.nahkampf ? f.verheerend.nahkampf : f.verheerend[abwehr.fertigkeit ?? '']) : undefined;
   const anwenden = () => {
@@ -82,7 +89,7 @@ export const AbwehrFolgen: React.FC<{ abwehr: AbwehrAnzeige; stufe: AbwehrStufe 
           <span className="block">Verheerend: {v.patzertabelle ? 'auf der Patzertabelle würfeln' : v.schaden ? `${v.schaden} Schaden${v.zustand ? `, ${v.zustand}` : ''}` : v.malusAlleProben ? `${v.malusAlleProben} auf alle Proben bis Tagesende` : `${v.zustand} ${v.stufe ?? ''} bis zur Ruhephase`}.</span>
           {v.patzertabelle && tabelle
             ? <>
-                <PatzerWurf tabelle={tabelle} titel="Patzertabelle im Kampf" ergebnis={patzer} onErgebnis={setPatzer} />
+                <PatzerWurf tabelle={tabelle} titel="Patzertabelle im Kampf" ergebnis={patzer} onErgebnis={(p) => { setPatzer(p); onPatzer?.(p); }} mitFigur={mitFigur} />
                 {patzer && session && <Knopf eng art="gefahr" className="text-xs" data-testid="abwehr-patzer-anwenden" disabled={erledigt} onClick={() => { session.patzerAnwenden(patzer); setErledigt(true); }}>Folgen anwenden</Knopf>}
               </>
             : session && <Knopf eng art="gefahr" className="text-xs" data-testid="abwehr-verheerend-knopf" disabled={erledigt} onClick={anwenden}>Folgen anwenden</Knopf>}

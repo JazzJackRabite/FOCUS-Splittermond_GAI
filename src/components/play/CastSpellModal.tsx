@@ -11,7 +11,8 @@ import { geheimeGaben, mondgabe } from '../../regelwerk/grwListen';
 import { resonanzFuer } from '../../regelwerk/resonanz';
 import { useProbenbonus } from './useProbenbonus';
 import { PatzerWurf, type PatzerErgebnis } from './PatzerWurf';
-import { istVerheerend, priesterPatzertabelle, zauberPatzerSumme, zauberPatzertabelle } from '../../regelwerk/patzer';
+import { FigurHaken, useFigurBewegen } from './FigurBewegen';
+import { istVerheerend, patzerTicks, priesterPatzertabelle, zauberPatzerSumme, zauberPatzertabelle } from '../../regelwerk/patzer';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import React, { useState, useEffect, useId, useMemo, useContext } from 'react';
 import {
@@ -409,6 +410,10 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   // Tick-Kosten (Stand 105): Magie fokussieren (Zauberdauer) + Auslösen (sofortige Aktion, mit Tick-Zuschlag der Ausrüstung)
   const zauberTickKosten = useMemo(() => zauberTicks(zauberdauer, zaubernder === 'begleiter' ? 0 : (charCtx?.calc?.gearTickModifier ?? 0), finalCosts.effectiveCastTicks, undefined, zustandsTicks(conditions)),
     [zauberdauer, zaubernder, charCtx?.calc?.gearTickModifier, finalCosts.effectiveCastTicks, conditions]);
+  const figur = useFigurBewegen({
+    aktiv: zaubernder !== 'begleiter', kosten: zauberTickKosten, patzer: hasRolled && !egCalculation?.isSuccess ? patzerTicks(patzerErgebnis) : 0,
+    fuer: { art: 'zauber', id: `${spell.school}|${spell.name}`, name: spell.name },
+  });
 
   const currentHealingInfo = useMemo(() => {
     const h = calculateSpellHealing(spell.name, allocations, permissibleMods.specificEnhancements);
@@ -690,6 +695,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
     }
 
     if (geistKosten > 0) onSpendSplitterpunkt(geistKosten);
+    figur.bewege();
     onCastSuccess({
       spell,
       kostenAufLp: geistWahl === 'lp' ? { exhausted: rohKosten.effectiveExhausted, consumed: rohKosten.effectiveConsumed } : undefined,
@@ -725,6 +731,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
 
     const lostFO = customFailureFocus !== null ? customFailureFocus : egCalculation.exhaustedFocusLostOnFailure;
 
+    figur.bewege();
     onCastFailure({
       spell,
       exhaustedFocusLost: lostFO,
@@ -1382,7 +1389,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                             <PatzerWurf tabelle={patzertabelle} titel={priester ? 'verheerende Zauberauswirkungen für Priester' : 'verheerende Zauberauswirkungen'}
                               summe={(w) => zauberPatzerSumme(w, -egCalculation.negativeEG, baseCost.total)}
                               formel={`2W10 + ${egCalculation.negativeEG} EG × ${baseCost.total} FO`}
-                              ergebnis={patzerErgebnis} onErgebnis={setPatzerErgebnis}
+                              ergebnis={patzerErgebnis} onErgebnis={setPatzerErgebnis} mitFigur={!!figur.figur}
                               senkung={charCtx ? patzerSenkung(charCtx.state, spell.school) : undefined} />
                             <p className="text-[11px] text-leise">Die Folgen gelten zusätzlich zum Fokusverlust.</p>
                           </>
@@ -2252,6 +2259,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
             Der Zauber kostet {finalCosts.totalFocus} FO, frei {availableFocus === 1 ? 'ist' : 'sind'} {availableFocus} FO.{remainingEG > 0 ? ' Mit den freien EG kannst du oben Fokus einsparen.' : ''}
           </p>
         )}
+        <FigurHaken f={figur} lage="leiste" onBegonnen={hasRolled ? undefined : onClose} />
         {/* Modal Footer */}
         <div className="bg-erhoeht border-t border-rahmen px-4 sm:px-5 py-3 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5">
           <Knopf

@@ -30,7 +30,9 @@ export const AuswirkungAnzeige: React.FC<{
   aufwandFaktor?: number;
   /** Ersatzwerte für Ergebnisse durch eine Meisterschaft (Schwarzmarkt) */
   ergebnisErsatz?: { basis: number; je_eg: number } | null;
-}> = ({ fertigkeit, differenz, eg, patzer, onWiederholen, anwendungTitel, erweitert, aufwandFaktor = 1, ergebnisErsatz }) => {
+  /** bevor eine Folgeprobe dieses Fenster ersetzt */
+  vorFolgeprobe?: () => void;
+}> = ({ fertigkeit, differenz, eg, patzer, onWiederholen, anwendungTitel, erweitert, aufwandFaktor = 1, ergebnisErsatz, vorFolgeprobe }) => {
   const ctx = useContext(CharacterContext);
   const session = usePlaySessionOptional();
   const [erledigt, setErledigt] = useState<Set<number>>(new Set());
@@ -74,7 +76,7 @@ export const AuswirkungAnzeige: React.FC<{
       }
       case 'folgeprobe': {
         const sw = folgeSchwierigkeit(f, eg);
-        return f.folgeFertigkeit ? <Knopf eng className="text-xs" data-testid="auswirkung-folgeprobe" onClick={() => session.openFolgeprobe(f.folgeFertigkeit!, sw)}>
+        return f.folgeFertigkeit ? <Knopf eng className="text-xs" data-testid="auswirkung-folgeprobe" onClick={() => { vorFolgeprobe?.(); session.openFolgeprobe(f.folgeFertigkeit!, sw); }}>
           {f.folgeFertigkeit} gegen {sw}{f.einmalig ? ' (einmal)' : ''}</Knopf> : null;
       }
       case 'wiederholung':

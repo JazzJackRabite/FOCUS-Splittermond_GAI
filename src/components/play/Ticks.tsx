@@ -1,6 +1,7 @@
 /**
  * Anzeige der Tick-Kosten (Stand 105): was eine Handlung kostet, damit der Spieler es der Spielleitung ansagen kann.
- * Die Tickleiste selbst führt die Spielleitung. Regeln aus dem Paket (regelwerk/tickkosten.ts).
+ * Steht eine Figur auf dem Spielbrett für den Helden, rückt sie um diese Ticks weiter (FigurBewegen.tsx); sonst führt die Tickleiste
+ * die Spielleitung. Regeln aus dem Paket (regelwerk/tickkosten.ts).
  */
 import { nTicks } from '../../regelwerk/tickText';
 import React, { useContext, useMemo } from 'react';

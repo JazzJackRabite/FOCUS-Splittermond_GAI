@@ -2,7 +2,7 @@
  * Tick-Kosten jeder Handlung aus dem Paket (GRW S. 157–167; herausragender Angriff S. 95; Tick-Zuschlag S. 187; Auslösen eines Zaubers S. 222).
  * Datenseite: Werkzeuge/regelpakete/kernregeln.py (Tabellen „Name / Art / Dauer“ der Handlungsabschnitte, `tick_zuschlag`,
  * `angriff_mindestens_ticks`, `herausragend`, `sonstiges`, `ausloesezeit_ticks`, jeweils mit Belegsätzen).
- * Das Tool zeigt nur, was eine Handlung kostet; die Tickleiste führt die Spielleitung. Ohne Paket: keine Angaben.
+ * Hier steht nur, was eine Handlung kostet; die Figur auf dem Spielbrett bewegt components/play/FigurBewegen.tsx. Ohne Paket: keine Angaben.
  */
 import { nTicks } from './tickText';
 import type { Katalog } from './katalog';
@@ -197,6 +197,18 @@ export function handlungFuer(h: Handlung, kx: TickKontext, r: Tickregeln | null 
   }
   const ticks = grund + z + kx.benommen;
   return { ticks, art, text: nTicks(ticks), teile, hinweise };
+}
+
+/** Ticks einer Handlung mit fester Dauer (Name wie in den Tabellen) für diesen Helden; null: steht nicht im Paket */
+export function ticksFuer(name: string, kx: TickKontext, k: Katalog | null = aktiverKatalog()): number | null {
+  const h = handlungen(k).find((x) => x.name === name);
+  return h ? handlungFuer(h, kx, tickregeln(k)).ticks : null;
+}
+
+/** Einen Trank trinken: aus der Hand oder erst aus der Gürteltasche geholt (GRW S. 167; Zahl der Handgriffe aus dem Paket) */
+export function trankTicks(kx: TickKontext, griffe: { hand: number; tasche: number } | null | undefined): { text: string; ticks: number }[] {
+  const t = ticksFuer('Gegenstand verwenden', kx);
+  return t === null || !griffe ? [] : [{ text: 'aus der Hand', ticks: t * griffe.hand }, { text: 'aus der Gürteltasche', ticks: t * griffe.tasche }];
 }
 
 const schritt = (h: Handlung | null, fallbackName: string, grund: number, grundText: string, zuschlag: number, r: Tickregeln,

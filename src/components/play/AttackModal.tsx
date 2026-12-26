@@ -157,6 +157,8 @@ import { gezaehlteWuerfel, wuerfeln } from '../../utils/wuerfeln';
 import { Mondgabe } from './Mondgabe';
 import { useProbenbonus } from './useProbenbonus';
 import { PatzerWurf, type PatzerErgebnis } from './PatzerWurf';
+import { FigurHaken, useFigurBewegen } from './FigurBewegen';
+import { patzerTicks } from '../../regelwerk/patzer';
 import { istVerheerend, kampfPatzertabelle } from '../../regelwerk/patzer';
 import { SituativeBoni, useSituativeBoni } from './SituativeBoni';
 import { erfolgsgrade, wurfgrenzen } from '../../regelwerk/proben';
@@ -490,6 +492,10 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const verheerend = !!egCalculation && !egCalculation.isSuccess
     && istVerheerend(erfolgsgrade(totalRollResult, effectiveTargetVTD, isFumble, isCrit).eg, isFumble);
   const [patzerErgebnis, setPatzerErgebnis] = useState<PatzerErgebnis | null>(null);
+  const figur = useFigurBewegen({
+    aktiv: angreifer !== 'begleiter', kosten: tickKosten, weniger: herausragend?.weniger, patzer: verheerend ? patzerTicks(patzerErgebnis) : 0,
+    varianten: tickKosten?.varianten?.map((v) => ({ text: v.text, ticks: v.gesamt })), fuer: { art: 'waffe', id: weapon.id ?? weapon.name, name: weapon.name },
+  });
   const totalEgAvailable = Math.max(0, egGesamt - egReichweite - egDeckung);
   // Jedes angesagte Meisterschafts-Manöver kostet EG; reichen sie nicht, ist es ein Streiftreffer und alle EG verfallen
   const manoeverKosten = ziele > 1 ? egBeiMehrerenZielen(kombi.manoever, ziele, 0, regeln).meisterschaft : kombi.egKosten;
@@ -644,6 +650,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   // Complete and Log Attack
   const handleCompleteAttack = () => {
     if (!egCalculation) return;
+    figur.bewege();
 
     if (trifft) {
       // Record to dice protocol
@@ -1291,7 +1298,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     </span>
                     {trifftDeckung && <div className="text-xs text-schrift font-semibold mt-0.5" data-testid="trifft-deckung">Trifft die Deckung ({egGesamt} von {egReichweite + egDeckung} EG)</div>}
                     {verheerend && patzertabelle && (
-                      <PatzerWurf tabelle={patzertabelle} titel="Patzertabelle im Kampf" ergebnis={patzerErgebnis} onErgebnis={setPatzerErgebnis} />
+                      <PatzerWurf tabelle={patzertabelle} titel="Patzertabelle im Kampf" ergebnis={patzerErgebnis} onErgebnis={setPatzerErgebnis} mitFigur={!!figur.figur} />
                     )}
                     {zuWenigReichweite && <div className="text-xs text-schrift font-semibold mt-0.5" data-testid="zu-weit">{reichweite.zuWeit ? 'Außer Reichweite der Waffe' : `Zu weit: ${egGesamt} von ${egReichweite} EG für die Entfernung`}</div>}
                     <div className="text-xs text-leise tabular-nums mt-0.5">
@@ -1581,6 +1588,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
           </div>
         </div>
 
+        <FigurHaken f={figur} lage="leiste" onBegonnen={hasRolled ? undefined : onClose} />
         {/* ── FOOTER ACTIONS ── */}
         <div className="bg-seite p-3.5 sm:p-4 border-t border-rahmen flex items-center justify-between gap-2 shrink-0">
           <Knopf

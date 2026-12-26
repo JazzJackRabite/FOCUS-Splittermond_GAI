@@ -1,15 +1,21 @@
 /**
  * Reiter „Spielbrett“ (Experiment, src/fundament/experimente.ts): Rad der Zeit und Spielfeld für die ganze Runde.
  * Gebaut für den Rechner: Das Brett ist so breit wie die anderen Reiter und füllt das Fenster in der Höhe, daneben eine Spalte mit eigener Rolle.
- * Vollständig getrennt vom Helden: liest und ändert nichts am Charakter.
+ * Eine Figur kann für den eigenen Charakter stehen (eigener.ts): Dann lässt sich hier seine Initiative würfeln, und seine
+ * Handlungen rücken sie weiter. Vom Charakter geht nichts an die Runde außer dem Namen der Figur.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Copy, Download, FolderOpen, Images, LogOut, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Copy, Dices, Download, FolderOpen, Images, LogOut, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Abschnittstitel, Auswahl, Eingabe, Karte, Knopf, Marke, Rollbereich, Wahlknopf } from '../../fundament';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { FELDER, FIGUREN_HOST, FIGUREN_JE_GAST, NAME_HOECHSTENS, figurenAuf, namenFuer, ortName, platzFuer, type Figur, type Ort } from './brett';
-import { FigurDialog, type Figurwahl } from './FigurDialog';
+import { VorbereitungHinweis, meldeZug } from '../../components/play/FigurBewegen';
+import { InitiativWurf } from '../../components/play/InitiativWurf';
+import { useInitiative } from '../../components/play/useInitiative';
+import { CharacterContext } from '../../context/CharacterContext';
+import { FELDER, FIGUREN_HOST, FIGUREN_JE_GAST, NAME_HOECHSTENS, feldNach, figurenAuf, namenFuer, ortName, platzFuer, type Figur, type Ort } from './brett';
+import { FigurDialog, type Figurwahl, type Heldenwahl } from './FigurDialog';
+import { aussehenVon, gemerkteInitiative, loese, stelleAuf, useEigeneFigur, vergissInitiative, verknuepfe } from './eigener';
 import { Brettflaeche } from './Brettflaeche';
 import { ablageLesen, runde, useBewegt, useRunde, type RundeStand } from './runde';
 import { FARBEN, Figurbild, type FarbId } from './symbole';
@@ -87,7 +93,9 @@ const Start: React.FC<{ stand: RundeStand }> = ({ stand }) => {
 // ---------------------------------------------------------------- Gewählte Figur
 const ORTE: Ort[] = ['vorrat', 'abwarten', 'bereithalten', ...Array.from({ length: FELDER }, (_, n) => n)];
 
-const Steuerung: React.FC<{ figur: Figur; besitzer: string; /** wer sie außer dem Host bewegt */ mitHost?: string; darf: boolean; onAendern: () => void; onWeg: () => void }> = ({ figur, besitzer, mitHost, darf, onAendern, onWeg }) => {
+const Steuerung: React.FC<{ figur: Figur; besitzer: string; /** wer sie außer dem Host bewegt */ mitHost?: string; darf: boolean;
+  /** steht für den eigenen Charakter */ meiner?: { name: string; /** null: hat noch keine Werte */ onInitiative: (() => void) | null };
+  onAendern: () => void; onWeg: () => void }> = ({ figur, besitzer, mitHost, darf, meiner, onAendern, onWeg }) => {
   const [ticks, setTicks] = useState('');
   const aufRad = typeof figur.ort === 'number';
   const n = Math.round(Number(ticks));
@@ -106,6 +114,13 @@ const Steuerung: React.FC<{ figur: Figur; besitzer: string; /** wer sie außer d
           <Knopf nurSymbol aria-label="Figur entfernen" title="Figur entfernen" onClick={onWeg}><Trash2 size={16} aria-hidden /></Knopf>
         </>}
       </div>
+      {darf && meiner && (
+        <div className="flex flex-col gap-2" data-testid="mein-charakter">
+          <span><Marke klein umbrechen ton="unverletzt">Mein Charakter{meiner.name && meiner.name !== figur.name ? `: ${meiner.name}` : ''}</Marke></span>
+          {meiner.onInitiative && <Knopf art={figur.ort === 'vorrat' ? 'primaer' : 'neutral'} onClick={meiner.onInitiative}><Dices size={16} aria-hidden /> Initiative würfeln</Knopf>}
+          <VorbereitungHinweis />
+        </div>
+      )}
       {darf ? <>
         {aufRad && (
           <div className="flex items-end gap-2">
@@ -152,6 +167,25 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const zuletzt = useRef<Zeichenwahl['werkzeug']>(istHost ? 'stift' : 'geist');
   const waehle = (w: Partial<Zeichenwahl>) => { if (w.werkzeug && w.werkzeug !== 'auswahl') { zuletzt.current = w.werkzeug; setBilderOffen(false); setBildGewaehlt(null); setMisst(false); } setWahl((x) => ({ ...x, ...w })); };
   const figur = brett.figuren.find((f) => f.id === gewaehlt) ?? null;
+  // der gerade geladene Charakter und seine Figur in dieser Runde
+  const charakter = useContext(CharacterContext)?.state, initiative = useInitiative(), { figur: eigene } = useEigeneFigur();
+  const [wuerfelt, setWuerfelt] = useState(false);
+  const heldFuer = (f?: Figur): Heldenwahl | undefined => {
+    if (!charakter || (f && f.besitzer !== ich.id)) return undefined;
+    const start = gemerkteInitiative();
+    return { name: charakter.name ?? '', verbunden: !!f && eigene?.id === f.id, andere: eigene && eigene.id !== f?.id ? eigene.name : null, aussehen: aussehenVon(), start: start === null || (f && f.ort !== 'vorrat') ? null : feldNach(0, start) };
+  };
+  const heldSetzen = (id: string, w: Figurwahl) => {
+    if (w.held === undefined) return;
+    if (!w.held) { if (eigene?.id === id) loese(id); return; }
+    verknuepfe(id, w);
+    // vorher schon Initiative gewürfelt: Sie steht gleich auf ihrem Startfeld
+    const start = gemerkteInitiative(), da = runde.lies().brett.figuren.find((f) => f.id === id);
+    if (start === null || da?.ort !== 'vorrat') return;
+    const zug = stelleAuf(start);
+    vergissInitiative();
+    if (zug) meldeZug(zug, `beginnt auf ${ortName(zug.nach)}`);
+  };
 
   // ---------------------------------------------------------------- Bilder (nur Host)
   const [bilderOffen, setBilderOffen] = useState(false);
@@ -299,10 +333,10 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const fertig = (w: Figurwahl) => {
     const alt = dialog?.figur;
     setDialog(null);
-    if (alt) { runde.fuehreAus({ art: 'aendern', id: alt.id, symbol: w.symbol, farbe: w.farbe, name: namenOder(w, alt), besitzer: w.besitzer }); return; }
+    if (alt) { runde.fuehreAus({ art: 'aendern', id: alt.id, symbol: w.symbol, farbe: w.farbe, name: namenOder(w, alt), besitzer: w.besitzer }); heldSetzen(alt.id, w); return; }
     setFarbe(w.farbe);
     const neu = namenFuer(brett, w.name, w.symbol, w.anzahl).map((name) => ({ id: neueKennung(), symbol: w.symbol, farbe: w.farbe, name }));
-    if (runde.fuehreAus({ art: 'aufstellen', figuren: neu }) && neu.length === 1) setGewaehlt(neu[0].id);
+    if (runde.fuehreAus({ art: 'aufstellen', figuren: neu }) && neu.length === 1) { setGewaehlt(neu[0].id); heldSetzen(neu[0].id, w); }
   };
   const namenOder = (w: Figurwahl, alt: Figur) => w.name.trim() || namenFuer({ ...brett, figuren: brett.figuren.filter((f) => f.id !== alt.id) }, '', w.symbol, 1)[0];
 
@@ -343,6 +377,8 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
             <div className="hidden lg:flex absolute top-0 right-0 flex-col items-end gap-1.5">
               <Knopf ref={leistenknopf} nurSymbol aria-label="Seitenleiste ausklappen" aria-expanded={false} title="Seitenleiste ausklappen" onClick={klappen}><PanelRightOpen size={16} aria-hidden /></Knopf>
               {phase !== 'laeuft' && <span role="status"><Marke klein ton="erschoepft">{istHost ? 'Verbindung unterbrochen' : 'Host nicht erreichbar'}</Marke></span>}
+              {/* ohne Leiste fehlt das Menü der Figur: das Nötigste zur eigenen steht hier */}
+              {figur && eigene?.id === figur.id && bereit && initiative !== null && <Knopf eng onClick={() => setWuerfelt(true)}><Dices size={15} aria-hidden /> Initiative</Knopf>}
             </div>
           )}
         </div>
@@ -388,7 +424,8 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
             onDoppelt={() => verdopple(bild)} onWeg={() => entferneBild(bild)}
           />}
           {figur && <Steuerung
-            key={figur.id} figur={figur} besitzer={nameVon(figur.besitzer)} mitHost={spieler.find((s) => s.id === figur.besitzer && !s.host)?.name} darf={darf(figur)} onAendern={() => setDialog({ figur })}
+            key={figur.id} figur={figur} besitzer={nameVon(figur.besitzer)} mitHost={spieler.find((s) => s.id === figur.besitzer && !s.host)?.name} darf={darf(figur)}
+            meiner={eigene?.id === figur.id ? { name: charakter?.name ?? '', onInitiative: initiative === null ? null : () => setWuerfelt(true) } : undefined} onAendern={() => setDialog({ figur })}
             onWeg={() => setFrage({ title: 'Figur entfernen?', message: `${figur.name} verschwindet bei allen vom Brett.`, jaText: 'Entfernen', ja: () => { runde.fuehreAus({ art: 'weg', id: figur.id }); setGewaehlt(null); } })}
           />}
 
@@ -439,7 +476,8 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
       {speichert && <Speicherfenster name={brettname} inhalt={inhaltText(brett.figuren.length, stand.zeichnung)} onSpeichern={(n) => void speichere(n)} onSchliessen={() => setSpeichert(false)} />}
       {alleOffen && <Sammlungsdialog onHochladen={() => datei.current?.click()} onLegen={(s) => lege(s)} onSchliessen={() => setAlleOffen(false)} />}
       {strecke && bild && <Streckendialog ist={abstand(...strecke)} onSchliessen={() => setStrecke(null)} onFertig={(soll) => { aendereBild(nachStrecke(bild, ...strecke, soll)); setStrecke(null); }} />}
-      {dialog && <FigurDialog figur={dialog.figur} spieler={istHost ? spieler : undefined} frei={platz} farbe={farbe} onFertig={fertig} onSchliessen={() => setDialog(null)} />}
+      {dialog && <FigurDialog figur={dialog.figur} spieler={istHost ? spieler : undefined} frei={platz} farbe={farbe} held={heldFuer(dialog.figur)} onFertig={fertig} onSchliessen={() => setDialog(null)} />}
+      {wuerfelt && initiative !== null && <InitiativWurf initiative={initiative} onClose={() => setWuerfelt(false)} />}
       {frage && <ConfirmDialog title={frage.title} message={frage.message} jaText={frage.jaText} onCancel={() => setFrage(null)} onConfirm={() => { const { ja } = frage; setFrage(null); ja(); }} />}
     </div>
   );

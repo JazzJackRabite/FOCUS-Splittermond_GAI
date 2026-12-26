@@ -34,7 +34,9 @@ import { ProbenartWahl, ProbenartErgebnis, wirksameSchwierigkeit, type ProbenArt
 import { abwehrErhoehung, type AbwehrAnzeige } from '../../regelwerk/abwehr';
 import { fertigkeitsTicks, tickregeln } from '../../regelwerk/tickkosten';
 import { useTickKontext } from './Ticks';
-import { AbwehrFolgen, abwehrStufe, knappBonus } from './AbwehrFolgen';
+import { AbwehrFolgen, abwehrDauer, abwehrStufe, knappBonus } from './AbwehrFolgen';
+import { FigurHaken, useFigurBewegen } from './FigurBewegen';
+import { patzerTicks, type PatzerErgebnis } from '../../regelwerk/patzer';
 import { AuswirkungAnzeige } from './AuswirkungAnzeige';
 import { AnwendungWahl, type AnwendungsBonus } from './AnwendungWahl';
 import { resonanzFuer } from '../../regelwerk/resonanz';
@@ -127,6 +129,8 @@ export interface RollModalProps {
   beiSieg?: { label: string; aktion: () => void };
   /** Ergebnis an den Aufrufer zurückgeben (Werkstatt, Heilkunde, Gifte …): Knopf nach dem Wurf, eigene Auswirkungen dort */
   onUebernehmen?: (e: ProbenErgebnis) => void;
+  /** feste Dauer im Kampf in Ticks, falls bekannt (Ausweichsprung, aus einer Umklammerung befreien) */
+  ticks?: number | null;
   /** Gruppierte Fertigkeit: Schwerpunkt der Probe, dessen beste Meisterschaft vorgewählt ist (leer: die beste überhaupt); fehlt: keine Vorwahl */
   gruppiertSchwerpunkt?: string;
 }
@@ -159,6 +163,7 @@ export const RollModal: React.FC<RollModalProps> = ({
   initialProbenArt,
   beiSieg,
   onUebernehmen,
+  ticks,
   gruppiertSchwerpunkt,
 }) => {
   const tickKx = useTickKontext();
@@ -452,8 +457,24 @@ export const RollModal: React.FC<RollModalProps> = ({
     return null;
   })();
 
+  // Eigene Figur auf dem Spielbrett: Hier schließt nichts den Wurf ab, sie rückt deshalb beim Schließen weiter
+  const [patzer, setPatzer] = useState<PatzerErgebnis | null>(null);
+  useEffect(() => setPatzer(null), [result]);
+  const stufeAbwehr = abwehr && egResult ? abwehrStufe(egResult.differenz, egResult.eg, egResult.hasFumbleModifier) : null;
+  const imKampf = fertigkeitsTicks(fertigkeit ?? skillName, undefined, tickKx.aenderungen)
+    .flatMap((a) => { const n = /^\s*(\d+)\s*Ticks?\b/.exec(a.dauer); return n ? [{ text: a.titel, ticks: Number(n[1]) + tickKx.benommen }] : []; });
+  const figur = useFigurBewegen({
+    aktiv: wuerfelnder === 'held', reaktion: !!abwehr, patzer: patzerTicks(patzer),
+    ticks: ticks ?? (abwehr ? abwehrDauer(abwehr, stufeAbwehr ?? 'gelungen') : imKampf.find((a) => a.text === anwendungTitel)?.ticks ?? null),
+    varianten: abwehr ? tickKx.aenderungen.filter((a) => abwehr.nahkampf && a.ziel === 'handlung' && a.nur && a.ticks !== undefined && a.handlung === 'Aktive Abwehr').map((a) => ({ text: a.quelle, ticks: a.ticks! + tickKx.benommen })) : imKampf,
+  });
+  const ziehen = () => { if (result) figur.bewege(); };
+  const schliessen = () => { ziehen(); onClose(); };
+  const abschliessen = (aktion: () => void) => { ziehen(); aktion(); onClose(); };
+
   return (
-    <Dialog titel={skillName} untertitel="Fertigkeitsprobe" onSchliessen={onClose} breite="schmal">
+    <Dialog titel={skillName} untertitel="Fertigkeitsprobe" onSchliessen={schliessen} breite="schmal"
+      fuss={figur.figur && !isRolling && result ? <FigurHaken f={figur} lage="fuss"><Knopf art="primaer" className="ml-auto" data-testid="probe-fertig" onClick={schliessen}>Fertig</Knopf></FigurHaken> : undefined}>
           {/* Basiswert Info */}
           <div className="bg-seite rounded-knopf p-3 text-sm space-y-1">
           <div className="flex justify-between items-center">
@@ -867,19 +888,20 @@ export const RollModal: React.FC<RollModalProps> = ({
 
             {result && total !== null && (
               <ProbenartErgebnis art={probenArt} total={total} schwierigkeit={effS} patzer={result.isFumble} triumph={result.isCrit} vorhabenId={vorhabenId} wurf={result}
-                beiSieg={beiSieg ? { label: beiSieg.label, aktion: () => { beiSieg.aktion(); onClose(); } } : undefined} />
+                beiSieg={beiSieg ? { label: beiSieg.label, aktion: () => abschliessen(beiSieg.aktion) } : undefined} />
             )}
 
             {onUebernehmen && egResult && (
-              <Knopf art="primaer" className="w-full mt-2" data-testid="probe-uebernehmen" onClick={() => { onUebernehmen(egResult.ergebnis); onClose(); }}>
+              <Knopf art="primaer" className="w-full mt-2" data-testid="probe-uebernehmen" onClick={() => abschliessen(() => onUebernehmen(egResult.ergebnis))}>
                 Ergebnis übernehmen ({egResult.qualitaet}, {egResult.eg >= 0 ? '+' : ''}{egResult.eg} EG)
               </Knopf>
             )}
 
             {!abwehr && !onUebernehmen && auswirkungsWurf && wuerfelnder !== 'begleiter' && (
               <AuswirkungAnzeige fertigkeit={fertigkeit ?? skillName} differenz={auswirkungsWurf.differenz} eg={auswirkungsWurf.eg} patzer={auswirkungsWurf.patzer}
-                anwendungTitel={anwendungTitel} erweitert={probenArt === 'erweitert'} aufwandFaktor={aufwandFaktor} ergebnisErsatz={ergebnisErsatz}
+                anwendungTitel={anwendungTitel} erweitert={probenArt === 'erweitert'} aufwandFaktor={aufwandFaktor} ergebnisErsatz={ergebnisErsatz} vorFolgeprobe={ziehen}
                 onWiederholen={(malus, kumulativ) => {
+                  ziehen();
                   // erneuter Versuch (GRW S. 106–139): Malus auf den Zusatz-Modifikator, kumulativ bei jedem weiteren Versuch
                   if (!kumulativ && wiederholt) { setResult(null); return; }
                   setWiederholt(true);
@@ -903,7 +925,7 @@ export const RollModal: React.FC<RollModalProps> = ({
                       : `${abwehr.widerstand} gegen diesen Angriff: ${abwehr.wert} → ${abwehr.wert + plus} (+${plus})`
                     : sprung ? 'Kein Schaden abgewendet' : `${abwehr.widerstand} bleibt ${abwehr.wert}`}
                   {gelungen && abwehr.defensivEg > 0 && <span className="block text-xs font-medium text-leise">davon {abwehr.egQuelle ?? 'Defensiv'}: +{abwehr.defensivEg} EG</span>}
-                  {!sprung && <AbwehrFolgen abwehr={abwehr} stufe={stufe} />}
+                  {!sprung && <AbwehrFolgen abwehr={abwehr} stufe={stufe} onPatzer={setPatzer} mitFigur={!!figur.figur} />}
                 </div>
               );
             })()}
@@ -917,7 +939,7 @@ export const RollModal: React.FC<RollModalProps> = ({
                   </div>
                   {onSuccess && successLabel && (
                     <Knopf
-                      onClick={() => { onSuccess(); onClose(); }}
+                      onClick={() => abschliessen(onSuccess)}
                       className="w-full"
                     >
                       {successLabel}
@@ -931,7 +953,7 @@ export const RollModal: React.FC<RollModalProps> = ({
                   </div>
                   {onFailure && (
                     <Knopf art="gefahr"
-                      onClick={() => { onFailure(); onClose(); }}
+                      onClick={() => abschliessen(onFailure)}
                       className="w-full"
                     >
                       Bewusstlos setzen & schließen
@@ -942,7 +964,7 @@ export const RollModal: React.FC<RollModalProps> = ({
             ) : (
               onSuccess && successLabel && (
                 <Knopf
-                  onClick={() => { onSuccess(); onClose(); }}
+                  onClick={() => abschliessen(onSuccess)}
                   className="mt-2"
                 >
                   {successLabel}

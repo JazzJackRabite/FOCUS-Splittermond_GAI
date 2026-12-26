@@ -9,9 +9,10 @@ import { Dialog, Knopf } from '../../fundament';
 import { regelverstoss } from '../../fundament/hausregeln';
 import { useCharacter } from '../../context/CharacterContext';
 import { usePlaySessionOptional } from '../../context/PlaySessionContext';
+import { FigurHaken, useFigurBewegen } from '../../components/play/FigurBewegen';
 import { useTickKontext } from '../../components/play/Ticks';
 import { alchemikaGrenze } from '../../regelwerk/spieltisch';
-import { handlungen, handlungFuer } from '../../regelwerk/tickkosten';
+import { handlungen, trankTicks } from '../../regelwerk/tickkosten';
 import { tiergestaltLage } from '../../regelwerk/tiergestalt';
 import { heilbareGifte, trankAnwenden, trankHandgriffe, trankText, trankwirkung } from '../../regelwerk/traenke';
 import type { CharacterAction, InventoryItem } from '../../types';
@@ -24,6 +25,9 @@ export const TrinkenDialog: React.FC<{ item: InventoryItem; onClose: () => void 
   const gifte = w ? heilbareGifte(w, ps.vergiftungen) : [];
   const [giftId, setGiftId] = useState<string | undefined>(undefined);
   const kx = useTickKontext();
+  const griffe = trankHandgriffe();
+  const dauer = trankTicks(kx, griffe);
+  const figur = useFigurBewegen({ ticks: dauer[0]?.ticks ?? null, varianten: dauer });
   if (!w) return null;
 
   const echt = (tiergestaltLage(ps.tiergestalt)?.felder ?? ps.healthSlots ?? []).filter((s) => s.type === 'consumed').length;
@@ -32,9 +36,7 @@ export const TrinkenDialog: React.FC<{ item: InventoryItem; onClose: () => void 
   const grenze = alchemikaGrenze(calc.currentAttributes?.KON ?? 0);
   const genutzt = ps.alchemikaSeitRuhe ?? 0;
   const voll = !!grenze && genutzt >= grenze.grenze;
-  const griffe = trankHandgriffe();
   const verwenden = handlungen().find((h) => h.name === 'Gegenstand verwenden');
-  const ticks = verwenden ? handlungFuer(verwenden, kx).ticks : null;
   const rest = (item.quantity ?? 1) - 1;
 
   const trinken = () => {
@@ -43,6 +45,7 @@ export const TrinkenDialog: React.FC<{ item: InventoryItem; onClose: () => void 
     const felder: CharacterAction = { type: 'PLAY_FELDER', payload: { alchemikaSeitRuhe: genutzt + 1, conditions: folge.conditions, vergiftungen: folge.vergiftungen } };
     const was = [...folge.texte, ...w.sonst.map((s) => `selbst eintragen: ${s}`)];
     spiel?.gepaeckSichern?.(item, 1);
+    figur.bewege();
     if (spiel) spiel.logAndDispatch(felder, { category: 'heal', title: titel, description: `${was.join(', ') || 'ohne Wirkung'} (${w.quelle})`, badge: { text: folge.lp ? `+${folge.lp} LP` : 'Trank', variant: 'success' } });
     else dispatch(felder);
     if (folge.lp) dispatch({ type: 'PLAY_UNDO_DAMAGE', payload: { kind: 'consumed', amount: folge.lp, maxLP: calc.maxLP } });
@@ -58,6 +61,7 @@ export const TrinkenDialog: React.FC<{ item: InventoryItem; onClose: () => void 
 
   return (
     <Dialog titel={item.name} onSchliessen={onClose} fuss={<>
+      <FigurHaken f={figur} lage="fuss" />
       <Knopf onClick={onClose}>Abbrechen</Knopf>
       <Knopf art="primaer" data-testid="trinken-los" onClick={trinken}><FlaskConical size={16} />{wirkt ? 'Trinken' : 'Trotzdem trinken'}</Knopf>
     </>}>
@@ -79,7 +83,7 @@ export const TrinkenDialog: React.FC<{ item: InventoryItem; onClose: () => void 
         )}
         <ul className="m-0 pl-4 list-disc text-xs text-leise space-y-1">
           {grenze && <li data-testid="trinken-grenze" className={voll ? 'text-schrift font-bold' : ''}>Hilfreiche Alchemika seit der letzten Ruhephase: {genutzt} von {grenze.grenze}{voll ? ' – weitere bleiben wirkungslos' : ''} ({grenze.quelle})</li>}
-          {ticks !== null && griffe && <li data-testid="trinken-ticks">Im Kampf: {ticks * griffe.hand} Ticks aus der Hand, {ticks * griffe.tasche} Ticks aus der Gürteltasche ({verwenden!.quelle})</li>}
+          {dauer.length > 0 && <li data-testid="trinken-ticks">Im Kampf: {dauer.map((d) => `${d.ticks} Ticks ${d.text}`).join(', ')} ({verwenden!.quelle})</li>}
           <li>Im Gepäck: {item.quantity ?? 1}</li>
         </ul>
       </div>
