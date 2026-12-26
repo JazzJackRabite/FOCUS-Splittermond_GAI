@@ -148,6 +148,7 @@ describe('Zauber gegen die Verteidigung (GRW S. 170)', () => {
           onClose={leer} onCastSuccess={erfolg} onCastFailure={leer} onSpendSplitterpunkt={leer} />
       </CharacterContext.Provider>,
     );
+    fireEvent.change(screen.getByLabelText(/Schwierigkeit des Zaubers/), { target: { value: '15' } });
     fireEvent.click(screen.getByRole('button', { name: /echten Würfeln/ }));
     fireEvent.change(screen.getByPlaceholderText('z. B. 15'), { target: { value: '18' } });
     fireEvent.click(screen.getByRole('button', { name: 'Übernehmen' }));

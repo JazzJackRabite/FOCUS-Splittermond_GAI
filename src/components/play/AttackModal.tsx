@@ -169,12 +169,14 @@ import { nurMeisterschaften } from '../../regelwerk/kreaturmeisterschaften';
 import { ersteReichweiteFrei, gelernteMeisterschaften, fernkampfReichweiteFaktor, manoeverZusaetze, vollerSchadenBei, waffenlosEchterSchaden } from '../../regelwerk/meisterschaftswerte';
 import { deckungWeniger, merkmaleDurchMeisterschaften, srIgnorierenDurchMeisterschaften, zusatzschadenBeiManoever } from '../../regelwerk/kampfmeisterschaften';
 import { KAMPFPOSITION_LIEGEND } from '../../regelwerk/zustaende';
+import { useZielwert } from './useZielwert';
 
 
 /** Stabile leere Liste: ein `= []` als Vorgabe erzeugt bei jedem Rendern ein neues Array und löst über den Effekt unten eine Endlosschleife aus. */
 const KEINE_ZAUBER: ChanneledSpell[] = [];
 const KEINE_WERTE: AngreiferWerte = {};
 const WIDERSTAND_TEXT: Record<'VTD' | 'KW' | 'GW', string> = { VTD: 'Verteidigung (VTD)', KW: 'Körperlicher Widerstand (KW)', GW: 'Geistiger Widerstand (GW)' };
+const WIDERSTAND_AKKUSATIV: typeof WIDERSTAND_TEXT = { VTD: 'die Verteidigung (VTD)', KW: 'den Körperlichen Widerstand (KW)', GW: 'den Geistigen Widerstand (GW)' };
 
 /** Zähler (−/+) für Erfolgsgrade und Lage, mindestens 44 Pixel hohe Knöpfe */
 const EgZaehler: React.FC<{ titel: string; text: string; wert: number; setze: (f: (v: number) => number) => void; mehrMoeglich: boolean; testid: string; einheit?: string }> = ({ titel, text, wert, setze, mehrMoeglich, testid, einheit = 'EG' }) => (
@@ -284,7 +286,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   };
 
   // Step 1: Target Defense & Modifiers
-  const [targetVTD, setTargetVTD] = useState<number>(target.targetVTD ?? 15);
+  const zielwert = useZielwert(target.targetVTD);
+  const targetVTD = zielwert.wert ?? 0;
   const [targetArmor, setTargetArmor] = useState<number>(0);
   const [situationalMod, setSituationalMod] = useState<number>(0);
   // Lage beim Angriff aus dem Paket (GRW S. 161–162, 170–171)
@@ -384,6 +387,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const zielWiderstand: 'VTD' | 'KW' | 'GW' = hilfeWiderstand?.wert ?? selectedManeuver.targetResistance ?? 'VTD';
   const hilfeAenderung = helfen && hilfeRegel ? hilfeWiderstand?.aenderung ?? hilfeRegel.verteidigung : 0;
   const effectiveTargetVTD = targetVTD + hilfeAenderung;
+  const zielwertFehlt = zielwert.fehlt ? `Zum Würfeln erst ${WIDERSTAND_AKKUSATIV[zielWiderstand]} des Ziels eintragen.` : undefined;
 
   // Splittermond GRW: Aktive kanalisierte Zauber (Aura des Anführers, Beflügelte Waffe, Flammende Waffe etc.)
   // Waffenlose Angriffe kommen ohne Ausrüstungs-ID an – sonst träfen Waffenzauber ohne Zielangabe auch sie.
@@ -529,6 +533,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
 
   // Execute the attack roll
   const handleExecuteRoll = (forcedType?: RollType) => {
+    if (zielwert.fehlt) return;
     const typeToUse = wurfZwang?.art ?? (forcedType || rollType);
     setIsRolling(true);
 
@@ -569,6 +574,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
 
   const handleManualRollSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (zielwert.fehlt) return;
     const val = parseInt(manualRollVal, 10);
     if (isNaN(val) || val < 2 || val > 30) {
       toast.error('Bitte eine gültige Würfelsumme zwischen 2 und 30 eingeben');
@@ -781,7 +787,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 <Target size={14} /> 1. Ziel &amp; Verteidigung (VTD)
               </span>
               <span className="text-xs tabular-nums font-bold text-schrift bg-seite px-2 py-0.5 rounded-knopf border border-rahmen">
-                Effektive{zielWiderstand === 'VTD' ? ' VTD' : `r ${zielWiderstand}`}: {effectiveTargetVTD}
+                Effektive{zielWiderstand === 'VTD' ? ' VTD' : `r ${zielWiderstand}`}: {zielwert.fehlt ? '–' : effectiveTargetVTD}
               </span>
             </div>
 
@@ -790,20 +796,23 @@ export const AttackModal: React.FC<AttackModalProps> = ({
               <div>
                 <label className="text-xs text-leise block mb-1">{WIDERSTAND_TEXT[zielWiderstand]} des Ziels:</label>
                 <div className="flex items-center bg-seite border border-rahmen rounded-knopf overflow-hidden">
-                  <Knopf
-                    onClick={() => setTargetVTD((prev) => Math.max(5, prev - 1))}
+                  <Knopf aria-label="Verteidigung des Ziels −1" disabled={zielwert.fehlt}
+                    onClick={() => zielwert.aendere(-1)}
                   >
                     −
                   </Knopf>
                   <input
                     type="number" aria-label="Verteidigung des Ziels"
-                    value={targetVTD}
+                    min={1}
+                    placeholder="eintragen"
+                    value={zielwert.text}
                     onFocus={(e) => e.target.select()}
-                    onChange={(e) => setTargetVTD(Math.max(1, parseInt(e.target.value, 10) || 15))}
+                    onChange={(e) => zielwert.setze(e.target.value)}
+                    onBlur={() => { if (hasRolled) zielwert.wiederherstellen(); }}
                     className="w-full text-center bg-transparent text-schrift tabular-nums font-bold text-sm py-1.5 focus:outline-hidden"
                   />
-                  <Knopf
-                    onClick={() => setTargetVTD((prev) => prev + 1)}
+                  <Knopf aria-label="Verteidigung des Ziels +1" disabled={zielwert.fehlt}
+                    onClick={() => zielwert.aendere(1)}
                   >
                     +
                   </Knopf>
@@ -1184,15 +1193,16 @@ export const AttackModal: React.FC<AttackModalProps> = ({
               </div>
 
               <span className="text-leise">
-                Ziel-{zielWiderstand}: <strong className="text-schrift">{effectiveTargetVTD}</strong>{hilfeAenderung !== 0 && ` (${targetVTD} − ${Math.abs(hilfeAenderung)})`}
+                Ziel-{zielWiderstand}: <strong className="text-schrift">{zielwert.fehlt ? '–' : effectiveTargetVTD}</strong>{!zielwert.fehlt && hilfeAenderung !== 0 && ` (${targetVTD} − ${Math.abs(hilfeAenderung)})`}
               </span>
             </div>
 
+            {zielwertFehlt && <p className="text-xs text-schrift" data-testid="zielwert-fehlt">{zielwertFehlt}</p>}
             {/* Roll trigger buttons */}
             <div className="flex items-center gap-2">
               <Knopf art="primaer"
                 onClick={() => handleExecuteRoll()}
-                disabled={isRolling}
+                disabled={isRolling || zielwert.fehlt}
                 className="flex-1 text-sm gap-2 active:scale-98"
               >
                 <Dice1 size={18} />
@@ -1224,6 +1234,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 />
                 <Knopf art="primaer"
                   type="submit"
+                  disabled={zielwert.fehlt}
                   className="text-xs"
                 >
                   Übernehmen
@@ -1582,7 +1593,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
           <div className="flex items-center gap-2">
             {!hasRolled && (
               // am Handy liegt der Würfelknopf weit unten im Formular
-              <Knopf art="primaer" className="sm:hidden flach:inline-flex" disabled={isRolling} onClick={() => handleExecuteRoll()}><Dice1 size={16} />Jetzt würfeln</Knopf>
+              <Knopf art="primaer" className="sm:hidden flach:inline-flex" disabled={isRolling || zielwert.fehlt} title={zielwertFehlt} onClick={() => handleExecuteRoll()}><Dice1 size={16} />Jetzt würfeln</Knopf>
             )}
             {hasRolled && (
               trifft && attackCausesDamage && !damageRollResult ? (

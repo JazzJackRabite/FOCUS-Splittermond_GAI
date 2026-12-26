@@ -3089,3 +3089,15 @@ bleibt gleich, neu zu laden sind die Grimoires Die Magie, Jenseits der Grenzen u
 - **Bleibt Hinweis:** Werte, die von der Ressource Glaube abhängen, und Lebenspunkte, die eine Immunität zurückgibt.
 
 Tests: `stand154.test.tsx` mit erfundenen Einträgen. Im Browser mit allen Grimoires geprüft, je mit und ohne die Meisterschaften.
+
+## Stand 155 (26.12.2026): Angriff und Zaubern – Zielwert leer, bis er eingetragen ist
+
+Mit Johann abgestimmt, Fortsetzung von Stand 153 (dort als offen notiert).
+
+- **Verteidigung des Ziels** (Angriff, Schildstoß, Angriffe der Begleiter) und **Schwierigkeit eines Zaubers** ohne festen Wert: Das Feld beginnt leer statt mit 15 und bleibt leer, wenn man es löscht.
+  Vorher sprang es auf 15 zurück, aus „19“ wurde so „1519“. Zauber mit fester Schwierigkeit sind unverändert.
+- Ohne Wert sind Würfelknöpfe, „Übernehmen“ beim Tisch-Wurf sowie − und + gesperrt; darüber steht, was fehlt.
+- Leert man das Feld nach dem Wurf, bleibt das Ergebnis stehen, bis eine neue Zahl eingetragen ist; beim Verlassen zeigt das Feld wieder den letzten Wert.
+- Neu: `components/play/useZielwert.ts`, von beiden Dialogen benutzt. `openRollForWeapon` hat die Angabe `targetVTD` nicht mehr: Beide Aufrufer gaben dort fest 15 mit.
+
+Tests: `keineVorgabeknoepfe.test.tsx` erweitert; im Browser bei 1000 und 390 Pixel Breite angesehen.

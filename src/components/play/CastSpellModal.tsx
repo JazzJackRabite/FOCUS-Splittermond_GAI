@@ -79,6 +79,7 @@ import { tiergestaltRegeln } from '../../regelwerk/tiergestalt';
 import { kanalRegeln } from '../../regelwerk/kanalisiert';
 import { zauberSperre } from '../../regelwerk/spieltisch';
 import { regelverstoss } from '../../fundament/hausregeln';
+import { useZielwert } from './useZielwert';
 
 export interface CastSpellSuccessResult {
   spell: Spell;
@@ -270,12 +271,10 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
     return 0;
   }, [spell.difficultyValue, spell.difficulty]);
 
-  const initialDifficulty = useMemo(() => {
-    if (isFixedDifficulty) return fixedDiffValue;
-    return 15;  // Vorgabe wie im Angriffsdialog; den Widerstand des Ziels nennt die Spielleitung
-  }, [isFixedDifficulty, fixedDiffValue]);
-
-  const [difficulty, setDifficulty] = useState<number>(initialDifficulty);
+  // Den Widerstand des Ziels nennt die Spielleitung: ohne festen Wert ist das Feld leer, bis man ihn einträgt
+  const zielwert = useZielwert(isFixedDifficulty ? fixedDiffValue : undefined);
+  const difficulty = zielwert.wert ?? 0;
+  const schwierigkeitFehlt = !isFixedDifficulty && zielwert.fehlt;
   const effectiveDifficulty = isFixedDifficulty ? fixedDiffValue : difficulty;
 
   const [situationalMod, setSituationalMod] = useState<number>(0);
@@ -559,7 +558,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   // Helper to execute rolling
   const performRoll = (gewaehlt: RollType = rollType) => {
     const type: RollType = wurfZwang?.art ?? gewaehlt;
-    if (isRolling) return;
+    if (isRolling || schwierigkeitFehlt) return;
     if (sperreGilt()) return;
     setRollType(type);
     setIsRolling(true);
@@ -612,7 +611,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
 
   const handleApplyManualRoll = () => {
     const val = parseInt(manualRollVal, 10);
-    if (isNaN(val)) return;
+    if (isNaN(val) || schwierigkeitFehlt) return;
     if (sperreGilt()) return;
     setRollType('standard');
     setRollDice([Math.floor(val / 2), Math.ceil(val / 2)]);
@@ -1081,12 +1080,11 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                     type="number"
                     min={1}
                     max={45}
-                    value={difficulty}
+                    placeholder="—"
+                    value={zielwert.text}
                     onFocus={(e) => e.target.select()}
-                    onChange={(e) => {
-                      const val = parseInt(e.target.value, 10) || 15;
-                      setDifficulty(val);
-                    }}
+                    onChange={(e) => zielwert.setze(e.target.value)}
+                    onBlur={() => { if (hasRolled) zielwert.wiederherstellen(); }}
                     className="w-16 text-center font-bold text-base py-1 px-2 border border-rahmen rounded-knopf bg-erhoeht focus:outline-none focus:ring-2 focus:ring-rahmen"
                   />
                 </div>
@@ -1224,10 +1222,11 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                 </div>
 
                 {sperre && <p className="text-xs text-schrift" data-testid="zauber-sperre">{sperre}</p>}
+                {schwierigkeitFehlt && <p className="text-xs text-schrift" data-testid="zielwert-fehlt">Zum Würfeln erst die Schwierigkeit des Zaubers eintragen.</p>}
                 {/* Roll button */}
                 <Knopf
                   onClick={() => performRoll(rollType)}
-                  disabled={isRolling}
+                  disabled={isRolling || schwierigkeitFehlt}
                   className="w-full min-h-11 bg-gold hover:bg-gold-hell disabled:opacity-60 text-seite font-bold py-3 rounded-knopf text-base transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <DiceIcon size={20} stroke="currentColor" />
@@ -1268,7 +1267,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       />
                       <Knopf
                         onClick={handleApplyManualRoll}
-                        disabled={!manualRollVal}
+                        disabled={!manualRollVal || schwierigkeitFehlt}
                         className="text-xs"
                       >
                         Übernehmen
@@ -2291,7 +2290,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
 
           {!hasRolled && (
             // am Handy liegt der Würfelknopf weit unten im Formular
-            <Knopf art="primaer" className="sm:hidden flach:inline-flex w-full sm:w-auto" disabled={isRolling} onClick={() => performRoll(rollType)}><DiceIcon size={16} stroke="currentColor" />Jetzt würfeln</Knopf>
+            <Knopf art="primaer" className="sm:hidden flach:inline-flex w-full sm:w-auto" disabled={isRolling || schwierigkeitFehlt} title={schwierigkeitFehlt ? 'Zum Würfeln erst die Schwierigkeit des Zaubers eintragen.' : undefined} onClick={() => performRoll(rollType)}><DiceIcon size={16} stroke="currentColor" />Jetzt würfeln</Knopf>
           )}
           {hasRolled && egCalculation?.isSuccess && (
             currentHealingInfo?.isHealingSpell ? (

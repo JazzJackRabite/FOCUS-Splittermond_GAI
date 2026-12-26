@@ -42,9 +42,10 @@ const aufstellen = async (wo: Ort = 'vorrat') => {
     if (wo !== 'vorrat') runde.fuehreAus({ art: 'zug', id: 'figur-mira-01', nach: wo });
   });
 };
-const schwert = () => act(() => api.openRollForWeapon('Testklinge', 'Klingenwaffen', 0, 15, { damage: '1W6', wgs: 8, range: 'Nahkampf' }));
+const schwert = () => act(() => api.openRollForWeapon('Testklinge', 'Klingenwaffen', 0, { damage: '1W6', wgs: 8, range: 'Nahkampf' }));
 const haken = () => within(screen.getByTestId('figur-haken')).getByRole('checkbox', { name: 'Figur auf dem Spielbrett bewegen' }) as HTMLInputElement;
 const tischwurf = (n: number) => {
+  fireEvent.change(screen.getByLabelText('Verteidigung des Ziels'), { target: { value: '15' } });
   fireEvent.click(screen.getByRole('button', { name: 'Tisch-Wurf' }));
   fireEvent.change(screen.getByLabelText('Ergebnis der Würfel am Tisch'), { target: { value: String(n) } });
   fireEvent.click(screen.getByRole('button', { name: 'Übernehmen' }));
@@ -254,7 +255,7 @@ it('Patzer im Angriff: Die Ticks aus der Tabelle kommen dazu', async () => {
 it('Fernkampf: erst bereitmachen, danach nur noch der Angriff; mit Zielen dazwischen auch dessen Ticks', async () => {
   render(<Huelle />);
   await aufstellen(0);
-  const bogen = () => act(() => api.openRollForWeapon('Testbogen', 'Schusswaffen', 0, 15, { damage: '1W10', wgs: 10, range: '50' }));
+  const bogen = () => act(() => api.openRollForWeapon('Testbogen', 'Schusswaffen', 0, { damage: '1W10', wgs: 10, range: '50' }));
   bogen();
   expect((screen.getByTestId('figur-ticks') as HTMLInputElement).value).toBe('13');
   fireEvent.click(screen.getByTestId('figur-beginnen'));

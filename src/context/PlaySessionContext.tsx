@@ -183,7 +183,6 @@ export interface PlaySessionContextType {
     weaponName: string,
     skill: string,
     customBonus?: number,
-    targetVTD?: number,
     weaponData?: Partial<AttackWeaponData>
   ) => void;
 
@@ -665,7 +664,6 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     weaponName: string,
     skill: string,
     customBonus: number = 0,
-    targetVTD?: number,
     weaponData?: Partial<AttackWeaponData>
   ) => {
     const characterWeapons = (state.inventory || []).filter((item) => item.type === 'weapon');
@@ -702,7 +700,6 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
       skillTotal: totalVal,
       fertigkeitspunkte: getSkillValue(skill),
       customBonus,
-      targetVTD: targetVTD ?? 15,
       grossmeister: hatGrossmeister(state.masteries, skill),
     });
   };
@@ -726,7 +723,6 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
       skillName: beste.f,
       skillTotal: getAttackValue(beste.f, r.attribute) - malus,
       fertigkeitspunkte: beste.p,
-      targetVTD: 15,
       grossmeister: hatGrossmeister(state.masteries, beste.f),
       nurFreieManoever: `Schildstoß (${r.quelle})${fh ? `, falsche Hand +${fh} Ticks` : ''}`,
     });

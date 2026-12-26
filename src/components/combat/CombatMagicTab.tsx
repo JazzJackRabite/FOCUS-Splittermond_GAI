@@ -434,7 +434,7 @@ export const CombatMagicTab: React.FC = () => {
                 {/* Primary Action Buttons */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-rahmen">
                   <Knopf art="sekundaer"
-                    onClick={() => session.openRollForWeapon('Waffenlos', 'Handgemenge', 0, 15, { id: 'waffenlos', damage: waffenlosSchaden, wgs: Number(waffenlos?.wgs) || undefined, attributes: waffenlos?.attributes ?? '' })}
+                    onClick={() => session.openRollForWeapon('Waffenlos', 'Handgemenge', 0, { id: 'waffenlos', damage: waffenlosSchaden, wgs: Number(waffenlos?.wgs) || undefined, attributes: waffenlos?.attributes ?? '' })}
                     className="w-full text-xs gap-1.5 active:scale-95"
                     title="Angriffsprobe & Manöver öffnen (2W10 + AT vs. VTD)"
                   >
@@ -655,7 +655,7 @@ export const CombatMagicTab: React.FC = () => {
                     {/* Primary Combat Action Buttons (Roll Attack & Roll Damage) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-rahmen">
                       <Knopf art="sekundaer"
-                        onClick={() => session.openRollForWeapon(w.name, skillName, 0, 15, fhWgs ? { ...w, wgs: (Number(w.wgs) || 7) + fhWgs } : w)}
+                        onClick={() => session.openRollForWeapon(w.name, skillName, 0, fhWgs ? { ...w, wgs: (Number(w.wgs) || 7) + fhWgs } : w)}
                         className="w-full text-xs gap-1.5 active:scale-95"
                         title={`Angriff & Manöver mit ${w.name} öffnen (2W10 + AT vs. VTD)`}
                       >
