@@ -3219,3 +3219,10 @@ oder Werte des Helden ändert, in Kampf & Magie. Dieselben Fenster öffnen sich 
 Vorlauf begrenzt; Bewegung durch Zauber und die Meisterschaften für Berittene rechnen nicht mit.
 
 Tests: `stand159.test.tsx`, `features/spielbrett/__tests__/bewegen.test.tsx`. Im Browser mit Host und Gast über einen eigenen Testvermittler, bei 1440, 1100 und 390 Pixel Breite.
+
+## Stand 160 (26.12.2026): Grimoire entfernen ohne Rückfrage
+
+Wunsch von Johann, weil die Rückfrage beim Testen stört: Einstellungen → Regelpakete, der Papierkorb entfernt ein Grimoire sofort. Möglich ist das, weil nichts verloren geht: Der Held behält alles Gelernte
+samt Kennung (Stand 157), und die Datei lässt sich jederzeit wieder laden. Alle anderen Rückfragen bleiben.
+
+Test: `paketverwaltung.test.tsx`.

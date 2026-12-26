@@ -1,6 +1,5 @@
 import React, { useRef, useState } from 'react';
 import { Knopf } from '../../fundament';
-import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { BookOpen, CheckCircle2, Lock, Trash2, Upload, AlertTriangle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useRegelwerk } from '../../regelwerk/RegelwerkContext';
@@ -10,7 +9,6 @@ export const RegelpaketeTab: React.FC = () => {
   const rw = useRegelwerk();
   const eingabe = useRef<HTMLInputElement>(null);
   const [laeuft, setLaeuft] = useState(false);
-  const [zuEntfernen, setZuEntfernen] = useState<{ id: string; titel: string } | null>(null);
 
   const beiDateien = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const dateien = Array.from(e.target.files ?? []);
@@ -53,7 +51,7 @@ export const RegelpaketeTab: React.FC = () => {
                 </span>
                 <span className="flex items-center gap-2 text-xs text-leise shrink-0">
                   <span>{b.paket.eintraege.length}<span className="max-sm:hidden"> Einträge</span></span>
-                  <Knopf nurSymbol onClick={() => setZuEntfernen(b.info)} aria-label={`${b.info.titel} entfernen`} title="Entfernen">
+                  <Knopf nurSymbol onClick={() => rw.entfernen(b.info.id)} aria-label={`${b.info.titel} entfernen`} title="Entfernen">
                     <Trash2 size={15} />
                   </Knopf>
                 </span>
@@ -77,11 +75,6 @@ export const RegelpaketeTab: React.FC = () => {
         )}
         {rw.meldungen.map(m => <p key={m} className="text-xs text-erschoepft mt-2">{m}</p>)}
       </div>
-      {zuEntfernen && (
-        <ConfirmDialog title="Grimoire entfernen?" jaText="Entfernen"
-          message={`„${zuEntfernen.titel}“ wird aus diesem Browser entfernt. Was deine Helden daraus gelernt haben, bleibt gespeichert; Regeltexte und Berechnungen aus dem Buch fehlen, bis du die Datei wieder lädst.`}
-          onCancel={() => setZuEntfernen(null)} onConfirm={() => { rw.entfernen(zuEntfernen.id); setZuEntfernen(null); }} />
-      )}
     </div>
   );
 };
