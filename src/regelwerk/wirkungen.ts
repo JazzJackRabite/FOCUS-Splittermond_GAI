@@ -10,6 +10,7 @@
  * Wirkungen auf andere (Ziel, beschworenes Wesen, Tier) gehören nicht zum Charakter und werden ausgelassen.
  * Meisterschaftseffekte sind kumulativ (GRW S. 92, „Die Effekte von Meisterschaften sind immer kumulativ“).
  */
+import { norm } from './bruecke';
 import type { Katalog } from './katalog';
 import { grwFertigkeitsKategorien } from './grwListen';
 import { nTicks } from './tickText';
@@ -101,15 +102,17 @@ export function wirkungenDesCharakters(k: Katalog, ids: string[], fertigkeitJeId
 
 export interface FertigkeitsBonus { summe: number; quellen: { name: string; wert: number }[] }
 
-/** Dauerhafte Boni/Mali auf Fertigkeiten, nach Fertigkeitsname des Katalogs (gleich den Namen im Editor) */
+/** Dauerhafte Boni/Mali auf Fertigkeiten, nach dem Namen im Editor („Geschichte & Mythen“, im Paket „und“) */
 export function fertigkeitsBoni(k: Katalog, liste: CharakterWirkung[]): Record<string, FertigkeitsBonus> {
   const out: Record<string, FertigkeitsBonus> = {};
+  const editorNamen = Object.values(grwFertigkeitsKategorien(k)).flat() as string[];
   for (const cw of liste) {
     const w = cw.wirkung;
     if (cw.status !== 'verrechnet' || w.bezug !== 'fertigkeit' || typeof w.wert !== 'number') continue;
     const wert = w.art === 'malus' ? -w.wert : w.wert;
     for (const r of w.fertigkeit_refs ?? []) {
-      const name = k.get(r.id)?.name ?? r.text;
+      const paket = k.get(r.id)?.name ?? r.text;
+      const name = editorNamen.find((n) => norm(n) === norm(paket)) ?? paket;
       const b = (out[name] ??= { summe: 0, quellen: [] });
       b.summe += wert;
       b.quellen.push({ name: cw.quelleName, wert });
@@ -239,10 +242,10 @@ export function situativeBoni(k: Katalog, liste: CharakterWirkung[], art: WurfAr
     const zahl = roh === null ? null : (w.art === 'malus' ? -roh : roh);
     let passt = false; let nurHinweis = false;
     if ((w.art === 'bonus' || w.art === 'malus') && cw.status === 'bedingt') {
-      if (w.bezug === 'fertigkeit') passt = (w.fertigkeit_refs ?? []).some(r => (k.get(r.id)?.name ?? r.text) === fertigkeit);
+      if (w.bezug === 'fertigkeit') passt = (w.fertigkeit_refs ?? []).some(r => norm(k.get(r.id)?.name ?? r.text) === norm(fertigkeit));
       // „Proben zur Orientierung“ u. Ä.: nur für die zugeordneten Fertigkeiten (Regelpaket: fertigkeit_refs), „alle Proben“ immer
       else if (w.bezug === 'proben') passt = w.fertigkeit_refs?.length
-        ? w.fertigkeit_refs.some(r => (k.get(r.id)?.name ?? r.text) === fertigkeit)
+        ? w.fertigkeit_refs.some(r => norm(k.get(r.id)?.name ?? r.text) === norm(fertigkeit))
         : !!w.alle_proben;
       else if (w.bezug === 'angriff') passt = art === 'angriff';
       else if (w.bezug === 'nahkampfangriff') passt = art === 'angriff' && nahkampf;

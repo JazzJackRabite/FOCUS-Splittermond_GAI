@@ -3226,3 +3226,15 @@ Wunsch von Johann, weil die Rückfrage beim Testen stört: Einstellungen → Reg
 samt Kennung (Stand 157), und die Datei lässt sich jederzeit wieder laden. Alle anderen Rückfragen bleiben.
 
 Test: `paketverwaltung.test.tsx`.
+
+## Stand 161 (26.12.2026): Positive Umstände, Boni auf „Geschichte & Mythen“ und „Schlösser & Fallen“
+
+Dritte Gruppe aus der Suche nach Regeln, die im Text stehen, aber nicht gerechnet werden: Einträge, die einen leicht oder stark positiven Umstand geben. 13 Einträge in fünf Grimoires haben jetzt
+Rechenangaben (Feld `umstand`; +2 und +4 nach der Tabelle GRW S. 93) und stehen im Würfeldialog zum Anklicken. Neu zu laden: Die Magie, Jenseits der Grenzen, Die Götter, Bestienmeister, Selenia.
+
+- **Behoben:** Der Editor schreibt „Geschichte & Mythen“ und „Schlösser & Fallen“, das Paket „und“. Bedingte Boni auf diese beiden Fertigkeiten wurden deshalb nie angeboten (auch aus dem
+  Grundregelwerk, z. B. Gutes Gedächtnis), ebenso ihre Schwerpunkt-Vorschläge. Die Namen werden jetzt überall gleich verglichen.
+- **Auslegung:** Nennt der Text keine Fertigkeiten (sozialer Konflikt, Recherche, Auftritt), sind sie zugeordnet; soziale Konflikte wie bei der Stärke Kulturkunde.
+- **Bleibt offen:** Einträge, die negative Umstände aufheben; dafür fehlt im Würfeldialog die Angabe, woher ein Malus kommt.
+
+Tests: `umstaende.test.ts`; die Prüfsuite der Datenseite vergleicht die Werte mit der Tabelle.

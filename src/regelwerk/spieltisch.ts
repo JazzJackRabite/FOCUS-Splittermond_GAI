@@ -6,7 +6,7 @@
  * Ergebnisse der Aktiven Abwehr (S. 138). Ohne Paket: keine Wirkung.
  */
 import type { Katalog } from './katalog';
-import { aktiverKatalog } from './bruecke';
+import { aktiverKatalog, norm } from './bruecke';
 import { quelleText } from './relikte';
 import { zustand } from './zustaende';
 import { waffenMerkmale } from './merkmale';
@@ -78,7 +78,7 @@ export function zustandsUmstaende(zustaende: { key: string }[], fertigkeit: stri
     const z = zustand(c.key, k);
     const u = z?.id ? k?.get(z.id)?.daten.strukturiert?.fertigkeit_umstand : undefined;
     if (!u || typeof u.wert !== 'number') continue;
-    if (k?.get(u.fertigkeit)?.name !== fertigkeit) continue;
+    if (norm(k?.get(u.fertigkeit)?.name) !== norm(fertigkeit)) continue;
     raus.push({ zustand: c.key, wert: u.wert, text: `${c.key} (${u.umstand} ${u.wert})` });
   }
   return raus;

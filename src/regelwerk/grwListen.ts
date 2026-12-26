@@ -430,7 +430,7 @@ export interface SchwerpunktAuswahl {
 export function schwerpunktAuswahl(fertigkeit: string, k: Katalog | null = aktiverKatalog()): SchwerpunktAuswahl | null {
   if (!k) return null;
   const fertName = (id: unknown) => (typeof id === 'string' ? k.get(id)?.name : undefined);
-  const passend = k.nachTyp('schwerpunkt').filter((e) => (fertName(e.daten.fertigkeit) ?? e.daten.fertigkeit_name) === fertigkeit);
+  const passend = k.nachTyp('schwerpunkt').filter((e) => norm(fertName(e.daten.fertigkeit) ?? e.daten.fertigkeit_name) === norm(fertigkeit));
   if (!passend.length) return null;
   const vor = new Set<string>();
   const offen = new Set<string>();
