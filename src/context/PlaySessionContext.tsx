@@ -46,6 +46,7 @@ import {
   DiceLog,
   type LogEntry,
   type RollEntry,
+  type RestDetailItem,
   type RestLogEntry,
   type ActionLogEntry,
 } from '../components/play/DiceLog';
@@ -62,11 +63,6 @@ import {
   type AttackSuccessResult,
   type AttackFailureResult,
 } from '../components/play/AttackModal';
-import {
-  RestResultModal,
-  type RestDetailItem,
-  type RestResultModalData,
-} from '../components/play/RestResultModal';
 import { grwFertigkeitsattribute, grwFertigkeiten } from '../regelwerk/grwListen';
 import { isMeleeWeapon, istNahkampffertigkeit } from '../utils/combatRules';
 import { eigeneFigur, nimmZugZurueck, type Figurenzug } from '../features/spielbrett/eigener';
@@ -74,12 +70,9 @@ import { eigeneFigur, nimmZugZurueck, type Figurenzug } from '../features/spielb
 export interface RollModalConfig {
   skillName: string;
   baseValue: number;
-  onSuccess?: () => void;
-  successLabel?: string;
   initialSchwierigkeit?: number;
   /** beim Öffnen gewählte Anwendung mit eigenem Ablauf (Reise: Wildnisführung, Lagerbereitung, Gewaltmarsch, Versorgung) */
   anwendung?: string;
-  onFailure?: () => void;
   probeOutcomeLabels?: { success: string; failure: string };
   behinderung?: number;
   /** neu aufbauen (Folgeprobe aus einer Auswirkung) */
@@ -104,7 +97,6 @@ export interface RollModalConfig {
 
 export type { AbwehrAnzeige };
 
-export type RestResultModalState = RestResultModalData;
 
 /** Gegenstand vor dem Ereignis und wie viele davon verbraucht werden (0 = nur beschädigt) */
 interface GepaeckRueckgabe {
@@ -159,12 +151,10 @@ export interface PlaySessionContextType {
   setCastSpellTarget: React.Dispatch<React.SetStateAction<Spell | null>>;
   attackTarget: AttackTargetConfig | null;
   setAttackTarget: React.Dispatch<React.SetStateAction<AttackTargetConfig | null>>;
-  restResultModal: RestResultModalState | null;
-  setRestResultModal: React.Dispatch<React.SetStateAction<RestResultModalState | null>>;
 
   // Roll triggers
   openRollForAttr: (attrKey: string) => void;
-  openRollForSkill: (skill: string, onSuccess?: () => void, successLabel?: string) => void;
+  openRollForSkill: (skill: string) => void;
   openRollForCombat: (skill: string) => void;
   /** Folgeprobe mit vorgegebener Schwierigkeit (Auswirkung einer Probe) */
   openFolgeprobe: (skill: string, schwierigkeit: number) => void;
@@ -285,7 +275,6 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     setRollConfig(null);
     setCastSpellTarget(null);
     setAttackTarget(null);
-    setRestResultModal(null);
   }, [profilId]);
   const [rollConfig, setRollConfig] = useState<RollModalConfig | null>(null);
   const [castSpellTarget, setCastSpellTarget] = useState<Spell | null>(null);
@@ -295,7 +284,6 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     () => ({ STA: currentAttributes.STA ?? 0, INT: currentAttributes.INT ?? 0, GSW: calc.derived?.GSW ?? 0 }),
     [currentAttributes.STA, currentAttributes.INT, calc.derived?.GSW]
   );
-  const [restResultModal, setRestResultModal] = useState<RestResultModalState | null>(null);
   const [spOption, setSpOption] = useState(0);
 
   const [selectedCondition, setSelectedCondition] = useState(() => alleZustaende()[0]);
@@ -529,12 +517,12 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     });
   };
 
-  const openRollForSkill = (skill: string, onSuccess?: () => void, successLabel?: string) => {
+  const openRollForSkill = (skill: string) => {
     const total = getSkillTotal(skill);
     if (total === null) return;
     const isAffected = isSkillAffectedByBehinderung(skill);
     const beh = isAffected ? (totalHandicap ?? 0) : 0;
-    setRollConfig({ schluessel: generateId(), skillName: skill, baseValue: total, onSuccess, successLabel, behinderung: beh, grossmeister: hatGrossmeister(state.masteries, skill) });
+    setRollConfig({ schluessel: generateId(), skillName: skill, baseValue: total, behinderung: beh, grossmeister: hatGrossmeister(state.masteries, skill) });
   };
 
   // Folgeprobe aus der Auswirkung einer Probe (GRW S. 106–139): neue Probe mit vorgegebener Schwierigkeit
@@ -737,7 +725,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
       : '';
 
     logAndDispatch(
-      { type: 'PLAY_SET_SPLITTER', payload: splitterPoints },
+      { type: 'PLAY_FELDER', payload: {} }, // nur der Protokolleintrag
       {
         category: 'combat',
         title: result.hilfe ? `Hilfsangriff getroffen: ${result.weapon.name} · ${result.hilfe}` : `Angriff getroffen: ${result.weapon.name} (${result.eg} EG)${result.damageRoll ? ` · ${result.damageRoll.netDamage} Schaden` : ''}`,
@@ -806,7 +794,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
 
   const handleAttackFailure = (result: AttackFailureResult) => {
     logAndDispatch(
-      { type: 'PLAY_SET_SPLITTER', payload: splitterPoints },
+      { type: 'PLAY_FELDER', payload: {} }, // nur der Protokolleintrag
       {
         category: 'combat',
         title: result.hilfe ? `Hilfsangriff verfehlt: ${result.weapon.name} · ${result.hilfe}` : `Angriff verfehlt: ${result.weapon.name}`,
@@ -926,21 +914,6 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
         const fo = heilerWerte(gelernteMeisterschaften(state).filter((g) => g.fertigkeit === castSpellTarget?.school)).ruhephasePlus.wert;
         if (fo && !state.playState.heilkunde?.gefoerdert) dispatch({ type: 'PLAY_FELDER', payload: { heilkunde: { ...(state.playState.heilkunde ?? {}), ruhephaseBonus: (state.playState.heilkunde?.ruhephaseBonus ?? 0) + fo, gefoerdert: true } } });
         toast.success(`+${healAmount} LP geheilt (${spellName})!`);
-      } else if (castResult.healSelf.removeCondition) {
-        const condKey = castResult.healSelf.removeCondition;
-        const existing = conditions.find((c) => c.key.toLowerCase() === condKey.toLowerCase());
-        if (existing) {
-          if (existing.level && existing.level > 1) {
-            const updated = conditions.map((c) => (c.id === existing.id ? { ...c, level: (c.level ?? 2) - 1 } : c));
-            dispatch({ type: 'PLAY_FELDER', payload: { conditions: updated } });
-            toast.success(`Zustand „${condKey}“ um 1 Stufe verringert (jetzt Stufe ${existing.level - 1})`);
-          } else {
-            dispatch({ type: 'PLAY_REMOVE_CONDITION', payload: { id: existing.id } });
-            toast.success(`Zustand „${condKey}“ vollständig aufgehoben!`);
-          }
-        } else {
-          toast(`Info: Kein aktiver Zustand „${condKey}“ auf dem Helden.`);
-        }
       }
     }
 
@@ -1233,8 +1206,6 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
         setCastSpellTarget,
         attackTarget,
         setAttackTarget,
-        restResultModal,
-        setRestResultModal,
         openRollForAttr,
         openRollForSkill,
         openRollForCombat,
@@ -1302,10 +1273,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
             }
           }}
           onClose={() => setRollConfig(null)}
-          onSuccess={rollConfig.onSuccess}
-          successLabel={rollConfig.successLabel}
           initialSchwierigkeit={rollConfig.initialSchwierigkeit}
-          onFailure={rollConfig.onFailure}
           probeOutcomeLabels={rollConfig.probeOutcomeLabels}
           onRecordRoll={handleRecordRoll}
           grossmeister={rollConfig.grossmeister}
@@ -1388,14 +1356,6 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
           onRecordRoll={handleRecordRoll}
           onAttackSuccess={handleAttackSuccess}
           onAttackFailure={handleAttackFailure}
-        />
-      )}
-
-      {/* Global Rest Result Modal */}
-      {restResultModal && (
-        <RestResultModal
-          data={restResultModal}
-          onClose={() => setRestResultModal(null)}
         />
       )}
 

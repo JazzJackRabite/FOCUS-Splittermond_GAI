@@ -414,6 +414,8 @@ export interface Begleiter {
     fokus?: { erschoepft?: number; kanalisiert?: number; verzehrt?: number };
     /** Zustände wie beim Abenteurer */
     zustaende?: StatusCondition[];
+    /** Heilkunde: heute behandelt, Bonus für die nächste Ruhephase (wie beim Abenteurer) */
+    heilkunde?: PlayState['heilkunde'];
   };
 }
 
@@ -545,6 +547,8 @@ export type CharacterAction =
       };
     }
   | { type: 'PLAY_SET_SPLITTER'; payload: number }
+  /** so viele Splitterpunkte weniger, egal was im selben Augenblick sonst geschieht */
+  | { type: 'PLAY_SPLITTER_AUSGEBEN'; payload: number }
   | { type: 'PLAY_ADD_CONDITION'; payload: StatusCondition }
   /** Einzelne Felder des Spielzustands setzen (Zaubersperre, Widerstand, beiseitegelegte Würfel …) */
   | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung' | 'heilkunde' | 'alchemikaSeitRuhe' | 'tagesmali' | 'vorgemerkteBoni' | 'reservenGepluendert' | 'ueberrascht'>> }

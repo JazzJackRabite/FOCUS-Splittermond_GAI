@@ -22,7 +22,6 @@ import {
   Skull,
   Sword,
 } from 'lucide-react';
-import type { RestDetailItem } from './RestResultModal';
 
 export interface RollEntry {
   type?: 'roll';
@@ -38,6 +37,12 @@ export interface RollEntry {
   outcome?: string;
   isTriumph?: boolean;
   isPatzer?: boolean;
+}
+
+export interface RestDetailItem {
+  label: string;
+  value: string;
+  type?: 'hp' | 'fo' | 'exhaust' | 'condition' | 'info';
 }
 
 export interface RestLogEntry {

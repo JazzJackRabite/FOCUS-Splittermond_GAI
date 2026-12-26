@@ -8,6 +8,7 @@
  *   die Verschnaufpause heilt Betäubungsschaden und erschöpften Fokus.
  * - Ausnahmen aus `strukturiert.ruhephase_begleiter` an den Regeltexten (Datenseite: begleiter_werte.py): Begleiterarten,
  *   die laut Paket in der Ruhephase keine Lebenspunkte regenerieren; Fundstelle aus dem Eintrag.
+ * - Versorgte Wunden (Heilkunde) erhöhen die Heilung der Ruhephase wie beim Abenteurer (GRW S. 139).
  * - Zustände enden oder verlieren Stufen wie beim Abenteurer nach `pause_ende` der Zustände (`nachPause` in `zustaende.ts`).
  * - Ein Zustand mit `keine_natuerliche_heilung` (`ohneNatuerlicheHeilung`) verhindert in beiden Pausen jede Heilung von Lebenspunkten.
  */
@@ -49,18 +50,18 @@ export function ruhephaseBegleiter(k: Katalog | null, art: string, z: BegleiterZ
   const f = z.fokus ?? {};
   const sperrt = ohneNatuerlicheHeilung(z.zustaende ?? [], k);
   const betaeubung = sperrt.length ? 0 : z.betaeubung ?? 0;
-  const lp = sperrt.length || (aus && !aus.lp) ? 0 : Math.min(z.schaden ?? 0, regen.lp);
+  const lp = sperrt.length || (aus && !aus.lp) ? 0 : Math.min(z.schaden ?? 0, regen.lp + (z.heilkunde?.ruhephaseBonus ?? 0));
   const foFrei = f.erschoepft ?? 0;
   const foVerzehrt = Math.min(f.verzehrt ?? 0, regen.fo);
   const teile = [
     betaeubung ? `${betaeubung} Betäubung` : '',
-    lp ? `${lp} LP` : '',
+    lp ? `${lp} LP${z.heilkunde?.ruhephaseBonus ? ` (Heilkunde +${z.heilkunde.ruhephaseBonus})` : ''}` : '',
     foFrei ? `${foFrei} FO erschöpft` : '',
     foVerzehrt ? `${foVerzehrt} FO verzehrt` : '',
     zustandsAenderung(z.zustaende, 'ruhephase', k),
   ].filter(Boolean);
   return {
-    zustand: { ...z, betaeubung: (z.betaeubung ?? 0) - betaeubung, schaden: (z.schaden ?? 0) - lp, fokus: { ...f, erschoepft: 0, verzehrt: (f.verzehrt ?? 0) - foVerzehrt },
+    zustand: { ...z, heilkunde: undefined, betaeubung: (z.betaeubung ?? 0) - betaeubung, schaden: (z.schaden ?? 0) - lp, fokus: { ...f, erschoepft: 0, verzehrt: (f.verzehrt ?? 0) - foVerzehrt },
       ...(z.zustaende ? { zustaende: nachPause(z.zustaende, 'ruhephase', k) } : {}) },
     teile,
     hinweis: sperrt.length ? `keine natürliche Heilung (${sperrt.join(', ')})`

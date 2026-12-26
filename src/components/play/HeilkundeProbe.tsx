@@ -41,8 +41,8 @@ export const HeilkundeProbe: React.FC<{
   ohneLp: boolean;
   meisterschaften: string[];
   verbraucht: { schaden?: boolean; zustaende?: string[] };
-  /** Patient ist kein Wesen der fünf Spielerrassen (Begleiter) */
-  anderesWesen?: boolean;
+  /** Patient ist kein Wesen der fünf Spielerrassen (Begleiter): seine Typen, z. B. „Tier“ */
+  anderesWesen?: string[];
   /** Zustände mit bestehender Ursache (Gift, Krankheit): Zustands-ID → Ursache */
   mitUrsache?: Record<string, string>;
   onAnwenden: (a: HeilkundeAnwendung) => void;
@@ -54,8 +54,8 @@ export const HeilkundeProbe: React.FC<{
   // Meisterschaften des Heilers: weniger Schaden bei Misslingen, mehr Heilung in der Ruhephase, Zuschlag für andere Wesen entfällt
   const held = useContext(CharacterContext);
   const heiler = useMemo(() => heilerWerte(gelernteMeisterschaften(held?.state)), [held?.state?.masteries]);
-  const alleWesen = andereWesenEntfaellt(heiler, []);
-  const [andere, setAndere] = useState<AndereWesen | undefined>(anderesWesen && !alleWesen ? 'verbreitet' : undefined);
+  const ohneZuschlag = anderesWesen ? heiler.andereWesen.filter((x) => andereWesenEntfaellt({ ...heiler, andereWesen: [x] }, anderesWesen)) : [];
+  const [andere, setAndere] = useState<AndereWesen | undefined>(anderesWesen && !ohneZuschlag.length ? 'verbreitet' : undefined);
   const [probe, setProbe] = useState<ProbenErgebnis | null>(null);
   if (!r) return <p className="text-sm text-leise">Heilkunde nicht im Paket.</p>;
 
@@ -108,7 +108,7 @@ export const HeilkundeProbe: React.FC<{
           {(['verbreitet', 'selten'] as AndereWesen[]).map((a) => (
             <Wahlknopf key={a} gewaehlt={andere === a} className="text-xs" onClick={() => setAndere(a)}>{a === 'verbreitet' ? 'weit verbreitet' : 'selten'} (+{r.andereWesen[a]})</Wahlknopf>
           ))}
-          {heiler.andereWesen.map((x) => (
+          {ohneZuschlag.map((x) => (
             <Wahlknopf key={x.quelle} gewaehlt={!andere} className="text-xs" data-testid="heilkunde-ohne-zuschlag" onClick={() => setAndere(undefined)}>{x.typus === 'alle' ? 'kein Zuschlag' : `Typus ${x.typus}: kein Zuschlag`} ({x.quelle})</Wahlknopf>
           ))}
         </div>

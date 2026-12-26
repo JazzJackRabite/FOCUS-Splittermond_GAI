@@ -547,6 +547,11 @@ export function validateCharacterImport(data: unknown, uebersprungen: string[] =
   const zustand = (z: Record<string, unknown>): NonNullable<Begleiter['zustand']> => ({
     ...(zahlen({ schaden: z.schaden, betaeubung: z.betaeubung, kanalisiert: z.kanalisiert }) ?? {}),
     ...(zahlen(z.fokus) && Object.keys(zahlen(z.fokus)!).length ? { fokus: zahlen(z.fokus) } : {}),
+    ...(isRecord(z.heilkunde) ? { heilkunde: {
+      ...(z.heilkunde.schaden === true ? { schaden: true } : {}), ...(z.heilkunde.gefoerdert === true ? { gefoerdert: true } : {}),
+      ...(isArray(z.heilkunde.zustaende) ? { zustaende: z.heilkunde.zustaende.filter(isString) } : {}),
+      ...(isNumber(z.heilkunde.ruhephaseBonus) ? { ruhephaseBonus: Math.max(0, z.heilkunde.ruhephaseBonus) } : {}),
+    } } : {}),
     ...(Array.isArray(z.zustaende) ? { zustaende: (z.zustaende as Record<string, unknown>[]).filter(c => c && typeof c.key === 'string')
       .map(c => ({ id: typeof c.id === 'string' ? c.id : String(c.key), key: String(c.key), ...(typeof c.level === 'number' ? { level: c.level } : {}), ...(typeof c.note === 'string' ? { note: c.note } : {}) })) } : {}),
   });

@@ -3101,3 +3101,39 @@ Mit Johann abgestimmt, Fortsetzung von Stand 153 (dort als offen notiert).
 - Neu: `components/play/useZielwert.ts`, von beiden Dialogen benutzt. `openRollForWeapon` hat die Angabe `targetVTD` nicht mehr: Beide Aufrufer gaben dort fest 15 mit.
 
 Tests: `keineVorgabeknoepfe.test.tsx` erweitert; im Browser bei 1000 und 390 Pixel Breite angesehen.
+
+## Stand 156 (26.12.2026): Große Prüfung – jede Meisterschaft, jeder Zauber, jede Waffe, jeder Knopf
+
+Auftrag von Johann: ein Charakter mit allen Meisterschaften und Zaubern, damit alles prüfen, was die Dauer von Zaubern und Angriffen ändert, und jeden Knopf mindestens einmal drücken. Geprüft wurde
+Stand 155 (veröffentlichte Fassung und eigener Bau sind Datei für Datei gleich) mit den dreizehn Grimoires.
+
+**Umfang:** 892 Meisterschaften (1462 Einträge, weil allgemeine je Fertigkeit zählen), 619 Zauber (1032 mit allen Schulen) und 898 Gegenstände an einem Helden. 358 Waffenangriffe, noch einmal 358 mit dem Relikt-Baustein „WGS −1“, 72 Rüstungen und Schilde und
+4128 Zauberfenster gegen eine eigene Rechnung; dazu an allen 619 Zaubern jede Erfolgsgrad-Möglichkeit hin und zurück (7106 Klicks) und das Abschließen mit Figur auf dem Rad. Knöpfe: 748 Stellen im
+Quelltext, 734 im Browser gedrückt, die übrigen in den Tests.
+
+**Behoben**
+
+- **Mondzeichen, das eine Kampfhandlung verkürzt:** stand nur im Protokoll. Jetzt neben „Figur auf dem Spielbrett bewegen“ wählbar, einfach und verstärkt. Es kürzt den Schritt, bei dem es am meisten
+  bringt, nie unter das Minimum; den Splitterpunkt kostet es erst beim Abschließen (`FigurBewegen.tsx`, `kampfhandlungKuerzer`). Neue Aktion `PLAY_SPLITTER_AUSGEBEN`.
+- **Gelegenheitsangriff:** Eine Meisterschaft, die ihn beschleunigt, zählt im Angriffsfenster. Als Reaktion bricht er eine Vorbereitung ab und zählt vom aktuellen Tick aus wie die Aktive Abwehr.
+- **Brennend löschen** dauert mit der passenden Meisterschaft kürzer (`abschuettelnTicks`).
+- **Zauberdauer „+2 Minuten“** bei Zaubern, deren Dauer in Ticks angegeben ist: „2 Minuten und 6 Ticks“ statt unverändert 6 Ticks.
+- **Heilkunde an Begleitern:** Die Probe mit Zuschlag für andere Wesen (+5/+10) war gebaut, aber nicht angeschlossen; die beiden Meisterschaften dagegen blieben ohne Wirkung. Jetzt wie beim
+  Abenteurer: eine Probe je Tag, der Bonus gilt in der nächsten Ruhephase, Misslingen schadet. Gefolge ohne Zuschlag. Wer sich in der Ruhephase nicht erholt (Untote, Golems), bekommt keine Probe.
+- **Meisterschaft mit Schwerpunkt** (Geselle): Die Vorschläge zum Antippen fehlten, wenn die Meisterschaft keine Voraussetzung hat.
+- **Protokoll kopieren:** Lehnt der Browser ab, gibt es eine Meldung statt eines unbehandelten Fehlers.
+- „−1 Ticks“, „4 Tick“: Einzahl und Mehrzahl.
+
+**Entfernt**, weil nie erreichbar: das Fenster nach der Rast (`RestResultModal.tsx`; die Rast steht als Meldung und im Protokoll), drei Knöpfe im Probenfenster, zwei im Zauberfenster, „Alle beenden“ bei
+kanalisierten Zaubern (sie enden bei Schlaf und Bewusstlosigkeit von selbst) und die Würfelknöpfe im Wertekasten der Begleiter (die Proben stehen in seinem Blatt).
+
+**Nicht gerechnet, weil die Angabe im Paket fehlt** (Regeltext ohne Rechenfeld; die Werte ändert man am Häkchen von Hand):
+
+- Zaubern: Mindestdauer 3 Ticks bei „einen Fokus verzehren, 1 Tick schneller“; Zauberdauer eines Untoten-Zaubers aus dem Grad; verlangsamende Effekte beim Auslösen von Kampfzaubern ignorieren; die
+  2 Ticks weniger für Konter gelten derzeit wählbar für alle Bannzauber.
+- Angriff: zweiter Angriff im Klingenwirbel (halbe WGS), Mehrfachwurf (+2 Ticks), Hammerschlag (+1 Tick je Würfel), Waffen mit „Auslöser“ samt der Meisterschaft dazu, WGS nach Streiftreffer und für
+  Kämpfer mit Gefährten.
+- Geschosse mit längerem Bereitmachen, Zauber auf Waffe, Rüstung oder Schild, die WGS oder Tick-Zuschlag ändern, und rund 35 Meisterschaften der Grimoires, deren eigene Aktionen in „Handlungen im Kampf“ fehlen.
+
+Tests: `stand156.test.tsx`, `begleiterHeilkunde.test.tsx`, `protokollKopieren.test.tsx`; erweitert `eigener.test.tsx`, `zauberWirkungen.test.tsx`, `stand99.test.tsx`. Mit einem gewöhnlichen Helden öffnen
+Reiter und Fenster in 50 bis 150 ms; mit dem Prüfhelden braucht Kampf & Magie bis zu 3 Sekunden.

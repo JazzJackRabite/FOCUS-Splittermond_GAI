@@ -4,14 +4,16 @@
  * Es erscheint nur, wenn der Charakter eine Figur auf dem Rad hat (features/spielbrett/eigener.ts), und ist dann gesetzt. Die
  * Ticks sind ausgerechnet und lassen sich ändern. Schließt das Fenster ab, rückt die Figur weiter. Zauber und Schüsse
  * bestehen aus einer kontinuierlichen und einer sofortigen Handlung (GRW S. 166–167): Der erste Schritt lässt sich einzeln
- * ziehen, danach kostet der Abschluss nur noch den Rest.
+ * ziehen, danach kostet der Abschluss nur noch den Rest. Verkürzt das Mondzeichen eine Kampfhandlung, steht die Gabe daneben.
  */
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Knopf, Wahlknopf } from '../../fundament';
+import { CharacterContext } from '../../context/CharacterContext';
 import { usePlaySessionOptional } from '../../context/PlaySessionContext';
 import { FELDER, feldNach, ortName, type Figur } from '../../features/spielbrett/brett';
 import { aktuellesFeld, bewege, brichAb, nimmZugZurueck, setzeVorbereitung, useEigeneFigur, type Figurenzug, type Vorbereitung } from '../../features/spielbrett/eigener';
+import { kampfhandlungKuerzer, type Kuerzung } from '../../regelwerk/grwListen';
 import { nTicks } from '../../regelwerk/tickText';
 import type { TickKosten } from '../../regelwerk/tickkosten';
 
@@ -60,6 +62,9 @@ export interface FigurHakenStand {
   bleibt: boolean; setBleibt: (b: boolean) => void;
   /** vorderer Teil, der sich jetzt einzeln ziehen lässt */
   erst: { name: string; ticks: number } | null;
+  /** Gaben des Mondzeichens, die diese Handlung verkürzen, mit den Ticks, die es hier bringt */
+  gaben: (Kuerzung & { bringt: number; bezahlbar: boolean })[];
+  gabe: (Kuerzung & { bringt: number }) | null; setGabe: (stufe: string | null) => void;
   vorgang: FigurVorgang;
   /** beim Abschließen des Fensters; tut nichts, wenn das Häkchen fehlt oder keine Ticks feststehen */
   bewege: () => void;
@@ -72,12 +77,14 @@ const ganz = (t: string): number | null => { const n = Number(t); return t.trim(
 export function useFigurBewegen(vorgang: FigurVorgang): FigurHakenStand {
   const { aktiv = true, kosten, weniger = 0, patzer = 0, reaktion, fuer } = vorgang;
   const session = usePlaySessionOptional();
+  const held = useContext(CharacterContext);
   const { figur: eigene, imKampf, vorbereitung, brett } = useEigeneFigur();
   const figur = aktiv && imKampf ? eigene : null;
   const [an, setAn] = useState(true);
   const [eigen, setTicks] = useState<string | null>(null);
   const [abEigen, setAb] = useState<string | null>(null);
   const [bleibt, setBleibt] = useState(false);
+  const [gabenStufe, setGabe] = useState<string | null>(null);
 
   const passt = !!fuer && !!vorbereitung && vorbereitung.art === fuer.art && vorbereitung.id === fuer.id;
   const schritte = kosten?.schritte ?? [];
@@ -89,28 +96,44 @@ export function useFigurBewegen(vorgang: FigurVorgang): FigurHakenStand {
   const feld = eigen ?? (berechnet === null ? '' : String(berechnet));
   const ticks = ganz(feld);
 
+  // Der Blitz und Ähnliches: verkürzt eine einzelne Handlung, also den Schritt, bei dem es am meisten bringt
+  let schon = gezogen;
+  const vorneOffen = vorne.map((s) => { const weg = Math.min(schon, s.ticks); schon -= weg; return s.ticks - weg; });
+  const einzeln = eigen !== null ? [ticks ?? 0] : schritte.length ? [...vorneOffen, letzter - weniger] : [(grund ?? 0) - weniger];
+  const bringt = (k: Kuerzung, handlungen: number[]) => Math.max(0, ...handlungen.map((t) => Math.min(k.ticks, t - k.mindestens)));
+  const sp = held?.state?.playState?.splitterPoints ?? 0;
+  const gaben = figur && session ? kampfhandlungKuerzer(held?.state?.moonSign, held?.calc?.heldengrad?.nr ?? 1)
+    .map((k) => ({ ...k, bringt: bringt(k, einzeln), bezahlbar: sp >= k.kosten })).filter((k, i, alle) => k.bringt > Math.max(0, ...alle.slice(0, i).map((x) => x.bringt))) : []; // teurer nur, wenn es mehr bringt
+  const gabe = gaben.find((k) => k.stufe === gabenStufe && k.bezahlbar) ?? null;
+  const netto = ticks === null ? null : ticks - (gabe?.bringt ?? 0);
+
   // Wer wartet oder seine Vorbereitung durch eine Reaktion verliert, zählt vom aktuellen Tick aus
   const vomTick = !!figur && (typeof figur.ort !== 'number' || (!!reaktion && !!vorbereitung && !bleibt));
   const ab = vomTick ? abEigen ?? String(aktuellesFeld(brett) ?? 0) : null;
   const start = ab === null ? (figur && typeof figur.ort === 'number' ? figur.ort : null) : ((n) => (n !== null && n < FELDER ? n : null))(ganz(ab));
-  const ziel = figur && an && ticks !== null && start !== null && (ticks > 0 || vomTick) ? feldNach(start, ticks) : null;
+  const ziel = figur && an && netto !== null && start !== null && (netto > 0 || vomTick) ? feldNach(start, netto) : null;
   const erst = figur && an && fuer && vornTicks > gezogen ? { name: vorne.filter((s) => s.ticks > 0).map((s) => s.name).join(' und '), ticks: vornTicks - gezogen } : null;
 
-  const ziehe = (n: number, danach: Vorbereitung | null | undefined, text: (zug: Figurenzug) => string): boolean => {
-    const zug = bewege(n, { ...(vomTick && start !== null ? { ab: start } : {}), danach });
+  const ziehe = (n: number, gespart: number, danach: Vorbereitung | null | undefined, text: (zug: Figurenzug) => string): boolean => {
+    const zug = bewege(n - gespart, { ...(vomTick && start !== null ? { ab: start } : {}), danach });
     if (!zug) { toast.error(FEHLT); return false; }
     session?.figurSichern?.(zug);
+    if (gabe && gespart > 0) {
+      session?.logAndDispatch({ type: 'PLAY_SPLITTER_AUSGEBEN', payload: gabe.kosten },
+        { category: 'splitter', title: `Mondzeichen ${gabe.name}`, description: `Kampfhandlung ${nTicks(gespart)} kürzer · ${sp - gabe.kosten} SP übrig`, badge: { text: `-${gabe.kosten} SP`, variant: 'gold' } });
+      setGabe(null);
+    }
     meldeZug(zug, text(zug));
     return true;
   };
   return {
-    figur, an, setAn, feld, setTicks, ticks, ab, setAb, ziel, vorbereitung, passt, bleibt, setBleibt, erst, vorgang,
+    figur, an, setAn, feld, setTicks, ticks, ab, setAb, ziel, vorbereitung, passt, bleibt, setBleibt, erst, gaben, gabe, setGabe, vorgang,
     bewege: () => {
-      if (ziel !== null) ziehe(ticks!, reaktion && bleibt ? undefined : null, (z) => `${nTicks(ticks!)}, ${ortName(z.von)} → ${ortName(z.nach)}`);
+      if (ziel !== null) ziehe(ticks!, gabe?.bringt ?? 0, reaktion && bleibt ? undefined : null, (z) => `${nTicks(netto!)}, ${ortName(z.von)} → ${ortName(z.nach)}`);
       // von Hand gezogen: Gezaubert oder geschossen ist trotzdem
       else if (figur && passt) setzeVorbereitung(figur.id, null);
     },
-    beginne: () => !!erst && start !== null && ziehe(erst.ticks, { ...fuer!, ticks: gezogen + erst.ticks }, (z) => `${erst.name} (${fuer!.name}) bis ${ortName(z.nach)}`),
+    beginne: () => !!erst && start !== null && ziehe(erst.ticks, gabe ? bringt(gabe, vorneOffen) : 0, { ...fuer!, ticks: gezogen + erst.ticks }, (z) => `${erst.name} (${fuer!.name}) bis ${ortName(z.nach)}`),
   };
 }
 
@@ -141,11 +164,15 @@ export const FigurHaken: React.FC<{
           </label>
         )}
         <span className="text-leise" data-testid="figur-ziel" aria-live="polite">
-          {f.ziel !== null ? `${figur.name}: ${ortName(figur.ort)} → ${f.ziel}` : f.ticks === null ? 'Ohne Ticks bleibt sie stehen.' : f.ticks === 0 ? `${figur.name} bleibt stehen.` : `Feld 0 bis ${FELDER - 1}`}
+          {f.ziel !== null ? `${figur.name}: ${ortName(figur.ort)} → ${f.ziel}${f.gabe ? ` (${nTicks(f.ticks! - f.gabe.bringt)})` : ''}` : f.ticks === null ? 'Ohne Ticks bleibt sie stehen.' : f.ticks === 0 ? `${figur.name} bleibt stehen.` : `Feld 0 bis ${FELDER - 1}`}
         </span>
         {!!vorgang.patzer && f.ticks !== null && <span className="text-leise">davon {nTicks(vorgang.patzer)} durch den Patzer</span>}
         {vorgang.varianten?.map((x) => (
           <Wahlknopf key={x.text} gewaehlt={f.ticks === x.ticks} className="text-xs" onClick={() => f.setTicks(String(x.ticks))}>{x.text}: {nTicks(x.ticks)}</Wahlknopf>
+        ))}
+        {f.gaben.map((k) => (
+          <Wahlknopf key={k.stufe} gewaehlt={f.gabe?.stufe === k.stufe} disabled={!k.bezahlbar} className="text-xs" title={k.bezahlbar ? k.text : `Nicht genug Splitterpunkte. ${k.text}`} data-testid={`figur-gabe-${k.stufe === 'Gabe' ? 'einfach' : 'verstaerkt'}`}
+            onClick={() => f.setGabe(f.gabe?.stufe === k.stufe ? null : k.stufe)}>{k.name}{k.stufe === 'Gabe' ? '' : ' verstärkt'}: {nTicks(k.bringt)} kürzer ({k.kosten} SP)</Wahlknopf>
         ))}
         {v && f.passt && <span className="basis-full text-leise" data-testid="figur-vorbereitet">Schon vorbereitet: {nTicks(v.ticks)} sind gezogen und hier abgerechnet.</span>}
         {v && !f.passt && vorgang.reaktion && (

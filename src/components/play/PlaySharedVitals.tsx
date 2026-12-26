@@ -28,7 +28,8 @@ import { InitiativWurf } from './InitiativWurf';
 import { useInitiative } from './useInitiative';
 import { MitFigur } from './FigurBewegen';
 import { useTickKontext } from './Ticks';
-import { ticksFuer } from '../../regelwerk/tickkosten';
+import { abschuettelnTicks, ticksFuer } from '../../regelwerk/tickkosten';
+import { nTicks } from '../../regelwerk/tickText';
 import { tiergestaltLage } from '../../regelwerk/tiergestalt';
 import { initiativRegel } from '../../regelwerk/kampfbeginn';
 import { Splittergaben } from './Splittergaben';
@@ -45,7 +46,7 @@ import { sonderlagen, unterbrechenSchwierigkeit } from '../../regelwerk/kampflag
 import { HealModal } from './HealModal';
 import type { HeilkundeAnwendung } from './HeilkundeProbe';
 import { staerkenFeld } from '../../regelwerk/staerkenfelder';
-import { sterbeIntervall, sterbendName } from '../../regelwerk/heilkunde';
+import { heilkundeVerbuchen, sterbeIntervall, sterbendName } from '../../regelwerk/heilkunde';
 import { wuerfelAusdruck } from '../../regelwerk/patzer';
 import { zustaendeFuerAbzuege } from '../../regelwerk/staerkenfelder';
 import { regelIdsErmitteln } from '../../regelwerk/ids';
@@ -296,19 +297,8 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
 
   // Heilkunde (GRW S. 139–140): Schaden bei Misslingen, Tagesgrenze, Bonus für die Ruhephase, Zustand senken, Lebenspunkte sofort
   const heilkundeAnwenden = (a: HeilkundeAnwendung) => {
-    const hk = playState.heilkunde ?? {};
-    const neu = { ...hk };
-    if (a.zaehlt) {
-      if (a.art === 'schaden') neu.schaden = true;
-      else if (a.zustand) neu.zustaende = [...(hk.zustaende ?? []), a.zustand.key];
-    }
-    if (a.ruhephaseBonus) neu.ruhephaseBonus = (hk.ruhephaseBonus ?? 0) + a.ruhephaseBonus;
-    if (a.foerdern && !hk.gefoerdert) { neu.ruhephaseBonus = (neu.ruhephaseBonus ?? 0) + a.foerdern; neu.gefoerdert = true; }
-    let conds = conditions;
-    if (a.zustand && a.stufeNeu !== undefined) {
-      conds = a.stufeNeu <= 0 ? conditions.filter((c) => c.id !== a.zustand!.id) : conditions.map((c) => (c.id === a.zustand!.id ? { ...c, level: a.stufeNeu } : c));
-    }
-    session.logAndDispatch({ type: 'PLAY_FELDER', payload: { heilkunde: neu, conditions: conds } },
+    const neu = heilkundeVerbuchen(playState.heilkunde, conditions, a);
+    session.logAndDispatch({ type: 'PLAY_FELDER', payload: { heilkunde: neu.stand, conditions: neu.zustaende } },
       { category: 'heal', title: `Heilkunde: ${a.art === 'schaden' ? 'Schaden versorgen' : a.zustand?.key ?? ''}`, description: `${a.text} (GRW S. 139–140)`, badge: { text: 'Heilkunde', variant: a.schaden ? 'danger' : 'success' } });
     if (a.lpSofort) dispatch({ type: 'PLAY_UNDO_DAMAGE', payload: { kind: 'consumed', amount: a.lpSofort, maxLP } });
     if (a.schaden) dispatch({ type: 'PLAY_TAKE_DAMAGE', payload: { kind: 'consumed', amount: a.schaden, maxLP } });
@@ -696,20 +686,21 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           session.logAndDispatch({ type: 'PLAY_TAKE_DAMAGE', payload: { kind: 'consumed', amount: betrag, maxLP } },
             { category: 'damage', title: `${c.key} ${stufe}: ${v.ticks} Ticks verstrichen`, description: `−${betrag} LP${v.schadenJeStufe ? ` (${schadenText})` : ''} (${v.quelle})`, badge: { text: `−${betrag} LP`, variant: 'danger' } });
         };
+        const weg = v.loeschen ? abschuettelnTicks(c.key, v.loeschen.ticks, tickKx) : null;
         const loeschen = () => {
-          if (!v.loeschen) return;
+          if (!v.loeschen || !weg) return;
           const rest = stufe - v.loeschen.stufen;
           const neu = rest > 0 ? conditions.map((x) => x.id === c.id ? { ...x, level: rest } : x) : conditions.filter((x) => x.id !== c.id);
           session.logAndDispatch({ type: 'PLAY_FELDER', payload: { conditions: neu } },
-            { category: 'condition', title: `${c.key} gelöscht`, description: `${v.loeschen.ticks} Ticks: −${v.loeschen.stufen} Stufe (${v.quelle})`, badge: { text: rest > 0 ? `${c.key} ${rest}` : `${c.key} weg`, variant: 'success' } });
+            { category: 'condition', title: `${c.key} gelöscht`, description: `${nTicks(weg.ticks)}: −${v.loeschen.stufen} Stufe (${weg.quelle ?? v.quelle})`, badge: { text: rest > 0 ? `${c.key} ${rest}` : `${c.key} weg`, variant: 'success' } });
         };
         return (
           <div key={`verlauf-${c.id}`} className="flex flex-wrap items-center gap-1.5 text-xs" data-testid={`${id}-intervall`}>
             <span className="text-leise">{c.key} {stufe}: alle {v.ticks} Ticks {schadenText} ({v.quelle})</span>
             <Knopf eng art="gefahr" className="text-xs" data-testid={`${id}-intervall-knopf`} onClick={intervall}>{v.ticks} Ticks verstrichen</Knopf>
-            {v.loeschen && (
-              <MitFigur vorgang={{ ticks: v.loeschen.ticks + tickKx.benommen }}>{(bewege) => (
-                <Knopf eng className="text-xs" data-testid={`${id}-loeschen-knopf`} onClick={() => { bewege(); loeschen(); }}>Löschen ({v.loeschen!.ticks} Ticks): −{v.loeschen!.stufen} Stufe</Knopf>
+            {v.loeschen && weg && (
+              <MitFigur vorgang={{ ticks: weg.ticks }}>{(bewege) => (
+                <Knopf eng className="text-xs" data-testid={`${id}-loeschen-knopf`} title={weg.quelle} onClick={() => { bewege(); loeschen(); }}>Löschen ({nTicks(weg.ticks)}): −{v.loeschen!.stufen} Stufe</Knopf>
               )}</MitFigur>
             )}
           </div>

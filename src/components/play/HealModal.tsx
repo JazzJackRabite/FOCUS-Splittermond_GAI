@@ -28,7 +28,9 @@ export interface HealModalProps {
   /** hilfreiche Alchemika seit der Ruhephase und ihre Grenze (KON + 2, GRW S. 144) */
   alchemika?: { genutzt: number; grenze: number; quelle: string };
   /** Heilkunde mit Probe (GRW S. 139–140); ohne: Heilkunde wie die übrigen Methoden mit Punkten */
-  heilkunde?: { verbraucht: { schaden?: boolean; zustaende?: string[] }; meisterschaften: string[]; mitUrsache?: Record<string, string>; onAnwenden: (a: HeilkundeAnwendung) => void };
+  heilkunde?: { verbraucht: { schaden?: boolean; zustaende?: string[] }; meisterschaften: string[]; mitUrsache?: Record<string, string>; onAnwenden: (a: HeilkundeAnwendung) => void;
+    /** Typen des Patienten, wenn er kein Wesen der fünf Spielerrassen ist (Zuschlag auf die Schwierigkeit) */
+    anderesWesen?: string[] };
   onApplyHeal: (result: {
     consumedHealed: number;
     exhaustedHealed: number;
@@ -350,7 +352,7 @@ export const HealModal: React.FC<HealModalProps> = ({
 
           {method === 'heilkunde' && heilkundeProps && !(todZustand && !hausregeln) && (
             <HeilkundeProbe conditions={activeConditions} wundabzug={woundPreview.curPenalty} ohneLp={consumedCount >= maxLP * stufen.length}
-              meisterschaften={heilkundeProps.meisterschaften} verbraucht={heilkundeProps.verbraucht} anderesWesen={!!begleiter} mitUrsache={heilkundeProps.mitUrsache}
+              meisterschaften={heilkundeProps.meisterschaften} verbraucht={heilkundeProps.verbraucht} anderesWesen={heilkundeProps.anderesWesen} mitUrsache={heilkundeProps.mitUrsache}
               onAnwenden={(a) => { heilkundeProps.onAnwenden(a); onClose(); }} />
           )}
           {!(method === 'heilkunde' && heilkundeProps) && (<>

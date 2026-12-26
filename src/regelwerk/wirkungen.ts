@@ -12,6 +12,7 @@
  */
 import type { Katalog } from './katalog';
 import { grwFertigkeitsKategorien } from './grwListen';
+import { nTicks } from './tickText';
 
 export interface Wirkung {
   art: string;
@@ -385,12 +386,12 @@ export function zauberAnpassungen(k: Katalog, liste: CharakterWirkung[], schule:
     if (w.bezug === 'zauberdauer' && typeof w.wert === 'number' && (w.einheit === 'ticks' || w.einheit === 'minuten')
       && (w.art === 'wert_erhoeht' || w.art === 'wert_gesenkt')) {
       const wert = w.art === 'wert_gesenkt' ? -w.wert : w.wert;
-      out.push({ ...basis, art: 'dauer', text: `Zauberdauer ${wert > 0 ? '+' : '−'}${Math.abs(wert)} ${w.einheit === 'ticks' ? 'Ticks' : 'Minuten'}`, dauer: { wert, einheit: w.einheit } });
+      out.push({ ...basis, art: 'dauer', text: `Zauberdauer ${wert > 0 ? '+' : '−'}${w.einheit === 'ticks' ? nTicks(Math.abs(wert)) : `${Math.abs(wert)} ${Math.abs(wert) === 1 ? 'Minute' : 'Minuten'}`}`, dauer: { wert, einheit: w.einheit } });
       return;
     }
     if (w.bezug === 'ausloesezeit' && typeof w.wert === 'number' && (w.art === 'wert_erhoeht' || w.art === 'wert_gesenkt')) {
       const wert = w.art === 'wert_gesenkt' ? -w.wert : w.wert;
-      out.push({ ...basis, art: 'ausloesung', text: `Auslösezeit ${wert > 0 ? '+' : '−'}${Math.abs(wert)} ${Math.abs(wert) === 1 ? 'Tick' : 'Ticks'}`, ausloesung: wert });
+      out.push({ ...basis, art: 'ausloesung', text: `Auslösezeit ${wert > 0 ? '+' : '−'}${nTicks(Math.abs(wert))}`, ausloesung: wert });
       return;
     }
     out.push({ ...basis, art: 'hinweis', text: wirkungKurz(w) });
@@ -398,13 +399,18 @@ export function zauberAnpassungen(k: Katalog, liste: CharakterWirkung[], schule:
   return out;
 }
 
-/** Zauberdauer („9 Ticks“, „5 Minuten“) um gewählte Änderungen gleicher Einheit anpassen (mindestens 1); andere Angaben bleiben */
+/**
+ * Zauberdauer („9 Ticks“, „5 Minuten“) um gewählte Änderungen anpassen (mindestens 1). Kommen zu Ticks Minuten hinzu
+ * (GRW S. 215), stehen beide da; Ticks bei einem Zauber, der Minuten dauert, fallen nicht ins Gewicht.
+ */
 export function zauberdauerAnpassen(zauberdauer: string | undefined, aenderungen: { wert: number; einheit: 'ticks' | 'minuten' }[]): string | undefined {
   const m = (zauberdauer ?? '').match(/^(\d+)\s*(Ticks?|Minuten?)\b/i);
   if (!m || !aenderungen.length) return zauberdauer;
-  const einheit = /^tick/i.test(m[2]) ? 'ticks' : 'minuten';
-  const summe = aenderungen.filter(a => a.einheit === einheit).reduce((s, a) => s + a.wert, 0);
-  if (!summe) return zauberdauer;
-  const n = Math.max(1, Number(m[1]) + summe);
-  return `${n} ${einheit === 'ticks' ? (n === 1 ? 'Tick' : 'Ticks') : (n === 1 ? 'Minute' : 'Minuten')}`;
+  const inTicks = /^tick/i.test(m[2]);
+  const summe = (e: 'ticks' | 'minuten') => aenderungen.filter(a => a.einheit === e).reduce((s, a) => s + a.wert, 0);
+  const eigene = summe(inTicks ? 'ticks' : 'minuten'); const dazu = inTicks ? Math.max(0, summe('minuten')) : 0;
+  if (!eigene && !dazu) return zauberdauer;
+  const n = Math.max(1, Number(m[1]) + eigene);
+  const minuten = (x: number) => `${x} ${x === 1 ? 'Minute' : 'Minuten'}`;
+  return inTicks ? `${dazu ? `${minuten(dazu)} und ` : ''}${nTicks(n)}` : minuten(n);
 }

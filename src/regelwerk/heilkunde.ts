@@ -138,3 +138,21 @@ export function sterbeIntervall(stufe: number, k: Katalog | null = aktiverKatalo
 export function sterbendName(k: Katalog | null = aktiverKatalog()): string {
   return zustandsname(k, STERBEND_ID);
 }
+
+/** Was eine Heilkunde-Probe am Patienten hinterlässt: Tagesgrenze, Bonus der nächsten Ruhephase, Stufe des Zustands */
+export interface Heilkundestand { schaden?: boolean; zustaende?: string[]; ruhephaseBonus?: number; gefoerdert?: boolean }
+export interface Heilkundeergebnis { art: 'schaden' | 'zustand'; zustand?: { id: string; key: string }; stufeNeu?: number; zaehlt: boolean; ruhephaseBonus?: number; foerdern?: number }
+export function heilkundeVerbuchen<Z extends { id: string; level?: number }>(stand: Heilkundestand | undefined, zustaende: Z[], a: Heilkundeergebnis): { stand: Heilkundestand; zustaende: Z[] } {
+  const alt = stand ?? {}; const neu = { ...alt };
+  if (a.zaehlt) {
+    if (a.art === 'schaden') neu.schaden = true;
+    else if (a.zustand) neu.zustaende = [...(alt.zustaende ?? []), a.zustand.key];
+  }
+  if (a.ruhephaseBonus) neu.ruhephaseBonus = (alt.ruhephaseBonus ?? 0) + a.ruhephaseBonus;
+  if (a.foerdern && !alt.gefoerdert) { neu.ruhephaseBonus = (neu.ruhephaseBonus ?? 0) + a.foerdern; neu.gefoerdert = true; }
+  const { zustand, stufeNeu } = a;
+  if (!zustand || stufeNeu === undefined) return { stand: neu, zustaende };
+  return { stand: neu, zustaende: stufeNeu <= 0 ? zustaende.filter((c) => c.id !== zustand.id) : zustaende.map((c) => (c.id === zustand.id ? { ...c, level: stufeNeu } : c)) };
+}
+/** Neuer Tag: Proben wieder erlaubt, der Bonus für die nächste Ruhephase bleibt (GRW S. 139–141) */
+export const heilkundeNeuerTag = (stand: Heilkundestand | undefined): Heilkundestand | undefined => (stand?.ruhephaseBonus ? { ruhephaseBonus: stand.ruhephaseBonus } : undefined);

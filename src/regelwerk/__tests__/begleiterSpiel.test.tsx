@@ -72,7 +72,7 @@ describe('Lebenspunkte und Fokus', () => {
 
 const Rahmen: React.FC<{ start: Partial<CharacterState> }> = ({ start }) => {
   const [state, dispatch] = React.useReducer(baseCharacterReducer, { ...DEFAULT_STATE, ...start });
-  return <CharacterContext.Provider value={{ state, dispatch, calc: { heldengrad: { maxSkill: 6 } } as never }}><BegleiterView /></CharacterContext.Provider>;
+  return <CharacterContext.Provider value={{ state, dispatch, calc: { heldengrad: { maxSkill: 6 }, getSkillTotal: () => 0 } as never }}><BegleiterView /></CharacterContext.Provider>;
 };
 
 describe('Tab „Begleiter“: würfeln und Lebenspunkte', () => {
@@ -96,6 +96,8 @@ describe('Tab „Begleiter“: würfeln und Lebenspunkte', () => {
     // Heilen-Modal
     fireEvent.click(within(v).getByRole('button', { name: /Heilen/ }));
     expect(screen.getByText('Grauzahn: Heilung anwenden')).toBeTruthy();
+    // Heilkunde ist eine Probe (begleiterHeilkunde.test); Punkte von Hand gibt es bei Heilmagie und Tränken
+    fireEvent.click(screen.getByRole('button', { name: /^Heilmagie/ }));
     fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: String(lp + 1) } });
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`${lp + 1} LP heilen`) }));
     expect(within(v).queryByText(/Wundabzug/)).toBeNull();

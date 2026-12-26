@@ -26,6 +26,7 @@ import { getResolvedResources, referenceCharacterResources } from '../utils/game
 import { aktiverKatalog } from '../regelwerk/bruecke';
 import { spielwerteDesZaubers } from '../regelwerk/zauberwerte';
 import { gratisStaerkeDerKultur, grwStaerken } from '../regelwerk/grwListen';
+import { heilkundeNeuerTag } from '../regelwerk/heilkunde';
 
 function createLogEntry(
   category: AdvancementLogEntry['category'],
@@ -1092,8 +1093,8 @@ export function baseCharacterReducer(
 
     case 'PLAY_NEUER_TAG': {
       // neuer Tag: Heilkunde-Proben wieder erlaubt (eine je Tag, GRW S. 139–141); der Bonus für die Ruhephase bleibt
-      const hk = state.playState.heilkunde?.ruhephaseBonus ? { ruhephaseBonus: state.playState.heilkunde.ruhephaseBonus } : undefined;
-      return { ...state, playState: { ...state.playState, ruhephasenTag: 0, heilkunde: hk, tagesmali: undefined,
+      const begleiter = state.begleiter?.map((b) => (b.zustand?.heilkunde ? { ...b, zustand: { ...b.zustand, heilkunde: heilkundeNeuerTag(b.zustand.heilkunde) } } : b));
+      return { ...state, ...(begleiter ? { begleiter } : {}), playState: { ...state.playState, ruhephasenTag: 0, heilkunde: heilkundeNeuerTag(state.playState.heilkunde), tagesmali: undefined,
         // zeitlich begrenzte gemerkte Boni enden mit dem Tag (24 Stunden, Szene, Stunde: spätestens hier)
         vorgemerkteBoni: (state.playState.vorgemerkteBoni ?? []).filter((b) => !['24h', 'tag', 'stunde', 'szene'].includes(b.dauer)),
         vergiftungen: state.playState.vergiftungen?.map(({ heilkunde: _h, ...v }) => v),
@@ -1225,6 +1226,9 @@ export function baseCharacterReducer(
         playState: { ...state.playState, splitterPoints: Math.max(0, action.payload) },
       };
     }
+
+    case 'PLAY_SPLITTER_AUSGEBEN':
+      return { ...state, playState: { ...state.playState, splitterPoints: Math.max(0, state.playState.splitterPoints - action.payload) } };
 
     case 'PLAY_ADD_CONDITION': {
       const currentConditions = state.playState.conditions ?? [];

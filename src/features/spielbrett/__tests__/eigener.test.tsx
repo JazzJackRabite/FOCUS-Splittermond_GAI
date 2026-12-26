@@ -22,13 +22,14 @@ import { aktuellesFeld, eigeneFigur, gemerkteInitiative, setzeVorbereitung, verg
 import { runde } from '../runde';
 import { SpielbrettView } from '../SpielbrettView';
 
-let api: ReturnType<typeof usePlaySession>, sende: (a: CharacterAction) => void, ini = 0;
+let api: ReturnType<typeof usePlaySession>, sende: (a: CharacterAction) => void, ini = 0, sp = 0;
+const punkte = () => sp;
 const Sonde: React.FC = () => { api = usePlaySession(); return null; };
 const Huelle: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const { state: roh, dispatch } = useCharacterState();
   const state = { ...roh, name: 'Mira' };
   const calc = useCalculations(state);
-  ini = calc.derived.INI; sende = dispatch;
+  ini = calc.derived.INI; sende = dispatch; sp = state.playState.splitterPoints;
   return <CharacterContext.Provider value={{ state, dispatch, calc }}><PlaySessionProvider><Sonde />{children}</PlaySessionProvider></CharacterContext.Provider>;
 };
 const ort = () => eigeneFigur()?.ort;
@@ -283,6 +284,61 @@ it('Trank und Löschen kosten Ticks; beim Trank wählbar, woher er kommt', async
   expect(haken().checked).toBe(true);
   fireEvent.click(screen.getByTestId('brennend-loeschen-knopf'));
   expect(ort()).toBe(25);
+});
+
+const blitz = (mehr: Partial<{ splitterPoints: number }> = {}) => act(() => {
+  sende({ type: 'SET_MOON_SIGN', payload: 'Der Blitz' });
+  sende({ type: 'PLAY_SET_SPLITTER', payload: mehr.splitterPoints ?? 3 });
+});
+const ticks = () => (screen.getByTestId('figur-ticks') as HTMLInputElement).value;
+
+it('Mondzeichen, das eine Kampfhandlung verkürzt: Wahl am Häkchen, Splitterpunkt erst beim Abschließen, Rückgängig gibt ihn zurück', async () => {
+  render(<Huelle />);
+  await aufstellen(5);
+  schwert();
+  expect(screen.queryByTestId('figur-gabe-einfach')).toBeNull();
+  act(() => api.setAttackTarget(null));
+  blitz();
+  schwert();
+  const gabe = screen.getByTestId('figur-gabe-einfach');
+  expect(gabe.textContent).toContain('4 Ticks kürzer (1 SP)');
+  // die Verstärkung gibt es erst ab Heldengrad 2 (GRW S. 81)
+  expect(screen.queryByTestId('figur-gabe-verstaerkt')).toBeNull();
+  fireEvent.click(gabe);
+  expect(ticks()).toBe('8');
+  expect(screen.getByTestId('figur-ziel').textContent).toBe('Mira: Feld 5 → 9 (4 Ticks)');
+  expect(punkte()).toBe(3);
+  tischwurf(4);
+  fireEvent.click(screen.getByRole('button', { name: 'Angriff vollenden' }));
+  expect(ort()).toBe(9);
+  expect(punkte()).toBe(2);
+  act(() => api.handleUndoPlay());
+  expect(ort()).toBe(5);
+  expect(punkte()).toBe(3);
+});
+
+it('Die Verkürzung gilt nur einer Handlung und nie unter dem Minimum; ohne Splitterpunkte gesperrt', async () => {
+  render(<Huelle />);
+  await aufstellen(0);
+  blitz();
+  // Zauber: Fokussieren 6, Auslösen 3 – am meisten bringt es beim Fokussieren
+  act(() => api.setCastSpellTarget(feuer));
+  fireEvent.click(screen.getByTestId('figur-gabe-einfach'));
+  expect(screen.getByTestId('figur-ziel').textContent).toBe('Mira: Feld 0 → 5 (5 Ticks)');
+  fireEvent.click(screen.getByTestId('figur-beginnen'));
+  expect(ort()).toBe(2);
+  expect(punkte()).toBe(2);
+  // das Fokussieren ist damit fertig; beim Auslösen (3 Ticks) bringt sie nur noch einen
+  act(() => api.setCastSpellTarget(feuer));
+  expect(ticks()).toBe('3');
+  expect(screen.getByTestId('figur-gabe-einfach').textContent).toContain('1 Tick kürzer');
+  act(() => api.setCastSpellTarget(null));
+  act(() => sende({ type: 'PLAY_SET_SPLITTER', payload: 0 }));
+  schwert();
+  expect((screen.getByTestId('figur-gabe-einfach') as HTMLButtonElement).disabled).toBe(true);
+  // von Hand 2 Ticks: Es gibt nichts mehr zu kürzen
+  fireEvent.change(screen.getByTestId('figur-ticks'), { target: { value: '2' } });
+  expect(screen.queryByTestId('figur-gabe-einfach')).toBeNull();
 });
 
 it('Kaputte Ablage stört nicht', async () => {

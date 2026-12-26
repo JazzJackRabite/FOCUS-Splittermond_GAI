@@ -1,4 +1,4 @@
-import { zeitText } from '../regelwerk/tickText';
+import { nTicks, zeitText } from '../regelwerk/tickText';
 import type { Spell as DbSpell } from '../types/regeldaten';
 import { getResolvedSpells, getSpellDescription } from './gameResourceManager';
 import type { Spell } from '../types';
@@ -468,7 +468,7 @@ export function calculateFinalSpellCosts(
     modificationsSummary.push(`+${allocations.increaseDuration}x Grundwirkungsdauer (${allocations.increaseDuration * r.wirkungsdauer.eg} EG)`);
   }
   if (allocations.reduceCastTime > 0) {
-    modificationsSummary.push(`-${allocations.reduceCastTime} Ticks Auslösezeit (${allocations.reduceCastTime * r.ausloesezeit.eg} EG)`);
+    modificationsSummary.push(`-${nTicks(allocations.reduceCastTime)} Auslösezeit (${allocations.reduceCastTime * r.ausloesezeit.eg} EG)`);
   }
   if (allocations.expandArea > 0) {
     modificationsSummary.push(`+${allocations.expandArea}x Grundwirkungsbereich (${allocations.expandArea * r.wirkungsbereich.eg} EG)`);
@@ -966,7 +966,6 @@ export interface SpellHealingInfo {
   isHealingSpell: boolean;
   baseLP: number;
   isRestoreAll?: boolean;
-  conditionToRemove?: string;
   label: string;
 }
 
@@ -978,7 +977,6 @@ export interface CalculatedSpellHealing {
   isRestoreAll: boolean;
   curesPoisonDisease: boolean;
   hasEnhancementSelected: boolean;
-  conditionToRemove?: string;
   label: string;
 }
 
@@ -1033,7 +1031,6 @@ export function getSpellHealingInfo(
     isHealingSpell: calc.isHealingSpell,
     baseLP: calc.totalLP,
     isRestoreAll: calc.isRestoreAll,
-    conditionToRemove: calc.conditionToRemove,
     label: calc.label,
   };
 }

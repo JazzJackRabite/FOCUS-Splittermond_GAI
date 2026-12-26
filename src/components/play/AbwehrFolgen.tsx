@@ -10,6 +10,7 @@ import { usePlaySessionOptional } from '../../context/PlaySessionContext';
 import { abwehrFolgen } from '../../regelwerk/spieltisch';
 import { istVerheerend, kampfPatzertabelle, wuerfelAusdruck, type PatzerErgebnis } from '../../regelwerk/patzer';
 import { probenregeln } from '../../regelwerk/proben';
+import { nTicks } from '../../regelwerk/tickText';
 import { KAMPFPOSITION_LIEGEND } from '../../regelwerk/zustaende';
 import type { AbwehrAnzeige } from '../../regelwerk/abwehr';
 import { generateId } from '../../utils/id';
@@ -77,7 +78,7 @@ export const AbwehrFolgen: React.FC<{ abwehr: AbwehrAnzeige; stufe: AbwehrStufe;
 
   return (
     <div className="mt-1 text-xs font-medium space-y-1" data-testid="abwehr-folgen">
-      {ticks !== null && <div className="text-leise" data-testid="abwehr-ticks">Dauer: {ticks} Ticks{gespart > 0 ? ` (herausragend: ${gespart} ${gespart === 1 ? 'Tick' : 'Ticks'} gespart)` : ''}{abwehr.ticks && abwehr.ticks.quelle !== f.quelle ? ` (${abwehr.ticks.quelle})` : ''}</div>}
+      {ticks !== null && <div className="text-leise" data-testid="abwehr-ticks">Dauer: {nTicks(ticks)}{gespart > 0 ? ` (herausragend: ${gespart} ${gespart === 1 ? 'Tick' : 'Ticks'} gespart)` : ''}{abwehr.ticks && abwehr.ticks.quelle !== f.quelle ? ` (${abwehr.ticks.quelle})` : ''}</div>}
       {stufe === 'knapp' && f.knappMisslungen && (
         <div className="flex flex-wrap items-center gap-1.5">
           <span>Knapp misslungen: +{f.knappMisslungen.bonus}, aber {f.knappMisslungen.betaeubung} Betäubungsschaden.</span>

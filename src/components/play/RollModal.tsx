@@ -105,18 +105,12 @@ export interface RollModalProps {
   /** `anzahl`: Splitterpunkte (verstärkte Mondgabe 2) */
   onSpendSplitterPoint?: (reason: string, anzahl?: number) => void;
   onClose: () => void;
-  /** Optional callback after a successful roll (e.g. deduct focus costs) */
-  onSuccess?: () => void;
-  /** If provided, shows a "Erfolg!" button after rolling */
-  successLabel?: string;
   /** Pre-fills the Schwierigkeit (difficulty) field */
   initialSchwierigkeit?: number;
   /** beim Öffnen gewählte Anwendung mit eigenem Ablauf */
   anwendung?: string;
   /** Meisterschaft Großmeister (Schwelle 4): zusätzlicher W10 bei jeder Probe */
   grossmeister?: boolean;
-  /** Called when the roll fails against the Schwierigkeit (total < schwierigkeit) */
-  onFailure?: () => void;
   /** Custom outcome labels shown automatically after rolling when Schwierigkeit is set */
   probeOutcomeLabels?: { success: string; failure: string };
   /** Optional callback to log roll to history */
@@ -150,12 +144,9 @@ export const RollModal: React.FC<RollModalProps> = ({
   splitterPoints = 0,
   onSpendSplitterPoint,
   onClose,
-  onSuccess,
   abwehr,
-  successLabel,
   initialSchwierigkeit,
   anwendung: initialAnwendung,
-  onFailure,
   grossmeister = false,
   probeOutcomeLabels,
   onRecordRoll,
@@ -933,46 +924,11 @@ export const RollModal: React.FC<RollModalProps> = ({
               );
             })()}
 
-            {/* Probe outcome – shown automatically when Schwierigkeit + outcome labels are set */}
-            {probeOutcomeLabels && schwierigkeit !== null ? (
-              total >= schwierigkeit ? (
-                <div className="mt-2 space-y-2">
-                  <div className="bg-erhoeht border border-unverletzt rounded-knopf px-4 py-2 text-schrift font-bold text-sm ">
-                    {probeOutcomeLabels.success}
-                  </div>
-                  {onSuccess && successLabel && (
-                    <Knopf
-                      onClick={() => abschliessen(onSuccess)}
-                      className="w-full"
-                    >
-                      {successLabel}
-                    </Knopf>
-                  )}
-                </div>
-              ) : (
-                <div className="mt-2 space-y-2">
-                  <div className="bg-erhoeht border border-schaden rounded-knopf px-4 py-2 text-schrift font-bold text-sm ">
-                    {probeOutcomeLabels.failure}
-                  </div>
-                  {onFailure && (
-                    <Knopf art="gefahr"
-                      onClick={() => abschliessen(onFailure)}
-                      className="w-full"
-                    >
-                      Bewusstlos setzen & schließen
-                    </Knopf>
-                  )}
-                </div>
-              )
-            ) : (
-              onSuccess && successLabel && (
-                <Knopf
-                  onClick={() => abschliessen(onSuccess)}
-                  className="mt-2"
-                >
-                  {successLabel}
-                </Knopf>
-              )
+            {/* Ausgang mit eigenen Worten, sobald die Schwierigkeit feststeht (Unterbrechen, GRW S. 167) */}
+            {probeOutcomeLabels && schwierigkeit !== null && (
+              <div className={`mt-2 bg-erhoeht border rounded-knopf px-4 py-2 text-schrift font-bold text-sm ${total >= schwierigkeit ? 'border-unverletzt' : 'border-schaden'}`}>
+                {total >= schwierigkeit ? probeOutcomeLabels.success : probeOutcomeLabels.failure}
+              </div>
             )}
           </div>
         )}

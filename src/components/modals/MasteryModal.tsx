@@ -216,8 +216,8 @@ export const MasteryModal: React.FC<MasteryModalProps> = ({
   const spVorId = brauchtSp ? schwerpunktVoraussetzung(selectedEntry?.id) : null;
   const spVorName = spVorId ? (katalog ?? aktiverKatalog())?.get(spVorId)?.name ?? null : null;
   const spVorhanden = spVorName ? existingMasteries.filter((m) => m.name.replace(/ \(S\d\)$/, '') === spVorName) : [];
-  // Schwerpunkte, in denen die Voraussetzung erfüllt ist (ohne eingetragenen Schwerpunkt: ältere Charaktere, gilt überall)
-  const spErlaubt = spVorhanden.some((m) => !m.schwerpunkt) ? null : spVorhanden.map((m) => m.schwerpunkt!).filter(Boolean);
+  // Schwerpunkte, in denen die Voraussetzung erfüllt ist (null: alle – ohne Voraussetzung und bei älteren Charakteren ohne eingetragenen Schwerpunkt)
+  const spErlaubt = !spVorName || spVorhanden.some((m) => !m.schwerpunkt) ? null : spVorhanden.map((m) => m.schwerpunkt!).filter(Boolean);
   const spFehler = !brauchtSp ? null
     : !msSp ? 'Schwerpunkt wählen'
     : existingMasteries.some((m) => m.name === selectedName && !m.schwerpunkt) ? `${selectedName} ist ohne Schwerpunkt vorhanden: dort zuerst den Schwerpunkt eintragen`

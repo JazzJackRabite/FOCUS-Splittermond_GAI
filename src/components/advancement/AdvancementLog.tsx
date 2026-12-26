@@ -96,7 +96,7 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
     });
   }, [entries, filterCategory, searchQuery]);
 
-  const handleCopyLog = () => {
+  const handleCopyLog = async () => {
     if (entries.length === 0) return;
     const text = entries
       .map((e) => {
@@ -109,10 +109,16 @@ export const AdvancementLog: React.FC<AdvancementLogProps> = ({
       })
       .join('\n');
 
-    navigator.clipboard.writeText(
+    const inhalt =
       `--- SPLITTERMOND STEIGERUNGSPROTOKOLL ---\nGesamt: ${xpTotal} EP | Ausgegeben: ${xpSpent} EP | Verfügbar: ${xpAvailable} EP\n\n` +
-        text,
-    );
+      text;
+    // ohne Erlaubnis (oder ohne sichere Verbindung) lehnt der Browser ab
+    try {
+      await navigator.clipboard.writeText(inhalt);
+    } catch {
+      toast.error('Kopieren geht hier nicht: Der Browser erlaubt keinen Zugriff auf die Zwischenablage.');
+      return;
+    }
     setCopied(true);
     toast.success('Steigerungsprotokoll in die Zwischenablage kopiert!');
     setTimeout(() => setCopied(false), 2000);

@@ -86,6 +86,9 @@ export const wirkungsweiteFaktor = (ms: Gelernt[], schule: string, k: Katalog | 
 const MEHRZAHL: Record<string, string> = { Stunde: 'Stunden', Minute: 'Minuten', Sekunde: 'Sekunden', Woche: 'Wochen', Tag: 'Tage', Monat: 'Monate', Jahr: 'Jahre', Tick: 'Ticks' };
 /** „60 Ticks“ × 2 → „120 Ticks“, „1 Stunde“ × 2 → „2 Stunden“; Angaben ohne Zahl („kanalisiert“) bleiben */
 export function dauerMal(dauer: string | undefined, faktor: number): string | undefined {
+  // „2 Minuten und 6 Ticks“ (zauberdauerAnpassen): beide Teile
+  const [vorn, hinten] = (dauer ?? '').split(' und ');
+  if (hinten && /^\d+ Ticks?$/.test(hinten)) return `${dauerMal(vorn, faktor)} und ${dauerMal(hinten, faktor)}`;
   const m = (dauer ?? '').match(/^(\d+)(\s*)([A-Za-zÄÖÜäöüß]+)(.*)$/);
   return m && faktor !== 1 ? `${Number(m[1]) * faktor}${m[2]}${MEHRZAHL[m[3]] ?? m[3]}${m[4]}` : dauer;
 }

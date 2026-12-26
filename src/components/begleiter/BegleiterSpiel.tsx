@@ -20,9 +20,12 @@ import { AttackModal, type AttackTargetConfig } from '../play/AttackModal';
 import { CastSpellModal } from '../play/CastSpellModal';
 import { TakeDamageModal } from '../play/TakeDamageModal';
 import { HealModal } from '../play/HealModal';
+import type { HeilkundeAnwendung } from '../play/HeilkundeProbe';
 import { useGepaeckTraenke } from '../play/useGepaeckTraenke';
 import type { RollEntry } from '../play/DiceLog';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
+import { regelIdsErmitteln } from '../../regelwerk/ids';
+import { heilkundeVerbuchen } from '../../regelwerk/heilkunde';
 import { betaeubungsimmun, fokusFrei, gesundheitsfelder, gesundheitsstufen, lebenslage, schadenEintragen, type BegleiterZustand } from '../../regelwerk/vitals';
 import { feiglingSchwierigkeit, kreaturWerte, kreaturWundabzug, kreaturZustaende } from '../../regelwerk/kreaturmerkmale';
 import { alsMeisterschaften, festeSchwierigkeiten, kreaturMeisterschaften, mitWaffe, waffenFertigkeit, wundabzugDurchMeisterschaften, type KreaturMeisterschaft } from '../../regelwerk/kreaturmeisterschaften';
@@ -73,11 +76,13 @@ export interface BegleiterSpielDaten {
   art?: Begleiter['art']; attribute?: Record<string, string>;
   /** Meisterschaften und Waffen (Manöver, Wundabzug), Geschwindigkeit (Zusatzschaden beim Vorstürmen) */
   meisterschaften?: KreaturMeisterschaft[]; waffen?: string[]; gsw?: number;
+  /** Typen, z. B. „Tier“ (Heilkunde an anderen Wesen) */
+  typen?: string[];
 }
 
 /** Würfeln und Vitalwerte eines Begleiters. Liefert die Aktionen und die Modale (im Eintrag rendern). */
 export function useBegleiterSpiel(b: Begleiter, index: number, angaben: BegleiterSpielDaten) {
-  const { dispatch } = useCharacter();
+  const { state, dispatch } = useCharacter();
   const play = usePlaySessionOptional();
   const gepaeckTraenke = useGepaeckTraenke();
   const k = aktiverKatalog();
@@ -129,6 +134,16 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
     zaubern: (spell, wert) => setZauber({ spell, wert }),
   };
   const zahlSR = zahl(angaben.sr);
+
+  // Heilkunde-Probe des Abenteurers am Begleiter (GRW S. 139–141); wer sich in der Ruhephase nicht erholt, hat nichts davon
+  const heilbar = ruheAusnahme(k, b.art)?.lp !== false;
+  const heilerMs = useMemo(() => (k ? Object.values(regelIdsErmitteln(k, state).meisterschaften) : []), [k, state]);
+  const heilkundeAnwenden = (a: HeilkundeAnwendung) => {
+    const neu = heilkundeVerbuchen(z.heilkunde, z.zustaende ?? [], a);
+    const geheilt = { ...z, heilkunde: neu.stand, ...(z.zustaende ? { zustaende: neu.zustaende } : {}), schaden: Math.max(0, (z.schaden ?? 0) - (a.lpSofort ?? 0)) };
+    setze(a.schaden ? schadenEintragen(lage.gesamt, geheilt, 'consumed', a.schaden) : geheilt);
+    log('heal', `Heilkunde: ${a.art === 'schaden' ? 'Schaden versorgen' : a.zustand?.key ?? ''}`, `${a.text} (GRW S. 139–140)`, { text: 'Heilkunde', variant: a.schaden ? 'danger' : 'success' });
+  };
 
   const fokus = z.fokus ?? {};
   const modale = (
@@ -201,6 +216,11 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
       {lpModal === 'heilen' && (
         <HealModal begleiter={angaben.name} stufen={stufen} maxLP={angaben.lp} currentHealthSlots={gesundheitsfelder(lage.gesamt, z)} activeConditions={z.zustaende ?? []}
           eigeneTraenke={gepaeckTraenke.eigeneTraenke} vorrat={gepaeckTraenke.vorrat}
+          heilkunde={heilbar ? {
+            verbraucht: { schaden: z.heilkunde?.schaden, zustaende: z.heilkunde?.zustaende }, meisterschaften: heilerMs,
+            // Gefolge gehört zu den fünf Spielerrassen: kein Zuschlag
+            anderesWesen: b.art === 'gefolge' ? undefined : angaben.typen ?? [], onAnwenden: heilkundeAnwenden,
+          } : undefined}
           onClose={() => setLpModal(null)}
           onApplyHeal={({ consumedHealed, exhaustedHealed, channeledHealed, kanalisiertFreigegeben = 0, conditionsToRemove = [], note, healMethod, trankId }) => {
             gepaeckTraenke.benutze(trankId);
@@ -382,7 +402,8 @@ export function spielDaten(b: Begleiter, w: Wertekasten | null | undefined, meis
   const merkmale = String(w?.felder?.merkmale ?? '').split(/,(?![^(]*\))/).map(x => x.trim()).filter(Boolean);
   // Golem ohne Rufname: „Golem (Mittel)“ statt nur des Korpus („Mittel“), wie im Kopf des Blatts
   return { name: b.rufname || (b.art === 'golem' ? `Golem (${b.name})` : b.name), lp: zahl(w?.abgeleitete_werte?.LP), fo: zahl(w?.abgeleitete_werte?.FO), sr: w?.abgeleitete_werte?.SR, merkmale, art: b.art, attribute: w?.attribute,
-    meisterschaften: meisterschaften ?? kreaturMeisterschaften(w?.felder?.meisterschaften), waffen: (w?.waffen ?? []).map(x => x.name), gsw: zahl(w?.abgeleitete_werte?.GSW) };
+    meisterschaften: meisterschaften ?? kreaturMeisterschaften(w?.felder?.meisterschaften), waffen: (w?.waffen ?? []).map(x => x.name), gsw: zahl(w?.abgeleitete_werte?.GSW),
+    typen: String(w?.felder?.typus ?? '').split(',').map((x) => x.trim()).filter(Boolean) };
 }
 
 /** Kurzanzeige im Kopf eines Begleiters: LP und Fokus */

@@ -138,6 +138,8 @@ export interface TickAenderung {
   /** aktion: Name der Aktion, die die Meisterschaft verleiht (Sammeln, Schlachtplan …) */
   name?: string;
   titel?: string; dauer?: string;
+  /** Fertigkeit, unter der der Held die Meisterschaft führt */
+  gelerntIn?: string;
 }
 /** Alles am Helden, was Ticks ändert: Tick-Zuschlag, Benommen (je Stufe), Meisterschaften */
 export interface TickKontext { zuschlag: number; benommen: number; aenderungen: TickAenderung[] }
@@ -154,7 +156,7 @@ export function tickAenderungen(c: Pick<CharacterState, 'masteries'>, k: Katalog
     const ta = e?.daten.strukturiert?.tick_aenderung as Omit<TickAenderung, 'quelle'>[] | undefined;
     if (!e || !Array.isArray(ta) || gesehen.has(`${e.id}|${skill}`)) continue;
     gesehen.add(`${e.id}|${skill}`);
-    for (const a of ta) out.push({ ...a, quelle: e.name, ...(a.fertigkeit === 'eigene' ? { fertigkeit: skill } : {}) });
+    for (const a of ta) out.push({ ...a, quelle: e.name, gelerntIn: skill, ...(a.fertigkeit === 'eigene' ? { fertigkeit: skill } : {}) });
   }
   return out;
 }
@@ -197,6 +199,12 @@ export function handlungFuer(h: Handlung, kx: TickKontext, r: Tickregeln | null 
   }
   const ticks = grund + z + kx.benommen;
   return { ticks, art, text: nTicks(ticks), teile, hinweise };
+}
+
+/** Einen Zustand abschütteln (Brennend löschen): feste Dauer, mit passender Meisterschaft kürzer (Aktion „<Zustand> …“ im Paket) */
+export function abschuettelnTicks(zustand: string, grund: number, kx: TickKontext): { ticks: number; quelle?: string } {
+  const a = kx.aenderungen.find((x) => x.ziel === 'aktion' && x.ticks !== undefined && x.ticks < grund && x.name?.startsWith(`${zustand} `));
+  return { ticks: (a?.ticks ?? grund) + kx.benommen, quelle: a?.quelle };
 }
 
 /** Ticks einer Handlung mit fester Dauer (Name wie in den Tabellen) für diesen Helden; null: steht nicht im Paket */
@@ -255,6 +263,8 @@ export interface WaffenInfo {
   vorbereitung?: { name: string; ticks: number };
   /** Waffe in der Nebenhand (zweite Waffe) */
   nebenwaffe?: boolean;
+  /** Gelegenheitsangriff (Reaktion): Meisterschaften der Waffenfertigkeit können ihn beschleunigen */
+  gelegenheit?: boolean;
 }
 
 /**
@@ -278,6 +288,9 @@ function angriffsTicksOhneVorbereitung(wgs: number, nahkampf: boolean, kontext: 
   if (!r || !Number.isFinite(wgs)) return null;
   const kx = typeof kontext === 'number' ? { ...LEERER_KONTEXT, zuschlag: kontext } : kontext;
   const wa = wgsAendern(wgs, waffe.skill, waffe.merkmale, kx.aenderungen);
+  if (waffe.gelegenheit) for (const a of kx.aenderungen) {
+    if (a.ziel === 'handlung' && a.handlung === 'Gelegenheitsangriff' && a.weniger && gleicheFertigkeit(a.gelerntIn, waffe.skill)) wa.push({ text: a.quelle, wert: -a.weniger });
+  }
   if (nahkampf && waffe.manoever) {
     // erst alle Änderungen der WGS einrechnen, dann teilen (Kernregel Rundung, GRW S. 11)
     const m = waffe.manoever;
@@ -325,7 +338,7 @@ export function zauberTicks(zauberdauer: string | undefined, zuschlag: number, a
   const m = (zauberdauer ?? '').match(/^\s*(\d+)\s*(Ticks?|Minuten?)\b/i);
   const a = schritt(r.zauberAusloesen, 'Zauber auslösen', ausloesen ?? r.ausloesen, 'Auslösezeit', zuschlag, r, null, [], benommen);
   if (!m) return { gesamt: null, schritte: [a], sonst: zauberdauer || undefined, quelle: r.ausloesenQuelle };
-  if (!/^tick/i.test(m[2])) return { gesamt: null, schritte: [a], sonst: `${m[1]} ${m[2]}`, quelle: r.ausloesenQuelle };
+  if (!/^tick/i.test(m[2])) return { gesamt: null, schritte: [a], sonst: / und \d+ Ticks?$/.test(zauberdauer!) ? zauberdauer : `${m[1]} ${m[2]}`, quelle: r.ausloesenQuelle };
   const f = schritt(r.magieFokussieren, 'Magie fokussieren', Number(m[1]), 'Zauberdauer', zuschlag, r, null, [], benommen);
   return { gesamt: f.ticks + a.ticks, schritte: [f, a], quelle: r.ausloesenQuelle };
 }

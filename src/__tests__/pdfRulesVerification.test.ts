@@ -513,7 +513,7 @@ describe('Splittermond GRW (2. erratierte Neuauflage) - Regelverifikation anhand
       expect(finalCosts.effectiveCastTicks).toBe(2);
       expect(finalCosts.modificationsSummary).toContain('-2 Erschöpfter Fokus (2 EG)');
       expect(finalCosts.modificationsSummary).toContain('+2 Schaden (2 EG)');
-      expect(finalCosts.modificationsSummary).toContain('-1 Ticks Auslösezeit (3 EG)');
+      expect(finalCosts.modificationsSummary).toContain('-1 Tick Auslösezeit (3 EG)');
     });
   });
 });

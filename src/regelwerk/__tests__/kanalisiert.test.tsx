@@ -36,17 +36,15 @@ describe('Kanalisierte Zauber aus dem Paket', () => {
     expect(s.playState.kanalProbe).toBeUndefined();
   });
 
-  it('Hinweis im Spielmodus: Wirkungsweite, offene Probe, Ende bei Bewusstlos', () => {
+  it('Hinweis im Spielmodus: Wirkungsweite und offene Probe', () => {
     const c: CharacterState = { ...DEFAULT_STATE, playState: { ...DEFAULT_STATE.playState, kanalProbe: ['Verletzt'],
-      channeledSpells: [{ id: 'z1', name: 'Testzauber', channeledFocus: 2 } as never],
-      conditions: [{ id: 'c1', key: 'Bewusstlos' }] } };
+      channeledSpells: [{ id: 'z1', name: 'Testzauber', channeledFocus: 2 } as never] } };
     render(
       <CharacterContext.Provider value={{ state: c, dispatch: () => {}, calc: { currentAttributes: { MYS: 3 } } as never }}>
         <KanalHinweis />
       </CharacterContext.Provider>);
     expect(screen.getByTestId('kanal-hinweis').textContent).toContain('MYS + 10 m = 13 m');
     expect(screen.getByTestId('kanal-probe').textContent).toContain('Verletzt erreicht: Probe auf Entschlossenheit gegen 15');
-    expect(screen.getByTestId('kanal-ende').textContent).toContain('Bewusstlos');
   });
 });
 

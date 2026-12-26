@@ -522,6 +522,16 @@ export function mondgabe(name: string | undefined, k: Katalog | null = aktiverKa
   };
 }
 
+/** Gabe, die eine einzelne Kampfhandlung verkürzt (Art `kampfhandlung_kuerzer`), einfach und ab dem Heldengrad auch verstärkt */
+export interface Kuerzung { name: string; stufe: 'Gabe' | 'Verstärkt'; ticks: number; mindestens: number; kosten: number; text: string }
+export function kampfhandlungKuerzer(mondzeichen: string | undefined, heldengrad: number, k: Katalog | null = aktiverKatalog()): Kuerzung[] {
+  const g = mondgabe(mondzeichen, k);
+  if (!g) return [];
+  const v = g.verstaerkt && heldengrad >= g.verstaerkt.abHeldengrad ? g.verstaerkt : null;
+  return ([['Gabe', g], ['Verstärkt', v]] as const).flatMap(([stufe, x]) => (x?.art === 'kampfhandlung_kuerzer' && x.ticks
+    ? [{ name: g.name, stufe, ticks: x.ticks, mindestens: x.mindestensTicks ?? 0, kosten: x.kosten, text: x.text }] : []));
+}
+
 function geheimeGabe(e: { name: string; daten: Record<string, unknown> }): GeheimeGabe | undefined {
   const gh = e.daten.geheime_gabe as Record<string, unknown> | undefined;
   const gs = gh?.strukturiert as Record<string, unknown> | undefined;

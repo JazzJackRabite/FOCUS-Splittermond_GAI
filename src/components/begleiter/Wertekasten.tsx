@@ -1,8 +1,6 @@
 import React from 'react';
-import { Swords, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { mitReichweite, weitereFelder, type Wertekasten } from '../../regelwerk/begleiter';
-import type { Aktionen } from './BegleiterSpiel';
-import DiceIcon from '../ui/DiceIcon';
 import { Knopf, Marke } from '../../fundament';
 import type { StatusCondition } from '../../types';
 import { textMitZustaenden, zustandsErklaerung, zustandswerte, type Wertname } from '../../regelwerk/zustandswerte';
@@ -29,14 +27,6 @@ export function fertigkeitenAusText(t: string): { name: string; wert: number | n
   });
 }
 
-/** Würfelknopf (Baustein Knopf, neutral) mit Würfel- bzw. Schwertsymbol */
-export const WuerfelKnopf: React.FC<{ onClick: () => void; label: string; symbol?: 'wuerfel' | 'schwert' | 'magie'; children: React.ReactNode }> = ({ onClick, label, symbol = 'wuerfel', children }) => (
-  <Knopf className="px-3" onClick={onClick} aria-label={label}>
-    {symbol === 'schwert' ? <Swords size={14} aria-hidden /> : <DiceIcon size={14} />}
-    {children}
-  </Knopf>
-);
-
 const ZUSTANDSWERTE: string[] = ['GSW', 'VTD', 'SR', 'KW', 'GW', 'INI'];
 
 /** Angezeigter Wert mit eingerechneten Zuständen; Grundwert und Erklärung beim Überfahren mit der Maus */
@@ -52,11 +42,10 @@ export const ZWert: React.FC<{ name: string; text: string | number | undefined; 
 };
 
 /**
- * Wertekasten eines Begleiters; mit `aktionen` sind Fertigkeiten, Angriffe und Schaden Würfelknöpfe.
- * Mit `zustaende` sind deren Wirkungen (Paketeintrag, `daten.zustandswirkung.werte`) in GSW, VTD, SR, KW, GW
+ * Wertekasten eines Begleiters. Mit `zustaende` sind deren Wirkungen (Paketeintrag, `daten.zustandswirkung.werte`) in GSW, VTD, SR, KW, GW
  * und die Initiative der Waffen eingerechnet; der Grundwert steht in Klammern daneben.
  */
-export const Werte: React.FC<{ w: Wertekasten; aktionen?: Aktionen; zustaende?: StatusCondition[] }> = ({ w, aktionen, zustaende }) => {
+export const Werte: React.FC<{ w: Wertekasten; zustaende?: StatusCondition[] }> = ({ w, zustaende }) => {
   const zw = zustaende?.length ? zustandswerte(zustaende) : null;
   const rw = mitReichweite(w);
   return (
@@ -74,8 +63,8 @@ export const Werte: React.FC<{ w: Wertekasten; aktionen?: Aktionen; zustaende?: 
           <tbody>{w.waffen!.map((x, i) => (
             <tr key={i}>
               <td className="pr-2 whitespace-nowrap">{x.name}</td>
-              <td className="pr-2">{aktionen ? <WuerfelKnopf symbol="schwert" onClick={() => aktionen.angriff(x)} label={`Angriff ${x.name} würfeln`}>{x.wert}</WuerfelKnopf> : x.wert}</td>
-              <td className="pr-2">{aktionen ? <WuerfelKnopf onClick={() => aktionen.schaden(x)} label={`Schaden ${x.name} würfeln`}>{x.schaden}</WuerfelKnopf> : x.schaden}</td>
+              <td className="pr-2">{x.wert}</td>
+              <td className="pr-2">{x.schaden}</td>
               <td className="pr-2">{x.wgs}</td>{rw && <td className="pr-2 whitespace-nowrap">{x.reichweite ?? '–'}</td>}<td className="pr-2 whitespace-nowrap"><ZWert name="INI" text={x.ini} zw={zw} testid="zustand-wert-INI" /></td><td>{x.merkmale}</td>
             </tr>
           ))}</tbody>
@@ -83,15 +72,7 @@ export const Werte: React.FC<{ w: Wertekasten; aktionen?: Aktionen; zustaende?: 
       </div>
     )}
     {w.felder?.typus && <div><span className="text-leise">Typus:</span> {w.felder.typus}</div>}
-    {w.felder?.fertigkeiten && (
-      aktionen ? (
-        <div className="flex flex-wrap gap-2 items-center"><span className="text-leise mr-1">Fertigkeiten:</span>
-          {fertigkeitenAusText(w.felder.fertigkeiten).map((f, i) => f.wert !== null ? (
-            <WuerfelKnopf key={i} onClick={() => aktionen.probe(f.name, f.wert!)} label={`Probe ${f.name} würfeln`}>{f.name} {f.wert}</WuerfelKnopf>
-          ) : <span key={i}>{f.text}</span>)}
-        </div>
-      ) : <div><span className="text-leise">Fertigkeiten:</span> {w.felder.fertigkeiten}</div>
-    )}
+    {w.felder?.fertigkeiten && <div><span className="text-leise">Fertigkeiten:</span> {w.felder.fertigkeiten}</div>}
     {w.felder?.meisterschaften && <div><span className="text-leise">Meisterschaften:</span> {w.felder.meisterschaften}</div>}
     {w.felder?.merkmale && <div><span className="text-leise">Merkmale:</span> {w.felder.merkmale}</div>}
     {weitereFelder(w).map(f => <div key={f.schluessel} data-testid={`wertekasten-feld-${f.schluessel}`}><span className="text-leise">{f.titel}:</span> {f.text}</div>)}

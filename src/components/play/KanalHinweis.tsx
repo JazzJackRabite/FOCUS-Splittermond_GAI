@@ -1,6 +1,6 @@
 /**
- * Kanalisierte Zauber (GRW S. 195–196): Wirkungsweite, offene Probe auf Entschlossenheit nach einer neuen Gesundheitsstufe,
- * Ende bei Schlaf und Bewusstlosigkeit. Regeln aus dem Paket (regelwerk/kanalisiert.ts).
+ * Kanalisierte Zauber (GRW S. 195–196): Wirkungsweite und offene Probe auf Entschlossenheit nach einer neuen Gesundheitsstufe.
+ * Regeln aus dem Paket (regelwerk/kanalisiert.ts); bei Schlaf und Bewusstlosigkeit enden sie von selbst (useCharacterState).
  */
 import React, { useContext } from 'react';
 import { Knopf } from '../../fundament';
@@ -22,7 +22,6 @@ export const KanalHinweis: React.FC = () => {
   // Meisterschaften mit größerer Wirkungsweite gelten nur für Zauber ihrer Schule
   const ms = weite === null ? [] : gelernteMeisterschaften(state);
   const weiter = zauber.flatMap((z) => { const f = wirkungsweiteFaktor(ms, z.school ?? ''); return f.quelle ? [{ name: z.name, m: weite! * f.faktor, quelle: f.quelle }] : []; });
-  const ende = (state.playState.conditions ?? []).filter((c) => r.endenBei.includes(c.key));
   const probe = state.playState.kanalProbe;
   return (
     <div className="space-y-1 text-[11px]" data-testid="kanal-hinweis">
@@ -40,12 +39,6 @@ export const KanalHinweis: React.FC = () => {
             {session && <Knopf art="sekundaer" eng onClick={() => session.openFolgeprobe(r.probe!.fertigkeit, r.probe!.schwierigkeit)}>Probe würfeln</Knopf>}
             <Knopf art="neutral" eng onClick={() => dispatch({ type: 'PLAY_KANAL_PROBE', payload: null })}>Erledigt</Knopf>
           </div>
-        </div>
-      )}
-      {ende.length > 0 && zauber.length > 0 && (
-        <div className="rounded-knopf border border-schaden bg-schaden-grund p-2 text-schrift" data-testid="kanal-ende">
-          {ende.map((c) => c.key).join(', ')}: kanalisierte Zauber können nicht aufrechterhalten werden ({r.quelle}).
-          {session && <Knopf art="neutral" eng className="ml-2" onClick={() => zauber.forEach((z) => session.handleCancelChanneledSpell(z))}>Alle beenden</Knopf>}
         </div>
       )}
     </div>

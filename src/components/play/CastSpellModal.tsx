@@ -104,7 +104,6 @@ export interface CastSpellSuccessResult {
     curesPoisonDisease?: boolean;
     /** bei „alle LP“: die vom Spieler gewählten Zustände (IDs), die der Zauber aufhebt */
     conditionIdsToRemove?: string[];
-    removeCondition?: string;
     label: string;
   };
   rollDetails: {
@@ -670,7 +669,6 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
     curesPoisonDisease?: boolean;
     /** bei „alle LP“: die vom Spieler gewählten Zustände (IDs), die der Zauber aufhebt */
     conditionIdsToRemove?: string[];
-    removeCondition?: string;
     label: string;
   }) => {
     if (!egCalculation?.isSuccess) return;
@@ -2327,30 +2325,6 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                       (EG-verstärkt)
                     </span>
                   )}
-                </Knopf>
-              </div>
-            ) : currentHealingInfo?.conditionToRemove ? (
-              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-                <Knopf art="primaer"
-                  onClick={() => handleCompleteCast()}
-                  disabled={!canAffordFocus}
-                  className="text-xs"
-                  title="Zauber auf Ziel oder Verbündeten anwenden"
-                >
-                  Auf Verbündeten wirken (-{finalCosts.totalFocus} FO)
-                </Knopf>
-                <Knopf art="erholung"
-                  onClick={() => {
-                    handleCompleteCast({
-                      removeCondition: currentHealingInfo.conditionToRemove,
-                      label: currentHealingInfo.label,
-                    });
-                  }}
-                  disabled={!canAffordFocus}
-                  className="text-sm active:scale-95 disabled:pointer-events-none gap-2 w-full sm:w-auto"
-                >
-                  <Sparkles className="w-4 h-4 text-unverletzt shrink-0" />
-                  <span>Zustand aufheben ({currentHealingInfo.conditionToRemove})</span>
                 </Knopf>
               </div>
             ) : spellCausesDamage && !currentDamageResult ? (

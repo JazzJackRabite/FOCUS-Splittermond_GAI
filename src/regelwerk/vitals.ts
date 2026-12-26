@@ -10,6 +10,7 @@
 import type { Katalog } from './katalog';
 import { ABGELEITET_ID } from './abgeleitet';
 import { norm } from './bruecke';
+import type { Heilkundestand } from './heilkunde';
 import { wundstufenVerschiebung } from './zustaende';
 
 export interface Gesundheitsstufe { name: string; wundabzug: number }
@@ -18,6 +19,8 @@ export interface BegleiterZustand {
   fokus?: { erschoepft?: number; kanalisiert?: number; verzehrt?: number };
   /** Zustände (gleiches Format wie beim Abenteurer) */
   zustaende?: { id: string; key: string; level?: number; note?: string }[];
+  /** Heilkunde: heute behandelt, Bonus für die nächste Ruhephase */
+  heilkunde?: Heilkundestand;
 }
 
 

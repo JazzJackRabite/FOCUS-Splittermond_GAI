@@ -8,7 +8,7 @@
 import React from 'react';
 import fs from 'fs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Katalog } from '../regelwerk/katalog';
 import { basisAusDateien, grimoireDatei } from '../regelwerk/__tests__/hilfen';
 import { setzeAktivenKatalog } from '../regelwerk/bruecke';
@@ -79,6 +79,17 @@ describe('Meisterschaftsdialog: Schwerpunkt', () => {
     fireEvent.click(knopf());
     expect(onAdd).toHaveBeenCalledTimes(1);
     expect(onAdd.mock.calls[0].at(-1)).toBe('Schneider');
+  });
+  it('Vorschläge zum Antippen: ohne Voraussetzung alle Schwerpunkte, sonst nur die mit Geselle', () => {
+    const vorschlaege = () => within(screen.getByTestId('meisterschaft-schwerpunkt')).queryAllByRole('button').map((b) => b.textContent);
+    const onAdd = dialog([ms('Geselle (S1)', 'Schmiedekunst')], 9);
+    waehle(/Geselle \(S1\)/);
+    expect(vorschlaege()).toEqual(expect.arrayContaining(['Schmiedekunst', 'Steinbearbeitung']));
+    fireEvent.click(within(screen.getByTestId('meisterschaft-schwerpunkt')).getByRole('button', { name: 'Steinbearbeitung' }));
+    fireEvent.click(knopf());
+    expect(onAdd.mock.calls[0].at(-1)).toBe('Steinbearbeitung');
+    waehle(/Fachmann \(S2\)/);
+    expect(vorschlaege()).toEqual(['Schmiedekunst']);
   });
   it('Fachmann braucht Geselle im selben Schwerpunkt', () => {
     dialog([ms('Geselle (S1)', 'Schmied')], 9);

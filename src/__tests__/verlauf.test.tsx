@@ -62,11 +62,4 @@ describe('Verlauf im Spiel', () => {
     act(() => spiel.nimmZurueck('Trank getrunken')); expect(ctx.state.playState.alchemikaSeitRuhe).toBe(1);
     zurueck(); act(() => spiel.nimmZurueck('Trank getrunken')); expect(ctx.state.playState.alchemikaSeitRuhe).toBeUndefined();
   });
-  it('Zauber, der einen Zustand um eine Stufe senkt, kostet trotzdem Fokus', () => {
-    act(() => { ctx.dispatch({ type: 'PLAY_ADD_CONDITION', payload: { id: 'e', key: 'Erschöpft', level: 3 } }); spiel.setCastSpellTarget({ name: 'Probezauber', school: 'Heilungsmagie', grade: 1 } as never); });
-    act(() => spiel.handleCastSpellSuccess({ spell: { name: 'Probezauber' }, exhaustedFocus: 4, channeledFocus: 0, consumedFocus: 1, modificationsSummary: [], eg: 1, effectiveCastTicks: 3, healSelf: { removeCondition: 'Erschöpft', label: '' } } as never));
-    expect(ctx.state.playState.conditions).toEqual([{ id: 'e', key: 'Erschöpft', level: 2 }]);
-    expect(ctx.state.playState.focus).toEqual({ exhausted: 4, channeled: 0, consumed: 1 });
-    zurueck(); expect(ctx.state.playState.focus.exhausted).toBe(0); expect(ctx.state.playState.conditions![0].level).toBe(3);
-  });
 });

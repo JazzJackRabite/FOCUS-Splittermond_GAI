@@ -10,6 +10,9 @@ import { CastSpellModal } from '../../components/play/CastSpellModal';
 import { DEFAULT_STATE } from '../../hooks/useCharacterState';
 import { Katalog } from '../katalog';
 import { basisAusDateien } from './hilfen';
+import { dauerMal } from '../meisterschaftswerte';
+import { zeitText } from '../tickText';
+import { zauberTicks } from '../tickkosten';
 import { giltFuerSchule, kostenAnwenden, kostenDelta, situativeBoni, wirkungenDesCharakters, zauberAnpassungen, zauberdauerAnpassen } from '../wirkungen';
 import { parseFocusCost } from '../../utils/magicRules';
 
@@ -50,6 +53,16 @@ describe('Kostenänderungen', () => {
     expect(zauberdauerAnpassen('3 Ticks', [{ wert: -2, einheit: 'ticks' }])).toBe('1 Tick');
     expect(zauberdauerAnpassen('9 Ticks', [{ wert: 5, einheit: 'ticks' }])).toBe('14 Ticks');
     expect(zauberdauerAnpassen('5 Minuten', [{ wert: 5, einheit: 'ticks' }])).toBe('5 Minuten');
+  });
+  it('Minuten zu einem Zauber in Ticks (S. 215: „um 2 Minuten“): beide Angaben, auch mal zwei und in der Gesamtdauer', () => {
+    const d = zauberdauerAnpassen('6 Ticks', [{ wert: 2, einheit: 'minuten' }, { wert: -1, einheit: 'ticks' }]);
+    expect(d).toBe('2 Minuten und 5 Ticks');
+    expect(dauerMal(d, 2)).toBe('4 Minuten und 10 Ticks');
+    expect(zauberTicks(d, 0, undefined, K)).toMatchObject({ gesamt: null, sonst: '2 Minuten und 5 Ticks' });
+    expect(zauberdauerAnpassen('1 Tick', [{ wert: 1, einheit: 'minuten' }])).toBe('1 Minute und 1 Tick');
+  });
+  it('Zeitangaben aus den Paketen in richtiger Zahl', () => {
+    expect(['1 Ticks', '4 Tick', '12 Ticks', '1 Minute', undefined].map((t) => zeitText(t))).toEqual(['1 Tick', '4 Ticks', '12 Ticks', '1 Minute', undefined]);
   });
 });
 

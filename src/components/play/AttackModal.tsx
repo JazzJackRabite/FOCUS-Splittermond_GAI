@@ -363,10 +363,10 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     const kx = angreifer === 'begleiter' ? { zuschlag: 0, benommen, aenderungen: [] } : { ...heldTicks, benommen };
     // Hilfsangriff: feste Dauer statt der Waffengeschwindigkeit; Tick-Zuschlag und Benommen kommen wie bei jedem Angriff dazu
     const md = helfen && hilfeRegel ? { name: 'Helfen', dauer: { ticks: hilfeRegel.ticks, wgsFaktor: undefined } } : kombi.manoever.find((m) => m.dauer);
-    return angriffsTicks(Number(weapon.wgs), nahkampf, kx, undefined, { skill: skillName, merkmale: weapon.attributes, nebenwaffe: !!weapon.falscheHand,
+    return angriffsTicks(Number(weapon.wgs), nahkampf, kx, undefined, { skill: skillName, merkmale: weapon.attributes, nebenwaffe: !!weapon.falscheHand, gelegenheit: nahkampf && gelegenheit,
       ...(md?.dauer ? { manoever: { name: md.name, ticks: md.dauer.ticks, wgsFaktor: md.dauer.wgsFaktor } } : {}),
       ...(vorbereitungTicks > 0 ? { vorbereitung: { name: nahkampf ? 'Lücke suchen' : 'Zielen', ticks: vorbereitungTicks } } : {}) });
-  }, [weapon.wgs, weapon.attributes, weapon.falscheHand, nahkampf, heldTicks, angreifer, conditions, skillName, kombi.manoever, vorbereitungTicks, helfen, hilfeRegel]);
+  }, [weapon.wgs, weapon.attributes, weapon.falscheHand, nahkampf, heldTicks, angreifer, conditions, skillName, kombi.manoever, vorbereitungTicks, helfen, hilfeRegel, gelegenheit]);
   const entfernungssinn = !nahkampf && angreifer !== 'begleiter' && charCtxAt?.state ? staerkenFeld(charCtxAt.state, 'reichweite_eg_weniger') : null;
   const wurfarm = !nahkampf ? ersteReichweiteFrei(heldMs, kampfFertigkeit) : null;
   const egReichweite = Math.max(0, reichweite.eg - (reichweite.eg > 0 ? (entfernungssinn?.summe ?? 0) + (wurfarm ? 1 : 0) : 0));
@@ -497,7 +497,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     && istVerheerend(erfolgsgrade(totalRollResult, effectiveTargetVTD, isFumble, isCrit).eg, isFumble);
   const [patzerErgebnis, setPatzerErgebnis] = useState<PatzerErgebnis | null>(null);
   const figur = useFigurBewegen({
-    aktiv: angreifer !== 'begleiter', kosten: tickKosten, weniger: herausragend?.weniger, patzer: verheerend ? patzerTicks(patzerErgebnis) : 0,
+    aktiv: angreifer !== 'begleiter', reaktion: nahkampf && gelegenheit, kosten: tickKosten, weniger: herausragend?.weniger, patzer: verheerend ? patzerTicks(patzerErgebnis) : 0,
     varianten: tickKosten?.varianten?.map((v) => ({ text: v.text, ticks: v.gesamt })), fuer: { art: 'waffe', id: weapon.id ?? weapon.name, name: weapon.name },
   });
   const totalEgAvailable = Math.max(0, egGesamt - egReichweite - egDeckung);
