@@ -268,7 +268,6 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const [difficulty, setDifficulty] = useState<number>(initialDifficulty);
   const effectiveDifficulty = isFixedDifficulty ? fixedDiffValue : difficulty;
 
-  const [selectedPreset, setSelectedPreset] = useState<string>(() => (isFixedDifficulty ? String(fixedDiffValue) : '15'));
   const [situationalMod, setSituationalMod] = useState<number>(0);
   // Affinität des Ortes zur Magieschule (GRW S. 198): +1 bis +3 nach Spielleitung, nur positiv
   const aff = affinitaet();
@@ -1051,26 +1050,10 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                     onChange={(e) => {
                       const val = parseInt(e.target.value, 10) || 15;
                       setDifficulty(val);
-                      setSelectedPreset('custom');
                     }}
                     className="w-16 text-center font-bold text-base py-1 px-2 border border-rahmen rounded-knopf bg-erhoeht focus:outline-none focus:ring-2 focus:ring-rahmen"
                   />
                 </div>
-              </div>
-
-              {/* Presets Chips */}
-              <div className="flex flex-wrap gap-1.5 text-xs">
-                {[15, 18, 21, 24, 27, 30].map((val) => ({ label: String(val), val })).map((p) => {
-                  const isActive = difficulty === p.val && selectedPreset === p.label;
-                  return (
-                    <Wahlknopf gewaehlt={isActive} mittig key={p.label} onClick={() => {
-                        setDifficulty(p.val);
-                        setSelectedPreset(p.label);
-                      }} className="text-xs font-medium">
-                      {p.label}
-                    </Wahlknopf>
-                  );
-                })}
               </div>
 
               {positionen.length > 0 && (

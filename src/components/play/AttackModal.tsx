@@ -785,71 +785,52 @@ export const AttackModal: React.FC<AttackModalProps> = ({
               </span>
             </div>
 
-            {/* VTD Input & Presets */}
+            {/* Verteidigung und Schadensreduktion des Ziels */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-xs text-leise block mb-1">{WIDERSTAND_TEXT[zielWiderstand]} des Ziels:</label>
-                <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
-                  <div className="flex-1 min-w-[150px] flex items-center bg-seite border border-rahmen rounded-knopf overflow-hidden">
-                    <Knopf
-                      onClick={() => setTargetVTD((prev) => Math.max(5, prev - 1))}
-                    >
-                      −
-                    </Knopf>
-                    <input
-                      type="number" aria-label="Verteidigung des Ziels"
-                      value={targetVTD}
-                      onFocus={(e) => e.target.select()}
-                      onChange={(e) => setTargetVTD(Math.max(1, parseInt(e.target.value, 10) || 15))}
-                      className="w-full text-center bg-transparent text-schrift tabular-nums font-bold text-sm py-1.5 focus:outline-hidden"
-                    />
-                    <Knopf
-                      onClick={() => setTargetVTD((prev) => prev + 1)}
-                    >
-                      +
-                    </Knopf>
-                  </div>
-                  {/* Quick Presets */}
-                  <div className="flex gap-1">
-                    {[15, 18, 21, 24].map((val) => (
-                      <Wahlknopf gewaehlt={targetVTD === val} mittig key={val} onClick={() => setTargetVTD(val)} title={`Standard VTD ${val}`} className="text-xs tabular-nums font-semibold">
-                        {val}
-                      </Wahlknopf>
-                    ))}
-                  </div>
+                <div className="flex items-center bg-seite border border-rahmen rounded-knopf overflow-hidden">
+                  <Knopf
+                    onClick={() => setTargetVTD((prev) => Math.max(5, prev - 1))}
+                  >
+                    −
+                  </Knopf>
+                  <input
+                    type="number" aria-label="Verteidigung des Ziels"
+                    value={targetVTD}
+                    onFocus={(e) => e.target.select()}
+                    onChange={(e) => setTargetVTD(Math.max(1, parseInt(e.target.value, 10) || 15))}
+                    className="w-full text-center bg-transparent text-schrift tabular-nums font-bold text-sm py-1.5 focus:outline-hidden"
+                  />
+                  <Knopf
+                    onClick={() => setTargetVTD((prev) => prev + 1)}
+                  >
+                    +
+                  </Knopf>
                 </div>
               </div>
 
               {/* Schadensreduktion des Ziels */}
               <div>
                 <label className="text-xs text-leise block mb-1">Schadensreduktion des Ziels (SR):</label>
-                <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
-                  <div className="flex-1 min-w-[150px] flex items-center bg-seite border border-rahmen rounded-knopf overflow-hidden">
-                    <Knopf
-                      onClick={() => setTargetArmor((prev) => Math.max(0, prev - 1))}
-                    >
-                      −
-                    </Knopf>
-                    <input
-                      type="number" aria-label="Schadensreduktion des Ziels"
-                      value={targetArmor}
-                      onFocus={(e) => e.target.select()}
-                      onChange={(e) => setTargetArmor(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                      className="w-full text-center bg-transparent text-schrift tabular-nums font-bold text-sm py-1.5 focus:outline-hidden"
-                    />
-                    <Knopf
-                      onClick={() => setTargetArmor((prev) => prev + 1)}
-                    >
-                      +
-                    </Knopf>
-                  </div>
-                  <div className="flex gap-1">
-                    {[0, 2, 4, 6].map((rs) => (
-                      <Wahlknopf gewaehlt={targetArmor === rs} mittig key={rs} onClick={() => setTargetArmor(rs)} className="text-xs tabular-nums font-semibold">
-                        {rs}
-                      </Wahlknopf>
-                    ))}
-                  </div>
+                <div className="flex items-center bg-seite border border-rahmen rounded-knopf overflow-hidden">
+                  <Knopf
+                    onClick={() => setTargetArmor((prev) => Math.max(0, prev - 1))}
+                  >
+                    −
+                  </Knopf>
+                  <input
+                    type="number" aria-label="Schadensreduktion des Ziels"
+                    value={targetArmor}
+                    onFocus={(e) => e.target.select()}
+                    onChange={(e) => setTargetArmor(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                    className="w-full text-center bg-transparent text-schrift tabular-nums font-bold text-sm py-1.5 focus:outline-hidden"
+                  />
+                  <Knopf
+                    onClick={() => setTargetArmor((prev) => prev + 1)}
+                  >
+                    +
+                  </Knopf>
                 </div>
               </div>
             </div>

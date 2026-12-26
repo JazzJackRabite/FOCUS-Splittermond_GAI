@@ -1,4 +1,4 @@
-import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf, useEscape } from '../../fundament';
+import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, useEscape } from '../../fundament';
 import React, { useId, useState } from 'react';
 import { Plus, Minus, Sparkles } from 'lucide-react';
 
@@ -10,8 +10,6 @@ interface XpAddModalProps {
 export const XpAddModal: React.FC<XpAddModalProps> = ({ onClose, onAdd }) => {
   const [val, setVal] = useState(15);
   const [note, setNote] = useState('');
-
-  const quickAmounts = [5, 10, 15, 20, 30, 50];
 
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -33,22 +31,8 @@ export const XpAddModal: React.FC<XpAddModalProps> = ({ onClose, onAdd }) => {
 
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
           <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4 custom-scrollbar modal-body-scroll">
-            {/* Quick buttons */}
-            <div>
-              <label className="block text-xs font-bold text-leise mb-1.5 uppercase tracking-wide">
-                Schnellauswahl
-              </label>
-              <div className="grid grid-cols-6 gap-1.5">
-                {quickAmounts.map((amt) => (
-                  <Wahlknopf gewaehlt={val === amt} mittig key={amt} onClick={() => setVal(amt)} className="text-xs font-bold">
-                    +{amt}
-                  </Wahlknopf>
-                ))}
-              </div>
-            </div>
-
             {/* Stepper Input */}
-            <div className="flex flex-col items-center justify-center pt-2">
+            <div className="flex flex-col items-center justify-center">
               <label htmlFor={mengeId} className="text-xs font-bold text-leise mb-2 uppercase tracking-wide">
                 EP-Menge
               </label>

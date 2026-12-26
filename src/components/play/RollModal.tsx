@@ -27,7 +27,7 @@ import { SituativeBoni, useSituativeBoni } from './SituativeBoni';
 type RollType = 'standard' | 'safe' | 'risk';
 
 import { wuerfeln, type WurfErgebnis as RollResult } from '../../utils/wuerfeln';
-import { egBegrenzen, erfolgsgrade, knappAlsMisserfolg, ohnePunkteBegrenzen, vergleich, type ProbenErgebnis } from '../../regelwerk/proben';
+import { egBegrenzen, erfolgsgrade, knappAlsMisserfolg, ohnePunkteBegrenzen, schwierigkeitsstufen, vergleich, type ProbenErgebnis } from '../../regelwerk/proben';
 import { gruppierteFertigkeit, gruppierteOptionen, gruppierteVorwahl } from '../../regelwerk/gruppiert';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { ProbenartWahl, ProbenartErgebnis, wirksameSchwierigkeit, type ProbenArt } from './Probenart';
@@ -263,6 +263,9 @@ export const RollModal: React.FC<RollModalProps> = ({
   const [vorhabenId, setVorhabenId] = useState<string | null>(null);
   // wirksame Schwierigkeit (Helfende: gesenkt); bei der vergleichenden Probe ist sie das Ergebnis des Kontrahenten
   const effS = wirksameSchwierigkeit(probenArt, schwierigkeit);
+  // Orientierungswerte (GRW S. 17) nur als Hinweis am Feld: den Wert nennt die Spielleitung oder die Anwendung
+  const orientierung = probenArt === 'vergleichend' ? [] : schwierigkeitsstufen();
+  const schwierigkeitHinweis = orientierung.length ? `Orientierungswerte (GRW S. 17): ${orientierung.map((x) => `${x.wert} ${x.name}`).join(', ')}` : undefined;
   // Probe ohne Fertigkeitspunkte (GRW S. 18): höchstens 0 EG, außer bei geliehenen Punkten
   const ohnePunkte = fertigkeitspunkte === 0 && !leihArt;
   const [knappMisslungen, setKnappMisslungen] = useState(false);
@@ -631,7 +634,7 @@ export const RollModal: React.FC<RollModalProps> = ({
               className="w-full bg-flaeche border border-rahmen rounded-knopf px-3 py-1.5 text-schrift font-bold focus:outline-none focus:border-rahmen"
             />
           </label>
-          <label className="block flex-1">
+          <label className="block flex-1" title={schwierigkeitHinweis}>
             <span className="block text-xs uppercase text-leise font-bold mb-1">
               {probenArt === 'vergleichend' ? 'Ergebnis Kontrahent' : 'Schwierigkeit (optional)'}
             </span>

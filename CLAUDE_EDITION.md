@@ -3060,3 +3060,16 @@ Wunsch und Vorgaben von Johann. Ersetzt für diese eine Figur die Entscheidung, 
 - **Rückgängig** stellt auch die Figur zurück, solange sie noch dort steht; dazu „Figur zurück“ in der Meldung.
 - Begleiter bewegen nichts. Weggelassen gegenüber dem Vorschlag: ein Schalter des Hosts für die ganze Runde und ein Zeichen „fokussiert“, das alle sehen; beides bräuchte neue Nachrichten zwischen den Browsern.
 - Tests: `eigener.test.tsx` (mit den Buchbeispielen von S. 157 und 158). Im Browser mit Host und Mitspielerin, je einem Archetyp, bei 1500 und 390 Pixel Breite durchgespielt, auch nach dem Neuladen.
+
+## Stand 153 (26.12.2026): Dialoge – keine Knöpfe mehr für Standardwerte
+
+Wunsch von Johann: Ein Wert ist entweder vorgegeben oder man trägt ihn selbst ein. Alle Dialoge durchgesehen.
+
+- **Entfernt:** im Angriff die Verteidigung (15 bis 24) und die Schadensreduktion (0 bis 6) des Ziels, beim Zaubern die Schwierigkeit (15 bis 30), in der Fertigkeitsprobe die Orientierungswerte
+  (15 bis 35), bei den Fokuskosten die zehn Notationen, bei „EP hinzufügen“ die Schnellauswahl.
+- Die Orientierungswerte aus dem Paket (GRW S. 17) stehen in der Fertigkeitsprobe als Hinweis am Feld „Schwierigkeit“, wenn man mit der Maus darauf zeigt.
+- **Geblieben**, weil dahinter eine Regel oder der eigene Stand steht: Schwierigkeiten einer gewählten Anwendung, Hitze- und Kältestufen, Kleidung, Affinität, Lichtverhältnisse, „Echter Schaden“ und
+  „Alles“ bei der Heilung. Ebenso die Schritte −5, +5 und +10 bei Schaden, Heilung und Gesamt-EP: Sie ändern den eingetragenen Wert, sie ersetzen ihn nicht.
+- Test: `keineVorgabeknoepfe.test.tsx`; im Browser bei 1200 und 390 Pixel Breite angesehen.
+
+Offen: Löscht man bei Verteidigung oder Zauberschwierigkeit alle Ziffern, springt das Feld sofort auf 15 zurück (war schon vorher so). `QuickNumberInput.tsx` hat noch eine Schnellwahl, wird aber nirgends benutzt.

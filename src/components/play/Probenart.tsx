@@ -1,5 +1,5 @@
 /**
- * Probenarten im Würfeldialog (GRW S. 17–21): Orientierungswerte der Schwierigkeit, vergleichende Probe,
+ * Probenarten im Würfeldialog (GRW S. 19–21): vergleichende Probe,
  * Helfende bei der Zusammenarbeit und erweiterte Probe mit Fortschrittspunkten (auch vergleichend).
  * Alle Zahlen kommen aus dem Paket (regelwerk/proben.ts); ohne Paketwerte fehlt die jeweilige Probenart.
  */
@@ -10,7 +10,7 @@ import { CharacterContext } from '../../context/CharacterContext';
 import type { ErweiterteProbe } from '../../types';
 import { generateId } from '../../utils/id';
 import {
-  erfolgsgrade, erweiterteProbeEintragen, erweiterteRegeln, fortschritt, helferBeitrag, schwierigkeitsstufen,
+  erfolgsgrade, erweiterteProbeEintragen, erweiterteRegeln, fortschritt, helferBeitrag,
   vergleich, vergleichsRegeln, zusammenarbeitRegeln,
 } from '../../regelwerk/proben';
 import { anwendung, anwendungsFortschritt, misserfolgErsatz, scheiternMitErsatz } from '../../regelwerk/anwendungen';
@@ -54,7 +54,6 @@ interface WahlProps {
 }
 
 export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit, setSchwierigkeit, fertigkeit, attributsumme, vorhabenId, setVorhabenId, mitVorhaben, anwendungTitel, zielVorschlag, zeitraumVorschlag }) => {
-  const stufen = schwierigkeitsstufen();
   const vr = vergleichsRegeln(), zr = zusammenarbeitRegeln(), er = erweiterteRegeln();
   const { liste, setze } = useErweiterte();
   const eigene = liste.filter((p) => p.fertigkeit === fertigkeit && !p.projekt);
@@ -85,15 +84,6 @@ export const ProbenartWahl: React.FC<WahlProps> = ({ art, setArt, schwierigkeit,
 
   return (
     <div className="mb-4 space-y-2" data-testid="probenart">
-      {stufen.length > 0 && art !== 'vergleichend' && (
-        <div className="flex flex-wrap gap-1" title="Orientierungswerte der Schwierigkeit (GRW S. 17); jeder andere Wert ist erlaubt">
-          {stufen.map((s) => (
-            <Wahlknopf key={s.wert} gewaehlt={schwierigkeit === s.wert} className="text-xs" onClick={() => setSchwierigkeit(s.wert)}>
-              {s.wert} {s.name}
-            </Wahlknopf>
-          ))}
-        </div>
-      )}
       <div className="flex flex-wrap gap-1">
         {arten.filter((a) => a.da).map((a) => (
           <Wahlknopf key={a.id} gewaehlt={art === a.id} className="text-xs" title={a.titel} data-testid={`probenart-${a.id}`} onClick={() => setArt(a.id)}>{a.text}</Wahlknopf>

@@ -34,8 +34,6 @@ export interface FocusCostModalProps {
  */
 type Quelle = 'notation' | 'misslungen';
 
-const SCHNELL = ['1', '2', '4', '8', '4V1', '8V2', 'K1', 'K2', 'K4', 'K4V1'];
-
 export const FocusCostModal: React.FC<FocusCostModalProps> = ({ onClose, maxFO, focusAvailable, focus, onApplyCost }) => {
   const hausregeln = useHausregeln();
   const [quelle, setQuelle] = useState<Quelle>('notation');
@@ -182,13 +180,6 @@ export const FocusCostModal: React.FC<FocusCostModalProps> = ({ onClose, maxFO, 
                 data-testid="fokuskosten-notation"
                 className="w-full text-center bg-seite border border-erschoepft rounded-knopf py-1.5 text-2xl tabular-nums font-bold text-gold-hell focus:outline-none focus:border-gold"
               />
-              <div className="flex flex-wrap gap-1">
-                {SCHNELL.map((s) => (
-                  <Wahlknopf key={s} gewaehlt={notation === s} mittig onClick={() => setNotation(s)} className="rounded-full text-[11px] font-bold tabular-nums">
-                    {s}
-                  </Wahlknopf>
-                ))}
-              </div>
               <p className="text-[11px] text-leise m-0">
                 Zahl = erschöpft, K = kanalisiert, V = davon verzehrt. 8V2: 6 erschöpft, 2 verzehrt. K4V1: 3 kanalisiert, 1 verzehrt (GRW S. 195).
               </p>

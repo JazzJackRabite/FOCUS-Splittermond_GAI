@@ -72,9 +72,9 @@ const wuerfle = (zufall: number) => {
 };
 
 describe('Würfeldialog: Probenarten', () => {
-  it('Schnellwahl der Schwierigkeit und Hilfsprobe (−5, Beitrag)', () => {
+  it('Schwierigkeit eintragen und Hilfsprobe (−5, Beitrag)', () => {
     render(<Huelle><RollModal wuerfelnder="held" skillName="Handwerk" baseValue={8} onClose={() => {}} /></Huelle>);
-    fireEvent.click(screen.getByRole('button', { name: /20 durchschnittlich/ }));
+    fireEvent.change(screen.getByPlaceholderText('—'), { target: { value: '20' } });
     fireEvent.click(screen.getByTestId('probenart-helfend'));
     wuerfle(0.55); // 8 + 12 = 20 gegen 15: 1 EG → +2
     expect(screen.getByTestId('hilfe-ergebnis').textContent).toContain('+2');
@@ -89,7 +89,7 @@ describe('Würfeldialog: Probenarten', () => {
   });
   it('erweiterte Probe: anlegen, Höchstzahl aus Attributen, Fortschritt eintragen', () => {
     render(<Huelle><RollModal wuerfelnder="held" skillName="Handwerk" baseValue={8} attributsumme={5} onClose={() => {}} /></Huelle>);
-    fireEvent.click(screen.getByRole('button', { name: /15 einfach/ }));
+    fireEvent.change(screen.getByPlaceholderText('—'), { target: { value: '15' } });
     fireEvent.click(screen.getByTestId('probenart-erweitert'));
     fireEvent.change(screen.getByTestId('erweitert-ziel'), { target: { value: '5' } });
     fireEvent.click(screen.getByTestId('erweitert-anlegen'));
