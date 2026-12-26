@@ -3030,3 +3030,15 @@ Auftrag von Johann: Niemand soll den Host mit zu vielen Pings oder Geiststrichen
 
 Geprüft im Browser mit einem Störer, der rund 400 Nachrichten je Sekunde schickt: Der Host behält 57 bis 59 Bilder je Sekunde. Tests: `grenzen.test.ts` und beide `sicherheit.test.ts`.
 Was bleibt: Wer den Code hat, kann den Vermittlungsdienst selbst mit Nachrichten überschütten. Dagegen hilft nur eine neue Runde mit neuem Code.
+
+## Stand 151 (26.12.2026): Spielbrett – Seitenleiste einklappen
+
+Wunsch von Johann: das Brett auf voller Breite.
+
+- Knopf neben „Code kopieren“ klappt die Seitenleiste ein, einer in der freien Ecke oben rechts neben der Rundung des Rads klappt sie wieder aus. Für Host und Mitspieler, jeder für sich; gemerkt für
+  den Tab, auch nach dem Neuladen. Nur dort, wo die Leiste neben dem Brett steht; auf schmalen Fenstern steht sie wie bisher darunter.
+- In der Großansicht nimmt das Brett ohne Leiste die ganze Fensterbreite, sonst bleibt es beim 1,65-Fachen der Höhe.
+- Reißt die Verbindung ab, während die Leiste zu ist, steht das unter dem Knopf.
+- Test: `seitenleiste.test.tsx`; im Browser bei 1600, 1100 und 800 Pixel Breite angesehen.
+
+Vorher Stand 150 in der veröffentlichten Fassung über den öffentlichen Dienst geprüft, ohne Befund: Hosten, Beitreten, Bild während des Ziehens, Grenzen für Pings und Geiststriche mit Hinweis, Beenden.

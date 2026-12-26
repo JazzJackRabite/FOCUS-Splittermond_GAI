@@ -4,7 +4,7 @@
  * Vollständig getrennt vom Helden: liest und ändert nichts am Charakter.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Copy, Download, FolderOpen, Images, LogOut, Maximize2, Minimize2, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Copy, Download, FolderOpen, Images, LogOut, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Abschnittstitel, Auswahl, Eingabe, Karte, Knopf, Marke, Rollbereich, Wahlknopf } from '../../fundament';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -26,7 +26,7 @@ import { istDing } from './zeichnung';
 import { Bildfehler } from '../runde/bilddatei';
 import { ZU_VIELE } from '../runde/grenzen';
 import { codeAnzeige, codeVollstaendig, neueKennung } from '../runde/vermittlung';
-import { GROSS_KLASSE, useAbstandOben, useGrossansicht, useSeiteBuendig } from '../runde/grossansicht';
+import { GROSS_KLASSE, useAbstandOben, useGrossansicht, useSeiteBuendig, useSeitenleiste } from '../runde/grossansicht';
 
 const VOLL = 'Mehr Bilder passen nicht aufs Feld. Nimm zuerst eines weg.';
 const ExperimentMarke = () => <Marke klein>Experimentell</Marke>;
@@ -241,6 +241,11 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
   const nameVon = (id: string) => (id === ich.id ? 'du' : spieler.find((s) => s.id === id)?.name ?? 'niemand in der Runde');
 
   const [gross, groesseWechseln] = useGrossansicht('fokus_spielbrett_gross');
+  const [zu, leisteWechseln] = useSeitenleiste('fokus_spielbrett_leiste_zu');
+  const leistenknopf = useRef<HTMLButtonElement>(null), umgeklappt = useRef(false);
+  const klappen = () => { umgeklappt.current = true; leisteWechseln(); };
+  // wer mit der Tastatur klappt, steht danach auf dem Gegenstück
+  useEffect(() => { if (umgeklappt.current) leistenknopf.current?.focus({ preventScroll: true }); }, [zu]);
   const rahmen = useAbstandOben(gross);
   useSeiteBuendig();
 
@@ -309,9 +314,9 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
 
   return (
     <div className={gross ? GROSS_KLASSE : 'p-2 lg:p-3 w-full'}>
-      {/* so breit wie die anderen Reiter; in der Großansicht wächst das Brett nur bis zum 1,65-Fachen seiner Höhe, dazu 312 px für die Spalte */}
-      <div ref={rahmen} className={`flex flex-col lg:flex-row gap-3 ${gross ? 'lg:h-full lg:mx-auto lg:max-w-[calc((100vh-20px)*1.65+312px)]' : 'lg:h-[calc(100vh-var(--oben,172px)-20px)] lg:min-h-[460px] lg:max-h-[1130px]'}`}>
-        <div className="lg:flex-1 min-w-0 h-[78vh] lg:h-auto">
+      {/* so breit wie die anderen Reiter; in der Großansicht wächst das Brett nur bis zum 1,65-Fachen seiner Höhe, dazu 312 px für die Spalte. Ohne Spalte nimmt es sich die ganze Breite */}
+      <div ref={rahmen} className={`flex flex-col lg:flex-row gap-3 ${gross ? `lg:h-full ${zu ? '' : 'lg:mx-auto lg:max-w-[calc((100vh-20px)*1.65+312px)]'}` : 'lg:h-[calc(100vh-var(--oben,172px)-20px)] lg:min-h-[460px] lg:max-h-[1130px]'}`}>
+        <div className="relative lg:flex-1 min-w-0 h-[78vh] lg:h-auto">
           <Brett
             nameVon={nameVon} gewaehlt={gewaehlt} onWaehlen={setGewaehlt} darfZiehen={darf} istMeine={(f) => f.besitzer === ich.id} eigeneZeigen={!istHost}
             onZug={(id, nach) => { if (!runde.fuehreAus({ art: 'zug', id, nach })) runde.zeigeZiehen(id); }}
@@ -333,16 +338,26 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
               leiste: istHost && bilderOffen ? <Bilderleiste onHochladen={() => datei.current?.click()} onLegen={(s) => lege(s)} onAlle={() => setAlleOffen(true)} onSchliessen={() => setBilderOffen(false)} /> : null,
             }}
           />
+          {/* die Ecke neben der Rundung des Rads ist frei */}
+          {zu && (
+            <div className="hidden lg:flex absolute top-0 right-0 flex-col items-end gap-1.5">
+              <Knopf ref={leistenknopf} nurSymbol aria-label="Seitenleiste ausklappen" aria-expanded={false} title="Seitenleiste ausklappen" onClick={klappen}><PanelRightOpen size={16} aria-hidden /></Knopf>
+              {phase !== 'laeuft' && <span role="status"><Marke klein ton="erschoepft">{istHost ? 'Verbindung unterbrochen' : 'Host nicht erreichbar'}</Marke></span>}
+            </div>
+          )}
         </div>
 
-        <div className="lg:w-[300px] shrink-0 flex flex-col gap-3 min-w-0 lg:overflow-y-auto lg:pr-1.5">
+        <div className={`${zu ? 'lg:hidden' : ''} lg:w-[300px] shrink-0 flex flex-col gap-3 min-w-0 lg:overflow-y-auto lg:pr-1.5`}>
           <Karte className="p-3.5 flex flex-col gap-2.5 shrink-0">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-xs text-leise">Code der Runde</div>
                 <strong className="font-titel text-[22px] tracking-[0.06em] text-schrift whitespace-nowrap" data-testid="rundencode">{stand.code}</strong>
               </div>
-              <Knopf nurSymbol aria-label="Code kopieren" title="Code kopieren" onClick={kopieren}><Copy size={16} aria-hidden /></Knopf>
+              <div className="flex gap-1.5 shrink-0">
+                <Knopf nurSymbol aria-label="Code kopieren" title="Code kopieren" onClick={kopieren}><Copy size={16} aria-hidden /></Knopf>
+                <span className="hidden lg:block"><Knopf ref={zu ? undefined : leistenknopf} nurSymbol aria-label="Seitenleiste einklappen" aria-expanded title="Seitenleiste einklappen: Das Brett bekommt die ganze Breite" onClick={klappen}><PanelRightClose size={16} aria-hidden /></Knopf></span>
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <span role="status">

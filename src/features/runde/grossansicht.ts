@@ -53,3 +53,9 @@ export function useGrossansicht(schluessel: string): [boolean, () => void] {
   }, [gross]);
   return [gross, () => { setGross(!gross); try { sessionStorage.setItem(schluessel, gross ? '0' : '1'); } catch { /* gilt dann bis zum Neuladen */ } }];
 }
+
+/** Seitenleiste eingeklappt oder nicht, gemerkt für diesen Tab */
+export function useSeitenleiste(schluessel: string): [boolean, () => void] {
+  const [zu, setZu] = useState(() => { try { return sessionStorage.getItem(schluessel) === '1'; } catch { return false; } });
+  return [zu, () => { setZu(!zu); try { sessionStorage.setItem(schluessel, zu ? '0' : '1'); } catch { /* gilt dann bis zum Neuladen */ } }];
+}
