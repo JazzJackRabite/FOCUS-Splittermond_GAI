@@ -7,6 +7,7 @@ import { Knopf } from '../../fundament';
 import { CharacterContext } from '../../context/CharacterContext';
 import { usePlaySessionOptional } from '../../context/PlaySessionContext';
 import { kanalRegeln, wirkungsweiteM } from '../../regelwerk/kanalisiert';
+import { gelernteMeisterschaften, wirkungsweiteFaktor } from '../../regelwerk/meisterschaftswerte';
 
 export const KanalHinweis: React.FC = () => {
   const ctx = useContext(CharacterContext);
@@ -18,12 +19,16 @@ export const KanalHinweis: React.FC = () => {
   if (!zauber.length && !state.playState.kanalProbe) return null;
   const kz = r.wirkungsweite?.attribut === 'Mystik' ? 'MYS' : (r.wirkungsweite?.attribut ?? '').slice(0, 3).toUpperCase();
   const weite = r.wirkungsweite ? wirkungsweiteM(calc?.currentAttributes?.[kz] ?? 0) : null;
+  // Meisterschaften mit größerer Wirkungsweite gelten nur für Zauber ihrer Schule
+  const ms = weite === null ? [] : gelernteMeisterschaften(state);
+  const weiter = zauber.flatMap((z) => { const f = wirkungsweiteFaktor(ms, z.school ?? ''); return f.quelle ? [{ name: z.name, m: weite! * f.faktor, quelle: f.quelle }] : []; });
   const ende = (state.playState.conditions ?? []).filter((c) => r.endenBei.includes(c.key));
   const probe = state.playState.kanalProbe;
   return (
     <div className="space-y-1 text-[11px]" data-testid="kanal-hinweis">
       {weite !== null && zauber.length > 0 && (
-        <div className="text-leise" title={r.quelle}>Wirkungsweite je Zauber (auf andere Ziele): {kz} + {r.wirkungsweite!.plusM} m = {weite} m</div>
+        <div className="text-leise" title={r.quelle}>Wirkungsweite je Zauber (auf andere Ziele): {kz} + {r.wirkungsweite!.plusM} m = {weite} m
+          {weiter.length > 0 && <span data-testid="wirkungsweite-mehr">; {weiter.map((z) => `${z.name}: ${z.m} m (${z.quelle})`).join(', ')}</span>}</div>
       )}
       {probe && r.probe && (
         <div className="rounded-knopf border border-schaden bg-schaden-grund p-2 space-y-1 text-schrift" data-testid="kanal-probe">

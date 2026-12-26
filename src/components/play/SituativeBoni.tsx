@@ -23,8 +23,9 @@ import { situativeBoni, zauberAnpassungen, zauberTypen, type KostenDelta, type S
  * Ohne Regelpakete oder ohne passende Wirkungen liefert der Hook eine leere Liste.
  */
 /** aus: keine Wirkungen des Helden (etwa wenn ein Begleiter würfelt) */
+/** ohneSchaden: Zauber, der keinen Schaden macht; Zusatzschaden wird dann nicht angeboten */
 /** attribute: Attribute des Wurfs, wenn sie nicht an der Fertigkeit hängen (Angriff: Attribute der Waffe) */
-export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = false, attributeDesWurfs?: string[]) {
+export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = false, attributeDesWurfs?: string[], ohneSchaden = false) {
   const heldCtx = useContext(CharacterContext);
   const ctx = aus ? null : heldCtx;
   const liste = ctx?.calc?.wirkungen?.liste;
@@ -40,7 +41,7 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
   const kreatur = useContext(KreaturContext);
   const boni = useMemo(() => {
     const k = aktiverKatalog();
-    const aus = (k && liste ? situativeBoni(k, liste, art, fertigkeit, attribute) : []).map((b) => {
+    const aus = (k && liste ? situativeBoni(k, liste, art, fertigkeit, attribute) : []).filter((b) => !ohneSchaden || !b.schaden).map((b) => {
       // Meisterschaft mit Wahl (Tierkenner, Feind …): gewählte Art bzw. gewählten Typus anzeigen (Notiz der Meisterschaft)
       const mid = b.id.split('#')[0]; const name = k?.get(mid)?.name;
       if (!k || !name || !meisterschaftsWahl(mid, k)) return b;
@@ -104,7 +105,7 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
     if (kon && norm(fertigkeit).endsWith(norm(kon.fertigkeit))) kz.push({ id: 'kreatur:konzentration', quelle: kon.quelle, wert: kon.wert, text: `+${kon.wert}`,
       bedingung: 'wenn die Konzentration gestört wird', beleg: kon.quelle });
     return [...aus, ...rel, ...sp, ...um, ...gkB, ...vb, ...kz] as SituativerBonus[];
-  }, [vorgemerkt, gk, liste, art, fertigkeit, attribute, relikte, inventar, masteries, umgebung, zustaende, attributeDesWurfs?.join(','), ctx?.state?.strengthsList, kreatur]);
+  }, [vorgemerkt, gk, liste, art, fertigkeit, attribute, relikte, inventar, masteries, umgebung, zustaende, attributeDesWurfs?.join(','), ctx?.state?.strengthsList, kreatur, ohneSchaden]);
   const autoIds = boni.filter((b) => (b as { auto?: boolean }).auto).map((b) => b.id).join('|');
   const [gewaehlt, setGewaehlt] = useState<Set<string>>(() => new Set(autoIds ? autoIds.split('|') : []));
   useEffect(() => { if (autoIds) setGewaehlt((g) => new Set([...g, ...autoIds.split('|')])); }, [autoIds]);

@@ -30,7 +30,10 @@ export function merkmaleDurchMeisterschaften(
   if (!k) return { merkmale, posten: [] };
   let liste = [...merkmale]; const posten: string[] = [];
   const ein = schadenswuerfel(o.schaden) === 1;
-  for (const e of vonFertigkeit(k, o.meisterschaftIds, o.fertigkeit)) {
+  // Meisterschaften der Waffenfertigkeit, dazu solche anderer Fertigkeiten, die für alle Angriffe gelten (`alle_angriffe`)
+  const ids = [...o.meisterschaftIds]; const eigene = vonFertigkeit(k, ids, o.fertigkeit);
+  const alle = [...new Set(ids)].map((id) => k.get(id)).filter((e): e is NonNullable<typeof e> => !!e?.daten.strukturiert?.merkmal_erhoehen?.alle_angriffe && !eigene.includes(e));
+  for (const e of [...eigene, ...alle]) {
     const m = e.daten.strukturiert?.merkmal_erhoehen;
     if (!m || (m.nur_nahkampf && !o.nahkampf)) continue;
     const name = k.get(m.merkmal)?.name;

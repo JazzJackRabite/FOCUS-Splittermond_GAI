@@ -1,4 +1,4 @@
-import { wattiertMinderung, type Resistenz } from '../../regelwerk/spieltisch';
+import { wattiertMinderung, type BedingteSr, type Resistenz } from '../../regelwerk/spieltisch';
 import { wundstufenVerschiebung } from '../../regelwerk/zustaende';
 import { splitterSchadensminderung, standardGesundheitsstufen, sterberegeln, zustaendeFuerSchaden } from '../../regelwerk/schadenUndHeilung';
 import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Wahlknopf, useEscape } from '../../fundament';
@@ -28,6 +28,8 @@ export interface TakeDamageModalProps {
   fokusFrei?: number;
   /** Senkungen je Schadensart (Feuerresistenz u. ä., GRW S. 175) */
   resistenzen?: Resistenz[];
+  /** Schadensreduktion, die nur in einer Lage gilt: anklickbar */
+  srInLage?: BedingteSr[];
   /** Merkmale der angelegten Rüstungen (Wattiert: Bonusschaden aus Wuchtangriff halbiert, GRW S. 186) */
   ruestungsMerkmale?: string[];
   onApplyDamage: (result: {
@@ -62,6 +64,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
   onApplyDamage,
   fokusFrei = 0,
   resistenzen = [],
+  srInLage = [],
   ruestungsMerkmale = [],
 }) => {
   const stufen = useMemo(() => stufenProp ?? standardGesundheitsstufen(), [stufenProp]);
@@ -87,6 +90,13 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
   // Schadensreduktion (SR / Panzerung)
   const [applySR, setApplySR] = useState<boolean>(derivedSR > 0);
   const [effectiveSR, setEffectiveSR] = useState<number>(derivedSR);
+  const [srLage, setSrLage] = useState<string[]>([]);
+  const srUmschalten = (b: BedingteSr) => {
+    const an = !srLage.includes(b.id);
+    setSrLage(an ? [...srLage, b.id] : srLage.filter((x) => x !== b.id));
+    setEffectiveSR((v) => Math.max(0, v + (an ? b.wert : -b.wert)));
+    if (an) setApplySR(true);
+  };
 
   // Splitterpunkt: Schadensminderung (Splittergaben, Wert aus dem Paket)
   const [useSplitter, setUseSplitter] = useState<boolean>(false);
@@ -346,7 +356,7 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
                   <Wahlknopf gewaehlt={!schadensart} className="text-xs" onClick={() => setSchadensart('')}>andere</Wahlknopf>
                   {arten.map((a) => <Wahlknopf key={a} gewaehlt={schadensart === a} className="text-xs" data-testid={`schadensart-${a}`} onClick={() => setSchadensart(a)}>{a}</Wahlknopf>)}
                   {resistenzSumme > 0 && <span data-testid="resistenz">−{resistenzSumme} ({resistenz.filter((r) => r.wert).map((r) => `${r.quelle} ${r.wert}`).join(', ')})</span>}
-                  {faktor !== 1 && <span data-testid="schaden-faktor">×{faktor} ({resistenz.filter((r) => r.faktor).map((r) => r.quelle).join(', ')})</span>}
+                  {faktor !== 1 && <span data-testid="schaden-faktor">×{faktor} ({resistenz.filter((r) => r.faktor !== undefined).map((r) => r.quelle).join(', ')})</span>}
                 </div>
               )}
               {wattiertMinderung(ruestungsMerkmale, 1) && (
@@ -387,6 +397,16 @@ export const TakeDamageModal: React.FC<TakeDamageModalProps> = ({
                 </div>
               )}
             </div>
+
+            {srInLage.length > 0 && (
+              <div className="flex flex-wrap gap-1.5" data-testid="sr-in-lage">
+                {srInLage.map((b) => (
+                  <Wahlknopf key={b.id} gewaehlt={srLage.includes(b.id)} className="text-xs" title={b.beleg} onClick={() => srUmschalten(b)}>
+                    SR +{b.wert} {b.quelle}{b.bedingung ? ` – ${b.bedingung}` : ''}
+                  </Wahlknopf>
+                ))}
+              </div>
+            )}
 
             {applySR && (
               <div className="text-[11px] text-leise flex flex-wrap items-center justify-between gap-x-2 bg-seite px-2.5 py-1.5 rounded-knopf border border-rahmen">

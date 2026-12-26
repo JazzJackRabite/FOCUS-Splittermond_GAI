@@ -72,7 +72,7 @@ import { probenregeln, wurfgrenzen } from '../../regelwerk/proben';
 import { kampfsituationen, positionsModifikator, positionsNamen, positionsQuelle, sonderlagen } from '../../regelwerk/kampflage';
 import { affinitaet, handwerkQuelle } from '../../regelwerk/handwerk';
 import { nurMeisterschaften } from '../../regelwerk/kreaturmeisterschaften';
-import { getuemmelBeiZauber, gelernteMeisterschaften, hatFuerSchule, heilzauberPlus, ohneFormelHalb, reichweiteFaktor, reichweiteMal, zauberschadenPlus } from '../../regelwerk/meisterschaftswerte';
+import { dauerMal, getuemmelBeiZauber, gelernteMeisterschaften, hatFuerSchule, heilungJeGrad, heilzauberPlus, ohneFormelHalb, reichweiteFaktor, reichweiteMal, verstaerkungVerzehrtWeniger, wirkungsdauerFaktor, zauberschadenPlus, zeitLassen } from '../../regelwerk/meisterschaftswerte';
 import { zauberTypen } from '../../regelwerk/wirkungen';
 import { gesteFormelMalus, herausragendFokusSparen, patzerSenkung } from '../../regelwerk/zaubervorgang';
 import { tiergestaltRegeln } from '../../regelwerk/tiergestalt';
@@ -204,8 +204,10 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const spell = useMemo(() => {
     const s = getFullSpellInfo(rawSpell);
     const { faktor } = reichweiteFaktor(zauberMs, schoolSkillName);
-    return faktor === 1 ? s : { ...s, range: reichweiteMal(s.range, faktor) ?? s.range };
+    const dauer = wirkungsdauerFaktor(zauberMs, schoolSkillName).faktor;
+    return faktor === 1 && dauer === 1 ? s : { ...s, range: reichweiteMal(s.range, faktor) ?? s.range, duration: dauerMal(s.duration, dauer) };
   }, [rawSpell, zauberMs, schoolSkillName]);
+  const dauerQuelle = useMemo(() => wirkungsdauerFaktor(zauberMs, schoolSkillName), [zauberMs, schoolSkillName]);
   const reichweiteQuelle = useMemo(() => reichweiteFaktor(zauberMs, schoolSkillName), [zauberMs, schoolSkillName]);
 
   // Check if this spell enchants an equipment piece (e.g. Flammende Waffe -> Waffe; Rüstung schwächen -> Rüstung)
@@ -242,7 +244,15 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const zauberWirk = useZauberAnpassungen(schoolSkillName, grundkosten.isChanneled, zaubernder === 'begleiter', spell.name);
   const baseCost = useMemo(() => kostenAnwenden(grundkosten, zauberWirk.kosten), [grundkosten, zauberWirk.kosten]);
   const kostenGeaendert = baseCost !== grundkosten;
-  const zauberdauer = useMemo(() => zauberdauerAnpassen(spell.castTime, zauberWirk.dauer), [spell.castTime, zauberWirk.dauer]);
+  // Nach Wahl vor dem Wurf: Zauberdauer vervielfachen für zusätzliche Erfolgsgrade
+  const zeitWahl = useMemo(() => zeitLassen(zauberMs, schoolSkillName), [zauberMs, schoolSkillName]);
+  const [zeitGenommen, setZeitGenommen] = useState(false);
+  const zeit = zeitGenommen ? zeitWahl : null;
+  const zauberdauer = useMemo(() => dauerMal(zauberdauerAnpassen(spell.castTime, zauberWirk.dauer), zeit?.faktor ?? 1), [spell.castTime, zauberWirk.dauer, zeit]);
+  // Nach Wahl: zusätzlicher erschöpfter Fokus für mehr Heilung
+  const heilWahl = useMemo(() => { const k = aktiverKatalog(); return heilungJeGrad(zauberMs, schoolSkillName, spell.grade, k ? zauberTypen(k, spell.name) : undefined, k); }, [zauberMs, schoolSkillName, spell.grade, spell.name]);
+  const [heilMehr, setHeilMehr] = useState(false);
+  const heilPlus = heilMehr ? heilWahl : null;
   const spellHealingInfo = useMemo(() => getSpellHealingInfo(spell.name, spell.description), [spell.name, spell.description]);
 
   // Step 1: Difficulty & Roll Modifiers
@@ -296,7 +306,9 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   }, [conditionMods]);
 
   // Total skill modifier
-  const situativ = useSituativeBoni('zauber', schoolSkillName, zaubernder === 'begleiter');
+  const machtSchaden = useMemo(() => !!getEnhancedSpellDamage(spell.name, spell.description, INITIAL_EG_ALLOCATIONS, [])
+    || parseSpellPermissibleModifications(spell.description, spell.name).allowsDamage, [spell.name, spell.description]);
+  const situativ = useSituativeBoni('zauber', schoolSkillName, zaubernder === 'begleiter', undefined, !machtSchaden);
   // Zauber gegen die Verteidigung: Modifikatoren gegnerischer Fernkampfangriffe nach der Position des Ziels (GRW S. 170)
   const gegenVTD = spell.difficultyType === 'VTD';
   const positionen = useMemo(() => (gegenVTD ? positionsNamen() : []), [gegenVTD]);
@@ -345,17 +357,23 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const [aufzuheben, setAufzuheben] = useState<string[]>(() => conditions.map((c) => c.id));
 
   // Step 4: Permissible modifications according to Splittermond GRW database
-  const permissibleMods = useMemo<PermissibleSpellModifications>(
-    () => parseSpellPermissibleModifications(spell.description, spell.name),
-    [spell.description, spell.name]
-  );
+  const permissibleMods = useMemo<PermissibleSpellModifications>(() => {
+    const p = parseSpellPermissibleModifications(spell.description, spell.name);
+    // Meisterschaft: Verstärkung mit weniger verzehrtem Fokus (nie unter 0)
+    const w = verstaerkungVerzehrtWeniger(zauberMs, schoolSkillName);
+    if (!w.wert) return p;
+    return { ...p, specificEnhancements: p.specificEnhancements.map((e) => {
+      const n = Math.min(w.wert, e.focusDelta.consumed);
+      return n ? { ...e, focusDelta: { ...e.focusDelta, consumed: e.focusDelta.consumed - n, total: e.focusDelta.total - n }, focusCostRaw: `${e.focusCostRaw}, −${n} verzehrt durch ${w.quellen.join(', ')}` } : e;
+    }) };
+  }, [spell.description, spell.name, zauberMs, schoolSkillName]);
   const [showCustomEnhancement, setShowCustomEnhancement] = useState<boolean>(false);
 
   // Step 4: EG allocations (Schritt 5 des Zaubervorgangs)
   const [allocations, setAllocations] = useState<SpellEGAllocations>(INITIAL_EG_ALLOCATIONS);
 
   // Calculate spent and remaining EG
-  const totalEarnedEG = egCalculation?.isSuccess ? egCalculation.eg : 0;
+  const totalEarnedEG = egCalculation?.isSuccess ? egCalculation.eg + (zeit?.eg ?? 0) : 0;
   const spentEG = useMemo(
     () => calculateTotalEGSpent(allocations, permissibleMods.specificEnhancements),
     [allocations, permissibleMods.specificEnhancements]
@@ -375,9 +393,11 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const rohKosten = useMemo(() => {
     const f0 = calculateFinalSpellCosts(baseCost, allocations, permissibleMods.specificEnhancements);
     // Auslösezeit aus Meisterschaften (z. B. Schnelle Reaktion), nicht unter das Minimum aus dem Paket
-    const f = zauberWirk.ausloesung ? { ...f0, effectiveCastTicks: Math.max(egR.ausloesezeit.minimum ?? 1, f0.effectiveCastTicks + zauberWirk.ausloesung) } : f0;
-    return zauberWirk.labels.length ? { ...f, modificationsSummary: [...zauberWirk.labels, ...f.modificationsSummary] } : f;
-  }, [baseCost, allocations, permissibleMods.specificEnhancements, zauberWirk.labels, zauberWirk.ausloesung, egR]);
+    const f1 = zauberWirk.ausloesung ? { ...f0, effectiveCastTicks: Math.max(egR.ausloesezeit.minimum ?? 1, f0.effectiveCastTicks + zauberWirk.ausloesung) } : f0;
+    const f = heilPlus ? { ...f1, effectiveExhausted: f1.effectiveExhausted + heilPlus.erschoepft, totalFocus: f1.totalFocus + heilPlus.erschoepft } : f1;
+    const labels = [...zauberWirk.labels, ...(zeit ? [`${zeit.quelle}: Zauberdauer ×${zeit.faktor}, +${zeit.eg} EG`] : []), ...(heilPlus ? [`${heilPlus.quelle}: +${heilPlus.lp} LP für ${heilPlus.erschoepft} erschöpften Fokus`] : [])];
+    return labels.length ? { ...f, modificationsSummary: [...labels, ...f.modificationsSummary] } : f;
+  }, [baseCost, allocations, permissibleMods.specificEnhancements, zauberWirk.labels, zauberWirk.ausloesung, egR, zeit, heilPlus]);
 
   // Geist der Gedanken (GRW S. 83): Kosten auf die Lebenspunkte umleiten (eigene Gabe), bis zu n verzehrte Punkte als
   // erschöpft (verstärkt) oder die Kosten trägt ein Gefährte (dessen geheime Gabe, Resonanz)
@@ -417,10 +437,11 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const currentHealingInfo = useMemo(() => {
     const h = calculateSpellHealing(spell.name, allocations, permissibleMods.specificEnhancements);
     // Gesunder Geist in gesundem Körper: Heilzauber geben zusätzliche Lebenspunkte zurück
-    const plus = heilzauberPlus(zauberMs, schoolSkillName);
+    const p0 = heilzauberPlus(zauberMs, schoolSkillName);
+    const plus = heilPlus ? { wert: p0.wert + heilPlus.lp, quellen: [...p0.quellen, heilPlus.quelle] } : p0;
     return h && plus.wert && !h.isRestoreAll ? { ...h, baseLP: h.baseLP + plus.wert, enhancedLP: h.enhancedLP + plus.wert, totalLP: h.totalLP + plus.wert,
       label: `${h.label.replace(/\d+ LP/, `${h.totalLP + plus.wert} LP`)} – darin ${plus.wert} durch ${plus.quellen.join(', ')}` } : h;
-  }, [spell.name, allocations, permissibleMods.specificEnhancements, zauberMs, schoolSkillName]);
+  }, [spell.name, allocations, permissibleMods.specificEnhancements, zauberMs, schoolSkillName, heilPlus]);
 
   const handleToggleEnhancement = (enh: SpecificSpellEnhancement) => {
     setAllocations((prev) => {
@@ -841,6 +862,21 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
           {zauberTickKosten && <p className="text-xs text-leise"><TickZeile kosten={zauberTickKosten} titel="Gesamtdauer" testid="zauber-ticks" /></p>}
 
           <ZauberAnpassungen anpassungen={zauberWirk.anpassungen} gewaehlt={zauberWirk.gewaehlt} onToggle={zauberWirk.umschalten} />
+          {dauerQuelle.quelle && /^\d/.test(spell.duration ?? '') && <p className="text-xs text-leise" data-testid="zauber-wirkungsdauer">Wirkungsdauer: {spell.duration} ({dauerQuelle.quelle}: ×{dauerQuelle.faktor})</p>}
+          {(zeitWahl || (heilWahl && spellHealingInfo && !currentHealingInfo?.isRestoreAll)) && (
+            <div className="flex flex-wrap gap-1.5" data-testid="zauber-wahl">
+              {zeitWahl && /^\d/.test(spell.castTime ?? '') && (
+                <Wahlknopf gewaehlt={zeitGenommen} disabled={hasRolled} className="text-xs" title="Vor dem Wurf festlegen" onClick={() => setZeitGenommen(!zeitGenommen)}>
+                  {zeitWahl.quelle}: Zauberdauer ×{zeitWahl.faktor}, bei Gelingen +{zeitWahl.eg} EG
+                </Wahlknopf>
+              )}
+              {heilWahl && spellHealingInfo && !currentHealingInfo?.isRestoreAll && (
+                <Wahlknopf gewaehlt={heilMehr} className="text-xs" onClick={() => setHeilMehr(!heilMehr)}>
+                  {heilWahl.quelle}: +{heilWahl.lp} LP für {heilWahl.erschoepft} erschöpften Fokus
+                </Wahlknopf>
+              )}
+            </div>
+          )}
           {(() => {
             // Zauber verzögern (GRW S. 199): mit der Meisterschaft aus dem Paket höchstens so viele Ticks
             const v = sonderlagen().verzoegern;
@@ -1341,6 +1377,7 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
                               {anzahl(egCalculation.differenz, 'Punkt', 'Punkte')} über Schwierigkeit {difficulty} →{' '}
                               <span className="font-bold text-schrift">{anzahl(egCalculation.eg, 'Erfolgsgrad', 'Erfolgsgrade')} (EG)</span> erzielt.
                               {egCalculation.isCrit ? ' (+3 EG durch Triumph)' : ''}
+                              {zeit ? ` Dazu +${zeit.eg} EG zum Einsetzen (${zeit.quelle}).` : ''}
                             </p>
                           </div>
                         </div>

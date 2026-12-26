@@ -67,14 +67,52 @@ export function zauberschadenPlus(ms: Gelernt[], schule: string, typen: string[]
   }));
 }
 
-/** Faktor auf die Grundreichweite der Zauber einer Schule (Fernzauberer) */
-export function reichweiteFaktor(ms: Gelernt[], schule: string, k: Katalog | null = aktiverKatalog()): { faktor: number; quelle: string | null } {
+/** höchster Faktor eines Feldes unter den Meisterschaften, die für Zauber dieser Schule gelten */
+function schulFaktor(name: string, ms: Gelernt[], schule: string, k: Katalog | null): { faktor: number; quelle: string | null } {
   let faktor = 1; let quelle: string | null = null;
   if (k) for (const g of ms.filter((x) => fuerSchule(x, schule, k))) {
-    const f = feld<number>(g.e, 'reichweite_faktor');
+    const f = feld<number>(g.e, name);
     if (typeof f === 'number' && f > faktor) { faktor = f; quelle = g.e.name; }
   }
   return { faktor, quelle };
+}
+/** Faktor auf die Grundreichweite der Zauber einer Schule (Fernzauberer) */
+export const reichweiteFaktor = (ms: Gelernt[], schule: string, k: Katalog | null = aktiverKatalog()) => schulFaktor('reichweite_faktor', ms, schule, k);
+/** Faktor auf die Grund-Wirkungsdauer der Zauber einer Schule */
+export const wirkungsdauerFaktor = (ms: Gelernt[], schule: string, k: Katalog | null = aktiverKatalog()) => schulFaktor('wirkungsdauer_faktor', ms, schule, k);
+/** Faktor auf die Wirkungsweite kanalisierter Zauber einer Schule */
+export const wirkungsweiteFaktor = (ms: Gelernt[], schule: string, k: Katalog | null = aktiverKatalog()) => schulFaktor('wirkungsweite_faktor', ms, schule, k);
+
+const MEHRZAHL: Record<string, string> = { Stunde: 'Stunden', Minute: 'Minuten', Sekunde: 'Sekunden', Woche: 'Wochen', Tag: 'Tage', Monat: 'Monate', Jahr: 'Jahre', Tick: 'Ticks' };
+/** „60 Ticks“ × 2 → „120 Ticks“, „1 Stunde“ × 2 → „2 Stunden“; Angaben ohne Zahl („kanalisiert“) bleiben */
+export function dauerMal(dauer: string | undefined, faktor: number): string | undefined {
+  const m = (dauer ?? '').match(/^(\d+)(\s*)([A-Za-zÄÖÜäöüß]+)(.*)$/);
+  return m && faktor !== 1 ? `${Number(m[1]) * faktor}${m[2]}${MEHRZAHL[m[3]] ?? m[3]}${m[4]}` : dauer;
+}
+
+/** Verzehrte Fokuspunkte weniger bei den Zusatzkosten der Verstärkung (Zauber der Schule) */
+export function verstaerkungVerzehrtWeniger(ms: Gelernt[], schule: string, k: Katalog | null = aktiverKatalog()): MitQuellen {
+  return summe(ms.filter((g) => k && fuerSchule(g, schule, k)).flatMap((g) => { const n = feld<number>(g.e, 'verstaerkung_verzehrt_weniger'); return typeof n === 'number' ? [{ wert: n, quelle: g.e.name }] : []; }));
+}
+
+/** Längere Zauberdauer gegen zusätzliche Erfolgsgrade bei gelungener Probe, nach Wahl vor dem Wurf */
+export function zeitLassen(ms: Gelernt[], schule: string, k: Katalog | null = aktiverKatalog()): { faktor: number; eg: number; quelle: string } | null {
+  for (const g of ms) {
+    const z = feld<{ zauberdauer_faktor: number; eg: number }>(g.e, 'zeit_lassen');
+    if (z && k && fuerSchule(g, schule, k)) return { faktor: z.zauberdauer_faktor, eg: z.eg, quelle: g.e.name };
+  }
+  return null;
+}
+
+/** Zusätzlicher erschöpfter Fokus für mehr Heilung je Zaubergrad, nach Wahl (nur Zauber des genannten Typus) */
+export function heilungJeGrad(ms: Gelernt[], schule: string, grad: number, typen: string[] | undefined, k: Katalog | null = aktiverKatalog()): { erschoepft: number; lp: number; quelle: string } | null {
+  for (const g of ms) {
+    const h = feld<{ erschoepft: number; lp_je_grad: number; grad_weniger: number; typus?: string }>(g.e, 'heilung_je_grad');
+    if (!h || !k || !fuerSchule(g, schule, k) || (h.typus && !typen?.includes(h.typus))) continue;
+    const lp = h.lp_je_grad * Math.max(0, grad - h.grad_weniger);
+    if (lp > 0) return { erschoepft: h.erschoepft, lp, quelle: g.e.name };
+  }
+  return null;
 }
 
 /** Faktor auf die Grundreichweite von Fernkampfangriffen (alle Fernkampfwaffen) */

@@ -4,7 +4,7 @@ import { meisterschaftsIdsVon } from '../../regelwerk/merkmale';
 import { KanalHinweis } from './KanalHinweis';
 import { standardGesundheitsstufen, sterberegeln } from '../../regelwerk/schadenUndHeilung';
 import { fokusDurchZustaende, mitZustaenden, zustandsErklaerung, zustandswerte } from '../../regelwerk/zustandswerte';
-import { alchemikaGrenze, gswImGelaende, schadensResistenzen } from '../../regelwerk/spieltisch';
+import { alchemikaGrenze, bedingteSchadensreduktion, gswImGelaende, schadensResistenzen } from '../../regelwerk/spieltisch';
 import { DAUER } from './SituativeBoni';
 import { alleZustaende, zustandHatStufe, zustandQuelle, zustandsverlauf } from '../../regelwerk/zustaende';
 import { Rauten, Knopf, Wahlknopf, Leistenknopf, Feldknopf } from '../../fundament';
@@ -1509,6 +1509,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           aktiveZustaende={conditions}
           fokusFrei={focusAvailable}
           resistenzen={schadensResistenzen(calc.wirkungen?.liste)}
+          srInLage={bedingteSchadensreduktion(calc.wirkungen?.liste)}
           ruestungsMerkmale={(state.inventory ?? []).filter((i) => i.equipped && i.type === 'armor').map((i) => i.attributes ?? '')}
           onApplyDamage={({ kind, amount: gesamt, spendSplitter, resonanz: mitResonanz, aufFokus = 0, zuBetaeubung = 0, mondKosten = 0, mondText, selectedConditions, note, unterbrechung }) => {
             const sp = (spendSplitter ? 1 : 0) + mondKosten;

@@ -33,6 +33,8 @@ export interface Wirkung {
   gilt_fuer?: 'ruestung' | 'schild';
   schadensart?: string;
   gegen_typus?: string;
+  /** gilt für Zauber jeder Schule, nicht für Angriffe */
+  alle_zauber?: boolean;
   /** gilt nur für Zauber dieses Typus (Regelpaket: zauber_typus, z. B. Animierung) */
   zauber_typus?: string;
   beleg: string;
@@ -152,7 +154,7 @@ const KURZTEXT: Record<string, (w: Wirkung, z: string) => string> = {
   bonus: (w, z) => `${z} auf ${(w.auf ?? bezugText(w)).replace(/^(?:seine[nrs]?|ihre[nrs]?|den|die|das) /, '')}`.trim(),
   wert_erhoeht: (w, z) => `${bezugText(w)} ${z}`.trim(),
   schaden_gesenkt: (w) => `${w.schadensart ?? 'Schaden'} −${w.wert}`,
-  immunitaet: (w) => `immun gegen ${w.zustand_ref?.text ?? ''}`.trim(),
+  immunitaet: (w) => `immun gegen ${w.zustand_ref?.text ?? w.schadensart ?? ''}`.trim(),
   zusatzschaden: (w) => `+${w.wert} Schaden`,
   sr_ignorieren: (w) => `${w.wert} SR ignorieren`,
   zustand: (w) => `Zustand ${w.zustand_ref?.text ?? ''}`.trim(),
@@ -248,6 +250,7 @@ export function situativeBoni(k: Katalog, liste: CharakterWirkung[], art: WurfAr
       const magie = k.get(String(k.get(cw.quelle)?.daten.fertigkeit ?? ''))?.daten.kategorie === 'Magieschule';
       passt = !strukt(cw.quelle)?.zauberschaden_plus && !(w as { bei_manoever?: string }).bei_manoever
         && (art === 'angriff' ? !(magie && w.art === 'sr_ignorieren') : art === 'zauber' && magie && w.bezug !== 'fernkampfangriff' && giltFuerSchule(k, cw, fertigkeit));
+      if (w.alle_zauber) passt = art === 'zauber';
       nurHinweis = true;
     }
     if (!passt || andereWaffe(cw)) return;

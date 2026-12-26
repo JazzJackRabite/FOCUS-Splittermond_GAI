@@ -3073,3 +3073,19 @@ Wunsch von Johann: Ein Wert ist entweder vorgegeben oder man trägt ihn selbst e
 - Test: `keineVorgabeknoepfe.test.tsx`; im Browser bei 1200 und 390 Pixel Breite angesehen.
 
 Offen: Löscht man bei Verteidigung oder Zauberschwierigkeit alle Ziffern, springt das Feld sofort auf 15 zurück (war schon vorher so). `QuickNumberInput.tsx` hat noch eine Schnellwahl, wird aber nirgends benutzt.
+
+## Stand 154 (26.12.2026): Meisterschaften aus den Grimoires – Zaubern, Schaden und Schutz
+
+Auftrag von Johann: nach Regeln suchen, die im Text stehen, aber nicht gerechnet werden. Dies sind die ersten beiden Gruppen; elf Einträge haben jetzt Rechenangaben mit Belegsatz. Das GRW-Paket
+bleibt gleich, neu zu laden sind die Grimoires Die Magie, Jenseits der Grenzen und Die Götter.
+
+- **Zaubern** (`meisterschaftswerte.ts`, `CastSpellModal.tsx`), jeweils nur für die Schule, unter der die Meisterschaft gelernt ist: doppelte Wirkungsdauer, doppelte Wirkungsweite kanalisierter
+  Zauber (`KanalHinweis.tsx`), Verstärkung mit weniger verzehrtem Fokus. Zum Anklicken: doppelte Zauberdauer für einen zusätzlichen Erfolgsgrad (nur vor dem Wurf) und mehr Heilung für einen
+  erschöpften Fokuspunkt.
+- **Schaden und Schutz:** Schadensreduktion, die nur in einer Lage gilt, ist im Schadensdialog anklickbar (auch die schon erfassten Einträge dieser Art). Immunität gegen eine Schadensart setzt den Schaden
+  auf 0. Zusatzschaden für Zauber jeder Schule gegen einen Typus. Ein Merkmal, das alle Angriffe erhalten, gilt auch für Waffen anderer Fertigkeiten.
+- **Behoben:** Zauber ohne Schaden bieten keinen Zusatzschaden mehr an.
+- **Auslegung:** Der zusätzliche Erfolgsgrad lässt sich einsetzen, zählt aber nicht dafür, ob die Probe herausragend gelungen ist.
+- **Bleibt Hinweis:** Werte, die von der Ressource Glaube abhängen, und Lebenspunkte, die eine Immunität zurückgibt.
+
+Tests: `stand154.test.tsx` mit erfundenen Einträgen. Im Browser mit allen Grimoires geprüft, je mit und ohne die Meisterschaften.

@@ -203,6 +203,18 @@ export function parierBehinderung(merkmalText: string | undefined, k: Katalog | 
 export interface Resistenz { schadensart: string; wert: number; quelle: string; /** Verwundbarkeit: Schaden dieser Art vervielfacht, vor der Schadensreduktion */ faktor?: number }
 /** Senkungen des Schadens einer Art aus Stärken und Meisterschaften (Wirkung `schaden_gesenkt` mit `schadensart`) */
 export function schadensResistenzen(wirkungen: CharakterWirkung[] | undefined): Resistenz[] {
-  return (wirkungen ?? []).filter((w) => w.wirkung.art === 'schaden_gesenkt' && typeof w.wirkung.wert === 'number' && w.wirkung.schadensart)
-    .map((w) => ({ schadensart: w.wirkung.schadensart!, wert: w.wirkung.wert as number, quelle: w.quelleName }));
+  return (wirkungen ?? []).flatMap((w): Resistenz[] => {
+    const { art, wert, schadensart, gilt } = w.wirkung;
+    if (!schadensart) return [];
+    // Immunität: Schaden dieser Art entfällt ganz (nur, wenn sie immer gilt)
+    if (art === 'immunitaet') return gilt === 'immer' ? [{ schadensart, wert: 0, quelle: w.quelleName, faktor: 0 }] : [];
+    return art === 'schaden_gesenkt' && typeof wert === 'number' ? [{ schadensart, wert, quelle: w.quelleName }] : [];
+  });
+}
+
+export interface BedingteSr { id: string; wert: number; quelle: string; bedingung: string | null; beleg: string }
+/** Schadensreduktion, die nur in einer Lage gilt (Wirkung auf „SR“ mit `gilt` „bedingt“): im Schadensdialog anklickbar */
+export function bedingteSchadensreduktion(wirkungen: CharakterWirkung[] | undefined): BedingteSr[] {
+  return (wirkungen ?? []).flatMap((w, i) => (w.status === 'bedingt' && w.wirkung.bezug === 'SR' && typeof w.wirkung.wert === 'number' && (w.wirkung.art === 'bonus' || w.wirkung.art === 'wert_erhoeht')
+    ? [{ id: `${w.quelle}#${i}`, wert: w.wirkung.wert, quelle: w.quelleName, bedingung: w.wirkung.bedingung ?? null, beleg: w.wirkung.beleg }] : []));
 }
