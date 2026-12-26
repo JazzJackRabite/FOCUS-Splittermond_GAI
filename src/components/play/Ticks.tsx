@@ -15,6 +15,7 @@ import { zauberEgRegeln } from '../../regelwerk/zauberEg';
 import { schildstoss } from '../../regelwerk/spieltisch';
 import { sonderlagen } from '../../regelwerk/kampflage';
 import { regelIdsErmitteln } from '../../regelwerk/ids';
+import { ausloesenUnverlangsamt, dauerMal, gelernteMeisterschaften, zauberdauerRegel } from '../../regelwerk/meisterschaftswerte';
 import type { Spell } from '../../types';
 
 /** Tick-Zuschlag, Benommen und Meisterschaften des aktiven Helden */
@@ -38,14 +39,16 @@ export function useZauberTicks(spell: Pick<Spell, 'name' | 'castTime' | 'school'
   const liste = ctx?.calc?.wirkungen?.liste;
   const zuschlag = ctx?.calc?.gearTickModifier ?? 0;
   const benommen = zustandsTicks(ctx?.state?.playState?.conditions);
+  const masteries = ctx?.state?.masteries;
   return useMemo(() => {
     const k = aktiverKatalog();
     const immer = k && liste ? zauberAnpassungen(k, liste, spell.school, parseFocusCost(spell.cost).isChanneled, zauberTypen(k, spell.name)).filter((a) => a.immer && a.art !== 'hinweis') : [];
-    const dauer = zauberdauerAnpassen(spell.castTime, immer.flatMap((a) => (a.dauer ? [a.dauer] : [])));
+    const ms = gelernteMeisterschaften(ctx?.state, k);
+    const dauer = dauerMal(zauberdauerAnpassen(spell.castTime, immer.flatMap((a) => (a.dauer ? [a.dauer] : []))), zauberdauerRegel(ms, spell.school, spell, k).faktor);
     const r = tickregeln(k);
     const ausl = immer.reduce((n, a) => n + (a.ausloesung ?? 0), 0);
-    return zauberTicks(dauer, zuschlag, r?.ausloesen != null && ausl ? Math.max(zauberEgRegeln().ausloesezeit.minimum ?? 1, r.ausloesen + ausl) : undefined, k, benommen);
-  }, [liste, zuschlag, benommen, spell.school, spell.cost, spell.name, spell.castTime]);
+    return zauberTicks(dauer, zuschlag, r?.ausloesen != null && ausl ? Math.max(zauberEgRegeln().ausloesezeit.minimum ?? 1, r.ausloesen + ausl) : undefined, k, benommen, ausloesenUnverlangsamt(ms, spell.school, k));
+  }, [masteries, liste, zuschlag, benommen, spell.school, spell.cost, spell.name, spell.castTime]);
 }
 
 /** Kleine Marke „⏱ 9 Ticks“; Aufschlüsselung im Tooltip */

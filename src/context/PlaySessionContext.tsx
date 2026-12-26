@@ -635,7 +635,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
         : { widerstand: o.gegen === 'kw' ? 'KW' : o.gegen === 'gw' ? 'GW' : 'VTD', wert: aktuellerWiderstand, defensivEg: o.defensivEg, ...(o.egQuelle ? { egQuelle: o.egQuelle } : {}),
             bonusBeiGelingen: r.bonusBeiGelingen, bonusJeEg: r.bonusJeEg, quelle: r.quelle,
             // Ergebnisse und Dauer der Aktiven Abwehr (GRW S. 138; Schnelle Schildabwehr S. 137)
-            fertigkeit: o.fertigkeit, nahkampf: istNahkampffertigkeit(o.fertigkeit),
+            fertigkeit: o.fertigkeit, nahkampf: istNahkampffertigkeit(o.fertigkeit), ausweichen: o.fertigkeit === r.ausweichen,
             ticks: (() => {
               const f = abwehrFolgen(); if (!f) return undefined;
               const k = aktiverKatalog();
@@ -716,6 +716,15 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
     });
   };
 
+  /** Nach jedem Angriff: Benommen durch die eigene Waffe; dann schließen oder den weiteren Angriff des Manövers öffnen */
+  const angriffBeenden = (r: Pick<AttackSuccessResult, 'benommen' | 'weiter'>) => {
+    const zustand = r.benommen ? aktiverKatalog()?.get('grw:zustand:benommen')?.name : undefined;
+    if (r.benommen && zustand) logAndDispatch(
+      { type: 'PLAY_ADD_CONDITION', payload: { id: generateId(), key: zustand, level: r.benommen.stufe, note: r.benommen.quelle } },
+      { category: 'condition', title: `${zustand} ${r.benommen.stufe} durch die eigene Waffe`, description: r.benommen.quelle, badge: { text: zustand, variant: 'warning' } });
+    setAttackTarget((t) => (t && r.weiter ? { ...t, folge: r.weiter } : null));
+  };
+
   const handleAttackSuccess = (result: AttackSuccessResult) => {
     const dmgText = result.damageRoll
       ? ` · ${result.damageRoll.netDamage} ${result.damageRoll.damageType} (${result.damageRoll.breakdownText})`
@@ -748,7 +757,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
         }
       );
     }
-    setAttackTarget(null);
+    angriffBeenden(result);
   };
 
   /**
@@ -806,7 +815,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
       }
     );
     if (result.patzer) patzerAnwenden(result.patzer, result.weapon.id);
-    setAttackTarget(null);
+    angriffBeenden(result);
   };
 
   // Spell casting
@@ -1325,7 +1334,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
 
       {/* Global Attack Modal */}
       {attackTarget && (
-        <AttackModal
+        <AttackModal key={attackTarget.folge?.nr ?? 1}
           target={attackTarget}
           characterMasteries={
             Object.entries(state.masteries || {}).flatMap(([skill, list]) =>

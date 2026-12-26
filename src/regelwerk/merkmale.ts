@@ -8,6 +8,7 @@ import type { Eintrag } from './typen';
 import { aktiverKatalog, meisterschaftId } from './bruecke';
 import type { GelernteMeisterschaft } from './kampflage';
 import { quelleText } from './relikte';
+import { nTicks } from './tickText';
 import { merkmaleMitSpielwerten } from '../utils/combatRules';
 
 export interface MerkmalWirkung {
@@ -31,6 +32,10 @@ export interface MerkmalWirkung {
   meisterschaften?: string[];
   aktive_abwehr_eg_je_stufe?: number;
   aktive_abwehr_schwierigkeit_je_stufe?: number;
+  /** Ticks mehr beim Auslösen der Waffe */
+  ausloesen_ticks?: 'stufe';
+  /** Benommen für den Angreifer nach dem Angriff */
+  benommen_selbst?: 'stufe';
 }
 
 export interface WaffenMerkmal {
@@ -73,6 +78,18 @@ export function waffenMerkmale(merkmalText: string | undefined, k: Katalog | nul
     raus.push({ name: e.name, stufe: m[2] ? Number(m[2]) : 1, wirkung: wirkungVon.get(e.id) as MerkmalWirkung, quelle: quelleText(k, e) });
   }
   return raus;
+}
+
+/** Ticks, die das Auslösen der Waffe durch ihre Merkmale länger dauert */
+export function ausloeserTicks(l: WaffenMerkmal[]): { name: string; ticks: number } | null {
+  const m = l.find((x) => x.wirkung.ausloesen_ticks === 'stufe');
+  return m ? { name: `${m.name} ${m.stufe}`, ticks: m.stufe } : null;
+}
+
+/** Stufe Benommen, die der Angreifer durch die Waffe erleidet */
+export function rueckstossStufe(l: WaffenMerkmal[]): { name: string; stufe: number } | null {
+  const m = l.find((x) => x.wirkung.benommen_selbst === 'stufe');
+  return m ? { name: `${m.name} ${m.stufe}`, stufe: m.stufe } : null;
 }
 
 export interface MerkmalLage {
@@ -135,6 +152,8 @@ export function merkmalSchaden(merkmale: WaffenMerkmal[], lage: MerkmalLage = {}
     const s = (w.schaden ?? 0) + (w.schaden_je_stufe ?? 0) * m.stufe;
     if (s && bed === 'ziel_ruestung_ohne_primitiv') { r.schadenNachSR += s; r.posten.push(`${t}: ${plus(s)} Schaden`); }
     else if (s) { r.schaden += s; r.posten.push(`${t}: ${plus(s)} Schaden`); }
+    if (w.ausloesen_ticks) r.hinweise.push(`${m.name} ${m.stufe}: Auslösen dauert ${nTicks(m.stufe)} länger`);
+    if (w.benommen_selbst) r.hinweise.push(`${m.name} ${m.stufe}: Der Angriff macht dich selbst benommen`);
     if (w.wgs) { r.wgs += w.wgs; r.posten.push(`${t}: WGS ${plus(w.wgs)}`); }
   }
   return r;

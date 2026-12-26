@@ -19,7 +19,7 @@ import { heldengrade } from '../regelwerk/steigerungsregeln';
 import { abgeleiteteFuerCharakter, wirkungenFuerCharakter, type CharakterWirkungen, type KatalogWerte } from '../regelwerk/bruecke';
 import { reliktWiderstandFuerCharakter } from '../regelwerk/relikte';
 import { grwAlleFertigkeiten, grwAttribute, grwFertigkeitsKategorien, grwFertigkeitsattribute, grwGesundheitsstufen, grwRassen, staerkenBudget, erschaffungsGrenzen } from '../regelwerk/grwListen';
-import { ausruestungsMinderung, traglast, wundabzugMinderung } from '../regelwerk/spielwirkungen';
+import { ausruestungsMinderung, traglast, wundabzugMinderung, zauberMinderung } from '../regelwerk/spielwirkungen';
 import { gelernteMeisterschaften, zauberWundabzugStufen } from '../regelwerk/meisterschaftswerte';
 import { staerkenFeld } from '../regelwerk/staerkenfelder';
 import { mindestattributeVon, mindestFehlbetrag } from '../regelwerk/ausruestung';
@@ -59,6 +59,8 @@ export interface CharacterCalculationResult {
   gearVtdBonus: number;
   gearHandicap: number;
   gearTickModifier: number;
+  /** Zauber, die Behinderung und Tick-Zuschlag der angelegten Ausrüstung gerade senken */
+  zauberAufAusruestung?: string[];
   armorHandicap: number;
   shieldHandicap: number;
   overweightHandicap: number;
@@ -200,6 +202,9 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
 
   // Meisterschaften, die Behinderung und Tick-Zuschlag von Rüstung bzw. Schild senken (Wirkungen mit gilt_fuer aus dem Paket, GRW S. 137)
   const minderung = ausruestungsMinderung(state);
+  // dazu Zauber, die gerade auf Rüstung oder Schild liegen
+  const zauber = zauberMinderung(state.playState?.channeledSpells, equippedItems);
+  for (const t of ['ruestung', 'schild'] as const) for (const b of ['behinderung', 'tick_zuschlag'] as const) minderung[t][b] += zauber.werte[t][b];
 
   // Mindestattribute von Rüstung und Schild nicht erreicht: Fehlbetrag auf Behinderung und Tick-Zuschlag (GRW S. 165)
   const fehl = (it: (typeof equippedItems)[number]) => mindestFehlbetrag(mindestattributeVon(it), currentAttributes as unknown as Record<string, number>);
@@ -506,6 +511,7 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
     gearVtdBonus,
     gearHandicap,
     gearTickModifier,
+    ...(zauber.quellen.length ? { zauberAufAusruestung: zauber.quellen } : {}),
     armorHandicap,
     shieldHandicap,
     overweightHandicap,

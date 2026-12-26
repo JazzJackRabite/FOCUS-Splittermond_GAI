@@ -6,7 +6,7 @@
  * bestehen aus einer kontinuierlichen und einer sofortigen Handlung (GRW S. 166–167): Der erste Schritt lässt sich einzeln
  * ziehen, danach kostet der Abschluss nur noch den Rest. Verkürzt das Mondzeichen eine Kampfhandlung, steht die Gabe daneben.
  */
-import React, { useContext, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Knopf, Wahlknopf } from '../../fundament';
 import { CharacterContext } from '../../context/CharacterContext';
@@ -14,6 +14,7 @@ import { usePlaySessionOptional } from '../../context/PlaySessionContext';
 import { FELDER, feldNach, ortName, type Figur } from '../../features/spielbrett/brett';
 import { aktuellesFeld, bewege, brichAb, nimmZugZurueck, setzeVorbereitung, useEigeneFigur, type Figurenzug, type Vorbereitung } from '../../features/spielbrett/eigener';
 import { kampfhandlungKuerzer, type Kuerzung } from '../../regelwerk/grwListen';
+import { gelernteMeisterschaften, vorbereitungBleibt } from '../../regelwerk/meisterschaftswerte';
 import { nTicks } from '../../regelwerk/tickText';
 import type { TickKosten } from '../../regelwerk/tickkosten';
 
@@ -44,6 +45,8 @@ export interface FigurVorgang {
   varianten?: { text: string; ticks: number }[];
   /** Reaktion: bricht eine Vorbereitung in der Regel ab und zählt dann vom aktuellen Tick aus (GRW S. 158) */
   reaktion?: boolean;
+  /** Reaktion ist diese Aktive Abwehr (Meisterschaften, mit denen sie die Vorbereitung nicht abbricht) */
+  abwehr?: 'ausweichen';
   /** Zauber oder Waffe dieses Fensters: ob dafür schon etwas vorbereitet ist */
   fuer?: Omit<Vorbereitung, 'ticks'>;
 }
@@ -60,6 +63,8 @@ export interface FigurHakenStand {
   /** Vorbereitung für genau diesen Zauber oder diese Waffe */
   passt: boolean;
   bleibt: boolean; setBleibt: (b: boolean) => void;
+  /** Meisterschaft, durch die die Vorbereitung bei dieser Reaktion bestehen bleibt */
+  bleibtDurch: string | null;
   /** vorderer Teil, der sich jetzt einzeln ziehen lässt */
   erst: { name: string; ticks: number } | null;
   /** Gaben des Mondzeichens, die diese Handlung verkürzen, mit den Ticks, die es hier bringt */
@@ -83,9 +88,12 @@ export function useFigurBewegen(vorgang: FigurVorgang): FigurHakenStand {
   const [an, setAn] = useState(true);
   const [eigen, setTicks] = useState<string | null>(null);
   const [abEigen, setAb] = useState<string | null>(null);
-  const [bleibt, setBleibt] = useState(false);
+  const [bleibtEigen, setBleibt] = useState<boolean | null>(null);
   const [gabenStufe, setGabe] = useState<string | null>(null);
 
+  const masteries = held?.state?.masteries, vArt = vorbereitung?.art, abwehr = vorgang.abwehr;
+  const bleibtDurch = useMemo(() => (figur && reaktion && vArt && masteries ? vorbereitungBleibt(gelernteMeisterschaften(held?.state), vArt, abwehr) : null), [!figur, reaktion, vArt, abwehr, masteries]);
+  const bleibt = bleibtEigen ?? !!bleibtDurch;
   const passt = !!fuer && !!vorbereitung && vorbereitung.art === fuer.art && vorbereitung.id === fuer.id;
   const schritte = kosten?.schritte ?? [];
   const letzter = schritte.length ? schritte[schritte.length - 1].ticks : 0;
@@ -127,7 +135,7 @@ export function useFigurBewegen(vorgang: FigurVorgang): FigurHakenStand {
     return true;
   };
   return {
-    figur, an, setAn, feld, setTicks, ticks, ab, setAb, ziel, vorbereitung, passt, bleibt, setBleibt, erst, gaben, gabe, setGabe, vorgang,
+    figur, an, setAn, feld, setTicks, ticks, ab, setAb, ziel, vorbereitung, passt, bleibt, setBleibt, bleibtDurch, erst, gaben, gabe, setGabe, vorgang,
     bewege: () => {
       if (ziel !== null) ziehe(ticks!, gabe?.bringt ?? 0, reaktion && bleibt ? undefined : null, (z) => `${nTicks(netto!)}, ${ortName(z.von)} → ${ortName(z.nach)}`);
       // von Hand gezogen: Gezaubert oder geschossen ist trotzdem
@@ -178,7 +186,7 @@ export const FigurHaken: React.FC<{
         {v && !f.passt && vorgang.reaktion && (
           <label className="basis-full flex items-center gap-2 cursor-pointer select-none">
             <input type="checkbox" className="w-4 h-4 shrink-0" checked={f.bleibt} onChange={(e) => f.setBleibt(e.target.checked)} data-testid="figur-bleibt" />
-            {v.name} bleibt vorbereitet (sonst bricht die Reaktion das ab, GRW S. 158)
+            {v.name} bleibt vorbereitet ({f.bleibtDurch ?? 'sonst bricht die Reaktion das ab, GRW S. 158'})
           </label>
         )}
         {f.erst && onBegonnen && (

@@ -349,3 +349,49 @@ it('Kaputte Ablage stört nicht', async () => {
   localStorage.setItem('fokus_spielbrett_held', '{kein json');
   expect(eigeneFigur()).toBeNull();
 });
+
+const lerne = (skill: string, ...namen: string[]) => act(() => { for (const n of namen) sende({ type: 'ADD_MASTERY', payload: { skill, mastery: { id: n, name: n, tier: 1, cost: 0, isFree: true, isCreationBonus: false, source: 'GRW' } } } as CharacterAction); });
+
+it('Manöver mit zweitem Angriff: Die Figur zahlt die halbe WGS mit, der zweite Angriff kostet nichts mehr', async () => {
+  render(<Huelle />);
+  await aufstellen(10);
+  lerne('Klingenwaffen', 'Klingenwirbel');
+  schwert();
+  fireEvent.click(screen.getAllByTestId(/^manoever-mastery/)[0]);
+  expect(screen.getByTestId('figur-ziel').textContent).toBe('Mira: Feld 10 → 18');
+  tischwurf(24);
+  expect(screen.getByTestId('figur-ziel').textContent).toBe('Mira: Feld 10 → 22');
+  fireEvent.click(screen.getAllByRole('button', { name: /^Schaden würfeln/ })[0]);
+  fireEvent.click(screen.getByTestId('eg-nachfrage-verfallen'));
+  fireEvent.click(screen.getByTestId('weiterer-angriff'));
+  expect(ort()).toBe(22);
+  // zweites Fenster: frisch, ohne Häkchen und ohne Ticks
+  expect(screen.getByTestId('angriff-ticks').textContent).toContain('ohne eigene Ticks');
+  expect(screen.queryByTestId('angriff-ergebnis')).toBeNull();
+  expect(screen.queryByTestId('figur-haken')).toBeNull();
+  tischwurf(4);
+  fireEvent.click(screen.getByRole('button', { name: 'Angriff vollenden' }));
+  expect(ort()).toBe(22);
+  expect(screen.queryByTestId('angriff-ticks')).toBeNull();
+});
+
+it('Meisterschaft, mit der das Ausweichen nichts abbricht: Das Häkchen dafür ist gesetzt, sonst nicht', async () => {
+  render(<Huelle />);
+  await aufstellen(10);
+  act(() => setzeVorbereitung('figur-mira-01', { art: 'zauber', id: 'Feuermagie|Probezauber', name: 'Probezauber', ticks: 6 }));
+  vi.useFakeTimers();
+  vi.spyOn(Math, 'random').mockReturnValue(0.55);
+  const ausweichen = () => {
+    act(() => api.openAktiveAbwehr(api.abwehrOptionen().find((o) => o.id === 'nah-ausweichen')!, 15));
+    fireEvent.click(screen.getByRole('button', { name: /Würfeln/ }));
+    act(() => { vi.advanceTimersByTime(WURF_DAUER_MS + 50); });
+  };
+  ausweichen();
+  expect((screen.getByTestId('figur-bleibt') as HTMLInputElement).checked).toBe(false);
+  cleanup();
+  render(<Huelle />);
+  lerne('Akrobatik', 'Koordiniertes Ausweichen');
+  ausweichen();
+  expect((screen.getByTestId('figur-bleibt') as HTMLInputElement).checked).toBe(true);
+  expect(screen.getByTestId('figur-haken').textContent).toContain('bleibt vorbereitet (Koordiniertes Ausweichen)');
+});

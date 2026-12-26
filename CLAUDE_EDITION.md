@@ -3152,3 +3152,33 @@ Auftrag von Johann: Wird ein Grimoire gelöscht und neu eingefügt, auch überar
   gespeicherten Angaben beim Charakter.
 
 Tests: `kennungen.test.tsx`; mit FOKUS_GRIMOIRES über alle wählbaren Einträge und die Ausrüstung (rund 2000), einmal gelöscht und geladen, einmal mit geändertem Namen jedes Eintrags.
+
+## Stand 158 (26.12.2026): Fehlende Dauern – aus dem Regeltext in Rechenfelder
+
+Auftrag von Johann, Fortsetzung der Liste „Nicht gerechnet“ aus Stand 156. Auf der Datenseite (`Werkzeuge/regelpakete/dauern_werte.py`) haben 75 Einträge Felder mit Belegsatz bekommen, Regeltexte
+sind unverändert. Das GRW-Paket ist neu; **neu zu laden** sind die Grimoires Die Magie, Bestienmeister, Mondstahlklingen, Die Götter, Zhoujiang, Hinter dem Schleier und Jenseits der Grenzen.
+
+**Angriff** (`angriffslage.ts`, `tickkosten.ts`, `AttackModal.tsx`)
+
+- Weiterer Angriff eines Manövers: Die Ticks zahlt das gelungene Manöver, danach führt „Weiter zum 2. Angriff“ in einen Angriff ohne eigene Ticks, mit Abzug und nur mit freien Manövern. Ein dritter
+  Angriff richtet halben Schaden an.
+- Waffen, die beim Auslösen länger brauchen, und solche, die den Schützen benommen machen (nach Treffer und Fehlschuss), mit der Meisterschaft dagegen.
+- Zum Anklicken: der Gefährte unterstützt den Angriff, der Angriff findet in der Geisterwelt statt (feste WGS und Schaden, ohne Tick-Zuschlag und Zeitersparnis). Nach einem Streiftreffer wählt man
+  zwischen den beiden Kampfstilen. Erfolgsgrade für mehr Schaden nach dem Wurf verlängern den Angriff.
+- Besondere Geschosse, die im Inventar liegen, stehen zur Wahl und ändern Bereitmachen, Schaden und Reichweite.
+
+**Zaubern** (`meisterschaftswerte.ts`, `CastSpellModal.tsx`, `SituativeBoni.tsx`)
+
+- Mindestdauer bei verkürzter Zauberdauer; halbe Zauberdauer für einen Typus; Ritus als Spruch mit einer Dauer nach Grad; Auslösen ohne Verlangsamung; schnellere Auslösezeit nur beim passenden Typus.
+- Aufladung: eine Art je Zauber, so oft wie erlaubt, mit Kosten, Dauer und Schaden.
+- Ein kanalisierter Zauber auf Schild oder Rüstung senkt Behinderung und Tick-Zuschlag, solange das Stück angelegt ist.
+
+**Außerdem:** rund 40 eigene Aktionen von Meisterschaften stehen in „Handlungen im Kampf“. Zwei Meisterschaften lassen eine Vorbereitung trotz Reaktion bestehen. Schadensboni, die nur für Zauber
+gelten, erscheinen nicht mehr als Hinweis im Angriffsfenster. Zauber und Geschosse werden über die Kennung gefunden (Grundsatz 11).
+
+**Auslegung:** Minuten werden genau halbiert (2,5 Minuten), Ticks kaufmännisch gerundet; eine Aufladung zählt vor dem Halbieren.
+
+**Weiter von Hand:** gegnerische Zauber, die den Helden verlangsamen; Aktionen aus Relikt- und Artefaktkräften; dass der letzte von mehreren Würfen ein anderes Ziel braucht, steht nur als Hinweis da.
+
+Tests: `stand158.test.tsx` mit erfundenen Einträgen, `eigener.test.tsx` erweitert. Mit allen Grimoires: 48 Meisterschaften mit fester Dauer im Text und 1173 Zauberfälle gegen eine eigene Rechnung, dazu
+der Ablauf im Browser mit Figur auf dem Rad, bei 1500 und 390 Pixel Breite.

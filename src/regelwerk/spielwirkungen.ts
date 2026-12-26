@@ -4,13 +4,14 @@
  *   aus `daten.ruheregeln` der Kernregel „Heilung“ (GRW S. 173–174, 196)
  * - ruhewirkungen: `daten.ruhewirkung` der Stärken und Meisterschaften des Charakters (z. B. Erhöhte Lebensregeneration ×3)
  * - wundabzugMinderung: Wirkungen „Wundabzug gesenkt“ (Schmerzresistenz, Schmerzwiderstand)
- * - ausruestungsMinderung: Wirkungen „Behinderung“ bzw. „Tick-Zuschlag gesenkt“ mit `gilt_fuer` Rüstung oder Schild
+ * - ausruestungsMinderung: Wirkungen „Behinderung“ bzw. „Tick-Zuschlag gesenkt“ mit `gilt_fuer` Rüstung oder Schild;
+ *   zauberMinderung: dasselbe durch einen kanalisierten Zauber auf dem angelegten Stück
  * Ohne Paket: Grundwerte des Grundregelwerks, keine Minderungen.
  */
 import type { CharacterState } from '../types';
 import type { Katalog } from './katalog';
 import { aktiverKatalog, idNachName, meisterschaftId } from './bruecke';
-import { wirkungenDesCharakters } from './wirkungen';
+import { wirkungenDesCharakters, type Wirkung } from './wirkungen';
 
 const HEILUNG_ID = 'grw:regel:kampf-regeln:heilung';
 
@@ -93,6 +94,29 @@ export function ausruestungsMinderung(c: MitListen, k: Katalog | null = aktiverK
     if (g && (b === 'behinderung' || b === 'tick_zuschlag')) out[g][b] += cw.wirkung.wert as number;
   }
   return out;
+}
+
+/** Name und, wenn gespeichert, Kennung eines Zaubers (Grundsatz 11) */
+type MitKennung = { name: string; regelId?: string };
+const zauberWirkungenAn = (k: Katalog | null, z: MitKennung): Wirkung[] =>
+  ((k?.get(idNachName(k, 'zauber', z.name, z.regelId) ?? '')?.daten.wirkungen_strukturiert ?? []) as Wirkung[]).filter((w) => w.gilt_fuer && w.gilt === 'solange der Zauber wirkt' && typeof w.wert === 'number');
+
+/** Ausrüstung, auf die ein Zauber gelegt wird, wenn seine Wirkung das festlegt (Schild oder Rüstung) */
+export const ausruestungDesZaubers = (zauber: MitKennung, k: Katalog | null = aktiverKatalog()): 'ruestung' | 'schild' | null => zauberWirkungenAn(k, zauber)[0]?.gilt_fuer ?? null;
+
+type Minderung = ReturnType<typeof ausruestungsMinderung>;
+/** Kanalisierte Zauber auf angelegter Rüstung oder angelegtem Schild, die Behinderung und Tick-Zuschlag senken */
+export function zauberMinderung(laufende: (MitKennung & { targetItemId?: string })[] | undefined, angelegt: { id: string; type?: string }[], k: Katalog | null = aktiverKatalog()): { werte: Minderung; quellen: string[] } {
+  const werte: Minderung = { ruestung: { behinderung: 0, tick_zuschlag: 0 }, schild: { behinderung: 0, tick_zuschlag: 0 } };
+  const quellen: string[] = [];
+  for (const z of laufende ?? []) {
+    const stueck = z.targetItemId ? angelegt.find((i) => i.id === z.targetItemId) : undefined;
+    if (!stueck) continue;
+    const l = zauberWirkungenAn(k, z).filter((w) => w.art === 'wert_gesenkt' && (w.bezug === 'behinderung' || w.bezug === 'tick_zuschlag') && (w.gilt_fuer === 'schild') === (stueck.type === 'shield'));
+    for (const w of l) werte[w.gilt_fuer!][w.bezug as 'behinderung' | 'tick_zuschlag'] += w.wert as number;
+    if (l.length) quellen.push(z.name);
+  }
+  return { werte, quellen };
 }
 
 /** Traglast (Optionalregel GRW S. 181, Kernregel `strukturiert.traglast`): Last je Punkt Stärke, Behinderung je weiterem Lastpunkt */

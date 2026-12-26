@@ -72,9 +72,10 @@ import { probenregeln, wurfgrenzen } from '../../regelwerk/proben';
 import { kampfsituationen, positionsModifikator, positionsNamen, positionsQuelle, sonderlagen } from '../../regelwerk/kampflage';
 import { affinitaet, handwerkQuelle } from '../../regelwerk/handwerk';
 import { nurMeisterschaften } from '../../regelwerk/kreaturmeisterschaften';
-import { dauerMal, getuemmelBeiZauber, gelernteMeisterschaften, hatFuerSchule, heilungJeGrad, heilzauberPlus, ohneFormelHalb, reichweiteFaktor, reichweiteMal, verstaerkungVerzehrtWeniger, wirkungsdauerFaktor, zauberschadenPlus, zeitLassen } from '../../regelwerk/meisterschaftswerte';
+import { aufladungSchaden, ausloesenUnverlangsamt, dauerMal, getuemmelBeiZauber, gelernteMeisterschaften, hatFuerSchule, heilungJeGrad, heilzauberPlus, ohneFormelHalb, reichweiteFaktor, reichweiteMal, verstaerkungVerzehrtWeniger, wirkungsdauerFaktor, zauberdauerRegel, zauberschadenPlus, zeitLassen } from '../../regelwerk/meisterschaftswerte';
 import { zauberTypen } from '../../regelwerk/wirkungen';
 import { gesteFormelMalus, herausragendFokusSparen, patzerSenkung } from '../../regelwerk/zaubervorgang';
+import { ausruestungDesZaubers } from '../../regelwerk/spielwirkungen';
 import { tiergestaltRegeln } from '../../regelwerk/tiergestalt';
 import { kanalRegeln } from '../../regelwerk/kanalisiert';
 import { zauberSperre } from '../../regelwerk/spieltisch';
@@ -223,8 +224,11 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
     if (equipmentTargetCheck.equipmentType === 'armor') {
       return (inventory || []).filter((item) => item.type === 'armor' || item.type === 'shield');
     }
+    // Zauber, der Werte von Schild oder Rüstung ändert, liegt auch auf einem solchen Stück
+    const stueck = ausruestungDesZaubers(spell);
+    if (stueck) return (inventory || []).filter((item) => item.type === (stueck === 'schild' ? 'shield' : 'armor'));
     return (inventory || []).filter((item) => item.type !== 'other');
-  }, [equipmentTargetCheck, inventory]);
+  }, [equipmentTargetCheck, inventory, spell.name]);
 
   const [selectedEquipmentId, setSelectedEquipmentId] = useState<string>(() => {
     if (!equipmentTargetCheck.isEquipmentSpell) return '';
@@ -248,7 +252,13 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
   const zeitWahl = useMemo(() => zeitLassen(zauberMs, schoolSkillName), [zauberMs, schoolSkillName]);
   const [zeitGenommen, setZeitGenommen] = useState(false);
   const zeit = zeitGenommen ? zeitWahl : null;
-  const zauberdauer = useMemo(() => dauerMal(zauberdauerAnpassen(spell.castTime, zauberWirk.dauer), zeit?.faktor ?? 1), [spell.castTime, zauberWirk.dauer, zeit]);
+  // Zauber eines Typus: halbierte Zauberdauer; nach Wahl Ticks je Zaubergrad statt der Zauberdauer
+  const dauerRegel = useMemo(() => zauberdauerRegel(zauberMs, schoolSkillName, spell), [zauberMs, schoolSkillName, spell]);
+  const [nachGrad, setNachGrad] = useState(false);
+  // Boni und Mali zuerst, dann einmal teilen bzw. vervielfachen (Kernregel Rundung, GRW S. 11)
+  const zauberdauer = useMemo(() => dauerMal(zauberdauerAnpassen(nachGrad && dauerRegel.jeGrad ? nTicks(dauerRegel.jeGrad.ticks * spell.grade) : spell.castTime, zauberWirk.dauer), dauerRegel.faktor * (zeit?.faktor ?? 1)),
+    [spell.castTime, spell.grade, zauberWirk.dauer, zeit, dauerRegel, nachGrad]);
+  const unverlangsamt = useMemo(() => ausloesenUnverlangsamt(zauberMs, schoolSkillName), [zauberMs, schoolSkillName]);
   // Nach Wahl: zusätzlicher erschöpfter Fokus für mehr Heilung
   const heilWahl = useMemo(() => { const k = aktiverKatalog(); return heilungJeGrad(zauberMs, schoolSkillName, spell.grade, k ? zauberTypen(k, spell.name) : undefined, k); }, [zauberMs, schoolSkillName, spell.grade, spell.name]);
   const [heilMehr, setHeilMehr] = useState(false);
@@ -393,9 +403,9 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
     // Auslösezeit aus Meisterschaften (z. B. Schnelle Reaktion), nicht unter das Minimum aus dem Paket
     const f1 = zauberWirk.ausloesung ? { ...f0, effectiveCastTicks: Math.max(egR.ausloesezeit.minimum ?? 1, f0.effectiveCastTicks + zauberWirk.ausloesung) } : f0;
     const f = heilPlus ? { ...f1, effectiveExhausted: f1.effectiveExhausted + heilPlus.erschoepft, totalFocus: f1.totalFocus + heilPlus.erschoepft } : f1;
-    const labels = [...zauberWirk.labels, ...(zeit ? [`${zeit.quelle}: Zauberdauer ×${zeit.faktor}, +${zeit.eg} EG`] : []), ...(heilPlus ? [`${heilPlus.quelle}: +${heilPlus.lp} LP für ${heilPlus.erschoepft} erschöpften Fokus`] : [])];
+    const labels = [...zauberWirk.labels, ...(nachGrad && dauerRegel.jeGrad ? [`${dauerRegel.jeGrad.quelle}: ${nTicks(dauerRegel.jeGrad.ticks)} je Grad`] : []), ...(dauerRegel.faktorQuelle ? [`${dauerRegel.faktorQuelle}: Zauberdauer halbiert`] : []), ...(zeit ? [`${zeit.quelle}: Zauberdauer ×${zeit.faktor}, +${zeit.eg} EG`] : []), ...(heilPlus ? [`${heilPlus.quelle}: +${heilPlus.lp} LP für ${heilPlus.erschoepft} erschöpften Fokus`] : [])];
     return labels.length ? { ...f, modificationsSummary: [...labels, ...f.modificationsSummary] } : f;
-  }, [baseCost, allocations, permissibleMods.specificEnhancements, zauberWirk.labels, zauberWirk.ausloesung, egR, zeit, heilPlus]);
+  }, [baseCost, allocations, permissibleMods.specificEnhancements, zauberWirk.labels, zauberWirk.ausloesung, egR, zeit, heilPlus, dauerRegel, nachGrad]);
 
   // Geist der Gedanken (GRW S. 83): Kosten auf die Lebenspunkte umleiten (eigene Gabe), bis zu n verzehrte Punkte als
   // erschöpft (verstärkt) oder die Kosten trägt ein Gefährte (dessen geheime Gabe, Resonanz)
@@ -425,8 +435,8 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
     return f;
   }, [rohKosten, geistWahl, geistV, herausragend, hrSparen]);
   // Tick-Kosten (Stand 105): Magie fokussieren (Zauberdauer) + Auslösen (sofortige Aktion, mit Tick-Zuschlag der Ausrüstung)
-  const zauberTickKosten = useMemo(() => zauberTicks(zauberdauer, zaubernder === 'begleiter' ? 0 : (charCtx?.calc?.gearTickModifier ?? 0), finalCosts.effectiveCastTicks, undefined, zustandsTicks(conditions)),
-    [zauberdauer, zaubernder, charCtx?.calc?.gearTickModifier, finalCosts.effectiveCastTicks, conditions]);
+  const zauberTickKosten = useMemo(() => zauberTicks(zauberdauer, zaubernder === 'begleiter' ? 0 : (charCtx?.calc?.gearTickModifier ?? 0), finalCosts.effectiveCastTicks, undefined, zustandsTicks(conditions), unverlangsamt),
+    [zauberdauer, zaubernder, charCtx?.calc?.gearTickModifier, finalCosts.effectiveCastTicks, conditions, unverlangsamt]);
   const figur = useFigurBewegen({
     aktiv: zaubernder !== 'begleiter', kosten: zauberTickKosten, patzer: hasRolled && !egCalculation?.isSuccess ? patzerTicks(patzerErgebnis) : 0,
     fuer: { art: 'zauber', id: `${spell.school}|${spell.name}`, name: spell.name },
@@ -467,11 +477,18 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
     const k = aktiverKatalog();
     return zauberschadenPlus(zauberMs, schoolSkillName, k ? zauberTypen(k, spell.name) : undefined, k);
   }, [zauberMs, schoolSkillName, spell.name]);
+  // Aufladung mit Schaden: Punkte nach dem Zaubergrad, Würfel nur bei Zaubern auf ein einzelnes Ziel
+  const [mehrereZiele, setMehrereZiele] = useState(false);
+  const geladen = useMemo(() => {
+    const s = zauberWirk.aufladung ? aufladungSchaden(zauberWirk.aufladung.id, spell.grade) : null;
+    return s && zauberWirk.aufladung ? { quelle: zauberWirk.aufladung.quelle, seiten: s.seiten, wuerfel: mehrereZiele ? 0 : s.wuerfel * zauberWirk.aufladung.mal, fest: s.fest * zauberWirk.aufladung.mal } : null;
+  }, [zauberWirk.aufladung, spell.grade, mehrereZiele]);
   const detectedDamage = useMemo(() => {
     const d = getEnhancedSpellDamage(spell.name, spell.description, allocations, permissibleMods.specificEnhancements);
-    const plus = schadenMs.wert + situativ.schaden.fest;
-    return d && plus ? { ...d, baseBonus: d.baseBonus + plus } : d;
-  }, [spell.name, spell.description, allocations, permissibleMods.specificEnhancements, schadenMs, situativ.schaden.fest]);
+    const plus = schadenMs.wert + situativ.schaden.fest + (geladen?.fest ?? 0);
+    const wuerfel = geladen && d?.diceSides === geladen.seiten ? geladen.wuerfel : 0;
+    return d && (plus || wuerfel) ? { ...d, baseBonus: d.baseBonus + plus, diceCount: d.diceCount + wuerfel } : d;
+  }, [spell.name, spell.description, allocations, permissibleMods.specificEnhancements, schadenMs, situativ.schaden.fest, geladen]);
   const activeEnhancementEffects = useMemo(() => {
     return getSelectedSpecificEnhancementEffects(spell.name, allocations, permissibleMods.specificEnhancements);
   }, [spell.name, allocations, permissibleMods.specificEnhancements]);
@@ -858,7 +875,19 @@ export const CastSpellModal: React.FC<CastSpellModalProps> = ({
 
           {zauberTickKosten && <p className="text-xs text-leise"><TickZeile kosten={zauberTickKosten} titel="Gesamtdauer" testid="zauber-ticks" /></p>}
 
-          <ZauberAnpassungen anpassungen={zauberWirk.anpassungen} gewaehlt={zauberWirk.gewaehlt} onToggle={zauberWirk.umschalten} />
+          <ZauberAnpassungen anpassungen={zauberWirk.anpassungen} gewaehlt={zauberWirk.gewaehlt} onToggle={zauberWirk.umschalten} aufladung={zauberWirk.aufladung} onMal={zauberWirk.setzeMal} />
+          {geladen && (
+            <label className="flex items-center gap-2 text-xs cursor-pointer select-none min-h-8" data-testid="aufladung-ziele">
+              <input type="checkbox" className="w-4 h-4 shrink-0" checked={mehrereZiele} disabled={!!damageResult} onChange={(e) => setMehrereZiele(e.target.checked)} />
+              Zauber trifft mehrere Ziele ({geladen.quelle}: {geladen.wuerfel ? `+${geladen.wuerfel}W${geladen.seiten}` : ''}+{geladen.fest} Schaden)
+            </label>
+          )}
+          {dauerRegel.faktorQuelle && <p className="text-xs text-leise" data-testid="zauberdauer-halbiert">{dauerRegel.faktorQuelle}: Zauberdauer halbiert ({zauberdauer})</p>}
+          {dauerRegel.jeGrad && (
+            <Wahlknopf gewaehlt={nachGrad} disabled={hasRolled} className="text-xs" data-testid="zauberdauer-je-grad" title="Vor dem Wurf festlegen" onClick={() => setNachGrad(!nachGrad)}>
+              {dauerRegel.jeGrad.quelle}: als Spruch, {nTicks(dauerRegel.jeGrad.ticks)} je Zaubergrad
+            </Wahlknopf>
+          )}
           {dauerQuelle.quelle && /^\d/.test(spell.duration ?? '') && <p className="text-xs text-leise" data-testid="zauber-wirkungsdauer">Wirkungsdauer: {spell.duration} ({dauerQuelle.quelle}: ×{dauerQuelle.faktor})</p>}
           {(zeitWahl || (heilWahl && spellHealingInfo && !currentHealingInfo?.isRestoreAll)) && (
             <div className="flex flex-wrap gap-1.5" data-testid="zauber-wahl">

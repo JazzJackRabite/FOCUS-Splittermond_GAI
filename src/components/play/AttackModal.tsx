@@ -3,7 +3,7 @@ import { anzahl } from '../../utils/worte';
 import { erzwungeneWurfart } from '../../regelwerk/zustaende';
 import { KreaturContext } from '../../context/KreaturContext';
 import { gelegenheitsangriff, schildSchadenFolge, schildManoever } from '../../regelwerk/spieltisch';
-import { Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Marke, Wahlknopf, useEscape } from '../../fundament';
+import { Auswahl, Dialog, Dialogfenster, Dialoghintergrund, Dialogkopf, Knopf, Marke, Wahlknopf, useEscape } from '../../fundament';
 import { waffenAttribute } from '../../regelwerk/ausruestung';
 import React, { useState, useMemo, useEffect, useId, useContext } from 'react';
 import {
@@ -27,6 +27,7 @@ import type { RollEntry } from './DiceLog';
 import { getActiveRollModifiers } from '../../utils/conditionModifiers';
 import {
   begrenzeZauberbonus,
+  combineDamageFormula,
   getActiveSpellRollBonuses,
   getSpellWeaponDamageBonus,
   istWaffenlos,
@@ -34,7 +35,8 @@ import {
 } from '../../utils/magicRules';
 import { staerkenFeld } from '../../regelwerk/staerkenfelder';
 import { CharacterContext } from '../../context/CharacterContext';
-import { angriffsTicks, herausragendTicks, zustandsTicks } from '../../regelwerk/tickkosten';
+import { angriffsTicks, dauerNachErgebnis, gleicheFertigkeit, herausragendTicks, wirksameWgs, zustandsTicks, type WaffenInfo } from '../../regelwerk/tickkosten';
+import { folgeangriff, geisterangriff, geschosseFuer, kampfstile, nachtraeglich, rueckstossWeniger, type Folgeangriff } from '../../regelwerk/angriffslage';
 import { beitragImKampf, helferMeisterschaften, helferRegel } from '../../regelwerk/kampfbeginn';
 import { TickZeile, useTickKontext } from './Ticks';
 import {
@@ -86,9 +88,19 @@ export interface AttackTargetConfig {
   regelFertigkeit?: string;
   /** feste Schwierigkeiten der Gegenproben je Meisterschaft (Kreaturen, GRW S. 263: „Umreißen [Schwierigkeit 20]“) */
   schwierigkeiten?: Record<string, number>;
+  /** weiterer Angriff nach einem gelungenen Manöver (Klingenwirbel, Mehrfachwurf): ohne eigene Ticks, nur freie Manöver */
+  folge?: Folgeangriff;
 }
 
-export interface AttackSuccessResult {
+/** Folgen für den Angreifer, die nicht vom Treffer abhängen */
+interface NachDemAngriff {
+  /** Benommen durch die eigene Waffe */
+  benommen?: { stufe: number; quelle: string };
+  /** als Nächstes gleich den weiteren Angriff öffnen */
+  weiter?: Folgeangriff;
+}
+
+export interface AttackSuccessResult extends NachDemAngriff {
   weapon: AttackWeaponData;
   maneuver: CombatManeuver;
   totalRoll: number;
@@ -119,7 +131,7 @@ export interface AttackSuccessResult {
   notes?: string;
 }
 
-export interface AttackFailureResult {
+export interface AttackFailureResult extends NachDemAngriff {
   weapon: AttackWeaponData;
   maneuver: CombatManeuver;
   totalRoll: number;
@@ -164,7 +176,7 @@ import { SituativeBoni, useSituativeBoni } from './SituativeBoni';
 import { erfolgsgrade, wurfgrenzen } from '../../regelwerk/proben';
 import { grundreichweiteVon, ignoriertSituation, kampfsituationen, positionsModifikator, positionsNamen, reichweitenEg, sonderlagen, vorbereitungsBonus } from '../../regelwerk/kampflage';
 import { liegtLautZustaenden } from '../../regelwerk/zustandswerte';
-import { meisterschaftsIdsVon, merkmalSchaden, waffenMerkmale } from '../../regelwerk/merkmale';
+import { meisterschaftsIdsVon, merkmalSchaden, rueckstossStufe, waffenMerkmale } from '../../regelwerk/merkmale';
 import { nurMeisterschaften } from '../../regelwerk/kreaturmeisterschaften';
 import { ersteReichweiteFrei, gelernteMeisterschaften, fernkampfReichweiteFaktor, manoeverZusaetze, vollerSchadenBei, waffenlosEchterSchaden } from '../../regelwerk/meisterschaftswerte';
 import { deckungWeniger, merkmaleDurchMeisterschaften, srIgnorierenDurchMeisterschaften, zusatzschadenBeiManoever } from '../../regelwerk/kampfmeisterschaften';
@@ -209,11 +221,24 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   angreifer = 'held',
 }) => {
   const modalHeadingId = useId();
-  const { weapon, skillName, skillTotal } = target;
+  const { skillName, skillTotal, folge } = target;
   const kampfFertigkeit = target.regelFertigkeit ?? skillName;
   const charCtxAt = useContext(CharacterContext);
   // Meisterschaften, die Schaden, Reichweite oder Manöver ändern: die des Helden bzw. die aus dem Wertekasten des Begleiters
   const heldMs = useMemo(() => gelernteMeisterschaften(angreifer === 'begleiter' ? nurMeisterschaften(characterMasteries as unknown as Record<string, Mastery[]>) : charCtxAt?.state), [charCtxAt?.state?.masteries, characterMasteries, angreifer]);
+  // Besonderes Geschoss (Optionalregel) und Angriffe in der Geisterwelt ändern die Werte der Waffe für diesen Angriff
+  const grundwaffe = target.weapon;
+  const nahkampf = isMeleeWeapon(kampfFertigkeit, grundwaffe.category);
+  const inventar = angreifer === 'begleiter' ? undefined : charCtxAt?.state?.inventory;
+  const geschosse = useMemo(() => (nahkampf || !inventar ? [] : geschosseFuer(inventar, grundwaffe)), [nahkampf, inventar, grundwaffe]);
+  const [geschossName, setGeschossName] = useState('');
+  const geschoss = geschosse.find((g) => g.name === geschossName) ?? null;
+  const geist = useMemo(() => (angreifer === 'begleiter' || target.nurFreieManoever ? null : geisterangriff(heldMs, charCtxAt?.calc?.currentAttributes as unknown as Record<string, number> | undefined, nahkampf)),
+    [angreifer, target.nurFreieManoever, heldMs, charCtxAt?.calc?.currentAttributes, nahkampf]);
+  const [inGeisterwelt, setInGeisterwelt] = useState(false);
+  const geisterwelt = inGeisterwelt ? geist : null;
+  const weapon = useMemo<AttackWeaponData>(() => (geisterwelt ? { ...grundwaffe, wgs: geisterwelt.wgs, damage: geisterwelt.schaden, attributes: '' }
+    : geschoss ? { ...grundwaffe, damage: geschoss.ohneSchaden ? '0' : combineDamageFormula(grundwaffe.damage || '1W6', geschoss.schaden) } : grundwaffe), [grundwaffe, geisterwelt, geschoss]);
   const situativ = useSituativeBoni('angriff', skillName, angreifer === 'begleiter', waffenAttribute(weapon));
 
   // Gelegenheitsangriff bzw. Schildstoß: keine Meisterschafts-Manöver, freie schon (GRW S. 160–161)
@@ -225,7 +250,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const [hilfeFertigkeitAn, setHilfeFertigkeitAn] = useState(false);
   const [hilfeWiderstandAn, setHilfeWiderstandAn] = useState(false);
   const [hilfeMod, setHilfeMod] = useState(0);
-  const nurFrei = target.nurFreieManoever ?? (helfen && hilfeRegel ? `Hilfsangriff (${hilfeRegel.quelle})` : gelegenheit && gelegenheitRegel?.nurFreieManoever ? `Gelegenheitsangriff (${gelegenheitRegel.quelle})` : undefined);
+  const nurFreiVorgabe = target.nurFreieManoever ?? (folge ? `${folge.nr}. Angriff (${folge.name}), ohne eigene Ticks` : undefined);
+  const nurFrei = nurFreiVorgabe ?? (helfen && hilfeRegel ? `Hilfsangriff (${hilfeRegel.quelle})` : gelegenheit && gelegenheitRegel?.nurFreieManoever ? `Gelegenheitsangriff (${gelegenheitRegel.quelle})` : undefined);
   // Available Maneuvers (Free + Masteries) filtered strictly by weapon category & skill
   const availableManeuvers = useMemo(() => {
     // Meisterschaft, mit der ein Manöver vollen statt halben Schaden macht (Verbessertes Umreißen)
@@ -242,7 +268,6 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   }, [characterMasteries, kampfFertigkeit, weapon.category, angreiferWerte, nurFrei, heldMs, target.schwierigkeiten, target.fertigkeitspunkte]);
   // Freie Manöver und Streiftreffer aus dem Paket (GRW S. 161)
   const regeln = useMemo(() => manoeverRegeln(), []);
-  const nahkampf = isMeleeWeapon(kampfFertigkeit, weapon.category);
   const wuchtJeEg = useMemo(() => wuchtangriffJeEg(weapon.attributes), [weapon.attributes]);
   // Merkmale der Waffe aus den Paketen (GRW S. 186, Grimoires)
   const meisterschaftIds = useMemo(() => meisterschaftsIdsVon(characterMasteries), [characterMasteries]);
@@ -331,6 +356,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   // Modifikatoren der Lage, alle Zahlen aus dem Paket
   const lageTeile = useMemo(() => {
     const t: { text: string; wert: number }[] = [];
+    if (folge?.malus) t.push({ text: `${folge.name}, ${folge.nr}. Angriff`, wert: -folge.malus });
     const pe = eigenePosition ? positionsModifikator(eigenePosition, art, 'eigene', weapon.name) : 0;
     if (pe) t.push({ text: `eigene Position ${eigenePosition}`, wert: pe });
     const pz = zielPosition ? positionsModifikator(zielPosition, art, 'gegnerisch', weapon.name) : 0;
@@ -342,14 +368,14 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     if (nahkampf && !helfen && hilfeMod) t.push({ text: 'Zusammenarbeit', wert: hilfeMod });
     if (!nahkampf && lage.kampfgetuemmel && kampfgetuemmel && !scharfschuetze) t.push({ text: 'Kampfgetümmel', wert: -lage.kampfgetuemmel.malus });
     return t;
-  }, [eigenePosition, zielPosition, art, weapon.name, lage, taktischeVorteile, nahkampf, ueberzahl, vorbereitungTicks, kampfgetuemmel, scharfschuetze, helfen, hilfeMod]);
+  }, [eigenePosition, zielPosition, art, weapon.name, lage, taktischeVorteile, nahkampf, ueberzahl, vorbereitungTicks, kampfgetuemmel, scharfschuetze, helfen, hilfeMod, folge]);
   const situationPresetBonus = lageTeile.reduce((s, t) => s + t.wert, 0);
   // Belagerungsschütze u. ä.: Deckung zählt Stufen niedriger (keine < leicht < schwer)
   const DECKUNGEN = ['keine', 'leicht', 'schwer'] as const;
   const deckungWirksam = DECKUNGEN[Math.max(0, DECKUNGEN.indexOf(deckung) - (nahkampf ? 0 : deckungMs.stufen))];
   const egDeckung = !nahkampf && lage.deckung && deckungWirksam !== 'keine' ? lage.deckung[deckungWirksam] : 0;
   const weit = nahkampf ? { faktor: 1, quelle: null } : fernkampfReichweiteFaktor(heldMs);
-  const grundreichweite = nahkampf ? 0 : grundreichweiteVon(weapon.range) * weit.faktor;
+  const grundreichweite = nahkampf ? 0 : Math.min(geisterwelt?.reichweite ?? Infinity, Math.trunc(grundreichweiteVon(weapon.range) * weit.faktor * (geisterwelt ? 1 : geschoss?.reichweiteFaktor ?? 1) + 0.5));
   const reichweite = useMemo(
     () => reichweitenEg(Number(entfernung.replace(',', '.')) || 0, grundreichweite, nahkampf ? undefined : lage.reichweite),
     [entfernung, grundreichweite, nahkampf, lage.reichweite]
@@ -358,15 +384,25 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   // Tick-Kosten des Angriffs (Stand 105): WGS bzw. Bereitmachen + Angriff, Tick-Zuschlag der Ausrüstung des Helden
   // Benommen aus den Zuständen des Angreifers (Held oder Begleiter); Zuschlag und Meisterschaften nur beim Helden
   const heldTicks = useTickKontext();
-  const tickKosten = useMemo(() => {
+  // in der Geisterwelt zählen weder die Ausrüstung noch Meisterschaften, die Zeit sparen; beim Begleiter nur die aus dem Paarkampf
+  const tickKx = useMemo(() => {
     const benommen = zustandsTicks(conditions);
-    const kx = angreifer === 'begleiter' ? { zuschlag: 0, benommen, aenderungen: [] } : { ...heldTicks, benommen };
+    if (geisterwelt) return { zuschlag: 0, benommen, aenderungen: [] };
+    return angreifer === 'begleiter' ? { zuschlag: 0, benommen, aenderungen: heldTicks.aenderungen.filter((a) => a.partner).map((a) => ({ ...a, fertigkeit: skillName })) } : { ...heldTicks, benommen };
+  }, [conditions, angreifer, heldTicks, geisterwelt, skillName]);
+  // Lagen, in denen eine Meisterschaft diesen Angriff bzw. die Hilfe verkürzt: der Spieler klickt sie an
+  const tickLagen = useMemo(() => (nahkampf && !folge ? tickKx.aenderungen.filter((a) => a.wahl && a.ziel === (helfen ? 'helfen' : 'angriff') && gleicheFertigkeit(a.fertigkeit, skillName)) : []), [nahkampf, folge, tickKx, helfen, skillName]);
+  const [tickLagenAn, setTickLagenAn] = useState<ReadonlySet<string>>(() => new Set());
+  const waffenInfo = useMemo<WaffenInfo>(() => ({ skill: skillName, merkmale: weapon.attributes, nebenwaffe: !!weapon.falscheHand && !geisterwelt, gelegenheit: nahkampf && gelegenheit, gewaehlt: tickLagenAn, hilfe: helfen, geschoss: geisterwelt ? null : geschoss }),
+    [skillName, weapon.attributes, weapon.falscheHand, nahkampf, gelegenheit, tickLagenAn, helfen, geschoss, geisterwelt]);
+  const tickKosten = useMemo(() => {
+    if (folge) return null; // die Ticks hat schon das Manöver gekostet
     // Hilfsangriff: feste Dauer statt der Waffengeschwindigkeit; Tick-Zuschlag und Benommen kommen wie bei jedem Angriff dazu
     const md = helfen && hilfeRegel ? { name: 'Helfen', dauer: { ticks: hilfeRegel.ticks, wgsFaktor: undefined } } : kombi.manoever.find((m) => m.dauer);
-    return angriffsTicks(Number(weapon.wgs), nahkampf, kx, undefined, { skill: skillName, merkmale: weapon.attributes, nebenwaffe: !!weapon.falscheHand, gelegenheit: nahkampf && gelegenheit,
+    return angriffsTicks(Number(weapon.wgs), nahkampf, tickKx, undefined, { ...waffenInfo,
       ...(md?.dauer ? { manoever: { name: md.name, ticks: md.dauer.ticks, wgsFaktor: md.dauer.wgsFaktor } } : {}),
       ...(vorbereitungTicks > 0 ? { vorbereitung: { name: nahkampf ? 'Lücke suchen' : 'Zielen', ticks: vorbereitungTicks } } : {}) });
-  }, [weapon.wgs, weapon.attributes, weapon.falscheHand, nahkampf, heldTicks, angreifer, conditions, skillName, kombi.manoever, vorbereitungTicks, helfen, hilfeRegel, gelegenheit]);
+  }, [folge, weapon.wgs, nahkampf, tickKx, waffenInfo, kombi.manoever, vorbereitungTicks, helfen, hilfeRegel]);
   const entfernungssinn = !nahkampf && angreifer !== 'begleiter' && charCtxAt?.state ? staerkenFeld(charCtxAt.state, 'reichweite_eg_weniger') : null;
   const wurfarm = !nahkampf ? ersteReichweiteFrei(heldMs, kampfFertigkeit) : null;
   const egReichweite = Math.max(0, reichweite.eg - (reichweite.eg > 0 ? (entfernungssinn?.summe ?? 0) + (wurfarm ? 1 : 0) : 0));
@@ -490,16 +526,11 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const trifft = !!egCalculation?.isSuccess && !zuWenigReichweite && !trifftDeckung;
   // Herausragender Angriff: einen Tick weniger (GRW S. 95); Ansage der Dauer fürs Protokoll
   const herausragend = trifft && egCalculation && !hilfeFertigkeit ? herausragendTicks(tickKosten, egCalculation.outcomeLabel.split(' – ').pop() ?? '', nahkampf) : null;
-  const tickAnsage = tickKosten?.gesamt != null ? ` · ${nTicks(herausragend ? tickKosten.gesamt - herausragend.weniger : tickKosten.gesamt)}` : '';
   // Verheerender Misserfolg (Patzer oder EG unter der Grenze): Wurf auf die Patzertabelle im Kampf (GRW S. 172)
   const patzertabelle = useMemo(() => kampfPatzertabelle(), []);
   const verheerend = !!egCalculation && !egCalculation.isSuccess
     && istVerheerend(erfolgsgrade(totalRollResult, effectiveTargetVTD, isFumble, isCrit).eg, isFumble);
   const [patzerErgebnis, setPatzerErgebnis] = useState<PatzerErgebnis | null>(null);
-  const figur = useFigurBewegen({
-    aktiv: angreifer !== 'begleiter', reaktion: nahkampf && gelegenheit, kosten: tickKosten, weniger: herausragend?.weniger, patzer: verheerend ? patzerTicks(patzerErgebnis) : 0,
-    varianten: tickKosten?.varianten?.map((v) => ({ text: v.text, ticks: v.gesamt })), fuer: { art: 'waffe', id: weapon.id ?? weapon.name, name: weapon.name },
-  });
   const totalEgAvailable = Math.max(0, egGesamt - egReichweite - egDeckung);
   // Jedes angesagte Meisterschafts-Manöver kostet EG; reichen sie nicht, ist es ein Streiftreffer und alle EG verfallen
   const manoeverKosten = ziele > 1 ? egBeiMehrerenZielen(kombi.manoever, ziele, 0, regeln).meisterschaft : kombi.egKosten;
@@ -510,7 +541,33 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const streifOhneSchaden = kombi.damageMultiplier === 0;
   const streifBetaeubung = streiftreffer && (streifBetaeubungGewaehlt || streifOhneSchaden);
   const streifBetaeubungPunkte = streifBetaeubung ? kombi.angesagt * regeln.streiftrefferBetaeubung : 0;
-  const totalEgAllocated = egBeiMehrerenZielen(kombi.manoever, ziele, egDamageSpent + egStoerendSpent + (betaeubungsschlag ? (betaeubung?.eg ?? 1) : 0), regeln).frei + egManoeverExtra;
+  // Nach dem Treffer: Schaden für weitere EG und Ticks, Kampfstil beim Streiftreffer, weiterer Angriff nach dem Manöver
+  const nachtrag = useMemo(() => nachtraeglich(heldMs, kampfFertigkeit, kombi.manoever.map((m) => m.regelId)), [heldMs, kampfFertigkeit, kombi.manoever]);
+  const [nachMalRoh, setNachMal] = useState(0);
+  const nachMal = nachtrag && trifft && !streiftreffer ? Math.min(nachMalRoh, nachtrag.hoechstens) : 0;
+  const stile = useMemo(() => kampfstile(heldMs, tickKx.aenderungen, kampfFertigkeit), [heldMs, tickKx, kampfFertigkeit]);
+  const [stilName, setStilName] = useState('');
+  const stil = streiftreffer ? stile.find((s) => s.name === stilName) ?? stile[0] : undefined;
+  const folgeManoever = trifft && !streiftreffer && !folge ? kombi.manoever.find((m) => m.zweiterAngriff) : undefined;
+  const weiter = folge ? folge.danach : folgeManoever ? folgeangriff(folgeManoever, heldMs, kampfFertigkeit) ?? undefined : undefined;
+  const folgeTicks = folgeManoever?.zweiterAngriff ? folgeManoever.zweiterAngriff.ticks ?? Math.trunc(wirksameWgs(Number(weapon.wgs), tickKx, waffenInfo) * (folgeManoever.zweiterAngriff.wgsFaktor ?? 0) + 0.5) : 0;
+  const dauerEnde = trifft && tickKosten ? dauerNachErgebnis(tickKosten,
+    [...(herausragend ? [{ text: 'herausragend', ticks: herausragend.weniger }] : []), ...(stil?.weniger ? [{ text: stil.name, ticks: stil.weniger }] : [])],
+    [...(folgeTicks ? [{ text: folgeManoever!.name, ticks: folgeTicks }] : []), ...(nachMal ? [{ text: nachtrag!.name, ticks: nachMal * nachtrag!.ticks }] : [])], nahkampf) : null;
+  const tickAnsage = tickKosten?.gesamt != null ? ` · ${nTicks(tickKosten.gesamt + (dauerEnde?.mehr ?? 0))}` : '';
+  const patzerT = verheerend ? patzerTicks(patzerErgebnis) : 0;
+  const figur = useFigurBewegen({
+    // der weitere Angriff kostet nichts; die Figur rückt dabei nur durch einen Patzer
+    aktiv: angreifer !== 'begleiter' && (!folge || patzerT > 0), reaktion: nahkampf && gelegenheit, kosten: tickKosten, ...(folge ? { ticks: 0 } : {}), weniger: -(dauerEnde?.mehr ?? 0), patzer: patzerT,
+    varianten: tickKosten?.varianten?.map((v) => ({ text: v.text, ticks: v.gesamt })), fuer: { art: 'waffe', id: weapon.id ?? weapon.name, name: weapon.name },
+  });
+  // Die eigene Waffe macht benommen: nach dem Angriff, ob er trifft oder nicht
+  const benommen = useMemo(() => {
+    const r = rueckstossStufe(merkmalListe); if (!r) return undefined;
+    const w = rueckstossWeniger(heldMs); const stufe = r.stufe - w.stufen;
+    return stufe > 0 ? { stufe, quelle: `${r.name}${w.quelle ? `, ${w.quelle} −${w.stufen}` : ''}` } : undefined;
+  }, [merkmalListe, heldMs]);
+  const totalEgAllocated = egBeiMehrerenZielen(kombi.manoever, ziele, egDamageSpent + egStoerendSpent + (betaeubungsschlag ? (betaeubung?.eg ?? 1) : 0), regeln).frei + egManoeverExtra + nachMal * (nachtrag?.eg ?? 0);
   const remainingEG = Math.max(0, freieEg - totalEgAllocated);
   // EG je freiem Manöver bei mehreren Zielen (GRW S. 160): ein Punkt kostet so viele EG, wie Ziele getroffen sind
   const egJePunkt = egBeiMehrerenZielen(kombi.manoever, ziele, 1, regeln).frei;
@@ -522,6 +579,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     setEgStoerendSpent(0);
     setBetaeubungsschlag(false);
     setEgManoeverExtraJe({});
+    setNachMal(0);
   };
 
   // Step 4: Integrated Damage Roll
@@ -615,14 +673,16 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     if (damageRollResult) (document.querySelector('[data-testid="schaden-ergebnis"]') as HTMLElement | null)?.scrollIntoView?.({ block: 'nearest' });
   }, [damageRollResult]);
   /** was zum Waffenschaden hinzukommt, in Worten der Formel: Manöver, Zauber, Wuchtangriff */
+  const nachWuerfel = Array.from({ length: nachMal }, () => nachtrag!.schaden);
+  const schadensFaktor = kombi.damageMultiplier * (folge?.halb ? 0.5 : 1);
   const manoeverFest = streiftreffer ? 0 : kombi.fixedExtraDamage + manoeverZusatz.wert;
   const schadensZusatz = [
-    ...(streiftreffer ? [] : kombi.extraDamageFormulas),
+    ...(streiftreffer ? [] : kombi.extraDamageFormulas), ...nachWuerfel,
     ...situativ.schaden.wuerfel, ...(situativ.schaden.fest ? [`${situativ.schaden.fest} ${situativ.schaden.quellen.join(', ')}`] : []),
     ...(manoeverFest ? [`${manoeverFest} Manöver`] : []),
     ...(extraSpellDmg > 0 ? [`${extraSpellDmg} Zauber`] : []),
     ...(!streiftreffer && egDamageSpent > 0 ? [`${egDamageSpent * wuchtJeEg} Wucht`] : []),
-  ].map((t) => ` + ${t}`).join('') + (kombi.damageMultiplier === 0.5 ? ', halbiert' : '');
+  ].map((t) => ` + ${t}`).join('') + (schadensFaktor === 0.5 ? ', halbiert' : '');
   const schadenAnfragen = () => {
     if (!streiftreffer && remainingEG > 0 && !damageRollResult) setEgNachfrage(true);
     else handleRollDamage();
@@ -634,11 +694,11 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     const res = executeAttackDamageRoll({
       baseFormula: weapon.damage || '1W6',
       // Beim Streiftreffer bleiben die Effekte der Manöver aus; Schadenseinschränkungen (halber Schaden) gelten für den ganzen Angriff weiter
-      maneuverExtraFormulas: [...(streiftreffer ? [] : kombi.extraDamageFormulas), ...situativ.schaden.wuerfel],
+      maneuverExtraFormulas: [...(streiftreffer ? [] : kombi.extraDamageFormulas), ...nachWuerfel, ...situativ.schaden.wuerfel],
       maneuverFixedDamage: (streiftreffer ? 0 : kombi.fixedExtraDamage) + situativ.schaden.fest,
       zusatzNachHalbierung: streiftreffer ? 0 : manoeverZusatz.wert,
       egBonusDamage: egBonus + extraSpellDmg,
-      damageMultiplier: kombi.damageMultiplier,
+      damageMultiplier: schadensFaktor,
       targetArmorReduction: targetArmor,
       // Meisterschaften der Fertigkeit, die Schadensreduktion ignorieren (zählt zusätzlich zu Merkmalen, GRW S. 95–101)
       armorPenetrationEG: srMs.wert,
@@ -654,9 +714,10 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   };
 
   // Complete and Log Attack
-  const handleCompleteAttack = () => {
+  const handleCompleteAttack = (mitWeiterem = false) => {
     if (!egCalculation) return;
     figur.bewege();
+    const danach = { ...(benommen ? { benommen } : {}), ...(mitWeiterem && weiter ? { weiter } : {}) };
 
     if (trifft) {
       // Record to dice protocol
@@ -703,6 +764,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
         damageRoll: damageRollResult || undefined,
         notes: attackNote,
         hilfe: hilfeText || undefined,
+        ...danach,
       });
 
       const dmgText = damageRollResult ? ` · ${damageRollResult.netDamage} Schaden angerichtet!` : '';
@@ -734,13 +796,14 @@ export const AttackModal: React.FC<AttackModalProps> = ({
         patzer: patzerErgebnis ?? undefined,
         notes: trifftDeckung ? ['Trifft die Deckung', attackNote].filter(Boolean).join(' · ') : attackNote,
         hilfe: hilfeText || undefined,
+        ...danach,
       });
 
       toast(trifftDeckung ? `Angriff mit ${weapon.name} trifft die Deckung (${egGesamt} von ${egReichweite + egDeckung} EG).`
         : zuWenigReichweite ? `Angriff mit ${weapon.name} verfehlt: zu weit entfernt (${egGesamt} von ${egReichweite} EG für die Reichweite).` : `Angriff mit ${weapon.name} verfehlt (Diff ${egCalculation.differenz}).`);
     }
 
-    onClose();
+    if (!danach.weiter) onClose();
   };
 
   useEscape(onClose);
@@ -760,7 +823,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
               <span>Basis-AT: <strong className="text-schrift">{skillTotal}</strong></span>
               <span className="max-sm:hidden">·</span>
               <span>Schaden: <strong className="text-schrift">{weapon.damage || '1W6'}</strong></span>
-              {tickKosten ? (<><span className="max-sm:hidden">·</span><TickZeile kosten={tickKosten} testid="angriff-ticks" /></>) : weapon.wgs && (<><span className="max-sm:hidden">·</span><span>WGS: {weapon.wgs} Ticks</span></>)}
+              {tickKosten ? (<><span className="max-sm:hidden">·</span><TickZeile kosten={tickKosten} testid="angriff-ticks" /></>) : folge ? (<><span className="max-sm:hidden">·</span><span data-testid="angriff-ticks">ohne eigene Ticks ({folge.name})</span></>) : weapon.wgs && (<><span className="max-sm:hidden">·</span><span>WGS: {weapon.wgs} Ticks</span></>)}
               {weapon.attributes && !/^[-–—\s]*$/.test(weapon.attributes) && (<><span className="max-sm:hidden">·</span><span className="italic truncate max-w-[180px]" title={weapon.attributes}>{weapon.attributes}</span></>)}
             </span>
           }
@@ -888,6 +951,22 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 {deckungMs.stufen > 0 && !nahkampf && <li>{deckungMs.quelle}: Deckung zählt {deckungMs.stufen} Stufe niedriger</li>}
               </ul>
             )}
+            {geschosse.length > 0 && !geisterwelt && (
+              <div className="pt-2 border-t border-rahmen space-y-1.5 text-xs" data-testid="geschoss">
+                <Auswahl beschriftung="Geschoss" value={geschossName} disabled={hasRolled} onChange={(e) => setGeschossName(e.target.value)}>
+                  <option value="">Standardgeschoss</option>
+                  {geschosse.map((g) => <option key={g.name} value={g.name}>{g.name}{g.ticks ? ` (${nTicks(g.ticks)} mehr)` : ''}</option>)}
+                </Auswahl>
+                {geschoss && <p className="text-leise" title={geschoss.quelle}>{geschoss.text || `Schaden ${geschoss.schaden}`}</p>}
+              </div>
+            )}
+            {geist && (
+              <div className="pt-2 border-t border-rahmen text-xs" data-testid="geisterwelt">
+                <Wahlknopf gewaehlt={inGeisterwelt} disabled={hasRolled} className="text-xs" title={geist.quelle} onClick={() => setInGeisterwelt(!inGeisterwelt)}>
+                  In der Geisterwelt: WGS {geist.wgs}, {geist.schaden} Schaden{geist.meisterschaft ? ` (${geist.meisterschaft})` : ''}
+                </Wahlknopf>
+              </div>
+            )}
             {merkmalListe.length > 0 && (
               <div className="pt-2 border-t border-rahmen space-y-2 text-xs" data-testid="waffenmerkmale">
                 <div className="text-leise">Merkmale der Waffe</div>
@@ -945,7 +1024,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                   <EgZaehler titel="Überzahl" text={`+${lage.ueberzahl.bonusJeKaempfer} je überzähligem Kämpfer, höchstens +${lage.ueberzahl.hoechstens} (${lage.quellen.ueberzahl})${sonderlagen().koloss?.ueberzahlWieStufe ? `; ein Koloss zählt so viele Kämpfer wie die Stufe seines Merkmals (${sonderlagen().quellen.koloss})` : ''}`}
                     wert={ueberzahl} setze={setUeberzahl} mehrMoeglich={ueberzahl * lage.ueberzahl.bonusJeKaempfer < lage.ueberzahl.hoechstens} testid="lage-ueberzahl" einheit="Kämpfer" />
                 )}
-                {(nahkampf ? lage.lueckeSuchen : lage.zielen) && (() => {
+                {!folge && (nahkampf ? lage.lueckeSuchen : lage.zielen) && (() => {
                   const r = (nahkampf ? lage.lueckeSuchen : lage.zielen)!;
                   return (
                     <EgZaehler titel={nahkampf ? 'Lücke suchen' : 'Zielen'} text={`+${r.bonus} je ${nTicks(r.ticks)}, höchstens +${r.hoechstens} (${nahkampf ? lage.quellen.nah : lage.quellen.fern})`}
@@ -1041,13 +1120,13 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 {regeln.kombination.mehrere ? 'mehrere gegen denselben Widerstand möglich' : `${availableManeuvers.filter((m) => m.type === 'mastery').length} erlernte Meisterschaften`}
               </span>
             </div>
-            {nahkampf && gelegenheitRegel && !target.nurFreieManoever && !helfen && (
+            {nahkampf && gelegenheitRegel && !nurFreiVorgabe && !helfen && (
               <Wahlknopf gewaehlt={gelegenheit} className="text-xs" data-testid="gelegenheitsangriff" onClick={() => setGelegenheit(!gelegenheit)}
                 title={`Reaktion auf eine Handlung des Gegners in Nahkampfdistanz (${gelegenheitRegel.quelle})`}>
                 Gelegenheitsangriff
               </Wahlknopf>
             )}
-            {nahkampf && hilfeRegel && !target.nurFreieManoever && !gelegenheit && (
+            {nahkampf && hilfeRegel && !nurFreiVorgabe && !gelegenheit && (
               <div className="flex flex-wrap items-center gap-1.5" data-testid="zusammenarbeit">
                 <Wahlknopf gewaehlt={helfen} disabled={hasRolled} className="text-xs" data-testid="angriff-helfen" onClick={() => setHelfen(!helfen)}
                   title={`Zusammenarbeit im Kampf (${hilfeRegel.quelle}): Hilfsangriff gegen die um ${Math.abs(hilfeRegel.verteidigung)} gesenkte Verteidigung, ${nTicks(hilfeRegel.ticks)}, kein Schaden`}>
@@ -1073,6 +1152,16 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 )}
               </div>
             )}
+            {tickLagen.length > 0 && !hasRolled && (
+              <div className="flex flex-wrap gap-1.5" data-testid="tick-lagen">
+                {tickLagen.map((a) => (
+                  <Wahlknopf key={a.quelle} gewaehlt={tickLagenAn.has(a.quelle)} className="text-xs" onClick={() => setTickLagenAn((alt) => { const n = new Set(alt); if (!n.delete(a.quelle)) n.add(a.quelle); return n; })}>
+                    <span className="tabular-nums font-bold mr-1">{nTicks(a.weniger!)} weniger</span>{a.quelle} – {a.wahl}
+                  </Wahlknopf>
+                ))}
+              </div>
+            )}
+            {folge?.hinweis && <div className="text-xs text-leise" data-testid="folge-hinweis">{folge.hinweis}</div>}
             {nurFrei && <div className="text-xs text-leise" data-testid="nur-freie-manoever">{nurFrei}: {helfen ? 'keine Manöver, kein Schaden; die Erfolgsgrade erhöhen den Bonus des Hauptangreifers.' : 'nur freie Manöver, keine Meisterschafts-Manöver.'}</div>}
 
             {/* Maneuvers Grid */}
@@ -1385,6 +1474,13 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                         </label>
                       </div>
                     )}
+                    {stil && (
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-testid="kampfstil">
+                        {stile.length > 1 ? stile.map((s) => (
+                          <Wahlknopf key={s.name} gewaehlt={s.name === stil.name} className="text-xs" onClick={() => setStilName(s.name)}>{s.name}: {s.weniger ? `Angriff ${nTicks(s.weniger)} kürzer` : `Ziel verliert ${nTicks(s.zielTicks)} mehr`}</Wahlknopf>
+                        )) : <span>{stil.name}: {stil.weniger ? `Angriff ${nTicks(stil.weniger)} kürzer` : `Ziel verliert ${nTicks(stil.zielTicks)} mehr`}</span>}
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="p-2.5 rounded-knopf bg-erhoeht border border-rahmen text-xs text-schrift" data-testid="manoever-kosten">
@@ -1409,7 +1505,16 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 )
               )}
 
+              {folgeTicks > 0 && weiter && (
+                <div className="p-2.5 rounded-knopf bg-erhoeht border border-rahmen text-xs text-schrift" data-testid="folgeangriff">
+                  <strong>{folgeManoever!.name}:</strong> {nTicks(folgeTicks)} mehr, dafür sofort ein weiterer Angriff{weiter.malus ? ` mit −${weiter.malus}` : ''}{weiter.danach ? ' und danach ein dritter' : ''}.
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                {nachtrag && !streiftreffer && (
+                  <EgZaehler titel={nachtrag.name} text={`+${nachtrag.schaden} Schaden je ${nachtrag.eg} EG und ${nTicks(nachtrag.ticks)}, höchstens ${nachtrag.hoechstens}×`} wert={nachMal} setze={setNachMal}
+                    mehrMoeglich={nachMal < nachtrag.hoechstens && remainingEG >= nachtrag.eg} testid="eg-nachtraeglich" />
+                )}
                 {/* Wuchtangriff */}
                 <EgZaehler
                   titel="Wuchtangriff"
@@ -1590,16 +1695,20 @@ export const AttackModal: React.FC<AttackModalProps> = ({
             Abbrechen
           </Knopf>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap justify-end items-center gap-2">
             {!hasRolled && (
               // am Handy liegt der Würfelknopf weit unten im Formular
               <Knopf art="primaer" className="sm:hidden flach:inline-flex" disabled={isRolling || zielwert.fehlt} title={zielwertFehlt} onClick={() => handleExecuteRoll()}><Dice1 size={16} />Jetzt würfeln</Knopf>
+            )}
+            {hasRolled && weiter && (
+              // auch ohne Schadenswurf (Würfel am Tisch), dann aber nicht als Hauptknopf
+              <Knopf art={trifft && attackCausesDamage && !damageRollResult ? 'neutral' : 'primaer'} className="text-xs sm:text-sm gap-1.5" data-testid="weiterer-angriff" onClick={() => handleCompleteAttack(true)}>Weiter zum {weiter.nr}. Angriff</Knopf>
             )}
             {hasRolled && (
               trifft && attackCausesDamage && !damageRollResult ? (
                 <div className="flex flex-wrap justify-end items-center gap-2">
                   <Knopf
-                    onClick={handleCompleteAttack}
+                    onClick={() => handleCompleteAttack(false)}
                     className="text-xs"
                     title="Angriff abschließen ohne Schaden auszuwürfeln"
                   >
@@ -1616,8 +1725,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                   </Knopf>
                 </div>
               ) : (
-                <Knopf art="primaer"
-                  onClick={handleCompleteAttack}
+                <Knopf art={weiter ? 'neutral' : 'primaer'}
+                  onClick={() => handleCompleteAttack(false)}
                   className="text-xs sm:text-sm gap-1.5"
                 >
                   <Check size={16} />

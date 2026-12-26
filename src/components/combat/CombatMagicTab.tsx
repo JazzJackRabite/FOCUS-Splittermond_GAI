@@ -764,6 +764,7 @@ export const CombatMagicTab: React.FC = () => {
                 </span>
               </div>
             </div>
+            {!!calc.zauberAufAusruestung?.length && <p className="text-xs text-leise" data-testid="zauber-auf-ausruestung">Behinderung und Tick-Zuschlag gerade gesenkt durch: {calc.zauberAufAusruestung.join(', ')}</p>}
 
             {/* List of Armor / Shields */}
             <div className="space-y-3">

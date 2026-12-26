@@ -18245,7 +18245,19 @@
      }
     },
     "wirkungen_strukturiert": [],
-    "wirkung_erkannt": false
+    "wirkung_erkannt": false,
+    "strukturiert": {
+     "vorbereitung_bleibt": {
+      "art": "alle",
+      "abwehr": "ausweichen"
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:akrobatik:koordiniertes-ausweichen",
+       "text": "Der Abenteurer kann eine Aktive Abwehr zur Erhöhung der Verteidigung über Akrobatik ausführen, ohne dass diese eine kontinuierliche Aktion, die er gerade ausführt, abbricht."
+      }
+     ]
+    }
    }
   },
   {
@@ -27440,7 +27452,22 @@
       "gruppe": "A"
      }
     ],
-    "wirkung_erkannt": true
+    "wirkung_erkannt": true,
+    "strukturiert": {
+     "nachtraeglich": {
+      "manoever": "grw:meisterschaft:hiebwaffen:hammerschlag",
+      "ticks": 1,
+      "eg": 1,
+      "schaden": "1W6",
+      "hoechstens": 2
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:hiebwaffen:kraftvoller-hammerschlag",
+       "text": "Für jeweils einen Tick und einen weiteren Erfolgsgrad, die er nachträglich aufwendet, kann er den Schaden um weitere 1W6 Schaden erhöhen. Dies ist maximal zweimal pro Angriff möglich."
+      }
+     ]
+    }
    }
   },
   {
@@ -29103,8 +29130,14 @@
     "wirkung_erkannt": true,
     "manoeverwirkung": {
      "hinweis": "Danach halbe WGS vorrücken und sofort ein zweiter Angriff mit −3",
+     "zweiter_angriff": {
+      "wgs_faktor": 0.5,
+      "malus": 3
+     },
      "belege": [
-      "einem Malus in Höhe von 3 Punkten"
+      "rückt der Angreifer nach Abhandlung des Nahkampfangriffs noch einmal seine halbe Waffengeschwindigkeit in Ticks vor",
+      "einem Malus in Höhe von 3 Punkten",
+      "darf aber keine Meisterschafts-Manöver verwenden"
      ]
     }
    }
@@ -32202,11 +32235,23 @@
       "art": "wert_gesenkt",
       "wert": 2,
       "traeger": "selbst",
-      "bedingung": "Schutzzauber, 1 Fokuspunkt verzehrt; mindestens 1 Tick Auslösezeit",
+      "bedingung": "Schutzzauber",
       "beleg": "Er kann 1 Fokuspunkt verzehren, um die Auslösezeit um 2 Ticks zu reduzieren (bis zu einem Minimum von 1 Tick).",
       "quelle_wirkung": "erfassung",
       "bezug": "ausloesezeit",
       "einheit": "ticks",
+      "gilt": "bedingt",
+      "gruppe": "B",
+      "mindestens": 1
+     },
+     {
+      "art": "kosten_erhoeht",
+      "wert": "1V1",
+      "traeger": "selbst",
+      "bedingung": "Schutzzauber",
+      "beleg": "Er kann 1 Fokuspunkt verzehren, um die Auslösezeit um 2 Ticks zu reduzieren (bis zu einem Minimum von 1 Tick).",
+      "quelle_wirkung": "erfassung",
+      "bezug": "zauberkosten",
       "gilt": "bedingt",
       "gruppe": "B"
      }
@@ -33581,8 +33626,14 @@
     "wirkung_erkannt": true,
     "manoeverwirkung": {
      "hinweis": "Danach halbe WGS vorrücken und sofort ein zweiter Angriff mit −3",
+     "zweiter_angriff": {
+      "wgs_faktor": 0.5,
+      "malus": 3
+     },
      "belege": [
-      "einem Malus in Höhe von 3 Punkten"
+      "rückt der Angreifer nach Abhandlung des Nahkampfangriffs noch einmal seine halbe Waffengeschwindigkeit in Ticks vor",
+      "einem Malus in Höhe von 3 Punkten",
+      "darf aber keine Meisterschafts-Manöver verwenden"
      ]
     }
    }
@@ -33773,7 +33824,28 @@
       ],
       "text": "Der zweite Angriff des Manövers Klingenwirbels ist bei Verwendung einer Stangenwaffe für Kenner dieser Meisterschaft nicht mehr erschwert. Zudem kann der Abenteurer ohne weiteren Aufwand einen dritten Nahkampfangriff ohne eigene Tickkosten ausführen, der nur halben Schaden verursacht und auch ein drittes Ziel in Nahkampfdistanz treffen kann. Auch dieser dritte Angriff darf keine Meisterschafts-Manöver nutzen. Insgesamt dürfen nicht mehr als zwei der Nahkampfangriffe gegen denselben Gegner gerichtet sein."
      },
-     "belege": []
+     "belege": [
+      {
+       "id": "grw:meisterschaft:stangenwaffen:weitreichender-klingenwirbel",
+       "text": "Der zweite Angriff des Manövers Klingenwirbels ist bei Verwendung einer Stangenwaffe für Kenner dieser Meisterschaft nicht mehr erschwert."
+      },
+      {
+       "id": "grw:meisterschaft:stangenwaffen:weitreichender-klingenwirbel",
+       "text": "Zudem kann der Abenteurer ohne weiteren Aufwand einen dritten Nahkampfangriff ohne eigene Tickkosten ausführen, der nur halben Schaden verursacht"
+      },
+      {
+       "id": "grw:meisterschaft:stangenwaffen:weitreichender-klingenwirbel",
+       "text": "Insgesamt dürfen nicht mehr als zwei der Nahkampfangriffe gegen denselben Gegner gerichtet sein."
+      }
+     ],
+     "folgeangriffe": {
+      "manoever": "grw:meisterschaft:stangenwaffen:klingenwirbel",
+      "malus": 0,
+      "dritter": {
+       "schaden": "halb"
+      },
+      "gleiches_ziel_hoechstens": 2
+     }
     }
    }
   },
@@ -36554,9 +36626,14 @@
     "wirkung_erkannt": false,
     "manoeverwirkung": {
      "hinweis": "Mit zweiter Wurfwaffe (höchstens Last 1): 2 Ticks mehr, dafür sofort ein zweiter Wurf ohne Meisterschafts-Manöver",
+     "zweiter_angriff": {
+      "ticks": 2,
+      "last_hoechstens": 1
+     },
      "belege": [
       "muss der Angreifer sofort 2 weitere Ticks aufbringen",
-      "Wurfwaffen bis unmodifizierter Last 1"
+      "Wurfwaffen bis unmodifizierter Last 1",
+      "darf aber in keinem Fall Meisterschafts-Manöver beinhalten"
      ]
     }
    }

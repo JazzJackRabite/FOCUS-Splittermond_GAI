@@ -81,6 +81,8 @@ export interface CombatManeuver {
   jeWeiteremEg?: string;
   /** eigene Dauer des Manövers statt der WGS (Paketfeld manoeverwirkung.dauer) */
   dauer?: { ticks: number; wgsFaktor?: number };
+  /** nach Gelingen so viele Ticks mehr, dafür sofort ein weiterer Angriff (Paketfeld manoeverwirkung.zweiter_angriff) */
+  zweiterAngriff?: { wgsFaktor?: number; ticks?: number; malus?: number; lastHoechstens?: number };
   belege: string[];
   /** @deprecated nur noch für alte Aufrufer: Schaden je EG beim Wuchtangriff steht jetzt in wuchtangriffJeEg() */
   egDamageRate?: number;
@@ -293,6 +295,7 @@ interface Manoeverwirkung {
   je_weiterem_eg?: string;
   /** eigene Dauer statt der WGS (Entwaffnen: 5 Ticks + halbe WGS) */
   dauer?: { ticks: number; wgs_faktor?: number };
+  zweiter_angriff?: { wgs_faktor?: number; ticks?: number; malus?: number; last_hoechstens?: number };
   belege: string[];
 }
 
@@ -368,6 +371,7 @@ export function manoeverAusEintrag(e: Eintrag, k: Katalog, werte: AngreiferWerte
     ...(typeof w.gegenprobe_basis === 'number' ? { gegenprobeBasis: w.gegenprobe_basis } : {}),
     jeWeiteremEg: w.je_weiterem_eg,
     ...(w.dauer ? { dauer: { ticks: w.dauer.ticks, wgsFaktor: w.dauer.wgs_faktor } } : {}),
+    ...(w.zweiter_angriff ? { zweiterAngriff: { wgsFaktor: w.zweiter_angriff.wgs_faktor, ticks: w.zweiter_angriff.ticks, malus: w.zweiter_angriff.malus, lastHoechstens: w.zweiter_angriff.last_hoechstens } } : {}),
     belege: w.belege,
     egDamageRate: 1,
   };

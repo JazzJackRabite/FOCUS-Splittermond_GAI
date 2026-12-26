@@ -5,7 +5,7 @@
  */
 import type { Katalog } from './katalog';
 import type { Eintrag } from './typen';
-import { aktiverKatalog, fertigkeitId } from './bruecke';
+import { aktiverKatalog, fertigkeitId, idNachName } from './bruecke';
 import { regelIdsErmitteln } from './ids';
 
 const ALLGEMEIN = 'grw:meisterschaftsgruppe:allgemeine-magiemeisterschaften';
@@ -83,14 +83,22 @@ export const wirkungsdauerFaktor = (ms: Gelernt[], schule: string, k: Katalog | 
 /** Faktor auf die Wirkungsweite kanalisierter Zauber einer Schule */
 export const wirkungsweiteFaktor = (ms: Gelernt[], schule: string, k: Katalog | null = aktiverKatalog()) => schulFaktor('wirkungsweite_faktor', ms, schule, k);
 
+const EINZAHL: Record<string, string> = { Stunden: 'Stunde', Minuten: 'Minute', Sekunden: 'Sekunde', Wochen: 'Woche', Tage: 'Tag', Monate: 'Monat', Jahre: 'Jahr', Ticks: 'Tick' };
 const MEHRZAHL: Record<string, string> = { Stunde: 'Stunden', Minute: 'Minuten', Sekunde: 'Sekunden', Woche: 'Wochen', Tag: 'Tage', Monat: 'Monate', Jahr: 'Jahre', Tick: 'Ticks' };
-/** „60 Ticks“ × 2 → „120 Ticks“, „1 Stunde“ × 2 → „2 Stunden“; Angaben ohne Zahl („kanalisiert“) bleiben */
+/**
+ * „60 Ticks“ × 2 → „120 Ticks“, „1 Stunde“ × 2 → „2 Stunden“; Angaben ohne Zahl („kanalisiert“) bleiben. Halbiert: Ticks kaufmännisch
+ * gerundet (GRW S. 11) und mindestens 1, größere Einheiten genau („2,5 Minuten“, „30 Sekunden“).
+ */
 export function dauerMal(dauer: string | undefined, faktor: number): string | undefined {
   // „2 Minuten und 6 Ticks“ (zauberdauerAnpassen): beide Teile
   const [vorn, hinten] = (dauer ?? '').split(' und ');
   if (hinten && /^\d+ Ticks?$/.test(hinten)) return `${dauerMal(vorn, faktor)} und ${dauerMal(hinten, faktor)}`;
   const m = (dauer ?? '').match(/^(\d+)(\s*)([A-Za-zÄÖÜäöüß]+)(.*)$/);
-  return m && faktor !== 1 ? `${Number(m[1]) * faktor}${m[2]}${MEHRZAHL[m[3]] ?? m[3]}${m[4]}` : dauer;
+  if (!m || faktor === 1) return dauer;
+  const roh = Number(m[1]) * faktor;
+  if (/^Minuten?$/.test(m[3]) && roh < 1) return `${Math.round(roh * 60)} Sekunden`;
+  const n = /^Ticks?$/.test(m[3]) ? Math.max(1, Math.trunc(roh + 0.5)) : roh;
+  return `${String(n).replace('.', ',')}${m[2]}${(n === 1 ? EINZAHL : MEHRZAHL)[m[3]] ?? m[3]}${m[4]}`;
 }
 
 /** Verzehrte Fokuspunkte weniger bei den Zusatzkosten der Verstärkung (Zauber der Schule) */
@@ -105,6 +113,45 @@ export function zeitLassen(ms: Gelernt[], schule: string, k: Katalog | null = ak
     if (z && k && fuerSchule(g, schule, k)) return { faktor: z.zauberdauer_faktor, eg: z.eg, quelle: g.e.name };
   }
   return null;
+}
+
+export interface Zauberdauerregel {
+  /** Faktor auf die Zauberdauer (Zauber eines Typus) */
+  faktor: number; faktorQuelle: string | null;
+  /** nach Wahl statt der Zauberdauer: Ticks je Zaubergrad (nur Zauber der genannten Art) */
+  jeGrad: { ticks: number; quelle: string } | null;
+}
+/** Meisterschaften, die die Zauberdauer von Zaubern eines Typus halbieren oder nach dem Grad bemessen */
+export function zauberdauerRegel(ms: Gelernt[], schule: string, zauber: { name: string; regelId?: string }, k: Katalog | null = aktiverKatalog()): Zauberdauerregel {
+  const r: Zauberdauerregel = { faktor: 1, faktorQuelle: null, jeGrad: null };
+  const z = k?.get(idNachName(k, 'zauber', zauber.name, zauber.regelId) ?? '')?.daten as { typus?: string[]; art?: string } | undefined;
+  if (!k || !z) return r;
+  for (const g of ms.filter((x) => fuerSchule(x, schule, k))) {
+    const f = feld<{ faktor: number; typus?: string }>(g.e, 'zauberdauer_faktor');
+    if (f && (!f.typus || z.typus?.includes(f.typus)) && f.faktor < r.faktor) { r.faktor = f.faktor; r.faktorQuelle = g.e.name; }
+    const j = feld<{ ticks: number; typus?: string; nur_art?: string }>(g.e, 'zauberdauer_je_grad');
+    if (j && (!j.typus || z.typus?.includes(j.typus)) && (!j.nur_art || z.art === j.nur_art)) r.jeGrad = { ticks: j.ticks, quelle: g.e.name };
+  }
+  return r;
+}
+
+/** Meisterschaft, mit der das Auslösen von Zaubern der Schule weder durch Tick-Zuschlag noch durch Zustände länger dauert */
+export const ausloesenUnverlangsamt = (ms: Gelernt[], schule: string, k: Katalog | null = aktiverKatalog()): string | null =>
+  ms.find((g) => k && fuerSchule(g, schule, k) && feld<boolean>(g.e, 'ausloesen_ohne_verlangsamung'))?.e.name ?? null;
+
+/** Zusätzlicher Schaden einer Aufladung je Mal: Würfel (nur bei einem Ziel) und Punkte je Zaubergrad */
+export function aufladungSchaden(id: string, grad: number, k: Katalog | null = aktiverKatalog()): { wuerfel: number; seiten: number; fest: number } | null {
+  const s = (k?.get(id)?.daten.strukturiert?.aufladung as { schaden?: { wuerfel: string; je_grad: number } } | undefined)?.schaden;
+  const w = s && /^(\d+)W(\d+)$/.exec(s.wuerfel);
+  return s && w ? { wuerfel: Number(w[1]), seiten: Number(w[2]), fest: s.je_grad * grad } : null;
+}
+
+/** Meisterschaft, mit der eine Reaktion die Vorbereitung nicht abbricht: für vorbereitete Zauber bzw. bei einer bestimmten Aktiven Abwehr */
+export function vorbereitungBleibt(ms: Gelernt[], art: 'zauber' | 'waffe', abwehr?: string): string | null {
+  return ms.find((g) => {
+    const b = feld<{ art: string; abwehr?: string }>(g.e, 'vorbereitung_bleibt');
+    return !!b && (b.art === 'alle' || b.art === art) && (!b.abwehr || b.abwehr === abwehr);
+  })?.e.name ?? null;
 }
 
 /** Zusätzlicher erschöpfter Fokus für mehr Heilung je Zaubergrad, nach Wahl (nur Zauber des genannten Typus) */

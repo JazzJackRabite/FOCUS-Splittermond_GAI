@@ -458,7 +458,7 @@ export const RollModal: React.FC<RollModalProps> = ({
   const imKampf = fertigkeitsTicks(fertigkeit ?? skillName, undefined, tickKx.aenderungen)
     .flatMap((a) => { const n = /^\s*(\d+)\s*Ticks?\b/.exec(a.dauer); return n ? [{ text: a.titel, ticks: Number(n[1]) + tickKx.benommen }] : []; });
   const figur = useFigurBewegen({
-    aktiv: wuerfelnder === 'held', reaktion: !!abwehr, patzer: patzerTicks(patzer),
+    aktiv: wuerfelnder === 'held', reaktion: !!abwehr, abwehr: abwehr?.ausweichen ? 'ausweichen' : undefined, patzer: patzerTicks(patzer),
     ticks: ticks ?? (abwehr ? abwehrDauer(abwehr, stufeAbwehr ?? 'gelungen') : imKampf.find((a) => a.text === anwendungTitel)?.ticks ?? null),
     varianten: abwehr ? tickKx.aenderungen.filter((a) => abwehr.nahkampf && a.ziel === 'handlung' && a.nur && a.ticks !== undefined && a.handlung === 'Aktive Abwehr').map((a) => ({ text: a.quelle, ticks: a.ticks! + tickKx.benommen })) : imKampf,
   });

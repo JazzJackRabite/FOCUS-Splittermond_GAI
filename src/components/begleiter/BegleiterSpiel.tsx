@@ -155,7 +155,7 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
       )}
       {ini && <InitiativWurf begleiter={`${angaben.name} (${ini.name})`} initiative={ini.wert} onClose={() => setIni(null)} />}
       {angriff && (
-        <AttackModal angreifer="begleiter" target={angriff} angreiferWerte={angreiferWerte}
+        <AttackModal key={angriff.folge?.nr ?? 1} angreifer="begleiter" target={angriff} angreiferWerte={angreiferWerte}
           characterMasteries={angriffMs as never} conditions={zustaendeWirksam} woundPenalty={lage.wundabzug} splitterpunkte={0} onClose={() => setAngriff(null)} onSpendSplitterpunkt={() => {}}
           onRecordRoll={wurfLog}
           onAttackSuccess={r => {
@@ -167,11 +167,11 @@ export function useBegleiterSpiel(b: Begleiter, index: number, angaben: Begleite
               setze(schadenEintragen(lage.gesamt, z, 'exhausted', r.streiftrefferBetaeubung));
               log('damage', `Streiftreffer: ${r.streiftrefferBetaeubung} Betäubungsschaden`, 'GRW S. 161', { text: `-${r.streiftrefferBetaeubung} LP`, variant: 'warning' });
             }
-            setAngriff(null);
+            setAngriff((a) => (a && r.weiter ? { ...a, folge: r.weiter } : null));
           }}
           onAttackFailure={r => {
             log('combat', r.hilfe ? `Hilfsangriff verfehlt: ${r.weapon.name} · ${r.hilfe}` : `Angriff verfehlt: ${r.weapon.name}`, `Wurf ${r.totalRoll} gegen VTD ${r.targetVTD}${r.isFumble ? ' · Patzer' : ''}`, { text: r.isFumble ? 'Patzer' : 'verfehlt', variant: 'warning' });
-            setAngriff(null);
+            setAngriff((a) => (a && r.weiter ? { ...a, folge: r.weiter } : null));
           }} />
       )}
       {zauber && (

@@ -79,6 +79,8 @@ export function abwehrErhoehung(
 
 /** Anzeige im Würfeldialog */
 export interface AbwehrAnzeige {
+  /** Abwehr durch Ausweichen (Akrobatik) */
+  ausweichen?: boolean;
   /** „VTD“, „KW“, „GW“ oder „Schaden“ (Ausweichsprung) */
   widerstand: string;
   /** aktueller Widerstand (beim Ausweichsprung 0) */

@@ -38,6 +38,8 @@ export interface Wirkung {
   alle_zauber?: boolean;
   /** gilt nur für Zauber dieses Typus (Regelpaket: zauber_typus, z. B. Animierung) */
   zauber_typus?: string;
+  /** Untergrenze: Mindestkosten bzw. Mindestdauer, bis zu der die Wirkung senkt */
+  mindestens?: number;
   beleg: string;
   gilt: string;
 }
@@ -222,12 +224,14 @@ export function situativeBoni(k: Katalog, liste: CharakterWirkung[], art: WurfAr
   // Kampfmeisterschaften wirken nur mit Waffen ihrer Fertigkeit (GRW S. 95: auch allgemeine nur dort, wo sie gewählt wurden)
   const andereWaffe = (cw: CharakterWirkung) => art === 'angriff' && cw.quelleTyp === 'meisterschaft' && !!cw.schulen?.length
     && cw.schulen.every((f) => kampf.has(f)) && !cw.schulen.includes(fertigkeit);
-  const strukt = (id: string) => k.get(id)?.daten.strukturiert as { ersetzt?: string[]; zauberschaden_plus?: unknown } | undefined;
+  const strukt = (id: string) => k.get(id)?.daten.strukturiert as { ersetzt?: string[]; zauberschaden_plus?: unknown; nachtraeglich?: unknown; geisterwelt_angriff?: unknown } | undefined;
+  // rechnet das Angriffsfenster selbst: zweiter Angriff eines Manövers, Schaden für nachträglich aufgewendete EG, Angriffe in der Geisterwelt
+  const imFenster = (id: string) => !!k.get(id)?.daten.manoeverwirkung?.zweiter_angriff || !!strukt(id)?.nachtraeglich || !!strukt(id)?.geisterwelt_angriff;
   // höhere Stufe derselben Meisterschaft gelernt: die niedrigere zählt nicht zusätzlich (Überraschungsangriff II statt I)
   const ersetzt = new Set(liste.flatMap((cw) => strukt(cw.quelle)?.ersetzt ?? []));
   liste.forEach((cw, i) => {
     // Manöver-Wirkungen stecken in der Manöverauswahl des Angriffs; hier nur bedingte Wirkungen
-    if (cw.status !== 'bedingt' || ersetzt.has(cw.quelle)) return;
+    if (cw.status !== 'bedingt' || ersetzt.has(cw.quelle) || (art === 'angriff' && imFenster(cw.quelle))) return;
     const w = cw.wirkung;
     // Wirkungen mit Einsatz (Splitterpunkt nachträglich, Feld `einsatz`) stehen im Splitterpunkte-Bereich des Würfeldialogs
     if ((w as { einsatz?: unknown }).einsatz) return;
@@ -250,7 +254,7 @@ export function situativeBoni(k: Katalog, liste: CharakterWirkung[], art: WurfAr
       // bei Zaubern zählen nur Meisterschaften der Magieschule, bei Angriffen nicht die auf Zauber beschränkten
       const magie = k.get(String(k.get(cw.quelle)?.daten.fertigkeit ?? ''))?.daten.kategorie === 'Magieschule';
       passt = !strukt(cw.quelle)?.zauberschaden_plus && !(w as { bei_manoever?: string }).bei_manoever
-        && (art === 'angriff' ? !(magie && w.art === 'sr_ignorieren') : art === 'zauber' && magie && w.bezug !== 'fernkampfangriff' && giltFuerSchule(k, cw, fertigkeit));
+        && (art === 'angriff' ? w.bezug !== 'zauberschaden' && !(magie && w.art === 'sr_ignorieren') : art === 'zauber' && magie && w.bezug !== 'fernkampfangriff' && giltFuerSchule(k, cw, fertigkeit));
       if (w.alle_zauber) passt = art === 'zauber';
       nurHinweis = true;
     }
@@ -337,6 +341,8 @@ export function kostenAnwenden<T extends FokusKosten>(basis: T, deltas: KostenDe
   return { ...basis, exhausted: e, channeled: c, consumed: v, total: e + c + v, isChanneled: basis.isChanneled || c > 0 };
 }
 
+export interface Dauerwechsel { wert: number; einheit: 'ticks' | 'minuten'; mindestens?: number }
+
 export interface ZauberAnpassung {
   /** Eintrags-ID der Quelle: alle Anpassungen einer Meisterschaft werden gemeinsam gewählt */
   id: string;
@@ -347,8 +353,10 @@ export interface ZauberAnpassung {
   bedingung?: string | null;
   beleg: string;
   kosten?: KostenDelta;
-  /** Änderung der Zauberdauer */
-  dauer?: { wert: number; einheit: 'ticks' | 'minuten' };
+  /** Änderung der Zauberdauer; `mindestens`: so weit senkt sie höchstens */
+  dauer?: Dauerwechsel;
+  /** Aufladung (Zauber länger fokussieren): so oft je Zaubervorgang, nur eine Art je Zauber */
+  aufladung?: { hoechstens: number };
   /** Änderung der Auslösezeit in Ticks (bezug „ausloesezeit“) */
   ausloesung?: number;
   /** gilt laut Paket immer (daten.wirkungen_strukturiert[].gilt = „immer“): vorausgewählt, abwählbar;
@@ -364,7 +372,7 @@ const B_HINWEIS = new Set(['schwierigkeit', 'wirkungsdauer', 'reichweite', 'erfo
  * Kosten und Zauberdauer sind deshalb anklickbar, der Rest wird als Hinweis gezeigt. Würfelboni stehen bei situativeBoni().
  */
 export function zauberAnpassungen(k: Katalog, liste: CharakterWirkung[], schule: string, zauberKanalisiert: boolean,
-  zauberTypen?: string[]): ZauberAnpassung[] {
+  zauberTypen?: string[], attribute?: Record<string, number>): ZauberAnpassung[] {
   const out: ZauberAnpassung[] = [];
   liste.forEach(cw => {
     const w = cw.wirkung;
@@ -374,10 +382,13 @@ export function zauberAnpassungen(k: Katalog, liste: CharakterWirkung[], schule:
     if (w.zauber_typus && zauberTypen && !zauberTypen.includes(w.zauber_typus)) return;
     // Kosten und Zauberdauer derselben Meisterschaft gehören zusammen (z. B. Auge des Zauberers: +5 Ticks und (K)4V2) → gleiche id
     const immer = w.gilt === 'immer' && (!w.zauber_typus || !!zauberTypen?.includes(w.zauber_typus));
-    const basis = { id: cw.quelle, quelle: cw.quelleName, bedingung: w.bedingung, beleg: w.beleg, ...(immer ? { immer: true } : {}) };
+    const auf = k.get(cw.quelle)?.daten.strukturiert?.aufladung as { hoechstens?: number; attribut?: string; faktor?: number } | undefined;
+    const aufMal = auf ? auf.hoechstens ?? Math.trunc((wertAlsZahl(auf.attribut, attribute) ?? 0) * (auf.faktor ?? 1) + 0.5) : 0;
+    if (auf && aufMal < 1) return;
+    const basis = { id: cw.quelle, quelle: cw.quelleName, bedingung: w.bedingung, beleg: w.beleg, ...(immer ? { immer: true } : {}), ...(auf ? { aufladung: { hoechstens: aufMal } } : {}) };
     if (w.bezug === 'zauberkosten') {
       const roh = kostenDelta(w.art, w.wert, zauberKanalisiert);
-      const mind = (w as { mindestens?: number }).mindestens;
+      const mind = w.mindestens;
       const d = roh && mind && mind > 1 ? { ...roh, mindestens: mind } : roh;
       const text = `Kosten ${w.art === 'kosten_gesenkt' ? '−' : '+'}${w.wert}`;
       out.push(d ? { ...basis, art: 'kosten', text, kosten: d } : { ...basis, art: 'hinweis', text });
@@ -386,7 +397,8 @@ export function zauberAnpassungen(k: Katalog, liste: CharakterWirkung[], schule:
     if (w.bezug === 'zauberdauer' && typeof w.wert === 'number' && (w.einheit === 'ticks' || w.einheit === 'minuten')
       && (w.art === 'wert_erhoeht' || w.art === 'wert_gesenkt')) {
       const wert = w.art === 'wert_gesenkt' ? -w.wert : w.wert;
-      out.push({ ...basis, art: 'dauer', text: `Zauberdauer ${wert > 0 ? '+' : '−'}${w.einheit === 'ticks' ? nTicks(Math.abs(wert)) : `${Math.abs(wert)} ${Math.abs(wert) === 1 ? 'Minute' : 'Minuten'}`}`, dauer: { wert, einheit: w.einheit } });
+      out.push({ ...basis, art: 'dauer', text: `Zauberdauer ${wert > 0 ? '+' : '−'}${w.einheit === 'ticks' ? nTicks(Math.abs(wert)) : `${Math.abs(wert)} ${Math.abs(wert) === 1 ? 'Minute' : 'Minuten'}`}${wert < 0 && w.mindestens && w.mindestens > 1 ? ` (mindestens ${w.mindestens})` : ''}`,
+        dauer: { wert, einheit: w.einheit, ...(w.mindestens ? { mindestens: w.mindestens } : {}) } });
       return;
     }
     if (w.bezug === 'ausloesezeit' && typeof w.wert === 'number' && (w.art === 'wert_erhoeht' || w.art === 'wert_gesenkt')) {
@@ -400,17 +412,19 @@ export function zauberAnpassungen(k: Katalog, liste: CharakterWirkung[], schule:
 }
 
 /**
- * Zauberdauer („9 Ticks“, „5 Minuten“) um gewählte Änderungen anpassen (mindestens 1). Kommen zu Ticks Minuten hinzu
+ * Zauberdauer („9 Ticks“, „5 Minuten“) um gewählte Änderungen anpassen (mindestens 1 bzw. die Untergrenze der Wirkung). Kommen zu Ticks Minuten hinzu
  * (GRW S. 215), stehen beide da; Ticks bei einem Zauber, der Minuten dauert, fallen nicht ins Gewicht.
  */
-export function zauberdauerAnpassen(zauberdauer: string | undefined, aenderungen: { wert: number; einheit: 'ticks' | 'minuten' }[]): string | undefined {
+export function zauberdauerAnpassen(zauberdauer: string | undefined, aenderungen: Dauerwechsel[]): string | undefined {
   const m = (zauberdauer ?? '').match(/^(\d+)\s*(Ticks?|Minuten?)\b/i);
   if (!m || !aenderungen.length) return zauberdauer;
   const inTicks = /^tick/i.test(m[2]);
-  const summe = (e: 'ticks' | 'minuten') => aenderungen.filter(a => a.einheit === e).reduce((s, a) => s + a.wert, 0);
-  const eigene = summe(inTicks ? 'ticks' : 'minuten'); const dazu = inTicks ? Math.max(0, summe('minuten')) : 0;
-  if (!eigene && !dazu) return zauberdauer;
-  const n = Math.max(1, Number(m[1]) + eigene);
+  const von = (e: 'ticks' | 'minuten') => aenderungen.filter(a => a.einheit === e);
+  const eigene = von(inTicks ? 'ticks' : 'minuten'); const dazu = inTicks ? Math.max(0, von('minuten').reduce((s, a) => s + a.wert, 0)) : 0;
+  if (!eigene.length && !dazu) return zauberdauer;
+  // erst verlängern, dann verkürzen: Eine Untergrenze hält nur die Senkung auf, sie verlängert nichts
+  let n = eigene.reduce((s, a) => s + Math.max(0, a.wert), Number(m[1]));
+  for (const a of eigene) if (a.wert < 0) n = Math.max(Math.min(n, a.mindestens ?? 1), n + a.wert);
   const minuten = (x: number) => `${x} ${x === 1 ? 'Minute' : 'Minuten'}`;
   return inTicks ? `${dazu ? `${minuten(dazu)} und ` : ''}${nTicks(n)}` : minuten(n);
 }

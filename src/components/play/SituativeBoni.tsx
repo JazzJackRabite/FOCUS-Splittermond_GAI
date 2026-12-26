@@ -1,5 +1,5 @@
 import { erhoehteMeisterschaft, gewaehlteArten, meisterschaftsWahl } from '../../regelwerk/meisterschaftseinsatz';
-import { Auswahl, Wahlknopf } from '../../fundament';
+import { Auswahl, Knopf, Wahlknopf } from '../../fundament';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { CharacterContext } from '../../context/CharacterContext';
@@ -8,7 +8,7 @@ import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { bausteineAktiv, reliktSchwerpunktBoni } from '../../regelwerk/relikte';
 import { grwFertigkeitsattribute, schwerpunktBonusJe } from '../../regelwerk/grwListen';
 import { sonderlagen, wassermalus, wirksameLichtstufe } from '../../regelwerk/kampflage';
-import { gelernteMeisterschaften, lichtBesser, wassermalusGesenkt } from '../../regelwerk/meisterschaftswerte';
+import { aufladungSchaden, gelernteMeisterschaften, lichtBesser, wassermalusGesenkt } from '../../regelwerk/meisterschaftswerte';
 import { lichtVerbesserung } from '../../regelwerk/staerkenfelder';
 import { sichtObergrenze } from '../../regelwerk/zustaende';
 import { heimlichkeitGk, heimlichkeitName } from '../../regelwerk/spieltisch';
@@ -216,32 +216,48 @@ export function useZauberAnpassungen(schule: string, kanalisiert: boolean, aus =
   const heldCtx = useContext(CharacterContext);
   const ctx = aus ? null : heldCtx;
   const liste = ctx?.calc?.wirkungen?.liste;
+  const attribute = ctx?.calc?.currentAttributes as unknown as Record<string, number> | undefined;
   const anpassungen = useMemo(() => {
     const k = aktiverKatalog();
-    return k && liste ? zauberAnpassungen(k, liste, schule, kanalisiert, zauberName ? zauberTypen(k, zauberName) : undefined) : [];
-  }, [liste, schule, kanalisiert, zauberName]);
+    return k && liste ? zauberAnpassungen(k, liste, schule, kanalisiert, zauberName ? zauberTypen(k, zauberName) : undefined, attribute) : [];
+  }, [liste, schule, kanalisiert, zauberName, attribute]);
   // was laut Paket immer gilt (z. B. Sparsamer Zauberer), ist vorausgewählt
   const immerIds = useMemo(() => anpassungen.filter(a => a.immer && a.art !== 'hinweis').map(a => a.id).join('|'), [anpassungen]);
   const [gewaehlt, setGewaehlt] = useState<Set<string>>(() => new Set(immerIds ? immerIds.split('|') : []));
   useEffect(() => { setGewaehlt(new Set(immerIds ? immerIds.split('|') : [])); }, [immerIds]);
-  const umschalten = (id: string) => setGewaehlt(g => { const n = new Set(g); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const { kosten, dauer, ausloesung, labels } = useMemo(() => {
-    const aktiv = anpassungen.filter(a => gewaehlt.has(a.id) && a.art !== 'hinweis');
+  // Aufladungen: je Zauber nur eine Art, diese je nach Meisterschaft mehrmals
+  const [mal, setMal] = useState<Record<string, number>>({});
+  const auf = (id: string) => anpassungen.find(a => a.id === id && a.aufladung)?.aufladung;
+  const umschalten = (id: string) => setGewaehlt(g => {
+    const n = new Set(auf(id) ? [...g].filter(x => x === id || !auf(x)) : g);
+    if (g.has(id)) n.delete(id); else n.add(id);
+    return n;
+  });
+  const setzeMal = (id: string, n: number) => setMal(m => ({ ...m, [id]: Math.max(1, Math.min(auf(id)?.hoechstens ?? 1, n)) }));
+  const { kosten, dauer, ausloesung, labels, aufladung } = useMemo(() => {
+    const wieOft = (a: ZauberAnpassung) => (a.aufladung ? Math.min(a.aufladung.hoechstens, mal[a.id] ?? 1) : 1);
+    const aktiv = anpassungen.filter(a => gewaehlt.has(a.id) && a.art !== 'hinweis').flatMap(a => Array.from({ length: wieOft(a) }, () => a));
+    const geladen = anpassungen.find(a => a.aufladung && gewaehlt.has(a.id));
     return {
+      aufladung: geladen ? { id: geladen.id, quelle: geladen.quelle, mal: wieOft(geladen) } : null,
       kosten: aktiv.flatMap(a => (a.kosten ? [a.kosten] : [])) as KostenDelta[],
       dauer: aktiv.flatMap(a => (a.dauer ? [a.dauer] : [])),
       ausloesung: aktiv.reduce((s, a) => s + (a.ausloesung ?? 0), 0),
-      labels: aktiv.map(a => `${a.quelle}: ${a.text}`),
+      labels: [...new Set(aktiv)].map(a => `${a.quelle}: ${a.text}${wieOft(a) > 1 ? ` (${wieOft(a)}×)` : ''}`),
     };
-  }, [anpassungen, gewaehlt]);
-  return { anpassungen, gewaehlt, umschalten, kosten, dauer, ausloesung, labels };
+  }, [anpassungen, gewaehlt, mal]);
+  return { anpassungen, gewaehlt, umschalten, kosten, dauer, ausloesung, labels, aufladung, setzeMal };
 }
 
 export const ZauberAnpassungen: React.FC<{
   anpassungen: ZauberAnpassung[];
   gewaehlt: Set<string>;
   onToggle: (id: string) => void;
-}> = ({ anpassungen, gewaehlt, onToggle }) => {
+  /** gewählte Aufladung und wie oft */
+  aufladung?: { id: string; mal: number } | null;
+  onMal?: (id: string, n: number) => void;
+  gesperrt?: boolean;
+}> = ({ anpassungen, gewaehlt, onToggle, aufladung, onMal, gesperrt }) => {
   if (!anpassungen.length) return null;
   // je Meisterschaft ein Knopf (Kosten und Zauberdauer gemeinsam)
   const waehlbar = Object.values(anpassungen.filter(a => a.art !== 'hinweis').reduce<Record<string, { id: string; quelle: string; texte: string[]; bedingungen: string[]; beleg: string }>>((m, a) => {
@@ -251,7 +267,9 @@ export const ZauberAnpassungen: React.FC<{
     g.beleg = g.beleg ? `${g.beleg} · ${a.beleg}` : a.beleg;
     return m;
   }, {}));
-  const hinweise = anpassungen.filter(a => a.art === 'hinweis');
+  // den Schaden einer Aufladung rechnet der Zauberdialog selbst
+  const hinweise = anpassungen.filter(a => a.art === 'hinweis' && !(a.aufladung && aufladungSchaden(a.id, 0)));
+  const hoechstens = anpassungen.find(a => a.id === aufladung?.id)?.aufladung?.hoechstens ?? 1;
   return (
     <div className="rounded-karte p-3 border bg-seite border-rahmen text-schrift" data-testid="zauber-anpassungen">
       <div className="text-xs font-bold uppercase tracking-wider fantasy-font flex items-center gap-1.5 mb-1 text-schrift">
@@ -264,7 +282,7 @@ export const ZauberAnpassungen: React.FC<{
             {waehlbar.map(a => {
               const an = gewaehlt.has(a.id);
               return (
-                <Wahlknopf gewaehlt={an} ton="erholung" mittig key={a.id} onClick={() => onToggle(a.id)} title={a.beleg} className="text-xs">
+                <Wahlknopf gewaehlt={an} ton="erholung" mittig key={a.id} disabled={gesperrt} onClick={() => onToggle(a.id)} title={a.beleg} className="text-xs">
                   <span className="tabular-nums font-bold mr-1">{a.texte.join(', ')}</span>
                   <span className="font-semibold">{a.quelle}</span>
                   {a.bedingungen.length > 0 && <span className={an ? 'text-schrift' : 'opacity-75'}> – {a.bedingungen.join('; ')}</span>}
@@ -272,6 +290,15 @@ export const ZauberAnpassungen: React.FC<{
               );
             })}
           </div>
+          {aufladung && onMal && hoechstens > 1 && (
+            <div className="mt-2 flex items-center gap-1.5 text-xs" data-testid="aufladung-mal">
+              <span>Aufladung</span>
+              <Knopf nurSymbol aria-label="Einmal weniger aufladen" disabled={gesperrt || aufladung.mal <= 1} onClick={() => onMal(aufladung.id, aufladung.mal - 1)}>−</Knopf>
+              <span className="w-8 text-center tabular-nums font-bold">{aufladung.mal}×</span>
+              <Knopf nurSymbol aria-label="Einmal mehr aufladen" disabled={gesperrt || aufladung.mal >= hoechstens} onClick={() => onMal(aufladung.id, aufladung.mal + 1)}>+</Knopf>
+              <span className="text-leise">höchstens {hoechstens}×</span>
+            </div>
+          )}
         </>
       )}
       {hinweise.length > 0 && (
