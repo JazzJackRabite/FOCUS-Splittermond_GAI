@@ -56,6 +56,8 @@ export interface AbwehrOption {
   schild?: boolean;
   /** Meisterschaft, aus der die zusätzlichen EG kommen (Antäuschen); ohne Angabe das Merkmal Defensiv */
   egQuelle?: string;
+  /** Schadensreduktion nach gelungener Abwehr (Merkmal des Schilds) */
+  sr?: { name: string; wert: number; quelle: string };
 }
 
 /** Zusätzliche EG durch das Merkmal Defensiv der Waffe oder des Schilds (GRW S. 186) */
@@ -95,6 +97,8 @@ export interface AbwehrAnzeige {
   fertigkeit?: string;
   /** mit einer Nahkampffertigkeit (Waffe oder Schild): verheerend → Patzertabelle */
   nahkampf?: boolean;
+  /** Schadensreduktion bei gelungener Abwehr */
+  sr?: { name: string; wert: number; quelle: string };
   /** Dauer der Reaktion in Ticks und woher sie kommt (Paket, Meisterschaft) */
   ticks?: { wert: number; quelle: string; /** Zustände (Benommen), kommen nach der Grenze für herausragend dazu */ zusatz?: number };
 }

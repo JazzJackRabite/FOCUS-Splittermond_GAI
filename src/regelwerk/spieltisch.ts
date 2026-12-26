@@ -9,7 +9,7 @@ import type { Katalog } from './katalog';
 import { aktiverKatalog, norm } from './bruecke';
 import { quelleText } from './relikte';
 import { zustand } from './zustaende';
-import { waffenMerkmale } from './merkmale';
+import { waffenMerkmale, abwehrSr } from './merkmale';
 import type { CharakterWirkung } from './wirkungen';
 
 const ID = {
@@ -210,6 +210,11 @@ export function schadensResistenzen(wirkungen: CharakterWirkung[] | undefined): 
     if (art === 'immunitaet') return gilt === 'immer' ? [{ schadensart, wert: 0, quelle: w.quelleName, faktor: 0 }] : [];
     return art === 'schaden_gesenkt' && typeof wert === 'number' ? [{ schadensart, wert, quelle: w.quelleName }] : [];
   });
+}
+
+/** Schilde, die nach gelungener Aktiver Abwehr zusätzlich schützen: im Schadensdialog anklickbar */
+export function srNachAbwehr(inventar: { id: string; name: string; type?: string; equipped?: boolean; attributes?: string }[] | undefined): BedingteSr[] {
+  return (inventar ?? []).flatMap((i) => { const s = i.type === 'shield' && i.equipped ? abwehrSr(i.attributes) : null; return s ? [{ id: `abwehr#${i.id}`, wert: s.wert, quelle: `${s.name} (${i.name})`, bedingung: 'nach gelungener Aktiver Abwehr damit', beleg: s.quelle }] : []; });
 }
 
 export interface BedingteSr { id: string; wert: number; quelle: string; bedingung: string | null; beleg: string }

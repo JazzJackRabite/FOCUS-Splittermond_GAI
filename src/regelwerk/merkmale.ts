@@ -22,7 +22,7 @@ export interface MerkmalWirkung {
   schaden_je_stufe?: number;
   wgs?: number;
   vtd?: number;
-  bedingung?: 'zweihaendig' | 'ziel_ruestung_ohne_primitiv' | 'meisterschaft' | 'beritten' | 'gefuehrt' | 'positionswechsel' | 'nebenhand';
+  bedingung?: 'zweihaendig' | 'ziel_ruestung_ohne_primitiv' | 'meisterschaft' | 'beritten' | 'gefuehrt' | 'positionswechsel' | 'nebenhand' | 'zwei_waffen';
   /** Standfestigkeit: Bonus auf KW gegen positionsverändernde Angriffe */
   kw?: number;
   /** Wattiert: Bonusschaden aus Wuchtangriff halbiert */
@@ -36,6 +36,19 @@ export interface MerkmalWirkung {
   ausloesen_ticks?: 'stufe';
   /** Benommen für den Angreifer nach dem Angriff */
   benommen_selbst?: 'stufe';
+  /** Schaden weniger je Reichweitenkategorie über der Grundreichweite */
+  schaden_weniger_je_reichweite?: 'stufe';
+  /** Fertigkeitspunkte + Schaden über dem KW des Ziels: Ziel liegt; Ticks verliert es in jedem Fall */
+  umwerfen?: boolean;
+  ziel_verliert_ticks?: number;
+  /** die erste Erhöhung der Grundreichweite kostet keinen Erfolgsgrad */
+  reichweite_erste_frei?: boolean;
+  /** so viele Erfolgsgrade kostet die größte Entfernung höchstens (statt der Regel im GRW) */
+  reichweite_hoechstens_eg?: number;
+  /** Bonus auf die Probe, wenn abwechselnd mit zwei solchen Waffen angegriffen wird */
+  fertigkeit?: number;
+  /** Schadensreduktion nach gelungener Aktiver Abwehr mit diesem Schild */
+  abwehr_sr?: number;
 }
 
 export interface WaffenMerkmal {
@@ -43,6 +56,8 @@ export interface WaffenMerkmal {
   stufe: number;
   wirkung: MerkmalWirkung;
   quelle: string;
+  /** steht in der Klammerliste eines anderen Merkmals („Name 3W6 (…, …)“) und gilt nur für dieses, nicht für den Angriff */
+  inKlammer?: boolean;
 }
 
 const MERKMAL_CACHE = new WeakMap<Katalog, Eintrag[]>();
@@ -71,11 +86,16 @@ export function waffenMerkmale(merkmalText: string | undefined, k: Katalog | nul
   if (!k || !merkmalText) return [];
   const text = merkmalText.toLowerCase();
   const raus: WaffenMerkmal[] = [];
+  const klammern = [...text.matchAll(/\([^()]*,[^()]*\)/g)].map((x) => [x.index!, x.index! + x[0].length] as const);
   const wirkungVon = new Map(merkmaleMitSpielwerten(k).map((x) => [x.eintrag.id, x.wirkung]));
   for (const e of merkmaleMitWirkung(k)) {
-    const m = new RegExp(`(^|[^\\p{L}])${e.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\s*(\\d+))?([^\\p{L}]|$)`, 'u').exec(text);
+    const funde = [...text.matchAll(new RegExp(`(^|[^\\p{L}])${e.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\s*(\\d+))?(?=[^\\p{L}]|$)`, 'gu'))];
+    const innen = (x: RegExpMatchArray) => klammern.some(([von, bis]) => x.index! + x[1].length > von && x.index! < bis);
+    // steht es auch außerhalb einer Klammerliste, zählt diese Stelle
+    const m = funde.find((x) => !innen(x)) ?? funde[0];
     if (!m) continue;
-    raus.push({ name: e.name, stufe: m[2] ? Number(m[2]) : 1, wirkung: wirkungVon.get(e.id) as MerkmalWirkung, quelle: quelleText(k, e) });
+    const inKlammer = innen(m);
+    raus.push({ ...(inKlammer ? { inKlammer } : {}), name: e.name, stufe: m[2] ? Number(m[2]) : 1, wirkung: wirkungVon.get(e.id) as MerkmalWirkung, quelle: quelleText(k, e) });
   }
   return raus;
 }
@@ -84,6 +104,34 @@ export function waffenMerkmale(merkmalText: string | undefined, k: Katalog | nul
 export function ausloeserTicks(l: WaffenMerkmal[]): { name: string; ticks: number } | null {
   const m = l.find((x) => x.wirkung.ausloesen_ticks === 'stufe');
   return m ? { name: `${m.name} ${m.stufe}`, ticks: m.stufe } : null;
+}
+
+const imAngriff = (l: WaffenMerkmal[]) => l.filter((m) => !m.inKlammer);
+
+/** Reichweite: erste Erhöhung ohne Erfolgsgrad (Name des Merkmals), höchste Zahl an Erfolgsgraden */
+export function reichweiteDurchMerkmale(l: WaffenMerkmal[]): { ersteFrei: string | null; hoechstensEg: number | null } {
+  return { ersteFrei: imAngriff(l).find((m) => m.wirkung.reichweite_erste_frei)?.name ?? null,
+    hoechstensEg: imAngriff(l).reduce<number | null>((n, m) => (m.wirkung.reichweite_hoechstens_eg ? Math.max(n ?? 0, m.wirkung.reichweite_hoechstens_eg) : n), null) };
+}
+
+/** Umwerfen nach einem Treffer: Summe, die das KW des Ziels übersteigen muss, und die Ticks, die es immer verliert */
+export function umwerfen(l: WaffenMerkmal[], fertigkeitspunkte: number | undefined, schaden: number): { name: string; summe: number | null; ticks: number; quelle: string } | null {
+  const m = imAngriff(l).find((x) => x.wirkung.umwerfen);
+  return m ? { name: m.name, summe: fertigkeitspunkte === undefined ? null : fertigkeitspunkte + schaden, ticks: m.wirkung.ziel_verliert_ticks ?? 0, quelle: m.quelle } : null;
+}
+
+/** Bonus für abwechselnde Angriffe: diese und eine andere angelegte Waffe haben das Merkmal */
+export function paarBonus(waffe: { id?: string; attributes?: string }, inventar: Array<{ id: string; type?: string; equipped?: boolean; attributes?: string }>, k: Katalog | null = aktiverKatalog()): { name: string; bonus: number; quelle: string } | null {
+  const paar = (t: string | undefined) => imAngriff(waffenMerkmale(t, k)).find((m) => m.wirkung.bedingung === 'zwei_waffen' && m.wirkung.fertigkeit);
+  const m = paar(waffe.attributes);
+  if (!m || !waffe.id || !inventar.some((i) => i.type === 'weapon' && i.equipped && i.id !== waffe.id && paar(i.attributes))) return null;
+  return { name: m.name, bonus: m.wirkung.fertigkeit!, quelle: m.quelle };
+}
+
+/** Schadensreduktion nach gelungener Aktiver Abwehr mit einem Schild */
+export function abwehrSr(merkmale: string | undefined, k: Katalog | null = aktiverKatalog()): { name: string; wert: number; quelle: string } | null {
+  const m = waffenMerkmale(merkmale, k).find((x) => x.wirkung.abwehr_sr);
+  return m ? { name: m.name, wert: m.wirkung.abwehr_sr!, quelle: m.quelle } : null;
 }
 
 /** Stufe Benommen, die der Angreifer durch die Waffe erleidet */
@@ -96,6 +144,8 @@ export interface MerkmalLage {
   zweihaendig?: boolean;
   beritten?: boolean;
   zielRuestungOhnePrimitiv?: boolean;
+  /** Reichweitenkategorien über der Grundreichweite (Entfernung zum Ziel) */
+  reichweitenStufen?: number;
   /** Katalog-IDs der Meisterschaften des Angreifers */
   meisterschaftIds?: Set<string>;
 }
@@ -152,6 +202,11 @@ export function merkmalSchaden(merkmale: WaffenMerkmal[], lage: MerkmalLage = {}
     const s = (w.schaden ?? 0) + (w.schaden_je_stufe ?? 0) * m.stufe;
     if (s && bed === 'ziel_ruestung_ohne_primitiv') { r.schadenNachSR += s; r.posten.push(`${t}: ${plus(s)} Schaden`); }
     else if (s) { r.schaden += s; r.posten.push(`${t}: ${plus(s)} Schaden`); }
+    if (w.schaden_weniger_je_reichweite && !m.inKlammer) {
+      const n = lage.reichweitenStufen ?? 0;
+      if (n > 0) { r.schaden -= m.stufe * n; r.posten.push(`${m.name} ${m.stufe}: −${m.stufe * n} Schaden durch die Entfernung`); }
+      else r.hinweise.push(`${m.name} ${m.stufe}: −${m.stufe} Schaden je Reichweitenkategorie über der Grundreichweite`);
+    }
     if (w.ausloesen_ticks) r.hinweise.push(`${m.name} ${m.stufe}: Auslösen dauert ${nTicks(m.stufe)} länger`);
     if (w.benommen_selbst) r.hinweise.push(`${m.name} ${m.stufe}: Der Angriff macht dich selbst benommen`);
     if (w.wgs) { r.wgs += w.wgs; r.posten.push(`${t}: WGS ${plus(w.wgs)}`); }

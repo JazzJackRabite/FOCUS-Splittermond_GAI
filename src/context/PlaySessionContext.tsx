@@ -1,3 +1,4 @@
+import { abwehrSr } from '../regelwerk/merkmale';
 import { bezahlen, einzahlen, geldInTelare } from '../regelwerk/geld';
 import { attributKuerzel } from '../utils/worte';
 import type { ProbenErgebnis } from '../regelwerk/proben';
@@ -612,7 +613,8 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
       if (beste) {
         for (const sc of schilde) {
           const wert = getAttackValue(beste.f, r.schildAttribute) - (beschaedigungsMalus(sc.beschaedigung) ?? 0);
-          const o = { fertigkeit: beste.f, wert, defensivEg: defensivEg(sc.attributes) };
+          const sr = abwehrSr(sc.attributes);
+          const o = { fertigkeit: beste.f, wert, defensivEg: defensivEg(sc.attributes), ...(sr ? { sr } : {}) };
           raus.push({ id: `nah-${sc.id}`, gegen: 'nahkampf', label: `${sc.name} (${beste.f}, ${r.schildAttribute.join(' + ')})`, schild: true, ...o });
           raus.push({ id: `fern-${sc.id}`, gegen: 'fernkampf', label: `${sc.name} (${beste.f}, ${r.schildAttribute.join(' + ')})`, schild: true, ...o });
         }
@@ -642,7 +644,7 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
       ...(sprung ? { ticks: ticksFuer('Ausweichsprung', tickKx) } : {}),
       abwehr: sprung
         ? { widerstand: 'Schaden', wert: 0, defensivEg: 0, bonusBeiGelingen: sp.minderungBeiGelingen, bonusJeEg: sp.minderungJeEg, quelle: sp.quelle }
-        : { widerstand: o.gegen === 'kw' ? 'KW' : o.gegen === 'gw' ? 'GW' : 'VTD', wert: aktuellerWiderstand, defensivEg: o.defensivEg, ...(o.egQuelle ? { egQuelle: o.egQuelle } : {}),
+        : { widerstand: o.gegen === 'kw' ? 'KW' : o.gegen === 'gw' ? 'GW' : 'VTD', wert: aktuellerWiderstand, defensivEg: o.defensivEg, ...(o.egQuelle ? { egQuelle: o.egQuelle } : {}), ...(o.sr ? { sr: o.sr } : {}),
             bonusBeiGelingen: r.bonusBeiGelingen, bonusJeEg: r.bonusJeEg, quelle: r.quelle,
             // Ergebnisse und Dauer der Aktiven Abwehr (GRW S. 138; Schnelle Schildabwehr S. 137)
             fertigkeit: o.fertigkeit, nahkampf: istNahkampffertigkeit(o.fertigkeit), ausweichen: o.fertigkeit === r.ausweichen,

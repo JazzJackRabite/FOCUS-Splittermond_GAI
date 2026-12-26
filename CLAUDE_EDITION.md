@@ -3238,3 +3238,21 @@ Rechenangaben (Feld `umstand`; +2 und +4 nach der Tabelle GRW S. 93) und stehen 
 - **Bleibt offen:** Einträge, die negative Umstände aufheben; dafür fehlt im Würfeldialog die Angabe, woher ein Malus kommt.
 
 Tests: `umstaende.test.ts`; die Prüfsuite der Datenseite vergleicht die Werte mit der Tabelle.
+
+## Stand 162 (27.12.2026): Waffenmerkmale aus Zhoujiang und Mondstahlklingen
+
+Vierte Gruppe aus der Suche nach Regeln, die im Text stehen, aber nicht gerechnet werden. Neu zu laden: Zhoujiang und Mondstahlklingen.
+
+- **Schadensschwund:** Mit eingetragener Entfernung sinkt der Schaden je Reichweitenkategorie über der Grundreichweite, vor der Schadensreduktion.
+- **Umwerfend:** Nach dem Schadenswurf steht die Summe aus Fertigkeitspunkten und Schaden da, zum Vergleich mit dem KW des Ziels, dazu die Ticks, die es immer verliert.
+- **Treffsicher:** Die erste Erhöhung der Grundreichweite kostet keinen Erfolgsgrad, zusammen mit Starker Wurfarm die ersten zwei.
+- **Ferndistanz:** Reichweite bis zum Siebenfachen, für 6 Erfolgsgrade.
+- **Paarwaffe:** Bonus zum Anklicken, wenn eine zweite angelegte Waffe das Merkmal auch hat.
+- **Schildwall:** Nach gelungener Aktiver Abwehr mit dem Schild steht die höhere SR im Würfeldialog; im Schadensdialog ist sie anklickbar.
+- Merkmale in der Klammerliste eines anderen Merkmals (Detonation) gelten nur für dieses und zählen beim Angriff nicht mit.
+
+**Auslegung:** „Verursachter Schaden“ bei Umwerfend ist der Schaden nach Abzug der SR.
+
+**Weiter von Hand:** Detonationen (Schaden nach Abstand vom Zentrum), KW des Ziels, Schildwall für einen Gefährten.
+
+Tests: `stand162.test.tsx`.

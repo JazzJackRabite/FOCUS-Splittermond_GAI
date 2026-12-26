@@ -178,9 +178,9 @@ import { patzerTicks } from '../../regelwerk/patzer';
 import { istVerheerend, kampfPatzertabelle } from '../../regelwerk/patzer';
 import { SituativeBoni, useSituativeBoni } from './SituativeBoni';
 import { erfolgsgrade, wurfgrenzen } from '../../regelwerk/proben';
-import { grundreichweiteVon, ignoriertSituation, kampfsituationen, positionsModifikator, positionsNamen, reichweitenEg, sonderlagen, vorbereitungsBonus } from '../../regelwerk/kampflage';
+import { grundreichweiteVon, ignoriertSituation, kampfsituationen, positionsModifikator, positionsNamen, reichweitenEg, reichweitenStufen, sonderlagen, vorbereitungsBonus } from '../../regelwerk/kampflage';
 import { liegtLautZustaenden } from '../../regelwerk/zustandswerte';
-import { meisterschaftsIdsVon, merkmalSchaden, rueckstossStufe, waffenMerkmale } from '../../regelwerk/merkmale';
+import { meisterschaftsIdsVon, merkmalSchaden, rueckstossStufe, waffenMerkmale, paarBonus, reichweiteDurchMerkmale, umwerfen } from '../../regelwerk/merkmale';
 import { nurMeisterschaften } from '../../regelwerk/kreaturmeisterschaften';
 import { ersteReichweiteFrei, gelernteMeisterschaften, fernkampfReichweiteFaktor, manoeverZusaetze, vollerSchadenBei, waffenlosEchterSchaden } from '../../regelwerk/meisterschaftswerte';
 import { deckungWeniger, merkmaleDurchMeisterschaften, srIgnorierenDurchMeisterschaften, zusatzschadenBeiManoever } from '../../regelwerk/kampfmeisterschaften';
@@ -283,9 +283,6 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const srMs = useMemo(() => srIgnorierenDurchMeisterschaften(kampfFertigkeit, meisterschaftIds), [kampfFertigkeit, meisterschaftIds]);
   const deckungMs = useMemo(() => deckungWeniger(kampfFertigkeit, meisterschaftIds), [kampfFertigkeit, meisterschaftIds]);
   const [merkmalLage, setMerkmalLage] = useState<{ zweihaendig: boolean; beritten: boolean; ziel_ruestung_ohne_primitiv: boolean }>({ zweihaendig: false, beritten: false, ziel_ruestung_ohne_primitiv: false });
-  const mkSchaden = useMemo(() => merkmalSchaden(merkmalListe, {
-    zweihaendig: merkmalLage.zweihaendig, beritten: merkmalLage.beritten, zielRuestungOhnePrimitiv: merkmalLage.ziel_ruestung_ohne_primitiv, meisterschaftIds,
-  }), [merkmalListe, merkmalLage, meisterschaftIds]);
   const stoerend = regeln.freie.find((f) => f.je_eg?.entschlossenheit_erschwert);
   const betaeubung = regeln.freie.find((f) => f.betaeubungsschaden && (!f.nur_nahkampf || nahkampf));
 
@@ -363,6 +360,9 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     }, 0);
   }, [conditionMods, activeConditionsState]);
 
+  // Abwechselnde Angriffe mit zwei Waffen, die beide das passende Merkmal haben
+  const paar = useMemo(() => (angreifer === 'begleiter' || geisterwelt || !inventar ? null : paarBonus(weapon, inventar)), [angreifer, geisterwelt, inventar, weapon]);
+  const [paarAn, setPaarAn] = useState(false);
   // Modifikatoren der Lage, alle Zahlen aus dem Paket
   const lageTeile = useMemo(() => {
     const t: { text: string; wert: number }[] = [];
@@ -373,12 +373,13 @@ export const AttackModal: React.FC<AttackModalProps> = ({
     if (pz) t.push({ text: `Ziel ${zielPosition}`, wert: pz });
     if (lage.taktischerVorteil && taktischeVorteile > 0) t.push({ text: `Taktischer Vorteil ×${taktischeVorteile}`, wert: taktischeVorteile * lage.taktischerVorteil.bonus });
     if (nahkampf && lage.ueberzahl && ueberzahl > 0) t.push({ text: 'Überzahl', wert: Math.min(lage.ueberzahl.hoechstens, ueberzahl * lage.ueberzahl.bonusJeKaempfer) });
+    if (paar && paarAn) t.push({ text: paar.name, wert: paar.bonus });
     const vb = vorbereitungsBonus(vorbereitungTicks, art);
     if (vb) t.push({ text: nahkampf ? 'Lücke suchen' : 'Zielen', wert: vb });
     if (nahkampf && !helfen && hilfeMod) t.push({ text: 'Zusammenarbeit', wert: hilfeMod });
     if (!nahkampf && lage.kampfgetuemmel && kampfgetuemmel && !scharfschuetze) t.push({ text: 'Kampfgetümmel', wert: -lage.kampfgetuemmel.malus });
     return t;
-  }, [eigenePosition, zielPosition, art, weapon.name, lage, taktischeVorteile, nahkampf, ueberzahl, vorbereitungTicks, kampfgetuemmel, scharfschuetze, helfen, hilfeMod, folge]);
+  }, [eigenePosition, zielPosition, art, weapon.name, lage, taktischeVorteile, nahkampf, ueberzahl, vorbereitungTicks, kampfgetuemmel, scharfschuetze, helfen, hilfeMod, folge, paar, paarAn]);
   const situationPresetBonus = lageTeile.reduce((s, t) => s + t.wert, 0);
   // Belagerungsschütze u. ä.: Deckung zählt Stufen niedriger (keine < leicht < schwer)
   const DECKUNGEN = ['keine', 'leicht', 'schwer'] as const;
@@ -386,10 +387,17 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const egDeckung = !nahkampf && lage.deckung && deckungWirksam !== 'keine' ? lage.deckung[deckungWirksam] : 0;
   const weit = nahkampf ? { faktor: 1, quelle: null } : fernkampfReichweiteFaktor(heldMs);
   const grundreichweite = nahkampf ? 0 : Math.min(geisterwelt?.reichweite ?? Infinity, Math.trunc(grundreichweiteVon(weapon.range) * weit.faktor * (geisterwelt ? 1 : geschoss?.reichweiteFaktor ?? 1) + 0.5));
+  const entfernungM = Number(entfernung.replace(',', '.')) || 0;
+  // Merkmale der Waffe: erste Erhöhung frei, größere Höchstreichweite
+  const mkReichweite = useMemo(() => reichweiteDurchMerkmale(merkmalListe), [merkmalListe]);
   const reichweite = useMemo(
-    () => reichweitenEg(Number(entfernung.replace(',', '.')) || 0, grundreichweite, nahkampf ? undefined : lage.reichweite),
-    [entfernung, grundreichweite, nahkampf, lage.reichweite]
+    () => reichweitenEg(entfernungM, grundreichweite, nahkampf || !lage.reichweite ? undefined : { ...lage.reichweite, hoechstensEg: Math.max(lage.reichweite.hoechstensEg, mkReichweite.hoechstensEg ?? 0) }),
+    [entfernungM, grundreichweite, nahkampf, lage.reichweite, mkReichweite]
   );
+  const mkSchaden = useMemo(() => merkmalSchaden(merkmalListe, {
+    zweihaendig: merkmalLage.zweihaendig, beritten: merkmalLage.beritten, zielRuestungOhnePrimitiv: merkmalLage.ziel_ruestung_ohne_primitiv, meisterschaftIds,
+    reichweitenStufen: nahkampf ? 0 : reichweitenStufen(entfernungM, grundreichweite),
+  }), [merkmalListe, merkmalLage, meisterschaftIds, nahkampf, entfernungM, grundreichweite]);
   // Entfernungssinn: im Fernkampf immer einen Erfolgsgrad weniger für weiter entfernte Ziele (Feld der Stärke, GRW S. 72)
   // Tick-Kosten des Angriffs (Stand 105): WGS bzw. Bereitmachen + Angriff, Tick-Zuschlag der Ausrüstung des Helden
   // Benommen aus den Zuständen des Angreifers (Held oder Begleiter); Zuschlag und Meisterschaften nur beim Helden
@@ -415,7 +423,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   }, [folge, weapon.wgs, nahkampf, tickKx, waffenInfo, kombi.manoever, vorbereitungTicks, helfen, hilfeRegel]);
   const entfernungssinn = !nahkampf && angreifer !== 'begleiter' && charCtxAt?.state ? staerkenFeld(charCtxAt.state, 'reichweite_eg_weniger') : null;
   const wurfarm = !nahkampf ? ersteReichweiteFrei(heldMs, kampfFertigkeit) : null;
-  const egReichweite = Math.max(0, reichweite.eg - (reichweite.eg > 0 ? (entfernungssinn?.summe ?? 0) + (wurfarm ? 1 : 0) : 0));
+  const egReichweite = Math.max(0, reichweite.eg - (reichweite.eg > 0 ? (entfernungssinn?.summe ?? 0) + (wurfarm ? 1 : 0) + (mkReichweite.ersteFrei ? 1 : 0) : 0));
+  const freieErhoehungen = [wurfarm, nahkampf ? null : mkReichweite.ersteFrei].filter(Boolean);
   // Natürliche Waffe: waffenlos nach Wahl echter Schaden statt Betäubungsschaden
   // Natürliche Waffe (Stärke) oder Tödlicher Schaden (Meisterschaft)
   const natuerlicheWaffe = useMemo(() => {
@@ -594,6 +603,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
 
   // Step 4: Integrated Damage Roll
   const [damageRollResult, setDamageRollResult] = useState<DamageRollResult | null>(null);
+  // Waffe wirft um: Fertigkeitspunkte und Schaden zusammen gegen das KW des Ziels
+  const umwurf = damageRollResult ? umwerfen(merkmalListe, target.fertigkeitspunkte, damageRollResult.netDamage) : null;
   const attackCausesDamage = !helfen && Boolean(weapon.damage !== '0' && weapon.damage !== '-');
   // Beitrag für den Hauptangreifer (GRW S. 167)
   const hilfeBeitrag = helfen && hilfeRegel && egCalculation ? beitragImKampf(trifft, trifft ? egCalculation.eg : erfolgsgrade(totalRollResult, effectiveTargetVTD, isFumble, isCrit).eg, hilfeRegel) : null;
@@ -990,6 +1001,11 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                     ))}
                   </div>
                 )}
+                {paar && (
+                  <Wahlknopf gewaehlt={paarAn} className="text-xs" data-testid="zwei-waffen" title={paar.quelle} onClick={() => setPaarAn(!paarAn)}>
+                    {paar.name}: abwechselnd mit der anderen Waffe, +{paar.bonus}
+                  </Wahlknopf>
+                )}
                 {mkSchaden.posten.length > 0 && (
                   <ul className="space-y-0.5 text-schrift" data-testid="merkmal-posten">
                     {mkSchaden.posten.map((t) => <li key={t}>{t}</li>)}
@@ -1062,7 +1078,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                         className="w-20 px-2 py-1 rounded-knopf border border-rahmen bg-erhoeht text-schrift" data-testid="ziel-entfernung" />
                       <span className="text-[11px] text-leise" data-testid="reichweite-eg">
                         m · Grundreichweite {grundreichweite} m{reichweite.zuWeit ? ' – außer Reichweite' : egReichweite > 0 ? ` – +${egReichweite} EG für einen Treffer` : ''}
-                        {reichweite.eg > 0 && wurfarm && ` (${wurfarm}: erste Erhöhung ohne EG)`}
+                        {reichweite.eg > 0 && freieErhoehungen.length > 0 && ` (${freieErhoehungen.join(' und ')}: ${freieErhoehungen.length > 1 ? 'die ersten zwei Erhöhungen' : 'erste Erhöhung'} ohne EG)`}
                         {reichweite.eg > 0 && !!entfernungssinn?.summe && ` (${entfernungssinn.quellen.join(', ')}: −${Math.min(reichweite.eg, entfernungssinn.summe)} EG)`}
                       </span>
                     </div>
@@ -1657,6 +1673,13 @@ export const AttackModal: React.FC<AttackModalProps> = ({
 
                   {merkmalListe.length > 0 && (
                     <div className="text-xs tabular-nums text-leise" data-testid="schaden-rechnung">{damageRollResult.breakdownText}</div>
+                  )}
+
+                  {umwurf && (
+                    <div className="text-xs text-schrift" data-testid="umwerfen" title={umwurf.quelle}>
+                      {umwurf.name}: {umwurf.summe === null ? 'Fertigkeitspunkte + Schaden gegen das KW des Ziels' : <>Summe <strong>{umwurf.summe}</strong> ({target.fertigkeitspunkte} Fertigkeitspunkte + {damageRollResult.netDamage} Schaden). Liegt das KW des Ziels darunter, liegt es am Boden.</>}
+                      {umwurf.ticks > 0 && ` Es verliert in jedem Fall ${nTicks(umwurf.ticks)}.`}
+                    </div>
                   )}
 
                   <div className="pt-2 border-t border-rahmen text-xs tabular-nums text-leise flex justify-between items-center flex-wrap gap-2">

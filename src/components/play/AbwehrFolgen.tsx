@@ -79,6 +79,7 @@ export const AbwehrFolgen: React.FC<{ abwehr: AbwehrAnzeige; stufe: AbwehrStufe;
   return (
     <div className="mt-1 text-xs font-medium space-y-1" data-testid="abwehr-folgen">
       {ticks !== null && <div className="text-leise" data-testid="abwehr-ticks">Dauer: {nTicks(ticks)}{gespart > 0 ? ` (herausragend: ${gespart} ${gespart === 1 ? 'Tick' : 'Ticks'} gespart)` : ''}{abwehr.ticks && abwehr.ticks.quelle !== f.quelle ? ` (${abwehr.ticks.quelle})` : ''}</div>}
+      {abwehr.sr && (stufe === 'gelungen' || stufe === 'herausragend') && <div data-testid="abwehr-sr" title={abwehr.sr.quelle}>{abwehr.sr.name}: SR +{abwehr.sr.wert} gegen diesen Angriff (im Schadensdialog anklicken)</div>}
       {stufe === 'knapp' && f.knappMisslungen && (
         <div className="flex flex-wrap items-center gap-1.5">
           <span>Knapp misslungen: +{f.knappMisslungen.bonus}, aber {f.knappMisslungen.betaeubung} Betäubungsschaden.</span>

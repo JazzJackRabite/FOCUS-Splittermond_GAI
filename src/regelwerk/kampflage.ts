@@ -61,9 +61,13 @@ export function kampfsituationen(k: Katalog | null = aktiverKatalog()): Kampfsit
  */
 export function reichweitenEg(entfernung: number, grundreichweite: number, regel: Kampfsituationen['reichweite']): { eg: number; zuWeit: boolean } {
   if (!regel || !(grundreichweite > 0) || !(entfernung > grundreichweite)) return { eg: 0, zuWeit: false };
-  const erhoehungen = Math.ceil(entfernung / grundreichweite) - 1;
-  const eg = erhoehungen * regel.egJeGrundreichweite;
+  const eg = reichweitenStufen(entfernung, grundreichweite) * regel.egJeGrundreichweite;
   return { eg, zuWeit: eg > regel.hoechstensEg };
+}
+
+/** Reichweitenkategorien über der Grundreichweite (0 innerhalb) */
+export function reichweitenStufen(entfernung: number, grundreichweite: number): number {
+  return grundreichweite > 0 && entfernung > grundreichweite ? Math.ceil(entfernung / grundreichweite) - 1 : 0;
 }
 
 /** Grundreichweite einer Waffe in Metern aus der Angabe („35“, „35 m“) */

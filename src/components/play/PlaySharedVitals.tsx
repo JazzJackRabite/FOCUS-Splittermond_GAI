@@ -8,7 +8,7 @@ import { useKampfwerte } from './useKampfwerte';
 import { useBefreien } from './Kampfhandlung';
 import { useEigeneFigur } from '../../features/spielbrett/eigener';
 import { handlungMit, haltungVon } from '../../regelwerk/kampfhandlungen';
-import { alchemikaGrenze, bedingteSchadensreduktion, schadensResistenzen } from '../../regelwerk/spieltisch';
+import { alchemikaGrenze, bedingteSchadensreduktion, schadensResistenzen, srNachAbwehr } from '../../regelwerk/spieltisch';
 import { DAUER } from './SituativeBoni';
 import { alleZustaende, zustandHatStufe, zustandQuelle, zustandsverlauf } from '../../regelwerk/zustaende';
 import { Rauten, Knopf, Wahlknopf, Leistenknopf, Feldknopf } from '../../fundament';
@@ -1490,7 +1490,7 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           aktiveZustaende={conditions}
           fokusFrei={focusAvailable}
           resistenzen={schadensResistenzen(calc.wirkungen?.liste)}
-          srInLage={bedingteSchadensreduktion(calc.wirkungen?.liste)}
+          srInLage={[...bedingteSchadensreduktion(calc.wirkungen?.liste), ...srNachAbwehr(state.inventory)]}
           ruestungsMerkmale={(state.inventory ?? []).filter((i) => i.equipped && i.type === 'armor').map((i) => i.attributes ?? '')}
           onApplyDamage={({ kind, amount: gesamt, spendSplitter, resonanz: mitResonanz, aufFokus = 0, zuBetaeubung = 0, mondKosten = 0, mondText, selectedConditions, note, unterbrechung }) => {
             const sp = (spendSplitter ? 1 : 0) + mondKosten;
