@@ -13,7 +13,7 @@ import type { Mastery } from '../../types';
 export const MeisterschaftsWahl: React.FC<{ m: Mastery; skill: string; vergeben: string[] }> = ({ m, skill, vergeben }) => {
   const ctx = useContext(CharacterContext);
   const k = aktiverKatalog();
-  const id = k ? meisterschaftId(k, m.name, skill) : undefined;
+  const id = k ? meisterschaftId(k, m.name, skill, m.regelId) : undefined;
   const w = k ? meisterschaftsWahl(id) : null;
   const feldSp = 'bg-erhoeht border border-rahmen rounded-knopf px-2 py-1 text-xs text-schrift min-h-9';
   // Meisterschaft für einen bestimmten Schwerpunkt (Geselle, Fachmann, Meister …): Schwerpunkt nachtragen oder ändern

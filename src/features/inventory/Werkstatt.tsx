@@ -48,7 +48,7 @@ function alsInventar(it: AusruestungsItem): InventoryItem {
   const a = it as AusruestungsItem & Record<string, unknown>;
   const last = typeof a.load === 'number' ? a.load : parseInt(String(a.load ?? ''), 10) || 0;
   return {
-    id: generateId(), name: it.name, type: (it.type as InventoryItem['type']) || 'gear', category: a.category as string | undefined, quantity: 1, weight: last,
+    id: generateId(), regelId: it.id, name: it.name, type: (it.type as InventoryItem['type']) || 'gear', category: a.category as string | undefined, quantity: 1, weight: last,
     price: (a.price as string) || '', desc: (a.desc as string) || '', equipped: false, source: (a.source as string) || 'GRW', page: typeof a.page === 'number' ? a.page : undefined,
     weaponSkill: a.skill as string | undefined, damage: a.damage as string | undefined, wgs: a.wgs as number | string | undefined, range: a.range as string | undefined,
     vtdBonus: a.vtdBonus as number | undefined, sr: a.sr as number | undefined, handicap: a.handicap as number | undefined, tickModifier: a.tickModifier as number | undefined,
@@ -100,7 +100,7 @@ export const Werkstatt: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     return true;
   };
 
-  const meisterMitSp = useMemo(() => (k ? Object.entries(state.masteries ?? {}).flatMap(([f, ms]) => ms.map((m) => ({ id: meisterschaftId(k, m.name, f, (m as { regelId?: string }).regelId), schwerpunkt: m.schwerpunkt, f }))
+  const meisterMitSp = useMemo(() => (k ? Object.entries(state.masteries ?? {}).flatMap(([f, ms]) => ms.map((m) => ({ id: meisterschaftId(k, m.name, f, m.regelId), schwerpunkt: m.schwerpunkt, f }))
     .filter((x): x is { id: string; schwerpunkt: string | undefined; f: string } => !!x.id)) : []), [k, state.masteries]);
   const meisterIds = useMemo(() => meisterMitSp.map((m) => m.id), [meisterMitSp]);
 

@@ -81,7 +81,7 @@ const nameVon = (k: Katalog, id: string | undefined) => (id && k.get(id)?.name) 
 /** Meisterschaften des Charakters, die bei Untoten etwas erlauben (IDs aus dem Paket) */
 export function nekromantenMeisterschaften(k: Katalog, masteries: Record<string, Mastery[]> | undefined) {
   const r = untoteRegeln(k);
-  const ids = new Set(Object.entries(masteries ?? {}).flatMap(([f, l]) => l.map(m => meisterschaftId(k, m.name, f))).filter(Boolean));
+  const ids = new Set(Object.entries(masteries ?? {}).flatMap(([f, l]) => l.map(m => meisterschaftId(k, m.name, f, m.regelId))).filter(Boolean));
   return {
     nekromant: !!r?.verstaerkung_mehrfach && ids.has(r.verstaerkung_mehrfach),
     meisterDerAbnormitaeten: !!r?.abnormitaet && ids.has(r.abnormitaet.meisterschaft),

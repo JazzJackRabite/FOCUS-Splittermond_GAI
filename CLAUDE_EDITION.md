@@ -3137,3 +3137,18 @@ kanalisierten Zaubern (sie enden bei Schlaf und Bewusstlosigkeit von selbst) und
 
 Tests: `stand156.test.tsx`, `begleiterHeilkunde.test.tsx`, `protokollKopieren.test.tsx`; erweitert `eigener.test.tsx`, `zauberWirkungen.test.tsx`, `stand99.test.tsx`. Mit einem gewöhnlichen Helden öffnen
 Reiter und Fenster in 50 bis 150 ms; mit dem Prüfhelden braucht Kampf & Magie bis zu 3 Sekunden.
+
+## Stand 157 (26.12.2026): Feste Kennungen – Charaktere überstehen gelöschte und überarbeitete Grimoires
+
+Auftrag von Johann: Wird ein Grimoire gelöscht und neu eingefügt, auch überarbeitet, soll der Charakter normal weiterfunktionieren (FUNDAMENT, Grundsatz 11).
+
+- **Kennung am Eintrag:** Meisterschaften, Zauber, Stärken, Schwächen, Ressourcen, Inventar, kanalisierte Zauber und Zustände tragen `regelId`. Vorhandene Charaktere bekommen sie beim
+  Öffnen von selbst (aus `regelIds`, sonst über den genauen Namen). Export und Import behalten sie.
+- **Behoben:** Fehlte ein Grimoire, konnte eine Meisterschaft die Werte einer gleichnamigen aus einer anderen Fertigkeit bekommen. Die Kennung eines gerade erst gewählten Eintrags ging beim
+  Speichern verloren, wenn das Grimoire in derselben Sitzung gelöscht wurde. Ein Name, der nach einer Überarbeitung einem anderen Eintrag gehört, führte zum falschen Eintrag.
+- **Überarbeitete Grimoires:** Neue Namen und die mitgespeicherten Texte und Werte (Fokuskosten, Dauer, Beschreibung) kommen beim Laden in den Charakter. Umbenannte IDs gelten auch über
+  mehrere Fassungen und auch bei Begleitern, Relikten und Modulen.
+- **Bleibt so:** Name und Werte von Gegenständen im Inventar gehören dem Spieler und werden nicht überschrieben. Ein Eintrag, den eine Überarbeitung ganz streicht, bleibt mit den
+  gespeicherten Angaben beim Charakter.
+
+Tests: `kennungen.test.tsx`; mit FOKUS_GRIMOIRES über alle wählbaren Einträge und die Ausrüstung (rund 2000), einmal gelöscht und geladen, einmal mit geändertem Namen jedes Eintrags.

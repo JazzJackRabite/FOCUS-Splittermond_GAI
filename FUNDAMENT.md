@@ -49,6 +49,12 @@ Gemini in Google AI Studio – liest diese Datei zuerst und hält sich daran.
     gelöscht und die Funktion gilt für alle. Ein Experiment baut vorhandene Heldendaten nicht um, speichert Eigenes getrennt
     und löscht beim Ausschalten nichts. Alle übrigen Grundsätze gelten auch hier; Fehlerkorrekturen und Regeländerungen
     kommen nie hinter den Schalter.
+11. **Jedes Regelelement hat eine feste Kennung** (Entscheidung 26.12.2026). Ein Charakter merkt sich zu jedem Eintrag aus den
+    Paketen dessen ID (`regelId`; bei Begleitern, Relikten und Modulen die ID selbst). Sie gilt vor dem Namen. Wird ein
+    Grimoire gelöscht, bleiben Einträge und Kennungen stehen; kommt es zurück, auch überarbeitet, funktioniert der Charakter
+    weiter. Fehlt es, gilt nie ersatzweise ein gleichnamiger anderer Eintrag. Neue Felder, die auf einen Paketeintrag zeigen,
+    speichern dessen ID und laufen durch `regelwerk/ids.ts`. IDs werden auf der Datenseite nie neu vergeben und nie still
+    entfernt (ID-Register); eine umbenannte ID steht im Grimoire unter `umbenannt`.
 
 ## 2. Regelquellen
 

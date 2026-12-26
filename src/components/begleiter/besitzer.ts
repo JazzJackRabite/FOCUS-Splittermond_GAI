@@ -48,12 +48,12 @@ export function besitzerBerechnen(k: Katalog, state: BesitzerStand, calc: Besitz
     const char = bedingungsCharakter(k, {
       meisterschaften: ms, fertigkeiten, ressourcen: state.resourcesList, zauber: state.spellsList, staerken: state.strengthsList, rasse: state.race,
     });
-    const msIds = ms.map(m => meisterschaftId(k, m.name, m.skill, (m as { regelId?: string }).regelId)).filter((x): x is string => !!x);
+    const msIds = ms.map(m => meisterschaftId(k, m.name, m.skill, m.regelId)).filter((x): x is string => !!x);
     const hg = calc?.heldengrad?.nr ?? 1;
     // Ressourcen und Stärken nach Katalog-ID (Endung der ID, gleich in welchem Band), nicht nach Namen
-    const ressourcenIds = state.resourcesList.map(r => ({ id: idNachName(k, 'ressource', r.name) ?? '', stufe: Number(r.level) || 0 }));
+    const ressourcenIds = state.resourcesList.map(r => ({ id: idNachName(k, 'ressource', r.name, r.regelId) ?? '', stufe: Number(r.level) || 0 }));
     const ressource = (endung: string) => ressourcenIds.filter(r => r.id.endsWith(`:ressource:${endung}`)).map(r => r.stufe);
-    const staerkenIds = state.strengthsList.map(s => idNachName(k, 'staerke', s.name) ?? '');
+    const staerkenIds = state.strengthsList.map(s => idNachName(k, 'staerke', s.name, s.regelId) ?? '');
     const nekro = nekromantenMeisterschaften(k, state.masteries);
     return {
       char, msIds, heldengrad: Math.max(1, hg),

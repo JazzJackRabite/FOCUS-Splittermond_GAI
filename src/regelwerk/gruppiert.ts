@@ -33,11 +33,11 @@ export function gruppierteFertigkeit(fertigkeit: string, k: Katalog | null = akt
 export interface GruppierteOption { schluessel: string; text: string; maxEg: number | null; schwerpunkt?: string }
 
 /** Meisterschaften des Helden, die bei einer Gruppierten Fertigkeit mehr Erfolgsgrade erlauben; leer bei anderen Fertigkeiten */
-export function gruppierteOptionen(fertigkeit: string, eigene: { id: string; name: string; schwerpunkt?: string; userNote?: string }[], k: Katalog | null = aktiverKatalog()): GruppierteOption[] {
+export function gruppierteOptionen(fertigkeit: string, eigene: { id: string; name: string; regelId?: string; schwerpunkt?: string; userNote?: string }[], k: Katalog | null = aktiverKatalog()): GruppierteOption[] {
   const g = gruppierteFertigkeit(fertigkeit, k);
   if (!g || !k) return [];
   return eigene.flatMap((m) => {
-    const id = meisterschaftId(k, m.name, fertigkeit);
+    const id = meisterschaftId(k, m.name, fertigkeit, m.regelId);
     const s = g.meisterschaften.find((x) => x.id === id); const sp = m.schwerpunkt || m.userNote;
     return s ? [{ schluessel: m.id, text: `${s.name}${sp ? ` (${sp})` : ''}`, maxEg: s.maxEg, ...(m.schwerpunkt ? { schwerpunkt: m.schwerpunkt } : {}) }] : [];
   });

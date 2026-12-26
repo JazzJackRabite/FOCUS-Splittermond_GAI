@@ -22,6 +22,8 @@ export interface RaceData {
 // ============================================================
 
 export interface Mastery {
+  /** Kennung des Eintrags in den Regelpaketen; bleibt gleich, auch wenn das Paket fehlt oder den Eintrag umbenennt (regelwerk/ids.ts) */
+  regelId?: string;
   id: string;
   name: string;
   tier: number;
@@ -38,6 +40,8 @@ export interface Mastery {
 }
 
 export interface Spell {
+  /** Kennung des Eintrags in den Regelpaketen; bleibt gleich, auch wenn das Paket fehlt oder den Eintrag umbenennt (regelwerk/ids.ts) */
+  regelId?: string;
   name: string;
   school: string;
   grade: number;
@@ -66,6 +70,8 @@ export interface Spell {
 }
 
 export interface ItemEntry {
+  /** Kennung des Eintrags in den Regelpaketen; bleibt gleich, auch wenn das Paket fehlt oder den Eintrag umbenennt (regelwerk/ids.ts) */
+  regelId?: string;
   name: string;
   level: number;
   source: string;
@@ -97,6 +103,8 @@ export interface FocusState {
 }
 
 export interface ChanneledSpell {
+  /** Kennung des Eintrags in den Regelpaketen; bleibt gleich, auch wenn das Paket fehlt oder den Eintrag umbenennt (regelwerk/ids.ts) */
+  regelId?: string;
   id: string;
   name: string;
   channeledFocus: number;
@@ -117,6 +125,8 @@ export interface ChanneledSpell {
 }
 
 export interface StatusCondition {
+  /** Kennung des Eintrags in den Regelpaketen; bleibt gleich, auch wenn das Paket fehlt oder den Eintrag umbenennt (regelwerk/ids.ts) */
+  regelId?: string;
   id: string;
   key: string;
   level?: number;
@@ -237,6 +247,8 @@ export interface ErweiterteProbe {
 export type AppMode = 'creation' | 'xp' | 'play' | 'combat' | 'inventory' | 'begleiter';
 
 export interface InventoryItem {
+  /** Kennung des Eintrags in den Regelpaketen; bleibt gleich, auch wenn das Paket fehlt oder den Eintrag umbenennt (regelwerk/ids.ts) */
+  regelId?: string;
   id: string;
   name: string;
   type: 'weapon' | 'armor' | 'shield' | 'gear' | 'alchemika' | 'other';
@@ -575,7 +587,7 @@ export type CharacterAction =
   | { type: 'BEGLEITER_ZUSTAENDE_SETZEN'; payload: { index: number; zustand: Begleiter['zustand'] }[] }
   | { type: 'RELIKT_SPEICHERN'; payload: { relikt: Relikt; inventar: InventoryItem } }
   | { type: 'RELIKT_LOESCHEN'; payload: { id: string } }
-  | { type: 'REGEL_NAMEN_ABGLEICHEN'; payload: Partial<Pick<CharacterState, 'strengthsList' | 'weaknessesList' | 'resourcesList' | 'masteries' | 'spellsList'>> };
+  | { type: 'REGEL_NAMEN_ABGLEICHEN'; payload: Partial<CharacterState> };
 
 // ============================================================
 // Derived / calculated values

@@ -96,22 +96,41 @@ export function fertigkeitId(k: Katalog, name: string): string | undefined {
   return index(k).fertigkeit.get(norm(name));
 }
 
-export function idNachName(k: Katalog, typ: string, name: string): string | undefined {
+/**
+ * Gespeicherte Kennung eines Charaktereintrags auflösen: ID des Eintrags, `null` wenn das Paket gerade nicht geladen ist (dann nicht
+ * über den Namen suchen, sonst gilt ein gleichnamiger anderer Eintrag), `undefined` wenn es keine brauchbare Kennung gibt.
+ */
+export function idAusKennung(k: Katalog, typ: string, regelId: string | undefined): string | null | undefined {
+  if (!regelId) return undefined;
+  const e = k.get(regelId);
+  if (e) return e.typ === typ ? e.id : undefined;
+  return k.paketDa(regelId) ? undefined : null;
+}
+
+/** ID zu einem Namen; mit gespeicherter Kennung (`regelId`) gilt diese zuerst */
+export function idNachName(k: Katalog, typ: string, name: string, regelId?: string): string | undefined {
+  const fest = idAusKennung(k, typ, regelId);
+  if (fest !== undefined) return fest ?? undefined;
   const l = index(k).nachTypName.get(`${typ}|${norm(name)}`);
   return l && l.length ? l[0] : undefined;
 }
 
 /** Meisterschaft des Editors (Name mit „(S1)“, Fertigkeitsname) → Katalog-ID */
 export function meisterschaftId(k: Katalog, name: string, fertigkeit?: string, regelId?: string): string | undefined {
-  if (regelId && k.get(regelId)) return k.get(regelId)!.id;
+  const fest = idAusKennung(k, 'meisterschaft', regelId);
+  if (fest !== undefined) return fest ?? undefined;
+  return meisterschaftGenau(k, name, fertigkeit) ?? (() => { const l = index(k).meisterNurName.get(norm(ohneSchwelle(name))); return l && l.length === 1 ? l[0] : undefined; })();
+}
+
+/** nur in der Fertigkeit selbst oder in den allgemeinen Meisterschaften, nie bei einer fremden Fertigkeit */
+export function meisterschaftGenau(k: Katalog, name: string, fertigkeit?: string): string | undefined {
   const ix = index(k); const n = norm(ohneSchwelle(name));
   const f = fertigkeit ? ix.fertigkeit.get(norm(fertigkeit)) : undefined;
   if (f && ix.meisterschaft.has(`${f}|${n}`)) return ix.meisterschaft.get(`${f}|${n}`);
   for (const g of ['grw:meisterschaftsgruppe:allgemeine-nahkampfmeisterschaften', 'grw:meisterschaftsgruppe:allgemeine-kampfmeisterschaften', 'grw:meisterschaftsgruppe:allgemeine-magiemeisterschaften']) {
     if (ix.meisterschaft.has(`${g}|${n}`)) return ix.meisterschaft.get(`${g}|${n}`);
   }
-  const l = ix.meisterNurName.get(n);
-  return l && l.length === 1 ? l[0] : undefined;
+  return undefined;
 }
 
 // ---------------------------------------------------------------- Grimoires als Module
@@ -177,8 +196,8 @@ export function grimoireModule(): RulebookModulePackage[] {
 
 // ---------------------------------------------------------------- Charakter → Bedingungs-Charakter
 export function bedingungsCharakter(k: Katalog, opt: {
-  meisterschaften: Array<Mastery | string>; fertigkeiten: Record<string, number>; ressourcen?: Array<{ name: string; level?: number }>;
-  zauber?: Array<{ name: string; school?: string }>; staerken?: Array<{ name: string; level?: number }>; rasse?: string; meisterschaftsFertigkeit?: Record<string, string>;
+  meisterschaften: Array<Mastery | string>; fertigkeiten: Record<string, number>; ressourcen?: Array<{ name: string; level?: number; regelId?: string }>;
+  zauber?: Array<{ name: string; school?: string; regelId?: string }>; staerken?: Array<{ name: string; level?: number; regelId?: string }>; rasse?: string; meisterschaftsFertigkeit?: Record<string, string>;
   /** Fertigkeit der zu prüfenden Meisterschaft */
   fertigkeit?: string;
 }): BedingungsCharakter {
@@ -188,7 +207,7 @@ export function bedingungsCharakter(k: Katalog, opt: {
   for (const m of opt.meisterschaften) {
     const name = typeof m === 'string' ? m : m.name;
     const skill = typeof m === 'string' ? opt.meisterschaftsFertigkeit?.[m] : m.skill;
-    const regelId = typeof m === 'string' ? undefined : (m as Mastery & { regelId?: string }).regelId;
+    const regelId = typeof m === 'string' ? undefined : m.regelId;
     const i = meisterschaftId(k, name, skill, regelId);
     if (i) { hat.add(i); gelerntIn.push([i, skill ? fertigkeitId(k, skill) : undefined]); }
     if (typeof m !== 'string' && /schwerpunkt/i.test(name) && m.userNote) {
@@ -196,9 +215,9 @@ export function bedingungsCharakter(k: Katalog, opt: {
       if (f) schwerpunkte.push([f, m.userNote.trim()]);
     }
   }
-  for (const r of opt.ressourcen ?? []) { const i = idNachName(k, 'ressource', r.name); if (i) werte[i] = (werte[i] ?? 0) + (Number(r.level) || 1); }
-  for (const s of opt.staerken ?? []) { const i = idNachName(k, 'staerke', s.name); if (i) hat.add(i); }
-  for (const z of opt.zauber ?? []) { const i = idNachName(k, 'zauber', z.name); if (i) { zauber.push(i); hat.add(i); } }
+  for (const r of opt.ressourcen ?? []) { const i = idNachName(k, 'ressource', r.name, r.regelId); if (i) werte[i] = (werte[i] ?? 0) + (Number(r.level) || 1); }
+  for (const s of opt.staerken ?? []) { const i = idNachName(k, 'staerke', s.name, s.regelId); if (i) hat.add(i); }
+  for (const z of opt.zauber ?? []) { const i = idNachName(k, 'zauber', z.name, z.regelId); if (i) { zauber.push(i); hat.add(i); } }
   if (opt.rasse && RASSE_ID[opt.rasse]) hat.add(RASSE_ID[opt.rasse]);
   return { hat, werte, schwerpunkte, zauber, gelerntIn, ...(opt.fertigkeit ? { fertigkeit: fertigkeitId(k, opt.fertigkeit) } : {}) };
 }
@@ -239,7 +258,7 @@ export function abgeleiteteFuerCharakter(state: Pick<CharacterState, 'race' | 's
   for (const [kurz, name] of Object.entries(ATTRIBUT_NAME)) A[name] = Number(attribute[kurz]) || 0;
   const staerken: string[] = [];
   for (const s of state.strengthsList ?? []) {
-    const i = idNachName(k, 'staerke', s.name);
+    const i = idNachName(k, 'staerke', s.name, s.regelId);
     if (!i) continue;
     const n = Math.max(1, Number(s.level) || 1);
     for (let j = 0; j < n; j++) staerken.push(i);
@@ -283,10 +302,10 @@ export function wirkungenFuerCharakter(state: Pick<CharacterState, 'strengthsLis
   const k = aktiverKatalog();
   if (!k) return null;
   const ids: string[] = [];
-  for (const s of state.strengthsList ?? []) { const i = idNachName(k, 'staerke', s.name); if (i) ids.push(i); }
+  for (const s of state.strengthsList ?? []) { const i = idNachName(k, 'staerke', s.name, s.regelId); if (i) ids.push(i); }
   const fertigkeitJeId: Record<string, string[]> = {};
   for (const [skill, liste] of Object.entries(state.masteries ?? {})) for (const m of liste) {
-    const i = meisterschaftId(k, m.name, skill);
+    const i = meisterschaftId(k, m.name, skill, m.regelId);
     if (i) { ids.push(i); (fertigkeitJeId[i] ??= []).push(skill); }
   }
   const liste = wirkungenDesCharakters(k, ids, fertigkeitJeId);

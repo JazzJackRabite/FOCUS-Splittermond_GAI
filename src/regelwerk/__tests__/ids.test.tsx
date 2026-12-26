@@ -60,7 +60,9 @@ describe('Namensabgleich beim Laden', () => {
   it('passende Namen und falsche Typen bleiben unverändert', () => {
     const c = charakter({ regelIds: { ...leer(), staerken: { Fremd: 'grw:zauber:alarm' } },
       strengthsList: [{ name: 'Attraktivität', level: 1, source: 'xp' }, { name: 'Fremd', level: 1, source: 'xp' }] });
-    expect(namenAbgleichen(K, c)).toEqual({ aenderung: {}, umbenannt: [] });
+    const r = namenAbgleichen(K, c);
+    expect(r.umbenannt).toEqual([]);
+    expect(r.aenderung.strengthsList).toEqual([{ ...c.strengthsList[0], regelId: 'grw:staerke:attraktivitaet' }, c.strengthsList[1]]);
   });
 });
 

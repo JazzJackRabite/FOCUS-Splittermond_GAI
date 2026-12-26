@@ -436,13 +436,13 @@ export function artefaktAnteile(w: ArtefaktWahl, k: Katalog | null = aktiverKata
 }
 
 /** Fehlende Voraussetzungen der Herstellung (GRW S. 254) */
-export function artefaktVoraussetzungen(w: ArtefaktWahl, masteries: Record<string, { name: string }[]>, bekannteZauber: string[], k: Katalog | null = aktiverKatalog()): string[] {
+export function artefaktVoraussetzungen(w: ArtefaktWahl, masteries: Record<string, { name: string; regelId?: string }[]>, bekannteZauber: string[], k: Katalog | null = aktiverKatalog()): string[] {
   const r = artefaktRegeln(k);
   if (!r || !k) return [];
   const hat = (ids: string[], in_?: string[]) => Object.entries(masteries).some(([f, l]) => {
     const fid = fertigkeitId(k, f);
     if (in_?.length && (!fid || !in_.includes(fid))) return false;
-    return l.some((m) => { const id = meisterschaftId(k, m.name, f); return !!id && ids.includes(id); });
+    return l.some((m) => { const id = meisterschaftId(k, m.name, f, m.regelId); return !!id && ids.includes(id); });
   });
   const fehlt: string[] = [];
   const gewaehlt: ArtefaktWirkung[] = [

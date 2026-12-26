@@ -96,6 +96,11 @@ export const InventoryView: React.FC = () => {
     };
   };
 
+  const anderesDing = (neu: InventoryItem) => {
+    const alt = (state.inventory ?? []).find((i) => i.id === neu.id);
+    return !!alt && (alt.type !== neu.type || (alt.name !== neu.name.trim() && ALL_EQUIPMENT.some((e) => e.name.toLowerCase() === neu.name.trim().toLowerCase())));
+  };
+
   // Custom item form
   const [customItem, setCustomItem] = useState({
     name: '',
@@ -190,7 +195,7 @@ export const InventoryView: React.FC = () => {
     }
     // Feilscher u. ä. (GRW S. 110): Preise bei Händlern gesenkt
     const kk = aktiverKatalog();
-    const msIds = kk ? Object.entries(state.masteries ?? {}).flatMap(([f, ms]) => ms.map((m) => meisterschaftId(kk, m.name, f)).filter((x): x is string => !!x)) : [];
+    const msIds = kk ? Object.entries(state.masteries ?? {}).flatMap(([f, ms]) => ms.map((m) => meisterschaftId(kk, m.name, f, m.regelId)).filter((x): x is string => !!x)) : [];
     const rabatt = haendlerpreis(einzel * menge, msIds);
     const kosten = rabatt ? rabatt.telare : einzel * menge;
     const neu = bezahlen(money, kosten);
@@ -209,6 +214,7 @@ export const InventoryView: React.FC = () => {
     const rawLoad = typeof item.load === 'number' ? item.load : parseInt(String(item.load), 10) || 0;
     const newItem: InventoryItem = {
       id: generateId(),
+      ...(item.id ? { regelId: item.id } : {}),
       name: item.name,
       type: item.type || 'gear',
       category: item.category,
@@ -972,6 +978,8 @@ export const InventoryView: React.FC = () => {
                       weight: typeof editingItem.weight === 'number' ? editingItem.weight : parseInt(String(editingItem.weight), 10) || 0,
                       price: editingItem.price?.trim() || undefined,
                       attributes: editingItem.attributes?.trim() || undefined,
+                      // anderer Gegenstand daraus gemacht: Kennung neu bestimmen; ein eigener Name allein ändert sie nicht
+                      regelId: anderesDing(editingItem) ? undefined : editingItem.regelId,
                       desc: editingItem.desc?.trim() || undefined,
                       source: editingItem.source?.trim() || 'Eigen',
                       page: pageNum,

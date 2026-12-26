@@ -45,8 +45,8 @@ type MitListen = Pick<CharacterState, 'strengthsList' | 'masteries'>;
 /** IDs der Stärken und Meisterschaften des Charakters im Katalog */
 function eintragsIds(k: Katalog, c: MitListen): string[] {
   const ids: string[] = [];
-  for (const s of c.strengthsList ?? []) { const i = idNachName(k, 'staerke', s.name.replace(/\s*\(.*\)\s*$/, '')); if (i) ids.push(i); }
-  for (const [skill, l] of Object.entries(c.masteries ?? {})) for (const m of l) { const i = meisterschaftId(k, m.name, skill); if (i) ids.push(i); }
+  for (const s of c.strengthsList ?? []) { const i = idNachName(k, 'staerke', s.name.replace(/\s*\(.*\)\s*$/, ''), s.regelId); if (i) ids.push(i); }
+  for (const [skill, l] of Object.entries(c.masteries ?? {})) for (const m of l) { const i = meisterschaftId(k, m.name, skill, m.regelId); if (i) ids.push(i); }
   return [...new Set(ids)];
 }
 

@@ -19,7 +19,7 @@ const wert = (it: InventoryItem) => (preisInTelare(it.price) ?? 0) * Math.max(1,
 function alsInventar(t: GrundTeil): InventoryItem {
   const i = t.item;
   const last = i && 'load' in i ? (typeof i.load === 'number' ? i.load : parseInt(String(i.load ?? ''), 10) || 0) : 0;
-  return { id: generateId(), name: t.name, type: (i?.type as InventoryItem['type']) ?? 'gear', category: i?.category, quantity: t.anzahl, weight: last,
+  return { id: generateId(), ...(i?.id ? { regelId: i.id } : {}), name: t.name, type: (i?.type as InventoryItem['type']) ?? 'gear', category: i?.category, quantity: t.anzahl, weight: last,
     price: i?.price ?? '', desc: i?.desc ?? '', equipped: false, source: i?.source ?? 'GRW', page: i?.page || undefined, startausruestung: 'grund' };
 }
 

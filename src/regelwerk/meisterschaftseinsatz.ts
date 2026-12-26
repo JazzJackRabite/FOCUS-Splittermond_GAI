@@ -68,9 +68,9 @@ export const erhoehteMeisterschaft = (id: string | undefined, k: Katalog | null 
 };
 
 /** Gewählte Arten bzw. Typen einer Meisterschaft (Notizen), gleich unter welcher Fertigkeit sie gelernt ist */
-export function gewaehlteArten(id: string, masteries: Record<string, { name: string; userNote?: string }[]> | undefined, k: Katalog | null = aktiverKatalog()): string[] {
+export function gewaehlteArten(id: string, masteries: Record<string, { name: string; regelId?: string; userNote?: string }[]> | undefined, k: Katalog | null = aktiverKatalog()): string[] {
   if (!k) return [];
-  return Object.entries(masteries ?? {}).flatMap(([f, l]) => l.filter((m) => m.userNote && meisterschaftId(k, m.name, f) === id).map((m) => m.userNote!));
+  return Object.entries(masteries ?? {}).flatMap(([f, l]) => l.filter((m) => m.userNote && meisterschaftId(k, m.name, f, m.regelId) === id).map((m) => m.userNote!));
 }
 
 /** Einsatz im Spielmodus (Willensanstrengung, GRW S. 115): Splitterpunkt für einen Bonus auf alle Fertigkeiten mit einem Attribut */

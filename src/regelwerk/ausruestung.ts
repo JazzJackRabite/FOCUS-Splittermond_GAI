@@ -162,9 +162,10 @@ export function grwAusruestung(k: Katalog | null = aktiverKatalog()): Ausruestun
 }
 
 /** Eintrag nach ID; IDs der früheren eingebauten Liste („waffen|Nahkampf|Klingenwaffen|Langschwert“) werden über Art, Name und Modus gefunden */
-export function findeAusruestung(liste: AusruestungsItem[], id: string | undefined | null): AusruestungsItem | null {
+export function findeAusruestung(liste: AusruestungsItem[], id: string | undefined | null, k: Katalog | null = aktiverKatalog()): AusruestungsItem | null {
   if (!id) return null;
-  const direkt = liste.find(i => i.id === id);
+  const neu = k?.get(id)?.id; // umbenannte ID oder dieselbe Regel aus einem anderen Band
+  const direkt = liste.find(i => i.id === id) ?? (neu ? liste.find(i => i.id === neu) : undefined);
   if (direkt || !id.includes('|')) return direkt ?? null;
   const teile = id.split('|'); const name = teile[teile.length - 1];
   const art = ({ waffen: 'weapon', ruestungen: 'armor', schilde: 'shield', ausruestung: 'gear', alchemika: 'alchemika' } as Record<string, string>)[teile[0]];
@@ -235,10 +236,14 @@ export function alleAusruestung(k: Katalog | null = aktiverKatalog()): Ausruestu
 }
 
 /** Waffe aus den Paketen zu einem Gegenstand des Inventars: nach ID, sonst nach Name (bei gleichem Namen dieselbe Fertigkeit) */
-export function waffeImPaket(w: { id?: string; name: string; weaponSkill?: string; basisId?: string }, k: Katalog | null = aktiverKatalog()): WeaponItem | null {
+export function waffeImPaket(w: { id?: string; name: string; weaponSkill?: string; basisId?: string; regelId?: string }, k: Katalog | null = aktiverKatalog()): WeaponItem | null {
   const waffen = alleAusruestung(k).filter((i): i is WeaponItem => i.type === 'weapon');
   // Relikte: Grundgegenstand aus dem Paket
-  if (w.basisId) { const b = waffen.find(i => i.id === w.basisId); if (b) return b; }
+  if (w.basisId) { const b = findeAusruestung(waffen, w.basisId, k); if (b) return b as WeaponItem; }
+  else if (w.regelId) {
+    const b = findeAusruestung(waffen, w.regelId, k); if (b) return b as WeaponItem;
+    if (k && !k.paketDa(w.regelId)) return null; // Grimoire fehlt: nicht den Gleichnamigen nehmen
+  }
   // hergestellte Waffen tragen die Qualität im Namen („Kurzschwert (Qualität 2)“, Werkstatt): Vorlage über den Grundnamen
   const grund = w.name.replace(/\s*\(Qualität [^)]*\)\s*$/, '');
   return waffen.find(i => i.id === w.id) ?? waffen.find(i => i.name === w.name && (!w.weaponSkill || i.skill === w.weaponSkill))
@@ -256,18 +261,18 @@ export function mindestFehlbetrag(mindest: Record<string, number> | undefined, a
 }
 
 /** Mindestattribute eines Inventargegenstands aus dem Paket (Rüstung: Mindest-STÄ) */
-export function mindestattributeVon(it: { id?: string; name: string; type?: string; weaponSkill?: string; minStrength?: number; basisId?: string }, k: Katalog | null = aktiverKatalog()): Record<string, number> | undefined {
+export function mindestattributeVon(it: { id?: string; name: string; type?: string; weaponSkill?: string; minStrength?: number; basisId?: string; regelId?: string }, k: Katalog | null = aktiverKatalog()): Record<string, number> | undefined {
   if (it.type === 'weapon') return waffeImPaket(it, k)?.mindestattribute;
   if (it.type === 'armor') return it.minStrength ? { 'STÄ': it.minStrength } : undefined;
   if (it.type === 'shield') {
-    const s = alleAusruestung(k).find((i): i is ShieldItem => i.type === 'shield' && (i.id === it.id || i.name === it.name));
+    const s = alleAusruestung(k).find((i): i is ShieldItem => i.type === 'shield' && (it.regelId ? i.id === (k?.get(it.regelId)?.id ?? it.regelId) : i.id === it.id || i.name === it.name));
     return s?.mindestattribute;
   }
   return undefined;
 }
 
 /** Attribute für den Angriffswert einer Waffe (Fertigkeitspunkte + diese beiden Attribute, GRW S. 185); leer, wenn unbekannt */
-export function waffenAttribute(w: { id?: string; name: string; weaponSkill?: string; basisId?: string }, k: Katalog | null = aktiverKatalog()): string[] {
+export function waffenAttribute(w: { id?: string; name: string; weaponSkill?: string; basisId?: string; regelId?: string }, k: Katalog | null = aktiverKatalog()): string[] {
   return waffeImPaket(w, k)?.kampfAttribute ?? [];
 }
 

@@ -837,6 +837,7 @@ export function referenceCharacterResources(rawState: Partial<CharacterState>): 
         description: details.description,
         damage: details.damage,
         ...schwierigkeitFelder(details),
+        ...(s.regelId ? { regelId: s.regelId } : {}),
         source: details.source,
         page: details.page,
         isFree: s.isFree ?? false,
@@ -1007,4 +1008,13 @@ export function referenceCharacterResources(rawState: Partial<CharacterState>): 
   }
 
   return state as CharacterState;
+}
+
+/** Mitgespeicherte Texte und Werte der Regeleinträge nach den geladenen Paketen; nur Listen, die sich dabei ändern */
+export function listenAuffrischen(state: CharacterState): Partial<CharacterState> {
+  const neu = referenceCharacterResources(state); const raus: Partial<CharacterState> = {};
+  for (const f of ['masteries', 'spellsList', 'strengthsList', 'weaknessesList', 'resourcesList'] as const) {
+    if (JSON.stringify(neu[f]) !== JSON.stringify(state[f])) (raus as Record<string, unknown>)[f] = neu[f];
+  }
+  return raus;
 }

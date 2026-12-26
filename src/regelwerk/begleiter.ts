@@ -75,14 +75,14 @@ export function beschwoerbareWesen(k: Katalog): BeschwoerbaresWesen[] {
 /** Dienste eines Wesens für einen Zauberer mit diesen Meisterschaften (Editor-Format) */
 export function diensteFuer(k: Katalog, wesen: string, meisterschaften: Record<string, Mastery[]>, dienstexperte: string[] = []): VerfuegbarerDienst[] {
   const ids: string[] = [];
-  for (const [skill, liste] of Object.entries(meisterschaften)) for (const m of liste) { const i = meisterschaftId(k, m.name, skill); if (i) ids.push(i); }
+  for (const [skill, liste] of Object.entries(meisterschaften)) for (const m of liste) { const i = meisterschaftId(k, m.name, skill, m.regelId); if (i) ids.push(i); }
   return verfuegbareDienste(k, wesen, ids, dienstexperte);
 }
 
 /** Erweiterte Dienste des Wesens, die dieser Zauberer (noch) nicht hat, mit Grund */
 export function gesperrteDiensteFuer(k: Katalog, wesen: string, meisterschaften: Record<string, Mastery[]>): GesperrterDienst[] {
   const ids: string[] = [];
-  for (const [skill, liste] of Object.entries(meisterschaften)) for (const m of liste) { const i = meisterschaftId(k, m.name, skill); if (i) ids.push(i); }
+  for (const [skill, liste] of Object.entries(meisterschaften)) for (const m of liste) { const i = meisterschaftId(k, m.name, skill, m.regelId); if (i) ids.push(i); }
   return gesperrteDienste(k, wesen, ids);
 }
 
@@ -238,7 +238,7 @@ export function wesenStufe(e: Eintrag | undefined): number | null {
  * Merkmal Beschwörbares Wesen N oder niedriger; Paketfelder `wesen_stufe` und `beschwoerung` je Schule). betroffen: Es gibt Rufzauber
  * für den Typus des Wesens; sonst prüft der Editor nichts.
  */
-export function rufbareStufe(k: Katalog, wesen: Eintrag | undefined, zauber: { name: string; school?: string }[]): { betroffen: boolean; hoechstens: number } {
+export function rufbareStufe(k: Katalog, wesen: Eintrag | undefined, zauber: { name: string; school?: string; regelId?: string }[]): { betroffen: boolean; hoechstens: number } {
   if (!wesen) return { betroffen: false, hoechstens: 0 };
   const roh = wesen.daten.typus;
   const typen = (Array.isArray(roh) ? roh : String(wesen.daten.typus_text ?? roh ?? '').split(',')).map((x: unknown) => String(x).trim()).filter(Boolean);
@@ -247,7 +247,7 @@ export function rufbareStufe(k: Katalog, wesen: Eintrag | undefined, zauber: { n
   const betroffen = Object.values(k.eintraege).some((e) => e.typ === 'zauber' && e.daten.wesen_stufe && ruf(e).some((b) => typen.includes(b.schule)));
   let hoechstens = 0;
   for (const z of zauber) {
-    const id = idNachName(k, 'zauber', z.name); const e = id ? k.get(id) : undefined;
+    const id = idNachName(k, 'zauber', z.name, z.regelId); const e = id ? k.get(id) : undefined;
     const w = Number(e?.daten.wesen_stufe?.wert);
     if (!e || !Number.isFinite(w)) continue;
     if (ruf(e).some((b) => typen.includes(b.schule) && (!z.school || k.get(b.fertigkeit)?.name === z.school))) hoechstens = Math.max(hoechstens, w);

@@ -151,7 +151,7 @@ export function tickAenderungen(c: Pick<CharacterState, 'masteries'>, k: Katalog
   const out: TickAenderung[] = [];
   const gesehen = new Set<string>();
   for (const [skill, l] of Object.entries(c.masteries ?? {})) for (const m of l ?? []) {
-    const id = meisterschaftId(k, m.name, skill);
+    const id = meisterschaftId(k, m.name, skill, m.regelId);
     const e = id ? k.get(id) : undefined;
     const ta = e?.daten.strukturiert?.tick_aenderung as Omit<TickAenderung, 'quelle'>[] | undefined;
     if (!e || !Array.isArray(ta) || gesehen.has(`${e.id}|${skill}`)) continue;

@@ -74,6 +74,7 @@ function validateItemEntry(v: unknown): ItemEntry | null {
     // Stufen einer Ressource mit EP bzw. als Belohnung: ohne sie stimmen die ausgegebenen EP nach dem Import nicht
     ...(isNumber(v.xpStufen) ? { xpStufen: v.xpStufen } : {}),
     ...(isNumber(v.belohnungStufen) ? { belohnungStufen: v.belohnungStufen } : {}),
+    ...(isString(v.regelId) ? { regelId: v.regelId } : {}),
   };
 }
 
@@ -130,6 +131,7 @@ function validateSpell(v: unknown): Spell | null {
     ...(isString(v.difficulty) ? { difficulty: v.difficulty } : {}),
     ...(isString(v.difficultyType) && ['fest', 'VTD', 'GW', 'KW'].includes(v.difficultyType) ? { difficultyType: v.difficultyType as Spell['difficultyType'] } : {}),
     ...(isNumber(v.difficultyValue) ? { difficultyValue: v.difficultyValue } : {}),
+    ...(isString(v.regelId) ? { regelId: v.regelId } : {}),
   };
 }
 
@@ -202,6 +204,7 @@ function validatePlayState(v: unknown): PlayState | undefined {
           id: s.id as string,
           name: s.name as string,
           channeledFocus: s.channeledFocus as number,
+          ...(isString(s.regelId) ? { regelId: s.regelId } : {}),
           school: isString(s.school) ? s.school : undefined,
           grade: isNumber(s.grade) ? s.grade : undefined,
           castTime: isString(s.castTime) ? s.castTime : undefined,
@@ -229,6 +232,7 @@ function validatePlayState(v: unknown): PlayState | undefined {
         .map((c) => ({
           id: c.id as string,
           key: c.key as string,
+          ...(isString(c.regelId) ? { regelId: c.regelId } : {}),
           level: isNumber(c.level) ? c.level : undefined,
           note: isString(c.note) ? c.note : undefined,
           ...(c.bisRuhephase === true ? { bisRuhephase: true } : {}),
@@ -396,6 +400,7 @@ function validateInventoryItem(v: unknown): InventoryItem | null {
     } } : {}),
     ...(isNumber(v.zutatenQualitaet) ? { zutatenQualitaet: v.zutatenQualitaet } : {}),
     ...(isString(v.basisId) ? { basisId: v.basisId } : {}),
+    ...(isString(v.regelId) ? { regelId: v.regelId } : {}),
     ...(isRecord(v.artefakt) && (v.artefakt.art === 'strukturgeber' || v.artefakt.art === 'einmalig') && isNumber(v.artefakt.qualitaet)
       ? { artefakt: { art: v.artefakt.art, qualitaet: v.artefakt.qualitaet, ...(isNumber(v.artefakt.gw) ? { gw: v.artefakt.gw } : {}), ...(isNumber(v.artefakt.kw) ? { kw: v.artefakt.kw } : {}),
         ...(isArray(v.artefakt.zauber) ? { zauber: v.artefakt.zauber.filter(isRecord).filter((z) => isString(z.id) && isNumber(z.grad)).map((z) => ({ id: z.id as string, grad: z.grad as number })) } : {}) } } : {}),

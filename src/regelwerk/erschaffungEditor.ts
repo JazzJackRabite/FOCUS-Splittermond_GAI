@@ -206,7 +206,7 @@ export function bauAusEditor(k: Katalog, state: CharacterState): { bau: Bau; hin
   // ---- Ressourcen
   const res: Record<string, number> = {};
   for (const r of state.resourcesList.filter(r => r.source === 'creation')) {
-    const i = idNachName(k, 'ressource', r.name.replace(/\s*\(.*\)$/, ''));
+    const i = idNachName(k, 'ressource', r.name.replace(/\s*\(.*\)$/, ''), r.regelId);
     if (!i) { hinweise.push(`Ressource „${r.name}“ steht nicht im Regelwerk`); continue; }
     res[i] = (res[i] ?? 0) + (Number(r.level) || 1) - (Number(r.xpStufen) || 0) - (Number(r.belohnungStufen) || 0);
   }
@@ -230,7 +230,7 @@ export function bauAusEditor(k: Katalog, state: CharacterState): { bau: Bau; hin
   for (const s of state.strengthsList) {
     // kostenlos ist nur die Kulturkunde der Heimatregion; eine zweite kostet Punkte
     if (s.isRacial || s.source === 'xp' || (s.name.startsWith(gratis) && (s.isFree || Number(s.pointCost ?? 0) === 0))) continue;
-    const i = idNachName(k, 'staerke', s.name.replace(/\s*\(.*\)$/, ''));
+    const i = idNachName(k, 'staerke', s.name.replace(/\s*\(.*\)$/, ''), s.regelId);
     if (!i) { hinweise.push(`Stärke „${s.name}“ steht nicht im Regelwerk`); continue; }
     for (let j = 0; j < Math.max(1, Number(s.level) || 1); j++) staerken.push(i);
   }
@@ -291,13 +291,13 @@ export function bauAusEditor(k: Katalog, state: CharacterState): { bau: Bau; hin
   if (mitEp) {
     ep.attribute = attr(Object.fromEntries(Object.entries(state.attrIncrements).filter(([, v]) => v)));
     ep.fertigkeiten = Object.fromEntries(Object.entries(state.skillsXp).filter(([, v]) => v).map(([nm, v]) => [fid(nm) ?? nm, v]));
-    ep.staerken = state.strengthsList.filter(s => s.source === 'xp').map(s => idNachName(k, 'staerke', s.name)).filter((i): i is string => !!i);
+    ep.staerken = state.strengthsList.filter(s => s.source === 'xp').map(s => idNachName(k, 'staerke', s.name, s.regelId)).filter((i): i is string => !!i);
     // mit EP gekaufte Ressourcenstufen: eigene EP-Einträge und EP-Stufen auf Erschaffungs-Einträgen, je Ressource summiert
     ep.ressourcen = {};
     for (const r of state.resourcesList) {
       const n = r.source === 'xp' ? (Number(r.level) || 1) - (Number(r.belohnungStufen) || 0) : (Number(r.xpStufen) || 0);
       if (!n) continue;
-      const id = idNachName(k, 'ressource', r.name) ?? r.name;
+      const id = idNachName(k, 'ressource', r.name, r.regelId) ?? r.name;
       ep.ressourcen[id] = (ep.ressourcen[id] ?? 0) + n;
     }
     ep.sprachen = state.languagesList.filter(l => l.source === 'xp').length;

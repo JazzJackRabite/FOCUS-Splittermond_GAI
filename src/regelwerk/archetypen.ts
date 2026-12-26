@@ -70,7 +70,7 @@ function gegenstand(k: Katalog, g: AtGegenstand): InventoryItem | null {
   const last = typeof it.load === 'number' ? it.load : parseInt(String(it.load ?? ''), 10) || 0;
   const ruestung = it.type === 'weapon' || it.type === 'armor' || it.type === 'shield';
   return {
-    id: generateId(), name: it.name, type: it.type, category: it.category as string | undefined, quantity: g.anzahl, weight: last,
+    id: generateId(), regelId: e.id, name: it.name, type: it.type, category: it.category as string | undefined, quantity: g.anzahl, weight: last,
     price: (it.price as string) || '', desc: (it.desc as string) || '', equipped: ruestung, source: it.source as string, page: it.page as number | undefined,
     weaponSkill: it.skill as string | undefined, damage: it.damage as string | undefined, wgs: it.wgs as number | string | undefined, range: it.range as string | undefined,
     vtdBonus: it.vtdBonus as number | undefined, sr: it.sr as number | undefined, handicap: it.handicap as number | undefined,

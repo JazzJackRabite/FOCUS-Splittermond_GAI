@@ -31,6 +31,8 @@ export class Katalog {
   alias: Record<string, string> = {};
   zusammengefuehrt: Eintrag[] = [];
   geltend: Record<string, string> = {};
+  /** Fassungen einer Regelgruppe, deren Paket nicht geladen ist → die geltende Fassung aus einem anderen Paket (dieselbe Regel) */
+  ersatz: Record<string, string> = {};
   regelgruppen: Record<string, Regelgruppe> = {};
   umbenannt: Record<string, string> = {};
   /** Angaben der geladenen Pakete (Titel, Kürzel, Ladereihenfolge) */
@@ -53,7 +55,16 @@ export class Katalog {
     for (const p of wahl) Object.assign(this.regelgruppen, p.regelgruppen ?? {});
     this.wendeRegelgruppenAn();
     for (const p of wahl) Object.assign(this.umbenannt, p.umbenannt ?? {});
-    for (const [alt, neu] of Object.entries(this.umbenannt)) if (!(alt in this.alias)) this.alias[alt] = this.alias[neu] ?? neu;
+    for (const alt of Object.keys(this.umbenannt)) {
+      if (alt in this.alias) continue;
+      // auch mehrfach umbenannt (A → B → C)
+      let neu = alt; const gesehen = new Set<string>();
+      while (this.umbenannt[neu] && !gesehen.has(neu)) { gesehen.add(neu); neu = this.umbenannt[neu]; }
+      this.alias[alt] = this.alias[neu] ?? neu;
+    }
+    for (const [gid, g] of Object.entries(this.regelgruppen)) {
+      if (this.geltend[gid]) for (const f of g.fassungen) if (!(f in this.alleIds)) this.ersatz[f] ??= this.geltend[gid];
+    }
   }
 
   b(schwere: Schwere, paket: string, eid: string, text: string) {
@@ -131,7 +142,12 @@ export class Katalog {
   // ---- Abfragen -------------------------------------------------------
   get(eid: string | null | undefined): Eintrag | undefined {
     if (!eid) return undefined;
-    return this.eintraege[this.alias[eid] ?? eid];
+    return this.eintraege[this.alias[eid] ?? eid] ?? this.eintraege[this.ersatz[eid] ?? ''];
+  }
+
+  /** Ist das Paket geladen, aus dem diese ID stammt? */
+  paketDa(eid: string): boolean {
+    return this.geladen.includes(eid.split(':')[0]);
   }
 
   hat(eid: string): boolean {
