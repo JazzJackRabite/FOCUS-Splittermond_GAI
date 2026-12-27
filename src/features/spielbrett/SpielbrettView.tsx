@@ -7,7 +7,7 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Copy, Dices, Download, FolderOpen, Images, LogOut, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Pencil, Plus, Swords, Trash2, Undo2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { Abschnittstitel, Auswahl, Eingabe, Karte, Knopf, Marke, Rollbereich, Wahlknopf } from '../../fundament';
+import { Abschnittstitel, Eingabe, Karte, Knopf, Marke, Rollbereich, Wahlknopf } from '../../fundament';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { VorbereitungHinweis, meldeZug } from '../../components/play/FigurBewegen';
 import { InitiativWurf } from '../../components/play/InitiativWurf';
@@ -95,7 +95,6 @@ const Start: React.FC<{ stand: RundeStand }> = ({ stand }) => {
 };
 
 // ---------------------------------------------------------------- Gewählte Figur
-const ORTE: Ort[] = ['vorrat', 'abwarten', 'bereithalten', ...Array.from({ length: FELDER }, (_, n) => n)];
 
 const Steuerung: React.FC<{ figur: Figur; besitzer: string; /** wer sie außer dem Host bewegt */ mitHost?: string; darf: boolean;
   /** steht für den eigenen Charakter */ meiner?: { name: string; /** null: hat noch keine Werte */ onInitiative: (() => void) | null; bewegung: Bewegung | null };
@@ -137,9 +136,6 @@ const Steuerung: React.FC<{ figur: Figur; besitzer: string; /** wer sie außer d
             </form>
           </div>
         )}
-        <Auswahl beschriftung="Setzen auf" value={String(figur.ort)} onChange={(e) => { const o = ORTE.find((x) => String(x) === e.target.value); if (o !== undefined) runde.fuehreAus({ art: 'zug', id: figur.id, nach: o }); }}>
-          {ORTE.map((o) => <option key={String(o)} value={String(o)}>{ortName(o)}</option>)}
-        </Auswahl>
         <label className="self-start flex items-center gap-2 min-h-11 -my-2 text-sm text-schrift cursor-pointer select-none">
           <input type="checkbox" className="w-4 h-4 shrink-0" checked={!!figur.tot} onChange={(e) => runde.fuehreAus({ art: 'tot', id: figur.id, tot: e.target.checked })} />Tot
         </label>

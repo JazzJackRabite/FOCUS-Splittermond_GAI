@@ -4,7 +4,8 @@
  * Bedienung: ziehen; antippen wählt die Figur (beide Marker leuchten). Auf dem eigenen Feld gezogen, ändert ein Marker die
  * Reihenfolge. Auf dem Spielfeld verschiebt Ziehen am Hintergrund
  * den Ausschnitt, das Mausrad oder zwei Finger vergrößern. Tastatur: auf dem Rad rechts/links um einen Tick, auf/ab in
- * der Reihenfolge nach innen/außen, auf dem Spielfeld um einen halben Meter; Esc bricht das Ziehen ab.
+ * der Reihenfolge nach innen/außen, auf dem Spielfeld um einen halben Meter; in den Ablagen rechts/links zur nächsten,
+ * von der letzten aufs Feld 0, Pos1 zurück in den Vorrat; Esc bricht das Ziehen ab.
  * Mit einem Zeichenwerkzeug malt die linke Maustaste auf dem Spielfeld, die mittlere verschiebt weiter den Ausschnitt; die
  * rechte ist immer der Geiststift. Das Rad bleibt dabei bedienbar.
  */
@@ -474,12 +475,15 @@ export const Brettflaeche: React.FC<BrettflaecheProps> = ({ brett, gezogen, name
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onWaehlen(gewaehlt === f.id ? null : f.id); return; }
     if (e.key === 'Escape') { onWaehlen(null); return; }
     const [x, y] = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key] ?? [0, 0];
-    if ((!x && !y) || !darfZiehen(f)) return;
-    if (bereich === 'rad' && x && typeof f.ort !== 'number') return;
+    const heim = bereich === 'rad' && e.key === 'Home';
+    if ((!x && !y && !heim) || !darfZiehen(f)) return;
+    // ohne Ziehen auch von Ablage zu Ablage und aufs Rad
+    const ablage = bereich === 'rad' && x && typeof f.ort !== 'number' ? ABLAGEN[ABLAGEN.indexOf(f.ort) + x] ?? (x > 0 ? 0 : f.ort) : null;
     e.preventDefault();
     onWaehlen(f.id);
     fokus.current = { id: f.id, bereich };
-    if (bereich === 'rad' && x) onTicks(f.id, x);
+    const nach = heim ? 'vorrat' : ablage;
+    if (nach !== null) { if (nach !== f.ort) onZug(f.id, nach); } else if (bereich === 'rad' && x) onTicks(f.id, x);
     else if (bereich === 'rad') onOrdnen(f.id, Math.max(0, figurenAuf(brett, f.ort).findIndex((z) => z.id === f.id) + y));
     else onGehen(f.id, { x: f.x + x * 0.5, y: f.y + y * 0.5 });
   };

@@ -3270,3 +3270,12 @@ der Liste der Figuren.
 Technisch: neues Feld `tot` an der Figur und Aktion `tot` (`brett.ts`), der Strich gehört zur `Figurscheibe` (`symbole.tsx`).
 
 Tests: `features/spielbrett/__tests__/tot.test.tsx`, `eigener.test.tsx` erweitert. Im Browser mit Host (1500 Pixel) und Gast (390 Pixel) über einen eigenen Testvermittler.
+
+## Stand 164 (27.12.2026): Spielbrett – Auswahl „Setzen auf“ entfernt
+
+Hinweis von Johann: Die Auswahl im Menü der Figur war überflüssig. Eine Figur zieht man aufs Rad, in den Vorrat, zum Abwarten oder Bereithalten; auf dem Rad gibt es dazu die Pfeile und „Ticks“. Wo sie
+steht, sagt weiter die Zeile unter dem Namen.
+
+Damit es ohne Maus auch weiter geht: Bei einer Figur in den Ablagen führen die Pfeiltasten rechts/links von Ablage zu Ablage und nach Bereithalten aufs Feld 0, Pos1 bringt sie vom Rad zurück in den Vorrat.
+
+Tests: `features/spielbrett/__tests__/tastatur.test.tsx`; im Browser alle Ziele durch Ziehen bei 1500 und 390 Pixel Breite.
