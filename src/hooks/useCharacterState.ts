@@ -1,3 +1,4 @@
+import { sattelprobe } from '../regelwerk/beritten';
 import { anteilig, tiergestaltLage } from '../regelwerk/tiergestalt';
 import { lpKaestchen, standardGesundheitsstufen, sterbestand, sterberegeln } from '../regelwerk/schadenUndHeilung';
 import { istZustand, zustandHatStufe, nachPause, ohneNatuerlicheHeilung, KAMPFPOSITION_LIEGEND } from '../regelwerk/zustaende';
@@ -895,10 +896,20 @@ export function baseCharacterReducer(
       // schon bewusstlos (derselbe Treffer oder vorher): keine Probe gegen Wundschock mehr
       if (newConditions.some((c) => c.key === 'Bewusstlos')) wundschock = undefined;
 
+      // im Sattel: Verlust einer Gesundheitsstufe verlangt eine Probe, um oben zu bleiben (Schwierigkeit aus dem Paket plus Schaden)
+      let beritten = state.playState.beritten;
+      if (beritten && mLP && mLP > 0) {
+        // dieselbe Zählung wie beim Wundabzug (characterCalculations): echter Schaden, die Stufe wechselt mit dem ersten Punkt auf der nächsten
+        const stufe = (l: HealthSlot[]) => Math.floor(Math.max(0, l.filter((s) => s.type === 'consumed').length - 1) / mLP);
+        const p = stufe(newSlots) > stufe(state.playState.healthSlots) ? sattelprobe(action.payload.amount ?? 1) : null;
+        if (p) beritten = { ...beritten, sattelprobe: Math.max(p.schwierigkeit, beritten.sattelprobe ?? 0) };
+      }
+
       return {
         ...state,
         playState: {
           ...state.playState,
+          ...(beritten ? { beritten } : {}),
           healthSlots: newSlots,
           dyingLevel: newDyingLevel,
           conditions: newConditions,

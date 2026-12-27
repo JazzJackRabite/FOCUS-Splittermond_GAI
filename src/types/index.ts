@@ -215,7 +215,12 @@ export interface PlayState {
   atemGeholt?: boolean;
   /** Umgebung (GRW S. 169–170): Lichtstufe, Lichtquelle, Sichthindernis, Wasser */
   umgebung?: { licht?: number; lichtquelle?: string; hindernis?: number; wasser?: 'huefthoch' | 'unter_wasser'; gelaende?: 'schwierig' | 'sehr_schwierig'; zone?: string };
+  /** gesetzt, solange der Held im Sattel sitzt */
+  beritten?: Beritten;
 }
+
+/** Im Sattel (GRW S. 133, Bestienmeister S. 26–28): Name und Geschwindigkeit des Reittiers, ob es sich bewegt */
+export interface Beritten { reittier?: string; gsw?: number; bewegt?: boolean; /** Schwierigkeit der offenen Probe, um im Sattel zu bleiben */ sattelprobe?: number }
 
 /** Erweiterte Probe (GRW S. 19): Fortschrittspunkte bis zum Ziel, höchstens so viele Proben wie die Attributsumme */
 export interface ErweiterteProbe {
@@ -571,7 +576,7 @@ export type CharacterAction =
   /** Atemholen (GRW S. 165): Betäubungsschaden heilen, bis zur nächsten Pause nicht noch einmal */
   | { type: 'PLAY_ATEMHOLEN'; payload: { menge: number } }
   /** Einzelne Felder des Spielzustands setzen (Zaubersperre, Widerstand, beiseitegelegte Würfel …) */
-  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung' | 'heilkunde' | 'alchemikaSeitRuhe' | 'tagesmali' | 'vorgemerkteBoni' | 'reservenGepluendert' | 'ueberrascht'>> }
+  | { type: 'PLAY_FELDER'; payload: Partial<Pick<PlayState, 'zauberGesperrtBis' | 'widerstandBonus' | 'beiseiteWuerfel' | 'wundabzugUebernommen' | 'wundabzugGetragen' | 'segenRegenerationen' | 'erweiterteProben' | 'vergiftungen' | 'krankheiten' | 'conditions' | 'umgebung' | 'beritten' | 'heilkunde' | 'alchemikaSeitRuhe' | 'tagesmali' | 'vorgemerkteBoni' | 'reservenGepluendert' | 'ueberrascht'>> }
   | { type: 'PLAY_REMOVE_CONDITION'; payload: { id: string } }
   | { type: 'PLAY_DIVINE_MERCY'; payload: { maxLP: number } }
   | { type: 'PLAY_ADD_TEMP_HP'; payload: { amount: number } }

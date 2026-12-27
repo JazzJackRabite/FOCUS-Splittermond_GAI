@@ -7,6 +7,8 @@ import { CharacterContext } from '../../context/CharacterContext';
 import { useEigeneFigur } from '../../features/spielbrett/eigener';
 import { aktiverKatalog } from '../../regelwerk/bruecke';
 import { aufstehenAus, bewegungGesperrt, bewegungsarten, haltungVon, istFreieBewegung, type Bewegungsart } from '../../regelwerk/kampfhandlungen';
+import { bewegungZuPferd } from '../../regelwerk/beritten';
+import { gswImGelaende } from '../../regelwerk/spieltisch';
 import { sonderlagen } from '../../regelwerk/kampflage';
 import { gelernteMeisterschaften } from '../../regelwerk/meisterschaftswerte';
 import { isMeleeWeapon } from '../../utils/combatRules';
@@ -39,9 +41,13 @@ export function useKampflage(): Kampflage | null {
     const haltung = haltungVon(ps, k), fest = bewegungGesperrt(ps?.conditions, k), ringend = sonderlagen(k).umklammerung?.zustand;
     const ohneReaktion = vorbereitung?.lauf?.ohneReaktion && !vorbereitung.abgebrochen ? vorbereitung.name : null;
     const regel = (grund: string) => ({ grund, regel: true }), leer = (grund: string) => ({ grund, regel: false });
+    // im Sattel: Geschwindigkeit des Reittiers, Sprinten mit einer Probe
+    const pferd = bewegungZuPferd(ps?.beritten, k);
+    const wege = bewegungsarten(pferd ? gswImGelaende(pferd.gsw, ps?.umgebung?.gelaende) : werte.GSW, kx, gelernteMeisterschaften(state, k), inv, k)
+      .map((b) => (pferd && b.id === 'sprinten' ? { ...b, hinweise: [pferd.sprinten, ...b.hinweise] } : b));
     const lage: Kampflage = {
       haltung, nah, fern: waffen.filter((w) => !nah.includes(w)), schilde: an.filter((i) => i.type === 'shield'),
-      bewegungen: bewegungsarten(werte.GSW, kx, gelernteMeisterschaften(state, k), inv, k), imKampf,
+      bewegungen: wege, imKampf,
       sperre: (s) => {
         if (fest && BEWEGUNGEN.has(s)) return regel(`${fest}: keine Bewegungshandlungen`);
         if (ohneReaktion && REAKTIONEN.has(s)) return regel(`${ohneReaktion}: bis sie fertig ist, keine Reaktionen`);
@@ -59,6 +65,7 @@ export function useKampflage(): Kampflage | null {
       bewegungssperre: (b) => {
         if (fest) return `${fest}: keine Bewegung`;
         if (b.meter <= 0) return 'Geschwindigkeit 0';
+        if (ps?.beritten && b.id === 'kriechen') return 'im Sattel';
         // Auslegung: Der Regeltext sagt nur, dass Kriechende liegen und wie lange Aufstehen dauert (GRW S. 159)
         return haltung && b.handlung && b.id !== 'kriechen' && !istFreieBewegung(b.id) ? `${haltung}: erst aufstehen` : null;
       },

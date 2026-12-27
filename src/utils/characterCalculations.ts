@@ -12,6 +12,7 @@ import type {
   Spell,
 } from '../types';
 import { verteidigungDurchWaffen } from '../regelwerk/merkmale';
+import { behinderungWeniger, ruestungsbehinderung, vtdZuPferd } from '../regelwerk/beritten';
 import { parierBehinderung } from '../regelwerk/spieltisch';
 import type { Heldengrad } from '../regelwerk/steigerungsregeln';
 import { getSkillXpCost, getAttrXpCost, calculateItemCost } from './costCalculations';
@@ -183,8 +184,10 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
   const armorSR = equippedItems
     .filter((it) => it.type === 'armor' || it.sr !== undefined)
     .reduce((sum, it) => sum + (Number(it.sr) || 0), 0);
+  // im Sattel: Merkmale von Rüstung und Schild, Meisterschaft (regelwerk/beritten.ts)
+  const imSattel = !!state.playState?.beritten;
   const gearVtdBonus = equippedItems
-    .reduce((sum, it) => sum + (Number(it.vtdBonus) || 0), 0);
+    .reduce((sum, it) => sum + (Number(it.vtdBonus) || 0) + (imSattel ? vtdZuPferd(it) : 0), 0);
   const gearHandicap = equippedItems
     .reduce((sum, it) => sum + (Number(it.handicap) || 0), 0);
 
@@ -208,14 +211,16 @@ export function calculateCharacter(state: CharacterState): CharacterCalculationR
 
   // Mindestattribute von Rüstung und Schild nicht erreicht: Fehlbetrag auf Behinderung und Tick-Zuschlag (GRW S. 165)
   const fehl = (it: (typeof equippedItems)[number]) => mindestFehlbetrag(mindestattributeVon(it), currentAttributes as unknown as Record<string, number>);
+  const behinderungVon = (it: (typeof equippedItems)[number]) => { const n = (Number(it.handicap) || 0) + fehl(it); return imSattel ? Math.max(0, n - behinderungWeniger(it)) : n; };
   const armorHandicapRaw = equippedItems
     .filter((it) => it.type === 'armor' || (it.handicap !== undefined && it.type !== 'shield'))
-    .reduce((sum, it) => sum + (Number(it.handicap) || 0) + fehl(it), 0);
-  const armorHandicap = Math.max(0, armorHandicapRaw - minderung.ruestung.behinderung);
+    .reduce((sum, it) => sum + behinderungVon(it), 0);
+  const armorHandicapZuFuss = Math.max(0, armorHandicapRaw - minderung.ruestung.behinderung);
+  const armorHandicap = imSattel ? ruestungsbehinderung(armorHandicapZuFuss, gelernteMeisterschaften(state)) : armorHandicapZuFuss;
 
   const shieldHandicapRaw = equippedItems
     .filter((it) => it.type === 'shield')
-    .reduce((sum, it) => sum + (Number(it.handicap) || 0) + fehl(it), 0);
+    .reduce((sum, it) => sum + behinderungVon(it), 0);
   const shieldHandicap = Math.max(0, shieldHandicapRaw - minderung.schild.behinderung);
   // Parierwaffe in der Nebenhand: Behinderung in Höhe der Stufe des Merkmals (GRW S. 186)
   const parierHandicap = equippedItems.filter((it) => it.type === 'weapon' && it.falscheHand)

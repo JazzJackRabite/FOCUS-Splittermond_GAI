@@ -161,7 +161,7 @@ function validateAdvancementLogEntry(v: unknown): AdvancementLogEntry | null {
  */
 const SPIELFELDER: Partial<Record<keyof PlayState, 'liste' | 'zahlen' | 'objekt' | 'zahl' | 'ja' | 'text' | 'texte'>> = {
   tagesmali: 'liste', vorgemerkteBoni: 'liste', erweiterteProben: 'liste', vergiftungen: 'liste', krankheiten: 'liste', beiseiteWuerfel: 'zahlen', kanalProbe: 'texte',
-  umgebung: 'objekt', heilkunde: 'objekt', widerstandBonus: 'objekt', wundschock: 'objekt', tiergestalt: 'objekt',
+  umgebung: 'objekt', beritten: 'objekt', heilkunde: 'objekt', widerstandBonus: 'objekt', wundschock: 'objekt', tiergestalt: 'objekt',
   alchemikaSeitRuhe: 'zahl', ruhephasenTag: 'zahl', wundabzugUebernommen: 'zahl', segenRegenerationen: 'zahl',
   wundabzugGetragen: 'ja', reservenGepluendert: 'ja', ueberrascht: 'ja', zauberGesperrtBis: 'text', haltung: 'text', atemGeholt: 'ja',
 };

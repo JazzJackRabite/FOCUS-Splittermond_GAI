@@ -1,3 +1,4 @@
+import { ausweichenZuPferd, fertigkeitZuPferd, gswBeimVorstuermen } from '../regelwerk/beritten';
 import { abwehrSr } from '../regelwerk/merkmale';
 import { bezahlen, einzahlen, geldInTelare } from '../regelwerk/geld';
 import { attributKuerzel } from '../utils/worte';
@@ -291,8 +292,8 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
   const [handlung, setHandlung] = useState<string | null>(null);
   // Werte für Zusatzschaden aus Manövern (Stärke, Intuition, Geschwindigkeit)
   const angreiferWerte = useMemo(
-    () => ({ STA: currentAttributes.STA ?? 0, INT: currentAttributes.INT ?? 0, GSW: calc.derived?.GSW ?? 0 }),
-    [currentAttributes.STA, currentAttributes.INT, calc.derived?.GSW]
+    () => ({ STA: currentAttributes.STA ?? 0, INT: currentAttributes.INT ?? 0, GSW: gswBeimVorstuermen(state.playState?.beritten) ?? calc.derived?.GSW ?? 0 }),
+    [currentAttributes.STA, currentAttributes.INT, calc.derived?.GSW, state.playState?.beritten]
   );
   const [spOption, setSpOption] = useState(0);
 
@@ -584,10 +585,15 @@ export const PlaySessionProvider: React.FC<{ children: ReactNode; ohneProtokoll?
       const ae = abwehrErfolgsgrade(gelernt, 'ausweichen', { angelegt: an.length > 0,
         behinderung: an.reduce((s, i) => s + (Number(i.handicap) || 0) + (i.type === 'weapon' ? parierBehinderung(i.attributes) : 0), 0),
         ticks: an.reduce((s, i) => s + (Number(i.tickModifier) || 0), 0) });
-      const o = { label: `Ausweichen (${r.ausweichen})`, fertigkeit: r.ausweichen, wert: ausweichen, defensivEg: ae.eg, ...(ae.quelle ? { egQuelle: ae.quelle } : {}) };
+      const zp = state.playState.beritten ? ausweichenZuPferd(gelernt) : null;
+      const o = { label: `Ausweichen (${r.ausweichen})${zp?.springtAb ? ' – springt vom Reittier, liegt danach' : ''}`, fertigkeit: r.ausweichen, wert: ausweichen, defensivEg: ae.eg, ...(ae.quelle ? { egQuelle: ae.quelle } : {}) };
       raus.push({ id: 'nah-ausweichen', gegen: 'nahkampf', ...o });
       raus.push({ id: 'fern-ausweichen', gegen: 'fernkampf', ...o });
     }
+    // im Sattel mit der passenden Meisterschaft: Abwehr mit Tierführung (Bestienmeister S. 37)
+    const reiter = state.playState.beritten ? fertigkeitZuPferd(gelernt, 'abwehr_mit') : null, reiterWert = reiter ? getSkillTotal(reiter.fertigkeit) : null;
+    if (reiter && reiterWert !== null) for (const gegen of ['nahkampf', 'fernkampf'] as const)
+      raus.push({ id: `${gegen === 'nahkampf' ? 'nah' : 'fern'}-reiter`, gegen, label: `${reiter.fertigkeit} (${reiter.quelle})`, fertigkeit: reiter.fertigkeit, wert: reiterWert, defensivEg: 0 });
     const inv = (state.inventory || []).filter((i) => i.equipped);
     for (const w of inv.filter((i) => i.type === 'weapon' && i.weaponSkill && isMeleeWeapon(i.weaponSkill, i.category))) {
       // beschädigt (Patzertabelle): angeschlagen mit Malus, demoliert unbrauchbar (GRW S. 172)

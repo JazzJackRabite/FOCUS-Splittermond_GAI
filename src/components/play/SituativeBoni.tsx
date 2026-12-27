@@ -13,6 +13,10 @@ import { lichtVerbesserung } from '../../regelwerk/staerkenfelder';
 import { sichtObergrenze } from '../../regelwerk/zustaende';
 import { heimlichkeitGk, heimlichkeitName } from '../../regelwerk/spieltisch';
 import { norm } from '../../regelwerk/bruecke';
+import { angriffZuPferd, ausweichenZuPferd, tierfuehrungZuPferd, type LageBonus } from '../../regelwerk/beritten';
+import { aktiveAbwehrRegel } from '../../regelwerk/abwehr';
+import { istNahkampffertigkeit } from '../../utils/combatRules';
+import { begleiterTitel } from '../begleiter/ansicht';
 
 /** Dauer gemerkter Boni als Text */
 export const DAUER: Record<string, string> = { einmalig: 'einmal', naechste: 'nächste Probe', szene: 'diese Szene', stunde: 'eine Stunde', tag: 'heute', '24h': '24 Stunden', bis_aufgehoben: 'bis aufgehoben' };
@@ -37,6 +41,7 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
   const vorgemerkt = ctx?.state?.playState?.vorgemerkteBoni;
   const umgebung = heldCtx?.state?.playState?.umgebung;
   const zustaende = heldCtx?.state?.playState?.conditions;
+  const beritten = ctx?.state?.playState?.beritten, begleiter = ctx?.state?.begleiter;
   // würfelt eine Kreatur (Begleiter): ihre Merkmale statt der Stärken des Helden (GRW S. 264–265)
   const kreatur = useContext(KreaturContext);
   const boni = useMemo(() => {
@@ -104,8 +109,19 @@ export function useSituativeBoni(art: WurfArtKontext, fertigkeit: string, aus = 
     const kon = kreatur?.konzentration;
     if (kon && norm(fertigkeit).endsWith(norm(kon.fertigkeit))) kz.push({ id: 'kreatur:konzentration', quelle: kon.quelle, wert: kon.wert, text: `+${kon.wert}`,
       bedingung: 'wenn die Konzentration gestört wird', beleg: kon.quelle });
-    return [...aus, ...rel, ...sp, ...um, ...gkB, ...vb, ...kz] as SituativerBonus[];
-  }, [vorgemerkt, gk, liste, art, fertigkeit, attribute, relikte, inventar, masteries, umgebung, zustaende, attributeDesWurfs?.join(','), ctx?.state?.strengthsList, kreatur, ohneSchaden]);
+    // im Sattel (Bestienmeister S. 26–28): Taktischer Vorteil, Schuss vom Reittier, Tierführung; Ausweichen, ohne abzuspringen, mit dem Malus der Meisterschaft
+    let zuPferd: LageBonus[] = []; let sattelMalus: string | null = null;
+    if (beritten && !kreatur) {
+      const ms = gelernteMeisterschaften(ctx?.state, k);
+      const tier = begleiter?.find((t) => begleiterTitel(t) === beritten.reittier);
+      zuPferd = art === 'angriff' ? angriffZuPferd(beritten, fertigkeit, istNahkampffertigkeit(fertigkeit), ms, k)
+        : art === 'zauber' ? [] : tierfuehrungZuPferd(beritten, fertigkeit, ms, inventar ?? [], tier ? { name: beritten.reittier!, abrichtungen: tier.abrichtungen } : null, k);
+      const a = art === 'abwehr' && fertigkeit === aktiveAbwehrRegel(k)?.ausweichen ? ausweichenZuPferd(ms, k) : null;
+      if (a && !a.springtAb) sattelMalus = a.quelle;
+    }
+    const zp = zuPferd.map((x) => ({ ...x, text: x.wert > 0 ? `+${x.wert}` : String(x.wert) }));
+    return [...aus.map((x) => (sattelMalus && x.quelle === sattelMalus ? { ...x, auto: true } : x)), ...rel, ...sp, ...um, ...gkB, ...vb, ...kz, ...zp] as SituativerBonus[];
+  }, [vorgemerkt, gk, liste, art, fertigkeit, attribute, relikte, inventar, masteries, umgebung, zustaende, beritten, begleiter, attributeDesWurfs?.join(','), ctx?.state?.strengthsList, kreatur, ohneSchaden]);
   const autoIds = boni.filter((b) => (b as { auto?: boolean }).auto).map((b) => b.id).join('|');
   const [gewaehlt, setGewaehlt] = useState<Set<string>>(() => new Set(autoIds ? autoIds.split('|') : []));
   useEffect(() => { if (autoIds) setGewaehlt((g) => new Set([...g, ...autoIds.split('|')])); }, [autoIds]);

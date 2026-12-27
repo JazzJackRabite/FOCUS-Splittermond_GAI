@@ -49,6 +49,9 @@ export interface MerkmalWirkung {
   fertigkeit?: number;
   /** Schadensreduktion nach gelungener Aktiver Abwehr mit diesem Schild */
   abwehr_sr?: number;
+  /** im Sattel (`bedingung` „beritten“): Behinderung weniger, Bonus auf Proben, um oben zu bleiben */
+  behinderung_weniger?: number;
+  sattel?: number;
 }
 
 export interface WaffenMerkmal {

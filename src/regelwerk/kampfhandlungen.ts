@@ -3,6 +3,7 @@
  * Atemholen und Handgriffe (GRW S. 158–166). Angriff, Abwehr und Zauber haben eigene Module.
  * Datenseite: Werkzeuge/regelpakete/kernregeln.py (Block „Stand 159“, jeweils mit Belegsätzen). Ohne Paket: keine Handlungen.
  */
+import { fertigkeitZuPferd } from './beritten';
 import type { Katalog } from './katalog';
 import { aktiverKatalog } from './bruecke';
 import { quelleText } from './relikte';
@@ -144,7 +145,7 @@ export interface Loesen {
   gelingt: string | null;
   quelle: string;
 }
-export function loesen(ms: Gelernt[] = [], inventar: InventoryItem[] = [], k: Katalog | null = aktiverKatalog()): Loesen | null {
+export function loesen(ms: Gelernt[] = [], inventar: InventoryItem[] = [], k: Katalog | null = aktiverKatalog(), imSattel = false): Loesen | null {
   const r = st(ID.bewegung, k)?.loesen as { fertigkeit: string; gegen: string; meter: number } | undefined;
   const fert = r && k?.get(r.fertigkeit)?.name;
   if (!r || !fert || !k) return null;
@@ -154,6 +155,8 @@ export function loesen(ms: Gelernt[] = [], inventar: InventoryItem[] = [], k: Ka
     if (f === 'waffe') for (const w of waffen.filter((x) => x.weaponSkill === g.fertigkeit)) wege.push({ fertigkeit: g.fertigkeit, waffe: w.name, quelle: g.e.name });
     else if (f) { const n = k.get(f)?.name; if (n) wege.push({ fertigkeit: n, quelle: g.e.name }); }
   }
+  const reiter = imSattel ? fertigkeitZuPferd(ms, 'loesen_mit', k) : null;
+  if (reiter) wege.push(reiter);
   const m = k.get(ID.langeWaffe), w = m?.daten.strukturiert?.loesen as { eigenes: number; gegnerisches: number } | undefined;
   const lang = waffen.some((x) => hatMerkmal(x.attributes, ID.langeWaffe, k));
   const abstand = ms.find((g) => g.e.daten.strukturiert?.loesen_gelingt === true && mitWaffe(g, waffen, k));

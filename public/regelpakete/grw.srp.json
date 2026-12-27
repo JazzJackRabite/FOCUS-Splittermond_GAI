@@ -34295,6 +34295,17 @@
     "beschreibung": "Als Reiter oder Kutscher hat der Abenteuer erlernt, mit Schenkeldruck, Pfiffen, Befehlen und minimalen Einwirkungen seine Tiere zu lenken, sodass er beide Hände frei hat. Dadurch kann er Waffen mit dem Merkmal Zweihändig vom Rücken seines Reittiers aus einsetzen.",
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
+    "strukturiert": {
+     "beritten": {
+      "haende_frei": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:tierfuehrung:freihaendigkeit",
+       "text": "Dadurch kann er Waffen mit dem Merkmal Zweihändig vom Rücken seines Reittiers aus einsetzen."
+      }
+     ]
+    },
     "regelgruppe": "grw:meisterschaft:tierfuehrung:freihaendigkeit"
    }
   },
@@ -34355,6 +34366,17 @@
     "beschreibung": "Der Abenteurer hat, wenn er vom Rücken seines Reittiers aus kämpft, immer einen Taktischen Vorteil. Außerdem kann er den zusätzlichen Schaden von Waffen mit dem Merkmal Reiterwaffe nutzen.",
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
+    "strukturiert": {
+     "beritten": {
+      "taktischer_vorteil": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:tierfuehrung:reiterkampf",
+       "text": "wenn er vom Rücken seines Reittiers aus kämpft, immer einen Taktischen Vorteil"
+      }
+     ]
+    },
     "regelgruppe": "grw:meisterschaft:tierfuehrung:reiterkampf"
    }
   },
@@ -34389,6 +34411,17 @@
     },
     "wirkungen_strukturiert": [],
     "wirkung_erkannt": false,
+    "strukturiert": {
+     "beritten": {
+      "reiterwaffe_einhaendig": true
+     },
+     "belege": [
+      {
+       "id": "grw:meisterschaft:tierfuehrung:schlachtreiter",
+       "text": "vom Rücken seines Reittiers mit nur einer Hand vollumfänglich nutzen, sofern sie das Merkmal Reiterwaffe tragen."
+      }
+     ]
+    },
     "regelgruppe": "grw:meisterschaft:tierfuehrung:schlachtreiter"
    }
   },
@@ -68974,6 +69007,17 @@
     "original_ueberschrift": "Zweihändig",
     "mit_stufe": false,
     "regeltext": "Die Waffe muss mit zwei Händen geführt werden. Sie kann nicht im berittenen Kampf eingesetzt werden, sofern sie nicht auch das Merkmal Reiterwaffe besitzt.",
+    "strukturiert": {
+     "beritten": {
+      "nur_mit": "grw:merkmal:reiterwaffe"
+     },
+     "belege": [
+      {
+       "id": "grw:merkmal:zweihaendig",
+       "text": "Sie kann nicht im berittenen Kampf eingesetzt werden, sofern sie nicht auch das Merkmal Reiterwaffe besitzt."
+      }
+     ]
+    },
     "regelgruppe": "grw:merkmal:zweihaendig"
    }
   },

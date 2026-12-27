@@ -30,6 +30,7 @@ import { usePlaySession } from '../../context/PlaySessionContext';
 import { InitiativWurf } from './InitiativWurf';
 import { useInitiative } from './useInitiative';
 import { MitFigur } from './FigurBewegen';
+import { Reiten } from './Reiten';
 import { useTickKontext } from './Ticks';
 import { abschuettelnTicks } from '../../regelwerk/tickkosten';
 import { nTicks } from '../../regelwerk/tickText';
@@ -718,6 +719,10 @@ export const PlaySharedVitals: React.FC<PlaySharedVitalsProps> = ({ isMinimal = 
           <Knopf eng className="text-xs" title={haltung ? positionsText(haltung) : 'Fallenlassen oder hinknien'} onClick={() => session.oeffneHandlung('haltung')}>{haltung ? 'Aufstehen …' : 'Ändern …'}</Knopf>
         </div>
       )}
+      <details className="text-xs" open={!!playState.beritten}>
+        <summary className="cursor-pointer text-leise font-semibold">Reiten{playState.beritten ? ' (im Sattel)' : ''}</summary>
+        <div className="pt-1.5"><Reiten /></div>
+      </details>
       <details className="text-xs" open={!!playState.umgebung}>
         <summary className="cursor-pointer text-leise font-semibold">Umgebung: Licht, Wasser, Gelände{playState.umgebung ? ' (aktiv)' : ''}</summary>
         <div className="pt-1.5"><Umgebung /></div>

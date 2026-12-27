@@ -3279,3 +3279,25 @@ steht, sagt weiter die Zeile unter dem Namen.
 Damit es ohne Maus auch weiter geht: Bei einer Figur in den Ablagen führen die Pfeiltasten rechts/links von Ablage zu Ablage und nach Bereithalten aufs Feld 0, Pos1 bringt sie vom Rad zurück in den Vorrat.
 
 Tests: `features/spielbrett/__tests__/tastatur.test.tsx`; im Browser alle Ziele durch Ziehen bei 1500 und 390 Pixel Breite.
+
+## Stand 165 (27.12.2026): Kampf zu Pferd
+
+Fünfte Gruppe aus der Suche nach Regeln, die im Text stehen, aber nicht gerechnet werden. Neu ist der Bereich „Reiten“ bei den Zuständen: Reittier wählen, aufsitzen, absitzen.
+Neu zu laden: Bestienmeister und Selenia. Ohne Bestienmeister gelten nur die Regeln aus dem GRW (Reiterkampf, Reiterwaffe, Zweihändig, Freihändigkeit).
+
+Solange der Held im Sattel sitzt:
+
+- **Rüstung und Schild:** Reiterrüstung und Reiterschild senken ihre Behinderung, der Schild gibt mehr VTD. Gestechmeister halbiert danach die Behinderung der Rüstung.
+- **Angriff:** Reiterkampf gibt den Taktischen Vorteil, Reiterwaffe ist vorausgewählt. Schüsse und Würfe haben −2 vom stehenden und −4 vom bewegten Tier, mit Berittener Schütze bzw. Werfer keinen Malus.
+  Zweihändige Waffen ohne Reiterwaffe sind als nicht einsetzbar gekennzeichnet.
+- **Vorstürmen:** rechnet mit der Geschwindigkeit des Reittiers und +2 Schaden durch Berittener Kämpfer; die Probe davor steht dabei.
+- **Abwehr und Lösen:** mit Tierführung durch Berittener Verteidiger. Ausweichen nennt den Absprung; mit Sattelakrobat bleibt man oben, der Malus von 3 ist vorausgewählt.
+- **Bewegung:** Laufen und Sprinten mit der Geschwindigkeit des Reittiers, Kriechen ist gesperrt.
+- **Im Sattel bleiben:** Verliert der Held eine Gesundheitsstufe, erscheint die Probe (Schwierigkeit 10 + Schaden). Boni aus Reiterrüstung und Schlachtross sind vorausgewählt. Misslungen: gestürzt und liegend.
+
+**Auslegungen:** Erst sinkt die Behinderung durch das Merkmal, dann halbiert Gestechmeister, kaufmännisch gerundet. Der Taktische Vorteil zählt bei Angriffen, nicht bei der Aktiven Abwehr.
+Eine Gesundheitsstufe gilt als verloren, wenn FOCUS auf die nächste Stufe wechselt (nur echter Schaden).
+
+**Weiter von Hand:** Fallschaden beim Sturz, Verluste des Reittiers (Schaden im Bereich „Reiten“ eintragen), Sturmritt, Lanzenreiter, Angriffe des Reittiers durch Schlachtreiter, Malus auf körperliche Proben und Riten im Sattel.
+
+Tests: `beritten.test.tsx`.

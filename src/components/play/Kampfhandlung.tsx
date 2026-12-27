@@ -198,7 +198,7 @@ const Haltung: React.FC<Zu & { wahl?: string | null }> = ({ wahl, onClose }) => 
 // ---------------------------------------------------------------- Aus dem Kampf lösen
 const Loesen: React.FC<Zu> = ({ onClose }) => {
   const { state, calc } = useCharacter(), session = usePlaySession(), kx = useTickKontext();
-  const l = loesen(gelernteMeisterschaften(state), state.inventory), h = handlungMit('loesen'), ticks = dauerVon('loesen', kx);
+  const l = loesen(gelernteMeisterschaften(state), state.inventory, undefined, !!state.playState.beritten), h = handlungMit('loesen'), ticks = dauerVon('loesen', kx);
   const [weg, setWeg] = useState(0), [gegen, setGegen] = useState(''), [gleiche, setGleiche] = useState(false);
   const figur = useFigurBewegen({ ticks });
   if (!l || !h) return null;

@@ -177,6 +177,7 @@ import { haltungVon } from '../../regelwerk/kampfhandlungen';
 import { patzerTicks } from '../../regelwerk/patzer';
 import { istVerheerend, kampfPatzertabelle } from '../../regelwerk/patzer';
 import { SituativeBoni, useSituativeBoni } from './SituativeBoni';
+import { manoeverZuPferd, waffeGesperrt } from '../../regelwerk/beritten';
 import { erfolgsgrade, wurfgrenzen } from '../../regelwerk/proben';
 import { grundreichweiteVon, ignoriertSituation, kampfsituationen, positionsModifikator, positionsNamen, reichweitenEg, reichweitenStufen, sonderlagen, vorbereitungsBonus } from '../../regelwerk/kampflage';
 import { liegtLautZustaenden } from '../../regelwerk/zustandswerte';
@@ -282,7 +283,8 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   const merkmalListe = merkmalAusMs.merkmale;
   const srMs = useMemo(() => srIgnorierenDurchMeisterschaften(kampfFertigkeit, meisterschaftIds), [kampfFertigkeit, meisterschaftIds]);
   const deckungMs = useMemo(() => deckungWeniger(kampfFertigkeit, meisterschaftIds), [kampfFertigkeit, meisterschaftIds]);
-  const [merkmalLage, setMerkmalLage] = useState<{ zweihaendig: boolean; beritten: boolean; ziel_ruestung_ohne_primitiv: boolean }>({ zweihaendig: false, beritten: false, ziel_ruestung_ohne_primitiv: false });
+  const imSattel = angreifer !== 'begleiter' && !geisterwelt && !!charCtxAt?.state?.playState?.beritten;
+  const [merkmalLage, setMerkmalLage] = useState<{ zweihaendig: boolean; beritten: boolean; ziel_ruestung_ohne_primitiv: boolean }>({ zweihaendig: false, beritten: imSattel, ziel_ruestung_ohne_primitiv: false });
   const stoerend = regeln.freie.find((f) => f.je_eg?.entschlossenheit_erschwert);
   const betaeubung = regeln.freie.find((f) => f.betaeubungsschaden && (!f.nur_nahkampf || nahkampf));
 
@@ -293,8 +295,14 @@ export const AttackModal: React.FC<AttackModalProps> = ({
   }, [availableManeuvers]);
   const kombi = useMemo(() => kombiniereManoever(gewaehlteManoever, regeln), [gewaehlteManoever, regeln]);
   // Zusatzschaden, der mit dem angesagten Manöver kommt (Kraftvoller Rundumschlag, GRW S. 97)
-  const manoeverZusatz = useMemo(() => zusatzschadenBeiManoever(kampfFertigkeit, meisterschaftIds, kombi.manoever.map((m) => m.regelId).filter((x): x is string => !!x)),
-    [kampfFertigkeit, meisterschaftIds, kombi.manoever]);
+  const manoeverIds = useMemo(() => kombi.manoever.map((m) => m.regelId).filter((x): x is string => !!x), [kombi.manoever]);
+  // im Sattel: Zusatzschaden und Hinweise zum Manöver, Waffen, die dort nicht gehen
+  const zuPferd = useMemo(() => (imSattel ? manoeverZuPferd(heldMs, manoeverIds) : null), [imSattel, heldMs, manoeverIds]);
+  const sattelSperre = useMemo(() => (imSattel ? waffeGesperrt(weapon.attributes, heldMs) : null), [imSattel, weapon.attributes, heldMs]);
+  const manoeverZusatz = useMemo(() => {
+    const z = zusatzschadenBeiManoever(kampfFertigkeit, meisterschaftIds, manoeverIds);
+    return zuPferd?.wert ? { wert: z.wert + zuPferd.wert, quellen: [...z.quellen, ...zuPferd.quellen] } : z;
+  }, [kampfFertigkeit, meisterschaftIds, manoeverIds, zuPferd]);
   // Weitere Ziele (z. B. Rundumschlag): EG für die übrigen Manöver je Ziel getrennt (GRW S. 160)
   const weitereZieleMax = kombi.manoever.reduce((n, m) => n + (m.zusaetzlicheZiele ?? 0), 0);
   const [weitereZiele, setWeitereZiele] = useState(0);
@@ -988,6 +996,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
                 </Wahlknopf>
               </div>
             )}
+            {sattelSperre && <div className="pt-2 border-t border-rahmen text-xs text-schrift" data-testid="sattel-sperre">{sattelSperre}</div>}
             {merkmalListe.length > 0 && (
               <div className="pt-2 border-t border-rahmen space-y-2 text-xs" data-testid="waffenmerkmale">
                 <div className="text-leise">Merkmale der Waffe</div>
@@ -1221,6 +1230,7 @@ export const AttackModal: React.FC<AttackModalProps> = ({
               })}
             </div>
 
+            {zuPferd?.hinweise.map((t) => <div key={t} className="text-xs text-schrift" data-testid="manoever-beritten">{t}</div>)}
             {manoeverZusatz.wert > 0 && <div className="text-xs text-schrift" data-testid="manoever-zusatzschaden">Zusatzschaden beim Manöver: {manoeverZusatz.quellen.join(', ')}</div>}
             {/* Beschreibung und Voraussetzungen der angesagten Manöver (aus dem Paket) */}
             {kombi.angesagt > 0 && (
