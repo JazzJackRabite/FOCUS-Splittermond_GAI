@@ -143,10 +143,10 @@ export function useEigeneFigur(): EigeneFigur {
 // ---------------------------------------------------------------- Bewegen
 /**
  * Das aktuelle Tickfeld ist das der Figur, die als Nächste dran ist. Auf dem Kreis steht sie hinter der größten Lücke.
- * Nur ein Vorschlag, der Tisch weiß es besser; null: Niemand steht auf dem Rad.
+ * Tote kommen nicht mehr dran. Nur ein Vorschlag, der Tisch weiß es besser; null: Niemand steht auf dem Rad.
  */
 export function aktuellesFeld(brett: Brett): number | null {
-  const felder = [...new Set(brett.figuren.flatMap((f) => (typeof f.ort === 'number' ? [f.ort] : [])))].sort((a, b) => a - b);
+  const felder = [...new Set(brett.figuren.flatMap((f) => (typeof f.ort === 'number' && !f.tot ? [f.ort] : [])))].sort((a, b) => a - b);
   let bestes: number | null = null, weiteste = -1;
   felder.forEach((f, i) => {
     const luecke = i ? f - felder[i - 1] : f + FELDER - felder[felder.length - 1];

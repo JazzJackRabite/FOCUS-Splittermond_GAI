@@ -3256,3 +3256,17 @@ Vierte Gruppe aus der Suche nach Regeln, die im Text stehen, aber nicht gerechne
 **Weiter von Hand:** Detonationen (Schaden nach Abstand vom Zentrum), KW des Ziels, Schildwall für einen Gefährten.
 
 Tests: `stand162.test.tsx`.
+
+## Stand 163 (27.12.2026): Spielbrett – Häkchen „Tot“
+
+Wunsch von Johann: Im Menü der gewählten Figur steht unter „Setzen auf“ das Häkchen „Tot“. Dann ist ihr Symbol durchgestrichen, auf dem Rad und auf dem Spielfeld, bei allen am Tisch; ebenso im Menü und in
+der Liste der Figuren.
+
+- Setzen kann es, wer die Figur auch bewegen darf: ihre Besitzerin oder ihr Besitzer und der Host.
+- Die Figur bleibt stehen und lässt sich weiter bewegen. „Neuer Kampf“ und Speichern als Datei behalten das Häkchen.
+- Tote zählen nicht mit, wenn das Brett das aktuelle Tickfeld vorschlägt (`aktuellesFeld`).
+- Alle brauchen diese Fassung: Ein Gast mit einer älteren sieht den Strich nicht, bei einem Host mit einer älteren hält das Häkchen nicht. Sonst läuft die Runde normal weiter.
+
+Technisch: neues Feld `tot` an der Figur und Aktion `tot` (`brett.ts`), der Strich gehört zur `Figurscheibe` (`symbole.tsx`).
+
+Tests: `features/spielbrett/__tests__/tot.test.tsx`, `eigener.test.tsx` erweitert. Im Browser mit Host (1500 Pixel) und Gast (390 Pixel) über einen eigenen Testvermittler.

@@ -68,6 +68,10 @@ it('aktuelles Tickfeld: das der Figur, die als Nächste dran ist, auch über die
   expect(aktuellesFeld(b(12))).toBe(12);
   expect(aktuellesFeld(b(14, 8, 20, 'abwarten'))).toBe(8);
   expect(aktuellesFeld(b(3, 48, 7))).toBe(48);
+  // Tote kommen nicht mehr dran
+  const mitTotem = b(14, 8, 20);
+  mitTotem.figuren[1].tot = true;
+  expect(aktuellesFeld(mitTotem)).toBe(14);
 });
 
 it('Häkchen beim Aufstellen verknüpft, Initiative im Menü der Figur stellt sie aufs Startfeld', async () => {

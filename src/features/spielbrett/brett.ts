@@ -40,6 +40,8 @@ export interface Figur {
   /** Mittelpunkt des Markers auf dem Spielfeld, in Metern von dessen Mitte (x nach rechts, y nach unten) */
   x: number;
   y: number;
+  /** durchgestrichen, bleibt aber stehen (Wunsch) */
+  tot?: true;
 }
 /** `stelle`: nur die Reihenfolge auf dem Feld geändert, jetzt an dieser Stelle (1 = ganz innen, zuerst dran) */
 export interface Zug { nr: number; wer: string; figur: string; von: Ort; nach: Ort; stelle?: number }
@@ -57,6 +59,7 @@ export type Aktion =
   /** Marker auf dem Spielfeld hierher */
   | { art: 'gehen'; id: string; x: number; y: number }
   | { art: 'aendern'; id: string; symbol: SymbolId; farbe: FarbId; name: string; besitzer?: string }
+  | { art: 'tot'; id: string; tot: boolean }
   | { art: 'weg'; id: string }
   /** alle Figuren zurück in den Vorrat (neuer Kampf) – nur Host */
   | { art: 'neuerKampf' };
@@ -137,6 +140,11 @@ export function anwenden(brett: Brett, aktion: Aktion, wer: Spieler): Brett {
       const x = meter(aktion.x), y = meter(aktion.y);
       return x === figur.x && y === figur.y ? brett : { ...brett, figuren: brett.figuren.map((f) => (f.id === figur.id ? { ...f, x, y } : f)) };
     }
+    case 'tot': {
+      if (aktion.tot === !!figur.tot) return brett;
+      const { tot: _tot, ...lebt } = figur;
+      return { ...brett, figuren: brett.figuren.map((f) => (f.id === figur.id ? (aktion.tot ? { ...f, tot: true as const } : lebt) : f)) };
+    }
     case 'weg': return { ...brett, figuren: brett.figuren.filter((f) => f.id !== figur.id) };
     case 'aendern': {
       const { symbol, farbe, name, besitzer } = aktion;
@@ -206,6 +214,7 @@ export function aktionLesen(x: unknown): Aktion | null {
   if (x.art === 'ordnen') return istZahl(x.stelle) && x.stelle >= 0 && x.stelle < FIGUREN_HOECHSTENS ? { art: 'ordnen', id: x.id, stelle: x.stelle } : null;
   if (x.art === 'vor') return istZahl(x.ticks) && Math.abs(x.ticks) < 1000 ? { art: 'vor', id: x.id, ticks: x.ticks } : null;
   if (x.art === 'gehen') return istKoordinate(x.x) && istKoordinate(x.y) ? { art: 'gehen', id: x.id, x: x.x, y: x.y } : null;
+  if (x.art === 'tot') return typeof x.tot === 'boolean' ? { art: 'tot', id: x.id, tot: x.tot } : null;
   if (x.art === 'weg') return { art: 'weg', id: x.id };
   if (x.art === 'aendern') {
     const f = neueFigurLesen(x);
@@ -224,7 +233,7 @@ export function brettLesen(x: unknown): Brett | null {
     if (!n || !istId(l.besitzer) || !istOrt(l.ort) || !istZahl(l.folge) || figuren.some((g) => g.id === n.id)) continue;
     // Runden aus der ersten Fassung kennen noch kein Spielfeld: dann der nächste freie Platz
     const platz = istKoordinate(l.x) && istKoordinate(l.y) ? { x: l.x, y: l.y } : freierPlatz(figuren, n.symbol);
-    figuren.push({ ...n, besitzer: l.besitzer, ort: l.ort, folge: l.folge, ...platz });
+    figuren.push({ ...n, besitzer: l.besitzer, ort: l.ort, folge: l.folge, ...platz, ...(l.tot === true ? { tot: true as const } : {}) });
   }
   const verlauf = (Array.isArray(x.verlauf) ? x.verlauf : []).slice(-VERLAUF_HOECHSTENS).flatMap((z: unknown): Zug[] =>
     (istObjekt(z) && istZahl(z.nr) && typeof z.wer === 'string' && typeof z.figur === 'string' && istOrt(z.von) && istOrt(z.nach)

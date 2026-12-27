@@ -157,8 +157,8 @@ export const istSymbol = (x: unknown): x is SymbolId => typeof x === 'string' &&
 export const istFarbe = (x: unknown): x is FarbId => FARBEN.some((f) => f.id === x);
 export const farbe = (id: FarbId) => FARBEN.find((f) => f.id === id) ?? FARBEN[0];
 
-/** Runde Spielfigur, Mittelpunkt (0, 0) und Halbmesser r – zum Einsetzen in ein SVG */
-export const Figurscheibe: React.FC<{ symbol: SymbolId; farbe: FarbId; r: number }> = ({ symbol, farbe: f, r }) => {
+/** Runde Spielfigur, Mittelpunkt (0, 0) und Halbmesser r – zum Einsetzen in ein SVG; `tot`: durchgestrichen */
+export const Figurscheibe: React.FC<{ symbol: SymbolId; farbe: FarbId; r: number; tot?: boolean }> = ({ symbol, farbe: f, r, tot }) => {
   const m = (r * 1.28) / 24;
   const flaeche = farbe(f).flaeche;
   return (
@@ -166,11 +166,15 @@ export const Figurscheibe: React.FC<{ symbol: SymbolId; farbe: FarbId; r: number
       <circle r={r} className={`${flaeche} stroke-seite`} strokeWidth={r * 0.09} />
       <circle r={r * 0.87} fill="none" className="stroke-seite" strokeOpacity={0.35} strokeWidth={r * 0.045} />
       <g className="fill-seite text-seite" transform={`scale(${m}) translate(-12 -12)`}>{ZEICHNUNGEN[symbol].bild(flaeche)}</g>
+      {/* heller Strich mit dunklem Saum: auf jeder Farbe und über dem dunklen Symbol zu sehen */}
+      {tot && [['stroke-seite', 0.27], ['stroke-schrift', 0.13]].map(([strich, b]) => (
+        <line key={strich} data-tot={strich === 'stroke-schrift' || undefined} x1={-r * 0.74} y1={r * 0.74} x2={r * 0.74} y2={-r * 0.74} strokeWidth={r * Number(b)} strokeLinecap="round" className={String(strich)} />
+      ))}
     </>
   );
 };
 
 /** Dieselbe Figur als eigenständiges Bild (Auswahl, Listen) */
-export const Figurbild: React.FC<{ symbol: SymbolId; farbe: FarbId; groesse?: number }> = ({ symbol, farbe: f, groesse = 32 }) => (
-  <svg width={groesse} height={groesse} viewBox="-26 -26 52 52" aria-hidden="true" className="shrink-0"><Figurscheibe symbol={symbol} farbe={f} r={24} /></svg>
+export const Figurbild: React.FC<{ symbol: SymbolId; farbe: FarbId; groesse?: number; tot?: boolean }> = ({ symbol, farbe: f, groesse = 32, tot }) => (
+  <svg width={groesse} height={groesse} viewBox="-26 -26 52 52" aria-hidden="true" className="shrink-0"><Figurscheibe symbol={symbol} farbe={f} r={24} tot={tot} /></svg>
 );

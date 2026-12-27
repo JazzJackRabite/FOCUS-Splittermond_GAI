@@ -108,10 +108,10 @@ const Steuerung: React.FC<{ figur: Figur; besitzer: string; /** wer sie außer d
   return (
     <Karte className="p-3.5 flex flex-col gap-3 shrink-0" aria-label="Gewählte Figur">
       <div className="flex items-center gap-3">
-        <Figurbild symbol={figur.symbol} farbe={figur.farbe} groesse={44} />
+        <Figurbild symbol={figur.symbol} farbe={figur.farbe} groesse={44} tot={figur.tot} />
         <div className="min-w-0 flex-1">
           <div className="font-bold text-sm text-schrift truncate">{figur.name}</div>
-          <div className="text-xs text-leise" aria-live="polite">{ortName(figur.ort)} · {besitzer}</div>
+          <div className="text-xs text-leise" aria-live="polite">{ortName(figur.ort)} · {besitzer}{figur.tot ? ' · tot' : ''}</div>
         </div>
         {darf && <>
           <Knopf nurSymbol aria-label="Figur ändern" title="Figur ändern" onClick={onAendern}><Pencil size={16} aria-hidden /></Knopf>
@@ -140,6 +140,9 @@ const Steuerung: React.FC<{ figur: Figur; besitzer: string; /** wer sie außer d
         <Auswahl beschriftung="Setzen auf" value={String(figur.ort)} onChange={(e) => { const o = ORTE.find((x) => String(x) === e.target.value); if (o !== undefined) runde.fuehreAus({ art: 'zug', id: figur.id, nach: o }); }}>
           {ORTE.map((o) => <option key={String(o)} value={String(o)}>{ortName(o)}</option>)}
         </Auswahl>
+        <label className="self-start flex items-center gap-2 min-h-11 -my-2 text-sm text-schrift cursor-pointer select-none">
+          <input type="checkbox" className="w-4 h-4 shrink-0" checked={!!figur.tot} onChange={(e) => runde.fuehreAus({ art: 'tot', id: figur.id, tot: e.target.checked })} />Tot
+        </label>
       </> : <p className="m-0 text-xs text-leise">{mitHost ? `Diese Figur bewegen nur ${mitHost} und der Host.` : 'Diese Figur bewegt nur der Host.'}</p>}
     </Karte>
   );
@@ -461,8 +464,8 @@ const Tisch: React.FC<{ stand: RundeStand }> = ({ stand }) => {
               <Rollbereich beschriftung="Figuren auf dem Brett" className="max-h-72 lg:max-h-none lg:overflow-visible lg:pr-0 flex flex-col gap-1">
                 {reihen.map((f) => (
                   <Wahlknopf key={f.id} gewaehlt={gewaehlt === f.id} onClick={() => setGewaehlt(gewaehlt === f.id ? null : f.id)} className="flex-row! items-center gap-2 py-1 shrink-0">
-                    <Figurbild symbol={f.symbol} farbe={f.farbe} groesse={28} />
-                    <span className="min-w-0 flex-1 text-xs"><span className="block truncate">{f.name}</span><span className="block text-[11px] text-leise truncate">{nameVon(f.besitzer)}</span></span>
+                    <Figurbild symbol={f.symbol} farbe={f.farbe} groesse={28} tot={f.tot} />
+                    <span className="min-w-0 flex-1 text-xs"><span className="block truncate">{f.name}</span><span className="block text-[11px] text-leise truncate">{nameVon(f.besitzer)}{f.tot ? ' · tot' : ''}</span></span>
                     <span className="text-[11px] text-leise whitespace-nowrap">{ortName(f.ort)}</span>
                   </Wahlknopf>
                 ))}
